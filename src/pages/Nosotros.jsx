@@ -4,7 +4,7 @@ import { collection, getDocs } from 'firebase/firestore';
 import {
   ShieldCheck, Clock, Lock, Search, MapPin, MessageCircle, Stethoscope, Hospital,
   GraduationCap, Briefcase, ArrowRight, UserCheck, Quote, ChevronDown,
-  ImageIcon, Check, X, Star, Flag, Link2, Store, BookOpen, FileText, Upload
+  ImageIcon, Check, X, Star, Flag, Store, BookOpen, FileText, Upload
 } from 'lucide-react';
 import { db } from '../firebase';
 import { DIAS_DE_VIGENCIA } from '../data/bolsaOpciones';
@@ -12,7 +12,7 @@ import { DIAS_DE_VIGENCIA } from '../data/bolsaOpciones';
 // Página "Quiénes somos y cómo funciona" de Portal Veterinario. Funciona con pestañas (las pills):
 // cada una muestra su contenido; abajo van las preguntas frecuentes, separadas por tipo de persona.
 // La pestaña queda en la dirección (?seccion=...). /como-funciona abre "Cómo funciona".
-// Cada pregunta tiene su propio link (#pregunta-...), para mandársela a alguien.
+// Si alguien entra con #pregunta-... en la dirección, se abre esa pregunta.
 
 const NOMBRE = 'Portal Veterinario';
 
@@ -149,7 +149,7 @@ function useNumeros() {
 function TituloSeccion({ etiqueta, titulo, bajada, centrado = false, etiquetaSoloPc = false }) {
   return (
     <div className={`mb-7 md:mb-10 ${centrado ? 'text-center' : ''}`}>
-      <p className={`text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2 ${etiquetaSoloPc ? 'hidden md:block' : ''}`}>{etiqueta}</p>
+      <p className={`text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2 ${etiquetaSoloPc ? 'hidden md:block' : ''}`}>{etiqueta}</p>
       <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[38px] tracking-tight leading-tight">{titulo}</h2>
       <div className={`w-10 h-[3px] bg-[#2D6A6A] rounded-full mt-3 ${centrado ? 'mx-auto' : ''}`} />
       {bajada && <div className={`text-[#666666] text-[16px] leading-relaxed mt-4 max-w-2xl ${centrado ? 'mx-auto' : ''}`}>{bajada}</div>}
@@ -169,7 +169,7 @@ function Sello({ className = '' }) {
 // Sello de socio fundador igual al de los perfiles
 function SelloFundador() {
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#FFF6DD] text-[#8a6200] text-[11px] font-extrabold uppercase tracking-[0.08em]">
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#FFF6DD] text-[#8a6200] text-[13px] font-extrabold uppercase tracking-[0.08em]">
       <Star className="w-3 h-3 fill-current" /> Socio fundador
     </span>
   );
@@ -183,7 +183,6 @@ function PreguntasFrecuentes({ grupoInicial, soloBolsa = false }) {
   const grupoDelLink = GRUPOS_PREGUNTAS.find((g) => g.preguntas.some((q) => q.id === desdeLink))?.id;
   const [grupo, setGrupo] = useState(grupoDelLink || grupoInicial);
   const [abierta, setAbierta] = useState(desdeLink || '');
-  const [copiada, setCopiada] = useState('');
   const elegido = GRUPOS_PREGUNTAS.find((g) => g.id === grupo) || GRUPOS_PREGUNTAS[0];
 
   // Si llegaron con el link de una pregunta, bajamos hasta ella
@@ -192,11 +191,6 @@ function PreguntasFrecuentes({ grupoInicial, soloBolsa = false }) {
     const t = setTimeout(() => document.getElementById(`pregunta-${desdeLink}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
     return () => clearTimeout(t);
   }, [desdeLink]);
-
-  const copiarLink = async (id) => {
-    const url = `${window.location.origin}${window.location.pathname}${window.location.search}#pregunta-${id}`;
-    try { await navigator.clipboard.writeText(url); setCopiada(id); setTimeout(() => setCopiada(''), 2000); } catch { /* sin portapapeles */ }
-  };
 
   return (
     <section className="max-w-3xl mx-auto px-6 py-16 md:py-20" id="preguntas">
@@ -225,10 +219,7 @@ function PreguntasFrecuentes({ grupoInicial, soloBolsa = false }) {
               {/* Se abre con animación (el alto pasa de 0 a su tamaño) */}
               <div className={`grid transition-all duration-300 ease-out ${estaAbierta ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                 <div className="overflow-hidden">
-                  <p className="text-[15px] md:text-[16px] text-[#666666] leading-relaxed">{r}</p>
-                  <button type="button" onClick={() => copiarLink(id)} className="inline-flex items-center gap-1.5 mt-3 mb-5 text-[12px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]">
-                    {copiada === id ? <><Check className="w-3.5 h-3.5" /> Link copiado</> : <><Link2 className="w-3.5 h-3.5" /> Copiar link de esta respuesta</>}
-                  </button>
+                  <p className="text-[15px] md:text-[16px] text-[#666666] leading-relaxed pb-5">{r}</p>
                 </div>
               </div>
             </div>
@@ -258,7 +249,7 @@ function QuienesSomos() {
           </div>
 
           <div>
-            <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-3">Quiénes somos</p>
+            <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-3">Quiénes somos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[40px] tracking-tight leading-[1.1]">
               Lorem ipsum dolor sit amet, <span className="text-[#2D6A6A]">consectetur adipiscing.</span>
             </h2>
@@ -281,7 +272,7 @@ function QuienesSomos() {
 
       {/* En qué estamos trabajando: tarjetas con color propio y una burbuja difuminada */}
       <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
-        <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">En qué estamos trabajando</p>
+        <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">En qué estamos trabajando</p>
         <div className="grid sm:grid-cols-2 gap-4">
           {[
             { Icono: Store, titulo: 'Cartilla de proveedores', texto: 'Laboratorios, distribuidoras y servicios para veterinarias.', fondo: 'bg-[#E3F1EF]', circulo: 'bg-[#4DB6AC]' },
@@ -289,7 +280,7 @@ function QuienesSomos() {
           ].map(({ Icono, titulo, texto, fondo, circulo }) => (
             <div key={titulo} className={`relative overflow-hidden rounded-[24px] p-6 ${fondo}`}>
               <div className={`absolute -right-8 -top-10 w-40 h-40 rounded-full opacity-30 blur-[40px] ${circulo}`} />
-              <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/80 text-[#1A3D3D] px-2.5 py-1 rounded-full">Próximamente</span>
+              <span className="inline-block text-[13px] font-bold uppercase tracking-wider bg-white/80 text-[#1A3D3D] px-2.5 py-1 rounded-full">Próximamente</span>
               <div className="flex items-start gap-3 mt-4">
                 <div className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center shrink-0"><Icono className="w-5 h-5 text-[#2D6A6A]" /></div>
                 <div>
@@ -312,7 +303,7 @@ const MiniPaso = {
   registro: () => (
     <div className="space-y-1.5">
       {['Profesional', 'Clínica', 'Estudiante'].map((t, i) => (
-        <div key={t} className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${i === 0 ? 'bg-[#2D6A6A] text-white' : 'bg-white text-[#1A3D3D] border border-gray-200'}`}>
+        <div key={t} className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold ${i === 0 ? 'bg-[#2D6A6A] text-white' : 'bg-white text-[#1A3D3D] border border-gray-200'}`}>
           <span className={`w-3 h-3 rounded-full border-2 ${i === 0 ? 'border-white bg-white/40' : 'border-gray-300'}`} /> {t}
         </div>
       ))}
@@ -320,23 +311,23 @@ const MiniPaso = {
   ),
   datos: () => (
     <div className="space-y-1.5">
-      <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-[11px] text-[#1A3D3D]"><FileText className="w-3.5 h-3.5 text-[#2D6A6A]" /> Matrícula <Check className="w-3.5 h-3.5 ml-auto text-[#2D6A6A]" /></div>
-      <div className="flex items-center gap-2 bg-white border border-dashed border-[#2D6A6A]/50 rounded-lg px-2.5 py-1.5 text-[11px] text-[#2D6A6A] font-semibold"><Upload className="w-3.5 h-3.5" /> Subir título</div>
+      <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-[13px] text-[#1A3D3D]"><FileText className="w-3.5 h-3.5 text-[#2D6A6A]" /> Matrícula <Check className="w-3.5 h-3.5 ml-auto text-[#2D6A6A]" /></div>
+      <div className="flex items-center gap-2 bg-white border border-dashed border-[#2D6A6A]/50 rounded-lg px-2.5 py-1.5 text-[13px] text-[#2D6A6A] font-semibold"><Upload className="w-3.5 h-3.5" /> Subir título</div>
     </div>
   ),
   revision: () => (
     <div className="space-y-1.5">
       {['Nombre coincide', 'Matrícula cargada', 'Título legible'].map((t) => (
-        <div key={t} className="flex items-center gap-2 text-[11px] text-[#1A3D3D]"><span className="w-4 h-4 rounded-full bg-[#4DB6AC]/20 flex items-center justify-center"><Check className="w-3 h-3 text-[#2D6A6A]" /></span>{t}</div>
+        <div key={t} className="flex items-center gap-2 text-[13px] text-[#1A3D3D]"><span className="w-4 h-4 rounded-full bg-[#4DB6AC]/20 flex items-center justify-center"><Check className="w-3 h-3 text-[#2D6A6A]" /></span>{t}</div>
       ))}
     </div>
   ),
   publicado: () => (
     <div className="bg-white border border-gray-200 rounded-xl p-2.5 flex items-center gap-2">
-      <div className="w-8 h-8 rounded-full bg-[#E8EFEF] flex items-center justify-center text-[11px] font-black text-[#2D6A6A]">MG</div>
+      <div className="w-8 h-8 rounded-full bg-[#E8EFEF] flex items-center justify-center text-[13px] font-black text-[#2D6A6A]">MG</div>
       <div className="min-w-0">
-        <p className="text-[11px] font-bold text-[#1A3D3D] flex items-center gap-1 truncate">Dra. María Gómez <span className="bg-[#2D6A6A] p-0.5 rounded-md shrink-0"><ShieldCheck className="w-3 h-3 text-white" /></span></p>
-        <p className="text-[10px] text-[#666666]">En la Cartilla</p>
+        <p className="text-[13px] font-bold text-[#1A3D3D] flex items-center gap-1 truncate">Dra. María Gómez <span className="bg-[#2D6A6A] p-0.5 rounded-md shrink-0"><ShieldCheck className="w-3 h-3 text-white" /></span></p>
+        <p className="text-[13px] text-[#666666]">En la Cartilla</p>
       </div>
     </div>
   )
@@ -372,13 +363,13 @@ function Pasos() {
             )}
             {/* Número en el círculo (celu) */}
             <span className="md:hidden relative z-10 w-9 h-9 shrink-0 rounded-full bg-white border-2 border-[#4DB6AC] text-[#2D6A6A] font-['Montserrat'] font-black text-[14px] flex items-center justify-center">{i + 1}</span>
-            <div className="hidden md:flex bg-[#F4F7F7] rounded-2xl p-3 h-[118px] flex-col justify-center"><Dibujo /></div>
+            <div className="hidden md:flex bg-[#F4F7F7] rounded-2xl p-3 min-h-[132px] flex-col justify-center"><Dibujo /></div>
             <div>
-              <p className="hidden md:block mt-4 text-[12px] font-bold text-[#4DB6AC]">PASO {i + 1}</p>
+              <p className="hidden md:block mt-4 text-[13px] font-bold text-[#4DB6AC]">PASO {i + 1}</p>
               <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] md:text-[18px] md:mt-1 pt-1.5 md:pt-0">{titulo}</h3>
               <p className="text-[14px] md:text-[15px] text-[#666666] leading-relaxed mt-1 md:mt-2">{texto}</p>
               {destacado && (
-                <span className="inline-flex items-center gap-1.5 mt-2 md:mt-3 bg-[#4DB6AC]/15 text-[#1A3D3D] text-[12px] font-bold px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center gap-1.5 mt-2 md:mt-3 bg-[#4DB6AC]/15 text-[#1A3D3D] text-[13px] font-bold px-3 py-1.5 rounded-full">
                   <Clock className="w-3.5 h-3.5 text-[#2D6A6A]" /> {destacado}
                 </span>
               )}
@@ -403,14 +394,14 @@ function DibujoRevision() {
           <div key={doc} className="flex items-center gap-3 bg-white rounded-2xl border border-gray-100 px-3 py-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#2D6A6A]/10 flex items-center justify-center shrink-0"><Icono className="w-4 h-4 text-[#2D6A6A]" /></div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] text-gray-400 leading-none">{doc}</p>
+              <p className="text-[13px] text-gray-400 leading-none">{doc}</p>
               <p className="text-[13px] text-[#666666] mt-1 truncate">{dato}</p>
             </div>
-            <span className="text-[12px] font-bold text-[#1A3D3D] bg-[#4DB6AC]/20 rounded-lg px-2 py-1 shrink-0">María Gómez</span>
+            <span className="text-[13px] font-bold text-[#1A3D3D] bg-[#4DB6AC]/20 rounded-lg px-2 py-1 shrink-0">María Gómez</span>
           </div>
         ))}
       </div>
-      <p className="flex items-center justify-center gap-1.5 text-[12px] font-bold text-[#2D6A6A] my-3">
+      <p className="flex items-center justify-center gap-1.5 text-[13px] font-bold text-[#2D6A6A] my-3">
         <Check className="w-4 h-4" /> Los datos coinciden
       </p>
       {/* Resultado: así se ve en el perfil */}
@@ -421,7 +412,7 @@ function DibujoRevision() {
         </div>
         <div className="min-w-0">
           <p className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[14px] truncate">Dra. María Gómez</p>
-          <p className="text-[12px] text-[#666666]">Perfil verificado</p>
+          <p className="text-[13px] text-[#666666]">Perfil verificado</p>
         </div>
       </div>
     </div>
@@ -442,7 +433,7 @@ function ComoFunciona() {
       <section className="max-w-6xl mx-auto px-6 pt-10 md:pt-16">
         <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm p-5 md:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-6 md:gap-10 items-center">
           <div>
-            <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Así revisamos</p>
+            <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Así revisamos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] md:text-[32px] tracking-tight leading-tight">Persona por persona</h2>
             <p className="text-[15px] md:text-[16px] text-[#666666] leading-relaxed mt-3 md:mt-4">
               No tenemos una base de datos oficial conectada para validar matrículas. Por eso lo hacemos manualmente: comparamos que los datos coincidan con la facultad correspondiente.
@@ -668,7 +659,7 @@ export default function Nosotros() {
         <div className="absolute top-[-20%] left-[-15%] w-[320px] md:w-[600px] h-[320px] md:h-[600px] bg-[#FF9800]/20 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute top-[0%] right-[-15%] w-[360px] md:w-[700px] h-[360px] md:h-[700px] bg-[#4DB6AC]/30 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-6xl mx-auto px-6 pt-10 pb-8 md:pt-20 md:pb-14 relative">
-          <p className="hidden md:block text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">{NOMBRE}</p>
+          <p className="hidden md:block text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">{NOMBRE}</p>
           <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] md:text-[52px] tracking-tighter leading-[1.05] max-w-3xl">
             Una red solo para el sector veterinario, <span className="text-[#2D6A6A]">con perfiles verificados.</span>
           </h1>
@@ -682,7 +673,7 @@ export default function Nosotros() {
               { Icono: Clock, texto: 'Verificación en 24 a 48 horas' },
               { Icono: Lock, texto: 'Tus documentos son privados' }
             ].map(({ Icono, texto }, i) => (
-              <span key={texto} className={`${i > 0 ? 'hidden md:inline-flex' : 'inline-flex'} items-center gap-2 bg-white/70 backdrop-blur-sm border border-white text-[#1A3D3D] shadow-sm text-[12px] md:text-[13px] font-semibold px-3.5 md:px-4 py-2 md:py-2.5 rounded-full`}>
+              <span key={texto} className={`${i > 0 ? 'hidden md:inline-flex' : 'inline-flex'} items-center gap-2 bg-white/70 backdrop-blur-sm border border-white text-[#1A3D3D] shadow-sm text-[13px] font-semibold px-3.5 md:px-4 py-2 md:py-2.5 rounded-full`}>
                 <Icono className="w-4 h-4 text-[#2D6A6A]" /> {texto}
               </span>
             ))}
@@ -691,14 +682,14 @@ export default function Nosotros() {
           {/* Números en vivo (salen de la base: perfiles visibles en la Cartilla) */}
           <div className="grid grid-cols-3 gap-2.5 md:gap-4 mt-6 md:mt-10 max-w-2xl">
             {[
-              { valor: numeros.profesionales, texto: 'profesionales verificados', Icono: Stethoscope, fondo: 'bg-[#4DB6AC]/20' },
-              { valor: numeros.clinicas, texto: 'clínicas verificadas', Icono: Hospital, fondo: 'bg-[#FF9800]/15' },
-              { valor: numeros.provincias, texto: 'provincias', Icono: MapPin, fondo: 'bg-[#2D6A6A]/10' }
-            ].map(({ valor, texto, Icono, fondo }) => (
+              { valor: numeros.profesionales, texto: 'profesionales verificados', Icono: Stethoscope },
+              { valor: numeros.clinicas, texto: 'clínicas verificadas', Icono: Hospital },
+              { valor: numeros.provincias, texto: 'provincias', Icono: MapPin }
+            ].map(({ valor, texto, Icono }) => (
               <div key={texto} className="bg-white/80 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl px-3 md:px-4 py-3.5 md:py-4">
-                <div className={`w-8 h-8 md:w-9 md:h-9 rounded-xl ${fondo} flex items-center justify-center mb-3`}><Icono className="w-4 h-4 text-[#2D6A6A]" /></div>
+                <Icono className="w-5 h-5 text-[#2D6A6A] mb-3" />
                 <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] md:text-[36px] leading-none"><Contador valor={valor} /></p>
-                <p className="text-[#666666] text-[12px] md:text-[13px] font-medium mt-2 leading-snug">{texto}</p>
+                <p className="text-[#666666] text-[13px] font-medium mt-2 leading-snug">{texto}</p>
               </div>
             ))}
           </div>
@@ -715,7 +706,7 @@ export default function Nosotros() {
               role="tab"
               aria-selected={activa === p.id}
               onClick={() => elegir(p.id)}
-              className={`px-2 md:px-4 py-2 rounded-full text-[12px] md:text-[13px] font-semibold whitespace-nowrap transition-colors ${activa === p.id ? 'bg-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border border-gray-200 hover:border-[#2D6A6A]/50'}`}
+              className={`px-2 md:px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${activa === p.id ? 'bg-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border border-gray-200 hover:border-[#2D6A6A]/50'}`}
             >
               {p.label}
             </button>
@@ -729,6 +720,20 @@ export default function Nosotros() {
         {activa === 'como-funciona' && <ComoFunciona />}
         {activa === 'bolsa' && <Bolsa />}
         <PreguntasFrecuentes grupoInicial={GRUPO_POR_PESTANA[activa]} soloBolsa={activa === 'bolsa'} />
+      </div>
+
+      {/* Pestañas de nuevo al final, para seguir leyendo sin volver arriba */}
+      <div className="max-w-3xl mx-auto px-4 md:px-6 pb-12 grid grid-cols-3 md:flex md:justify-center gap-1.5 md:gap-2">
+        {PESTANAS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => elegir(p.id)}
+            className={`px-2 md:px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${activa === p.id ? 'bg-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border border-gray-200 hover:border-[#2D6A6A]/50'}`}
+          >
+            {p.label}
+          </button>
+        ))}
       </div>
     </div>
   );
