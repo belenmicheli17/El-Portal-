@@ -245,19 +245,18 @@ function QuienesSomos() {
               src="/nosotros/belen-y-mama.webp"
               alt="Belén y su mamá, veterinaria, en el quirófano"
               width="1200"
-              height="900"
+              height="1000"
               loading="lazy"
-              className="relative w-full aspect-[4/3] object-cover rounded-[28px] shadow-[0_20px_50px_rgba(26,61,61,0.15)]"
+              className="relative w-full aspect-[6/5] object-cover rounded-[28px] shadow-[0_20px_50px_rgba(26,61,61,0.15)]"
             />
           </div>
 
           <div>
-            <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-3">Quiénes somos</p>
-            <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[40px] tracking-tight leading-[1.1]">
-              Nació de las charlas <span className="text-[#2D6A6A]">con mi mamá.</span>
+                        <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[40px] tracking-tight leading-[1.1]">
+              Todo dependía <span className="text-[#2D6A6A]">de a quién conocías.</span>
             </h2>
             <p className="text-[16px] md:text-[17px] text-[#666666] leading-relaxed mt-5">
-              Trabajando con mi mamá, veterinaria, la escuchaba seguido mandar mensajes a medio mundo: «¿alguien tiene el contacto de un especialista en…?». Para derivar un caso, para cubrir un puesto, para difundir un congreso: todo dependía de a quién conocías.
+              Mi mamá es veterinaria. Trabajando juntas, la escuchaba seguido mandar mensajes a medio mundo: «¿alguien tiene el contacto de un especialista en…?». Para derivar un caso, para cubrir un puesto, para difundir un congreso.
             </p>
             <blockquote className="mt-6 border-l-4 border-[#4DB6AC] pl-4 font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] md:text-[19px] leading-snug">
               Portal Veterinario nació de esas charlas: un lugar donde los colegas se encuentran, las clínicas suman equipo y los tutores saben a quién acudir.
