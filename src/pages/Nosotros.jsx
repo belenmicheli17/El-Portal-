@@ -231,10 +231,10 @@ function QuienesSomos() {
       {/* Foto y texto: en el celu uno abajo del otro, en PC lado a lado (la foto no ocupa todo el ancho) */}
       <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
         <div className="grid md:grid-cols-[1fr_1.15fr] gap-10 md:gap-14 items-center">
-          {/* Lugar para la foto (todavía vacío). Atrás lleva formas de color para que no quede plano. */}
+          {/* Lugar para la foto (todavía vacío). Atrás lleva burbujas difuminadas para que no quede plano. */}
           <div className="relative mx-2 md:mx-0">
-            <div className="absolute -top-3 -left-3 w-2/3 h-2/3 rounded-[32px] bg-[#4DB6AC]/35" />
-            <div className="absolute -bottom-4 -right-3 w-20 h-20 rounded-full bg-[#FF9800]/80" />
+            <div className="absolute -top-10 -left-10 w-3/4 h-3/4 rounded-full bg-[#4DB6AC]/45 blur-[50px] pointer-events-none" />
+            <div className="absolute -bottom-10 -right-8 w-1/2 h-1/2 rounded-full bg-[#FF9800]/35 blur-[50px] pointer-events-none" />
             <div className="relative aspect-[4/3] rounded-[28px] bg-white border-2 border-dashed border-[#2D6A6A]/25 flex flex-col items-center justify-center gap-2 text-[#2D6A6A]/50 shadow-[0_20px_50px_rgba(26,61,61,0.12)]">
               <ImageIcon className="w-10 h-10" />
               <span className="text-[13px] font-semibold">Foto</span>
@@ -263,7 +263,7 @@ function QuienesSomos() {
         </div>
       </section>
 
-      {/* En qué estamos trabajando: tarjetas con color propio */}
+      {/* En qué estamos trabajando: tarjetas con color propio y una burbuja difuminada */}
       <section className="max-w-6xl mx-auto px-6 pt-16 md:pt-20">
         <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">En qué estamos trabajando</p>
         <div className="grid sm:grid-cols-2 gap-4">
@@ -272,7 +272,7 @@ function QuienesSomos() {
             { Icono: BookOpen, titulo: 'Cursos y capacitaciones', texto: 'Para seguir formándote dentro de la misma red.', fondo: 'bg-[#FFF1DC]', circulo: 'bg-[#FF9800]' }
           ].map(({ Icono, titulo, texto, fondo, circulo }) => (
             <div key={titulo} className={`relative overflow-hidden rounded-[24px] p-6 ${fondo}`}>
-              <div className={`absolute -right-6 -top-6 w-24 h-24 rounded-full opacity-20 ${circulo}`} />
+              <div className={`absolute -right-8 -top-10 w-40 h-40 rounded-full opacity-30 blur-[40px] ${circulo}`} />
               <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/80 text-[#1A3D3D] px-2.5 py-1 rounded-full">Próximamente</span>
               <div className="flex items-start gap-3 mt-4">
                 <div className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center shrink-0"><Icono className="w-5 h-5 text-[#2D6A6A]" /></div>
@@ -605,15 +605,16 @@ export default function Nosotros() {
       <style>{'@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }'}</style>
 
       {/* ENCABEZADO */}
-      <header className="bg-[#1A3D3D] relative overflow-hidden">
-        <div className="absolute top-[-30%] right-[-10%] w-[520px] h-[520px] bg-[#2D6A6A]/40 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-[-40%] left-[-10%] w-[420px] h-[420px] bg-[#4DB6AC]/10 rounded-full blur-[120px] pointer-events-none" />
+      {/* Fondo claro con burbujas difuminadas (mismo estilo que la Cartilla y la Bolsa) */}
+      <header className="bg-[#F4F7F7] relative overflow-hidden">
+        <div className="absolute top-[-20%] left-[-15%] w-[320px] md:w-[600px] h-[320px] md:h-[600px] bg-[#FF9800]/20 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute top-[0%] right-[-15%] w-[360px] md:w-[700px] h-[360px] md:h-[700px] bg-[#4DB6AC]/30 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-6xl mx-auto px-6 pt-16 pb-12 md:pt-20 md:pb-14 relative">
-          <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#4DB6AC] mb-4">{NOMBRE}</p>
-          <h1 className="font-['Montserrat'] font-black text-white text-[30px] md:text-[52px] tracking-tighter leading-[1.05] max-w-3xl">
-            Una red solo para el sector veterinario, <span className="text-[#4DB6AC]">con perfiles verificados.</span>
+          <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">{NOMBRE}</p>
+          <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] md:text-[52px] tracking-tighter leading-[1.05] max-w-3xl">
+            Una red solo para el sector veterinario, <span className="text-[#2D6A6A]">con perfiles verificados.</span>
           </h1>
-          <p className="text-white/70 text-[16px] md:text-[18px] leading-relaxed mt-5 max-w-2xl">
+          <p className="text-[#666666] text-[16px] md:text-[18px] leading-relaxed mt-5 max-w-2xl">
             Quiénes somos, cómo verificamos a cada cuenta y qué podés hacer en {NOMBRE}, seas tutor/a, profesional, clínica o estudiante.
           </p>
           <div className="flex gap-2 md:gap-3 mt-7 md:mt-8 overflow-x-auto md:flex-wrap -mx-6 px-6 md:mx-0 md:px-0 [scrollbar-width:none]">
@@ -622,8 +623,8 @@ export default function Nosotros() {
               { Icono: Clock, texto: 'Verificación en 24 a 48 horas' },
               { Icono: Lock, texto: 'Tus documentos son privados' }
             ].map(({ Icono, texto }) => (
-              <span key={texto} className="shrink-0 inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white text-[12px] md:text-[13px] font-semibold px-3.5 md:px-4 py-2 md:py-2.5 rounded-full">
-                <Icono className="w-4 h-4 text-[#4DB6AC]" /> {texto}
+              <span key={texto} className="shrink-0 inline-flex items-center gap-2 bg-white/70 backdrop-blur-sm border border-white text-[#1A3D3D] shadow-sm text-[12px] md:text-[13px] font-semibold px-3.5 md:px-4 py-2 md:py-2.5 rounded-full">
+                <Icono className="w-4 h-4 text-[#2D6A6A]" /> {texto}
               </span>
             ))}
           </div>
@@ -635,9 +636,9 @@ export default function Nosotros() {
               { valor: numeros.clinicas, texto: 'clínicas verificadas' },
               { valor: numeros.provincias, texto: 'provincias' }
             ].map(({ valor, texto }) => (
-              <div key={texto} className="bg-white/[0.06] border border-white/10 rounded-2xl px-4 py-4">
-                <p className="font-['Montserrat'] font-black text-white text-[28px] md:text-[36px] leading-none"><Contador valor={valor} /></p>
-                <p className="text-white/60 text-[12px] md:text-[13px] font-medium mt-2 leading-snug">{texto}</p>
+              <div key={texto} className="bg-white/80 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl px-4 py-4">
+                <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[36px] leading-none"><Contador valor={valor} /></p>
+                <p className="text-[#666666] text-[12px] md:text-[13px] font-medium mt-2 leading-snug">{texto}</p>
               </div>
             ))}
           </div>
@@ -645,7 +646,7 @@ export default function Nosotros() {
       </header>
 
       {/* PESTAÑAS (fijas debajo de la barra de arriba al bajar) */}
-      <nav ref={menuRef} className="sticky top-[72px] z-40 bg-[#F4F7F7]/90 backdrop-blur-md border-b border-gray-200/70" aria-label="Secciones">
+      <nav ref={menuRef} className="sticky top-[72px] z-40 bg-[#F4F7F7]/90 backdrop-blur-md border-y border-gray-200/70" aria-label="Secciones">
         <div className="max-w-6xl mx-auto px-6 py-3 flex gap-2 overflow-x-auto" role="tablist">
           {PESTANAS.map((p) => (
             <button
