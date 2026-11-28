@@ -252,19 +252,20 @@ function QuienesSomos() {
           </div>
 
           <div>
-                        <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[40px] tracking-tight leading-[1.1]">
+                        <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-3">Cómo empezó</p>
+            <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[40px] tracking-tight leading-[1.1]">
               Todo dependía <span className="text-[#2D6A6A]">de a quién conocías.</span>
             </h2>
             <p className="text-[16px] md:text-[17px] text-[#666666] leading-relaxed mt-5">
-              Mi mamá es veterinaria. Trabajando juntas, la escuchaba seguido mandar mensajes a medio mundo: «¿alguien tiene el contacto de un especialista en…?». Para derivar un caso, para cubrir un puesto, para difundir un congreso.
+              Mi mamá es veterinaria. Trabajando juntas, la escuchaba seguido mandar mensajes a medio mundo: «¿alguien tiene el contacto de un especialista en…?». Para derivar un caso, para cubrir un puesto laboral, para difundir un congreso.
             </p>
             <blockquote className="mt-6 border-l-4 border-[#4DB6AC] pl-4 font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] md:text-[19px] leading-snug">
-              Portal Veterinario nació de esas charlas: un lugar donde los colegas se encuentran, las clínicas suman equipo y los tutores saben a quién acudir.
+              Portal Veterinario nació de esas charlas: un espacio donde los colegas se encuentran, las clínicas suman equipo y los tutores saben a quién acudir.
             </blockquote>
             <div className="mt-7 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-[#1A3D3D] flex items-center justify-center font-['Montserrat'] font-black text-white text-[18px]">B</div>
+              <div className="w-14 h-14 rounded-full bg-[#1A3D3D] flex items-center justify-center font-['Montserrat'] font-black text-white text-[26px]">B</div>
               <div>
-                <p className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[15px]">Belén</p>
+                <p className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[15px]">Belén M. Arenas</p>
                 <p className="text-[13px] text-[#666666]">Creadora de {NOMBRE}</p>
               </div>
             </div>
