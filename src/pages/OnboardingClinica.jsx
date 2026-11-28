@@ -1773,7 +1773,7 @@ export default function OnboardingClinica() {
               </p>
               <div className="bg-[#F4F7F7] rounded-2xl px-4 py-3.5 my-6 text-left text-[15px] font-medium text-[#1A3D3D] leading-relaxed">
                 {deBolsa
-                  ? 'Ya podés ir armando tu publicación. Apenas verifiquemos tu cuenta, se publica sola.'
+                  ? 'Ya pueden ir armando su publicación. Apenas verifiquemos la cuenta, se publica sola.'
                   : 'Mientras esperan, pueden seguir completando el perfil desde el editor. Apenas verifiquemos, sale publicado.'}
               </div>
               {deBolsa && (

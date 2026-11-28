@@ -38,7 +38,7 @@ const GRUPOS_PREGUNTAS = [
     preguntas: [
       { id: 'pro-gratis', p: '¿Tiene costo sumarme?', r: `No. Hoy, sumarte a ${NOMBRE} es gratis.` },
       { id: 'pro-gano', p: '¿Qué gano estando en la Cartilla?', r: 'Que te encuentren. Los tutores buscan por especialidad, zona y tipo de animal, y te escriben directo a tu WhatsApp o mail.' },
-      { id: 'pro-datos', p: '¿Quién ve mi teléfono y mi mail?', r: 'Lo elegís vos: todos, solo colegas o nadie. La foto de tu título no se muestra nunca.' },
+      { id: 'pro-datos', p: '¿Quién ve mi teléfono y mi mail?', r: 'Lo elegís vos para cada uno: todos, solo colegas verificados o nadie. Si atendés a domicilio o hacés consultas virtuales, tu WhatsApp lo ve todo el mundo, porque así te contactan los tutores. La foto de tu título no se muestra nunca.' },
       { id: 'pro-varias', p: '¿Puedo estar si atiendo en varios lugares o hago domicilios?', r: 'Sí. Cargás cada lugar donde atendés y marcás si hacés domicilio, urgencias o consultas virtuales.' },
       { id: 'pro-baja', p: '¿Puedo ocultar mi perfil o darme de baja?', r: 'Sí. Escribí a portalveterinario.ar@gmail.com y se resuelve.' },
       { id: 'pro-diferencia', p: '¿En qué se diferencia de Instagram o de Google?', r: 'Acá te encuentran por especialidad, zona y tipo de animal, entre perfiles verificados. No dependés de un algoritmo ni de publicar todos los días.' }

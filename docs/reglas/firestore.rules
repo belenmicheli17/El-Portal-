@@ -31,6 +31,19 @@ service cloud.firestore {
         && (request.resource.data.get('planActual', 'pro') != 'pro' || campoSinCambios('planActual', 'pro'));
 
       allow create, update, delete: if esAdmin();
+
+      // Contacto que la persona no quiere mostrar a todo el público (PV-026).
+      // "colegas" = mail y/o WhatsApp en "Solo colegas": los leen las cuentas verificadas, la dueña y la admin.
+      // "oculto"  = mail y/o WhatsApp en "Nadie": solo la dueña y la admin.
+      // Lo que está en "Todo público" sigue en el perfil (profesionales/{uid}), como hasta ahora.
+      match /privado/{docPrivado} {
+        allow read: if request.auth != null
+          && (request.auth.uid == uid
+            || (docPrivado == 'colegas' && puedeUsarBolsa()));
+        allow write: if request.auth != null && request.auth.uid == uid
+          && docPrivado in ['colegas', 'oculto'];
+        allow read, write: if esAdmin();
+      }
     }
 
     // ─── Perfiles de alumnos/as: se leen con el link (no aparecen en la Cartilla); solo la dueña (o la admin) los escribe ───

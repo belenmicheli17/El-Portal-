@@ -117,7 +117,7 @@ const generarSlug = (texto) => texto
 
 // El mockup usa "Solo colegas"; en la base de datos el editor guarda "registrados"
 const visibilidadADB = (valor) => (valor === 'colegas' ? 'registrados' : valor);
-const visibilidadAPantalla = (valor) => (valor === 'registrados' ? 'colegas' : 'todos');
+const visibilidadAPantalla = (valor) => (valor === 'registrados' ? 'colegas' : valor === 'nadie' ? 'nadie' : 'todos');
 
 // Instagram: el editor guarda la URL completa
 const instagramAURL = (usuario) => {
@@ -370,7 +370,7 @@ function SelectorVisibilidad({ valor, onCambio }) {
   const opciones = [['todos', 'Todos'], ['colegas', 'Solo colegas'], ['nadie', 'Nadie']];
   const explicacion = {
     todos: 'Cualquier visitante lo puede ver.',
-    colegas: 'Solo lo ven profesionales y proveedores con cuenta.',
+    colegas: 'Solo lo ven colegas con cuenta verificada.',
     nadie: 'No se muestra en tu perfil.'
   };
   return (
@@ -396,13 +396,14 @@ function SelectorVisibilidad({ valor, onCambio }) {
 // Qué significa cada opción de visibilidad (se muestra debajo del campo)
 const EXPLICACION_VISIBILIDAD = {
   todos: 'Cualquier visitante lo puede ver.',
-  colegas: 'Solo lo ven profesionales y proveedores con cuenta.'
+  colegas: 'Solo lo ven colegas con cuenta verificada.',
+  nadie: 'No se muestra en tu perfil.'
 };
 
 // Nombre del campo con los cartelitos "Todo público / Colegas / Nadie".
 // En PC van a la derecha del nombre, en la misma línea. En celular van debajo del nombre.
 function EtiquetaConVisibilidad({ id, texto, valor, onCambio }) {
-  const opciones = [['todos', 'Todo público'], ['colegas', 'Colegas']];
+  const opciones = [['todos', 'Todo público'], ['colegas', 'Colegas'], ['nadie', 'Nadie']];
   return (
     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mt-5 mb-2">
       <label htmlFor={id} className="text-[15px] font-semibold text-[#1A3D3D]">{texto}</label>
