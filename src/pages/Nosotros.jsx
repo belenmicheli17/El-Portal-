@@ -27,47 +27,46 @@ const GRUPOS_PREGUNTAS = [
   {
     id: 'tutores', label: 'Tutores', Icono: Search,
     preguntas: [
-      { id: 'tutor-gratis', p: '¿Es gratis buscar? ¿Tengo que registrarme?', r: 'Es gratis y no hace falta registrarte. Buscás en la Cartilla, mirás los perfiles y contactás directo por WhatsApp o mail.' },
-      { id: 'tutor-real', p: '¿Cómo sé que el profesional es real?', r: 'Cada perfil pasa por una revisión: una persona de nuestro equipo mira su matrícula y la foto de su título o carnet antes de que aparezca en la Cartilla.' },
-      { id: 'tutor-guardias', p: '¿Hay guardias o atención de urgencia?', r: 'Sí. En la Cartilla podés filtrar clínicas con guardia 24 hs y profesionales que hacen urgencias a domicilio.' },
-      { id: 'tutor-exoticos', p: '¿Atienden exóticos o animales de campo?', r: 'Algunos sí. En la Cartilla podés filtrar por tipo de animal y ver qué especies atiende cada profesional o clínica.' },
-      { id: 'tutor-zona', p: 'No encuentro a nadie en mi zona, ¿qué hago?', r: 'Estamos sumando profesionales todos los días. Mientras tanto, probá con zonas cercanas, o buscá quien atienda a domicilio o haga consultas virtuales.' }
+      { id: 'tutor-gratis', p: '¿Es gratis? ¿Tengo que registrarme?', r: 'Es gratis y no necesitás cuenta. Buscás en la Cartilla y escribís directo al profesional o a la clínica.' },
+      { id: 'tutor-real', p: '¿Cómo sé que el profesional es real?', r: 'Antes de aparecer en la Cartilla, cada perfil se revisa a mano: la matrícula y el título o carnet tienen que coincidir.' },
+      { id: 'tutor-guardias', p: '¿Hay guardias o atención de urgencia?', r: 'Sí. En la Cartilla filtrá por «Guardia 24hs» o «Urgencia a domicilio».' },
+      { id: 'tutor-zona', p: 'No encuentro a nadie en mi zona, ¿qué hago?', r: 'Se suman profesionales todos los días. Mientras tanto, probá con zonas cercanas o filtrá por atención a domicilio o consulta virtual.' }
     ]
   },
   {
     id: 'profesionales', label: 'Profesionales', Icono: Stethoscope,
     preguntas: [
-      { id: 'pro-gratis', p: '¿Es gratis? ¿Va a dejar de serlo?', r: `Por ahora, sumarte a ${NOMBRE} es gratis.` },
-      { id: 'pro-gano', p: '¿Qué gano estando acá? ¿Me contacta gente de verdad?', r: 'Aparecés en la Cartilla, donde tutores de mascotas buscan profesionales y ya los están contactando. Además tenés tu página para compartir y la Bolsa de trabajo.' },
-      { id: 'pro-datos', p: '¿Quién ve mis datos? ¿Mi teléfono queda a la vista de cualquiera?', r: 'Vos elegís: tu WhatsApp y tu mail pueden verse para todo el público o solo para colegas con cuenta. La foto de tu título nunca se muestra.' },
-      { id: 'pro-varias', p: '¿Puedo estar si trabajo en varias clínicas o hago domicilios?', r: 'Sí. Podés cargar las veterinarias donde atendés, y marcar si hacés domicilio, urgencias a domicilio o consultas virtuales.' },
-      { id: 'pro-baja', p: '¿Puedo ocultar mi perfil o darme de baja?', r: 'Sí. Escribinos y lo resolvemos.' },
-      { id: 'pro-diferencia', p: '¿En qué se diferencia de Instagram o de Google?', r: 'Acá te buscan por especialidad, zona y tipo de animal, entre perfiles verificados. Y tu página está pensada para que Google también la encuentre.' }
+      { id: 'pro-gratis', p: '¿Tiene costo sumarme?', r: `No. Hoy, sumarte a ${NOMBRE} es gratis.` },
+      { id: 'pro-gano', p: '¿Qué gano estando en la Cartilla?', r: 'Que te encuentren. Los tutores buscan por especialidad, zona y tipo de animal, y te escriben directo a tu WhatsApp o mail.' },
+      { id: 'pro-datos', p: '¿Quién ve mi teléfono y mi mail?', r: 'Lo elegís vos: todos, solo colegas o nadie. La foto de tu título no se muestra nunca.' },
+      { id: 'pro-varias', p: '¿Puedo estar si atiendo en varios lugares o hago domicilios?', r: 'Sí. Cargás cada lugar donde atendés y marcás si hacés domicilio, urgencias o consultas virtuales.' },
+      { id: 'pro-baja', p: '¿Puedo ocultar mi perfil o darme de baja?', r: 'Sí. Escribí a portalveterinario.ar@gmail.com y se resuelve.' },
+      { id: 'pro-diferencia', p: '¿En qué se diferencia de Instagram o de Google?', r: 'Acá te encuentran por especialidad, zona y tipo de animal, entre perfiles verificados. No dependés de un algoritmo ni de publicar todos los días.' }
     ]
   },
   {
     id: 'clinicas', label: 'Clínicas', Icono: Hospital,
     preguntas: [
-      { id: 'cli-sedes', p: '¿Puedo cargar varias sedes?', r: 'Sí, cada sede con su dirección, y aparecen en la Cartilla según la zona.' },
-      { id: 'cli-equipo', p: '¿Puedo sumar a mi equipo de veterinarios?', r: 'Sí, desde el editor de la clínica podés cargar a tu equipo.' },
-      { id: 'cli-busqueda', p: '¿Cómo publico una búsqueda y quién se postula?', r: 'Desde la Bolsa de trabajo publicás la búsqueda. Se postulan profesionales y estudiantes verificados, y ves sus datos para contactarlos.' },
-      { id: 'cli-google', p: '¿Sirve para que me encuentren en Google?', r: 'Sí. La página de la clínica está preparada para aparecer en Google, y te recomendamos sumar su link en la ficha de Google Maps.' }
+      { id: 'cli-sedes', p: '¿Puedo cargar varias sedes?', r: 'Sí. Cada sede aparece en la Cartilla con su propia dirección.' },
+      { id: 'cli-equipo', p: '¿Puedo sumar a mi equipo de veterinarios/as?', r: 'Sí, desde el editor de tu clínica.' },
+      { id: 'cli-busqueda', p: '¿Cómo publico una búsqueda?', r: 'Desde la Bolsa de trabajo. Se postulan profesionales y estudiantes verificados, y ves sus datos para escribirles.' },
+      { id: 'cli-google', p: '¿Me ayuda a aparecer en Google?', r: 'Sí. La página de tu clínica está preparada para Google. Sumá su link en tu ficha de Google Maps para que te encuentren más.' }
     ]
   },
   {
     id: 'estudiantes', label: 'Estudiantes', Icono: GraduationCap,
     preguntas: [
       { id: 'est-sirve', p: '¿Para qué me sirve si todavía no me recibí?', r: 'Para armar tu perfil, mostrar tu experiencia y postularte a búsquedas de asistente en la Bolsa de trabajo.' },
-      { id: 'est-recibo', p: '¿Qué pasa con mi perfil cuando me reciba?', r: 'Nos avisás y lo pasamos a perfil profesional, sin empezar de cero.' },
-      { id: 'est-busquedas', p: '¿A qué búsquedas me puedo postular?', r: 'A las de asistente (alumno/a) de la Bolsa de trabajo.' }
+      { id: 'est-recibo', p: '¿Qué pasa con mi perfil cuando me reciba?', r: 'Tocás «Ya me recibí» en tu cuenta y, con tu matrícula, tu perfil pasa a profesional. No empezás de cero.' },
+      { id: 'est-busquedas', p: '¿A qué búsquedas me puedo postular?', r: 'A las de asistente de la Bolsa de trabajo.' }
     ]
   },
   {
     id: 'bolsa', label: 'Bolsa de trabajo', Icono: Briefcase,
     preguntas: [
-      { id: 'bolsa-cuesta', p: '¿Publicar cuesta?', r: 'No, publicar en la Bolsa de trabajo es gratis.' },
-      { id: 'bolsa-contacto', p: '¿Quién ve mis datos de contacto?', r: 'Solo las cuentas verificadas. Así, del otro lado siempre hay un colega o una clínica real.' },
-      { id: 'bolsa-dura', p: '¿Cuánto dura una publicación?', r: `${DIAS_DE_VIGENCIA} días. Antes de que venza la podés renovar desde «Mis publicaciones».` }
+      { id: 'bolsa-cuesta', p: '¿Publicar cuesta?', r: 'No, es gratis.' },
+      { id: 'bolsa-contacto', p: '¿Quién ve mis datos de contacto?', r: 'Solo las cuentas verificadas. Del otro lado siempre hay un colega o una clínica real.' },
+      { id: 'bolsa-dura', p: '¿Cuánto dura una publicación?', r: `${DIAS_DE_VIGENCIA} días. Antes de que venza, la renovás desde «Mis publicaciones».` }
     ]
   }
 ];
@@ -507,7 +506,7 @@ function ComoFunciona() {
         <TituloSeccion
           etiqueta="Para tutores de mascotas"
           titulo="Encontrá al profesional indicado"
-          bajada="En la Cartilla están los veterinarios/as y las clínicas de todo el país. Solo aparecen perfiles verificados por nuestro equipo."
+          bajada="En la Cartilla están los veterinarios/as y las clínicas de todo el país. Solo aparecen perfiles verificados."
         />
         <div className="grid md:grid-cols-3 md:gap-5 bg-white md:bg-transparent rounded-[24px] border border-gray-100 md:border-0 shadow-sm md:shadow-none divide-y divide-gray-100 md:divide-y-0">
           {[
