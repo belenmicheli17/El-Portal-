@@ -263,7 +263,7 @@ function QuienesSomos() {
               Portal Veterinario nació de esas charlas: un espacio donde los colegas se encuentran, las clínicas suman equipo y los tutores saben a quién acudir.
             </blockquote>
             <div className="mt-7 flex items-center gap-3">
-              <div className="w-14 h-14 rounded-full bg-[#1A3D3D] flex items-center justify-center font-['Montserrat'] font-black text-white text-[26px]">B</div>
+              <div className="w-12 h-12 rounded-full bg-[#1A3D3D] flex items-center justify-center font-['Montserrat'] font-black text-white text-[22px]">B</div>
               <div>
                 <p className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[15px]">Belén M. Arenas</p>
                 <p className="text-[13px] text-[#666666]">Creadora de {NOMBRE}</p>
@@ -279,7 +279,7 @@ function QuienesSomos() {
         <div className="grid sm:grid-cols-2 gap-4">
           {[
             { Icono: Store, titulo: 'Cartilla de proveedores', texto: 'Laboratorios, distribuidoras y servicios para veterinarias.', fondo: 'bg-[#E3F1EF]', circulo: 'bg-[#4DB6AC]' },
-            { Icono: BookOpen, titulo: 'Cursos y capacitaciones', texto: 'Para seguir formándote dentro de la misma red.', fondo: 'bg-[#FFF1DC]', circulo: 'bg-[#FF9800]' }
+            { Icono: BookOpen, titulo: 'Cursos y capacitaciones', texto: 'Para que asociaciones y colegas difundan sus cursos y congresos, y quienes quieran se anoten ahí mismo.', fondo: 'bg-[#FFF1DC]', circulo: 'bg-[#FF9800]' }
           ].map(({ Icono, titulo, texto, fondo, circulo }) => (
             <div key={titulo} className={`relative overflow-hidden rounded-[24px] p-6 ${fondo}`}>
               <div className={`absolute -right-8 -top-10 w-40 h-40 rounded-full opacity-30 blur-[40px] ${circulo}`} />
