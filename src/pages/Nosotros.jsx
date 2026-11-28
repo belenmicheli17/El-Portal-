@@ -250,18 +250,18 @@ function QuienesSomos() {
           <div>
             <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-3">Quiénes somos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[40px] tracking-tight leading-[1.1]">
-              Lorem ipsum dolor sit amet, <span className="text-[#2D6A6A]">consectetur adipiscing.</span>
+              Nació de las charlas <span className="text-[#2D6A6A]">con mi mamá.</span>
             </h2>
             <p className="text-[16px] md:text-[17px] text-[#666666] leading-relaxed mt-5">
-              Donec ullamcorper nulla non metus auctor fringilla. Vestibulum id ligula porta felis euismod semper. Maecenas faucibus mollis interdum, sed posuere consectetur est at lobortis.
+              Trabajando con mi mamá, veterinaria, la escuchaba seguido mandar mensajes a medio mundo: «¿alguien tiene el contacto de un especialista en…?». Para derivar un caso, para cubrir un puesto, para difundir un congreso: todo dependía de a quién conocías.
             </p>
             <blockquote className="mt-6 border-l-4 border-[#4DB6AC] pl-4 font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] md:text-[19px] leading-snug">
-              «Integer posuere erat a ante venenatis dapibus, cras mattis consectetur purus.»
+              Portal Veterinario nació de esas charlas: un lugar donde los colegas se encuentran, las clínicas suman equipo y los tutores saben a quién acudir.
             </blockquote>
             <div className="mt-7 flex items-center gap-3">
               <div className="w-12 h-12 rounded-full bg-[#1A3D3D] flex items-center justify-center font-['Montserrat'] font-black text-white text-[18px]">B</div>
               <div>
-                <p className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[15px]">Lorem Ipsum</p>
+                <p className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[15px]">Belén</p>
                 <p className="text-[13px] text-[#666666]">Creadora de {NOMBRE}</p>
               </div>
             </div>
