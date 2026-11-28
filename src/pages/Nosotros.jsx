@@ -185,13 +185,13 @@ function PreguntasFrecuentes({ grupoInicial }) {
   return (
     <section className="max-w-3xl mx-auto px-6 py-16 md:py-20" id="preguntas">
       <h2 className="text-center font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] md:text-[32px] tracking-tight">Preguntas frecuentes</h2>
-      <div className="flex flex-wrap justify-center gap-2 mt-6 mb-8">
+      <div className="flex gap-2 mt-6 mb-8 overflow-x-auto md:flex-wrap md:justify-center -mx-6 px-6 md:mx-0 md:px-0 [scrollbar-width:none]">
         {GRUPOS_PREGUNTAS.map(({ id, label, Icono }) => (
           <button
             key={id}
             type="button"
             onClick={() => { setGrupo(id); setAbierta(''); }}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold transition-colors ${grupo === id ? 'bg-[#2D6A6A] text-white' : 'bg-white text-[#1A3D3D] border border-gray-200 hover:border-[#2D6A6A]/50'}`}
+            className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold transition-colors ${grupo === id ? 'bg-[#2D6A6A] text-white' : 'bg-white text-[#1A3D3D] border border-gray-200 hover:border-[#2D6A6A]/50'}`}
           >
             <Icono className="w-4 h-4" /> {label}
           </button>
@@ -228,49 +228,61 @@ function PreguntasFrecuentes({ grupoInicial }) {
 function QuienesSomos() {
   return (
     <>
-      <section className="max-w-4xl mx-auto px-6 pt-16 md:pt-20 text-center">
-        <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-8">Quiénes somos</p>
+      {/* Foto y texto: en el celu uno abajo del otro, en PC lado a lado (la foto no ocupa todo el ancho) */}
+      <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
+        <div className="grid md:grid-cols-[1fr_1.15fr] gap-10 md:gap-14 items-center">
+          {/* Lugar para la foto (todavía vacío). Atrás lleva formas de color para que no quede plano. */}
+          <div className="relative mx-2 md:mx-0">
+            <div className="absolute -top-3 -left-3 w-2/3 h-2/3 rounded-[32px] bg-[#4DB6AC]/35" />
+            <div className="absolute -bottom-4 -right-3 w-20 h-20 rounded-full bg-[#FF9800]/80" />
+            <div className="relative aspect-[4/3] rounded-[28px] bg-white border-2 border-dashed border-[#2D6A6A]/25 flex flex-col items-center justify-center gap-2 text-[#2D6A6A]/50 shadow-[0_20px_50px_rgba(26,61,61,0.12)]">
+              <ImageIcon className="w-10 h-10" />
+              <span className="text-[13px] font-semibold">Foto</span>
+            </div>
+          </div>
 
-        {/* Lugar para la foto (horizontal). Cuando esté, va acá. */}
-        <div className="relative aspect-[16/9] w-full rounded-[32px] bg-white border-2 border-dashed border-[#2D6A6A]/25 flex flex-col items-center justify-center gap-3 text-[#2D6A6A]/50 overflow-hidden">
-          <ImageIcon className="w-12 h-12" />
-          <span className="text-[14px] font-semibold">Foto</span>
-        </div>
-
-        <Quote className="w-10 h-10 text-[#4DB6AC] mx-auto mt-12" />
-        <p className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[22px] md:text-[30px] leading-snug mt-6">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, cras mattis consectetur purus.
-        </p>
-        <p className="text-[16px] md:text-[17px] text-[#666666] leading-relaxed mt-6 max-w-2xl mx-auto">
-          Donec ullamcorper nulla non metus auctor fringilla. Vestibulum id ligula porta felis euismod semper. Maecenas faucibus mollis interdum, sed posuere consectetur est at lobortis.
-        </p>
-        <div className="mt-10 flex items-center justify-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center font-['Montserrat'] font-black text-[#2D6A6A] text-[22px]">B</div>
-          <div className="text-left">
-            <p className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px]">Lorem Ipsum</p>
-            <p className="text-[14px] text-[#666666]">Creadora de {NOMBRE}</p>
+          <div>
+            <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-3">Quiénes somos</p>
+            <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[40px] tracking-tight leading-[1.1]">
+              Lorem ipsum dolor sit amet, <span className="text-[#2D6A6A]">consectetur adipiscing.</span>
+            </h2>
+            <p className="text-[16px] md:text-[17px] text-[#666666] leading-relaxed mt-5">
+              Donec ullamcorper nulla non metus auctor fringilla. Vestibulum id ligula porta felis euismod semper. Maecenas faucibus mollis interdum, sed posuere consectetur est at lobortis.
+            </p>
+            <blockquote className="mt-6 border-l-4 border-[#4DB6AC] pl-4 font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] md:text-[19px] leading-snug">
+              «Integer posuere erat a ante venenatis dapibus, cras mattis consectetur purus.»
+            </blockquote>
+            <div className="mt-7 flex items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-[#1A3D3D] flex items-center justify-center font-['Montserrat'] font-black text-white text-[18px]">B</div>
+              <div>
+                <p className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[15px]">Lorem Ipsum</p>
+                <p className="text-[13px] text-[#666666]">Creadora de {NOMBRE}</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* En qué estamos trabajando (la página se siente viva) */}
-      <section className="max-w-4xl mx-auto px-6 pt-16">
-        <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6 md:p-8">
-          <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">En qué estamos trabajando</p>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {[
-              { Icono: Store, titulo: 'Cartilla de proveedores', texto: 'Laboratorios, distribuidoras y servicios para veterinarias.' },
-              { Icono: BookOpen, titulo: 'Cursos y capacitaciones', texto: 'Para seguir formándote dentro de la misma red.' }
-            ].map(({ Icono, titulo, texto }) => (
-              <div key={titulo} className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#F4F7F7] flex items-center justify-center shrink-0"><Icono className="w-5 h-5 text-[#2D6A6A]" /></div>
+      {/* En qué estamos trabajando: tarjetas con color propio */}
+      <section className="max-w-6xl mx-auto px-6 pt-16 md:pt-20">
+        <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">En qué estamos trabajando</p>
+        <div className="grid sm:grid-cols-2 gap-4">
+          {[
+            { Icono: Store, titulo: 'Cartilla de proveedores', texto: 'Laboratorios, distribuidoras y servicios para veterinarias.', fondo: 'bg-[#E3F1EF]', circulo: 'bg-[#4DB6AC]' },
+            { Icono: BookOpen, titulo: 'Cursos y capacitaciones', texto: 'Para seguir formándote dentro de la misma red.', fondo: 'bg-[#FFF1DC]', circulo: 'bg-[#FF9800]' }
+          ].map(({ Icono, titulo, texto, fondo, circulo }) => (
+            <div key={titulo} className={`relative overflow-hidden rounded-[24px] p-6 ${fondo}`}>
+              <div className={`absolute -right-6 -top-6 w-24 h-24 rounded-full opacity-20 ${circulo}`} />
+              <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/80 text-[#1A3D3D] px-2.5 py-1 rounded-full">Próximamente</span>
+              <div className="flex items-start gap-3 mt-4">
+                <div className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center shrink-0"><Icono className="w-5 h-5 text-[#2D6A6A]" /></div>
                 <div>
-                  <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[15px]">{titulo} <span className="ml-1 text-[11px] font-bold uppercase tracking-wider text-[#4DB6AC]">Próximamente</span></h3>
-                  <p className="text-[14px] text-[#666666] leading-relaxed mt-0.5">{texto}</p>
+                  <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px]">{titulo}</h3>
+                  <p className="text-[14px] text-[#666666] leading-relaxed mt-1">{texto}</p>
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </section>
     </>
@@ -598,19 +610,19 @@ export default function Nosotros() {
         <div className="absolute bottom-[-40%] left-[-10%] w-[420px] h-[420px] bg-[#4DB6AC]/10 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-6xl mx-auto px-6 pt-16 pb-12 md:pt-20 md:pb-14 relative">
           <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#4DB6AC] mb-4">{NOMBRE}</p>
-          <h1 className="font-['Montserrat'] font-black text-white text-[36px] md:text-[52px] tracking-tighter leading-[1.05] max-w-3xl">
+          <h1 className="font-['Montserrat'] font-black text-white text-[30px] md:text-[52px] tracking-tighter leading-[1.05] max-w-3xl">
             Una red solo para el sector veterinario, <span className="text-[#4DB6AC]">con perfiles verificados.</span>
           </h1>
           <p className="text-white/70 text-[16px] md:text-[18px] leading-relaxed mt-5 max-w-2xl">
             Quiénes somos, cómo verificamos a cada cuenta y qué podés hacer en {NOMBRE}, seas tutor/a, profesional, clínica o estudiante.
           </p>
-          <div className="flex flex-wrap gap-3 mt-8">
+          <div className="flex gap-2 md:gap-3 mt-7 md:mt-8 overflow-x-auto md:flex-wrap -mx-6 px-6 md:mx-0 md:px-0 [scrollbar-width:none]">
             {[
               { Icono: UserCheck, texto: 'Cada solicitud la revisa una persona' },
               { Icono: Clock, texto: 'Verificación en 24 a 48 horas' },
               { Icono: Lock, texto: 'Tus documentos son privados' }
             ].map(({ Icono, texto }) => (
-              <span key={texto} className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white text-[13px] font-semibold px-4 py-2.5 rounded-full">
+              <span key={texto} className="shrink-0 inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white text-[12px] md:text-[13px] font-semibold px-3.5 md:px-4 py-2 md:py-2.5 rounded-full">
                 <Icono className="w-4 h-4 text-[#4DB6AC]" /> {texto}
               </span>
             ))}
