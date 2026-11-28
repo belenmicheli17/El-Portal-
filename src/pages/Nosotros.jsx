@@ -658,7 +658,6 @@ export default function Nosotros() {
         <div className="absolute top-[-20%] left-[-15%] w-[320px] md:w-[600px] h-[320px] md:h-[600px] bg-[#FF9800]/20 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute top-[0%] right-[-15%] w-[360px] md:w-[700px] h-[360px] md:h-[700px] bg-[#4DB6AC]/30 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-6xl mx-auto px-6 pt-10 pb-8 md:pt-20 md:pb-14 relative">
-          <p className="hidden md:block text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">{NOMBRE}</p>
           <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] md:text-[52px] tracking-tighter leading-[1.05] max-w-3xl">
             Una red solo para el sector veterinario, <span className="text-[#2D6A6A]">con perfiles verificados.</span>
           </h1>
