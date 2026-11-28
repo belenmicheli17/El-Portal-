@@ -406,6 +406,10 @@ export default function Login() {
                       </button>
                     </div>
                   ))}
+                  {/* Para quien duda antes de registrarse */}
+                  <a href="/nosotros?seccion=como-funciona" target="_blank" rel="noopener noreferrer" className="block text-center text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 pt-2">
+                    ¿Cómo verificamos las cuentas?
+                  </a>
                 </div>
                               ) : view === 'recovery_sent' ? (
                 <div className="flex flex-col items-center text-center space-y-4 py-6">

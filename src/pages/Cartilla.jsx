@@ -807,6 +807,10 @@ const Cartilla = () => {
                 <p className="text-[#666666] text-[14px] md:text-[16px] lg:text-[18px] font-medium mb-6 max-w-lg mx-auto lg:mx-0 lg:text-left leading-relaxed font-['Inter']">
                   Buscá por especialidad, zona o servicio. Profesionales verificados y clínicas de alta complejidad en toda Argentina.
                 </p>
+                {/* Para el tutor que quiere saber qué significa "verificados" */}
+                <a href="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 -mt-3 mb-6 text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 lg:text-left">
+                  Cómo verificamos a cada profesional
+                </a>
               </div>
             </section>
 
