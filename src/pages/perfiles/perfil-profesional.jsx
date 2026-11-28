@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { db } from '../../firebase';
 import { doc, collection, query, where, getDocs, getDoc } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
+import { useMedirContactos, registrarContacto } from '../../utils/medicion';
 import CompartirPerfil, { BotonCompartirPerfil, BotonCompartirLink, armarLinkPerfil } from '../../components/CompartirPerfil';
 import especialidadesData from '../../data/especialidades.json';
 import { ServicioExplicable, AvisoPresionar } from '../../components/editor/EditorComponents';
@@ -17,6 +18,9 @@ import {
 } from 'lucide-react';
 import { opcionesConAnimales } from '../../utils/animales';
 import { armarLinkWhatsapp } from '../../utils/whatsapp';
+// Quién ve el mail y el WhatsApp, y lectura del contacto privado (PV-026)
+import { puedeVerEmail, puedeVerWhatsapp, leerContactoProfesional } from '../../utils/contactoPrivado';
+
 
 const IconoHueso = ({ className }) => (
    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`lucide lucide-bone-icon lucide-bone ${className}`}><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></svg>
@@ -133,6 +137,21 @@ function PerfilPublico() {
   };
   
   const [data, setData] = useState(null);
+  
+  // Medición anónima: cuenta los toques en WhatsApp, mail, teléfono y redes de este perfil
+  
+  useMedirContactos(data?._id, 'profesional');
+
+  // Si quien mira puede ver el contacto privado (colega verificado, la propia persona o la admin), lo sumamos al perfil
+  useEffect(() => {
+    if (!data?._id || !currentUser) return undefined;
+    let cancelado = false;
+    leerContactoProfesional(data._id, data, currentUser).then((contacto) => {
+      if (cancelado) return;
+      setData((prev) => (prev && prev._id === data._id ? { ...prev, ...contacto } : prev));
+    });
+    return () => { cancelado = true; };
+  }, [data?._id, currentUser?.uid, currentUser?.estado]); // eslint-disable-line react-hooks/exhaustive-deps
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('perfil');
   const [mostrarTodosLogros, setMostrarTodosLogros] = useState(false);
@@ -223,6 +242,7 @@ const [verTodosCasos, setVerTodosCasos] = useState(false);
         
 setData({
   ...datosProfesional,
+  _id: docProfesional.id, // para la medición de contactos
   papers: papersDelProfesional
 });
          
@@ -395,8 +415,9 @@ const mobileTabs = [
 
   // "Domicilio": abre WhatsApp con mensaje; si no hay WhatsApp público, baja a contacto como antes
   const consultarDomicilio = (e) => {
-    const wpVisible = data.whatsappActivo && data.whatsappNum && (data.whatsappVisibilidad === 'todos' || !data.whatsappVisibilidad || currentUser);
+    const wpVisible = data.whatsappActivo && data.whatsappNum && puedeVerWhatsapp(data, currentUser);
     if (wpVisible) {
+      registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: 'whatsapp' });
       window.open(armarLinkWhatsapp(data.whatsappNum, `Hola ${data.nombre}, vi tu perfil en El Portal Veterinario y quería consultarte por una visita a domicilio.`), '_blank', 'noopener');
     } else {
       scrollToContacto(e);
@@ -405,8 +426,9 @@ const mobileTabs = [
 
   // "Urgencias a domicilio": abre WhatsApp con mensaje de urgencia; si no hay WhatsApp público, baja a contacto
   const consultarUrgencia = (e) => {
-    const wpVisible = data.whatsappActivo && data.whatsappNum && (data.whatsappVisibilidad === 'todos' || !data.whatsappVisibilidad || currentUser);
+    const wpVisible = data.whatsappActivo && data.whatsappNum && puedeVerWhatsapp(data, currentUser);
     if (wpVisible) {
+      registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: 'whatsapp' });
       window.open(armarLinkWhatsapp(data.whatsappNum, `Hola ${data.nombre}, vi tu perfil en El Portal Veterinario y necesito una consulta de urgencia a domicilio.`), '_blank', 'noopener');
     } else {
       scrollToContacto(e);
@@ -415,12 +437,14 @@ const mobileTabs = [
 
     // "Virtual": abre el link de turnos si lo cargó; si no, WhatsApp con mensaje; si no hay nada, baja a contacto
   const consultarVirtual = (e) => {
-    const wpVisible = data.whatsappActivo && data.whatsappNum && (data.whatsappVisibilidad === 'todos' || !data.whatsappVisibilidad || currentUser);
+    const wpVisible = data.whatsappActivo && data.whatsappNum && puedeVerWhatsapp(data, currentUser);
     const link = (data.turnoVirtualLink || '').trim();
     if (data.turnoVirtualTipo === 'link' && link) {
       const url = /^https?:\/\//i.test(link) ? link : `https://${link}`;
+      registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: 'web' });
       window.open(url, '_blank', 'noopener');
     } else if (wpVisible) {
+      registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: 'whatsapp' });
       window.open(armarLinkWhatsapp(data.whatsappNum, `Hola ${data.nombre}, vi tu perfil en El Portal Veterinario y quería coordinar una consulta virtual.`), '_blank', 'noopener');
     } else {
       scrollToContacto(e);
@@ -449,6 +473,8 @@ const mobileTabs = [
   };
 
   const handleSendMail = () => {
+    if (!puedeVerEmail(data, currentUser)) return;
+    registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: 'mail' });
     window.location.href = `mailto:${data.emailContacto}?subject=Consulta desde Portal Veterinario`;
   };
 
@@ -748,9 +774,9 @@ const mobileTabs = [
                   />
                 )}
               </div>
-              {(data.instagram || data.tiktok || data.linkedin || data.facebook || (data.whatsappActivo && data.whatsappNum && (data.whatsappVisibilidad === 'todos' || !data.whatsappVisibilidad || currentUser))) && (
+              {(data.instagram || data.tiktok || data.linkedin || data.facebook || (data.whatsappActivo && data.whatsappNum && puedeVerWhatsapp(data, currentUser))) && (
                 <div className="flex items-center justify-center gap-3 mt-3">
-                  {data.whatsappActivo && data.whatsappNum && (data.whatsappVisibilidad === 'todos' || !data.whatsappVisibilidad || currentUser) && (
+                  {data.whatsappActivo && data.whatsappNum && puedeVerWhatsapp(data, currentUser) && (
                     <a href={armarLinkWhatsapp(data.whatsappNum, `Hola ${data.nombre}, vi tu perfil en El Portal Veterinario y quería hacerte una consulta.`)} target="_blank" rel="noreferrer" className="text-white bg-[#25D366] hover:bg-[#20b858] p-2 rounded-xl border border-white/20 transition-all shadow-md"><IconoWhatsApp className="w-4 h-4" /></a>
                   )}
                   {data.instagram && <a href={data.instagram} target="_blank" rel="noreferrer" className="text-white/50 hover:text-white p-2 bg-white/10 rounded-xl border border-white/20 transition-all"><Instagram className="w-4 h-4" /></a>}
@@ -1141,18 +1167,18 @@ const mobileTabs = [
 
         {/* BOTONES DE CONTACTO MÓVIL — oculto si no hay nada que mostrar */}
 {(() => {
-  const mostrarWp = data.whatsappActivo && data.whatsappNum && (data.whatsappVisibilidad === 'todos' || !data.whatsappVisibilidad || currentUser);
-  const mostrarEmail = !!data.emailContacto;
+  const mostrarWp = data.whatsappActivo && data.whatsappNum && puedeVerWhatsapp(data, currentUser);
+  const mostrarEmail = !!data.emailContacto && puedeVerEmail(data, currentUser);
   if (!mostrarWp && !mostrarEmail) return null;
   return (
 <div className="px-4 py-6 bg-[#F4F7F7] shrink-0 border-t border-gray-100 z-50">
          {(() => {
-          const mostrarWp = data.whatsappActivo && data.whatsappNum && (data.whatsappVisibilidad === 'todos' || !data.whatsappVisibilidad || currentUser);
-const mostrarEmail = !!data.emailContacto;
+          const mostrarWp = data.whatsappActivo && data.whatsappNum && puedeVerWhatsapp(data, currentUser);
+const mostrarEmail = !!data.emailContacto && puedeVerEmail(data, currentUser);
 const columnas = [mostrarEmail, mostrarWp].filter(Boolean).length;
 return (
   <div className={`grid gap-2 ${mostrarEmail && mostrarWp ? 'grid-cols-2' : 'grid-cols-1'}`}>
-              {data.emailContacto && (
+              {mostrarEmail && (
   <a href={`mailto:${data.emailContacto}`} target="_blank" rel="noreferrer" className="bg-[#1A3D3D] text-white font-bold rounded-xl flex flex-col items-center justify-center gap-1 py-3 px-2 shadow-lg hover:bg-[#2D6A6A] transition-colors text-center">
     <Mail size={18} />
     <span className="text-[11px] font-black uppercase tracking-wider leading-tight">Contactar por Email</span>
@@ -1191,7 +1217,7 @@ return (
             
             {/* REDES SOCIALES */}
             <div className="absolute right-6 top-[104px] -translate-y-1/2 md:top-[168px] md:translate-y-0 z-20 flex flex-col gap-3">
-              {data.whatsappActivo && data.whatsappNum && (data.whatsappVisibilidad === 'todos' || !data.whatsappVisibilidad || currentUser) && (
+              {data.whatsappActivo && data.whatsappNum && puedeVerWhatsapp(data, currentUser) && (
                 <a href={armarLinkWhatsapp(data.whatsappNum, `Hola ${data.nombre}, vi tu perfil en El Portal Veterinario y quería hacerte una consulta.`)} target="_blank" rel="noreferrer" className="text-white bg-[#25D366] hover:bg-[#20b858] p-2.5 rounded-xl border border-white/20 hover:scale-110 transition-all shadow-md"><IconoWhatsApp className="w-5 h-5" /></a>
               )}
               {data.instagram && <a href={data.instagram} target="_blank" rel="noreferrer" className="text-white/40 hover:text-white p-2.5 bg-white/5 rounded-xl border border-white/20 hover:scale-110 transition-all"><Instagram className="w-5 h-5" /></a>}
@@ -1589,8 +1615,8 @@ return (
 
                        {/* SECCIÓN CONTACTO + GALERÍA */}
             {(() => {
-              const tieneEmail = !!data.emailContacto;
-              const tieneWhatsapp = data.whatsappActivo && data.whatsappNum && (data.whatsappVisibilidad === 'todos' || !data.whatsappVisibilidad || currentUser);
+              const tieneEmail = !!data.emailContacto && puedeVerEmail(data, currentUser);
+              const tieneWhatsapp = data.whatsappActivo && data.whatsappNum && puedeVerWhatsapp(data, currentUser);
               const tieneGaleria = data.galeria && data.galeria.length > 0;
               if (!tieneEmail && !tieneWhatsapp && !tieneGaleria) return null;
               return (
@@ -1606,7 +1632,7 @@ return (
                         <h2 className="text-[24px] md:text-[30px] font-extrabold font-['Montserrat'] text-[#1A3D3D] mb-6 uppercase tracking-tight leading-none">Enviar Propuesta</h2>
                         <div className="mb-8"></div>
                         <ContactoEmail
-                          email={data.emailContacto}
+                          email={tieneEmail ? data.emailContacto : ''}
                           nombre={data.nombre}
                           whatsappActivo={data.whatsappActivo}
                           whatsappNum={data.whatsappNum}

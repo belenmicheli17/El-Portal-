@@ -15,6 +15,7 @@ import especialidadesData from '../../data/especialidades.json';
 import animalesData from '../../data/animales.json';
 import provincias from '../../data/provincias.js';
 import { calcularProgresoPerfil } from '../../utils/progresoPerfil';
+import { guardarContactoProfesional, leerContactoProfesional, visibilidadEmail } from '../../utils/contactoPrivado';
 import { 
   Camera, Info, AlertCircle, Save, X, Plus, Trash2, Crown,
   ArrowUp, ArrowDown, MapPin, ShieldCheck, Check, ArrowLeft,
@@ -665,6 +666,9 @@ const [tooltipHintVisto, setTooltipHintVisto] = useState(true);
           dbData.cuentaEmail = auth.currentUser?.email || '';
           // Inyectamos socioVitalicio desde 'usuarios'
           dbData.socioVitalicio = datosUsuario.socioVitalicio || false;
+          // El mail y el WhatsApp que no son "Todo público" viven en documentos privados (PV-026)
+          Object.assign(dbData, await leerContactoProfesional(currentUser.uid, dbData, currentUser));
+          dbData.emailVisibilidad = visibilidadEmail(dbData.emailVisibilidad); // el mail no tiene "Nadie"
           // Leemos el plan real guardado: socio vitalicio siempre es PRO; si no, usamos el que tenga ('gratis' o 'pro'; si falta, 'pro' como hasta ahora)
           setPlanType(datosUsuario.socioVitalicio ? 'pro' : (dbData.planActual === 'gratis' ? 'gratis' : 'pro'));
           if (userDocSnap.exists()) {
@@ -996,7 +1000,7 @@ const generarSlug = (texto) => {
 
   const handleSaveData = async () => {
     const trayectoriaIncompleta = formData.trayectoria.some(t => !t.titulo.trim());
-const whatsappInvalido = formData.atiendeDomicilio && !formData.whatsappNum.replace(/^\+?54/, '').trim();
+const whatsappInvalido = (formData.atiendeDomicilio || formData.atiendeVirtual) && !formData.whatsappNum.replace(/^\+?54/, '').trim();
 // Detectamos clínicas cargadas pero sin dirección confirmada con Google:
 // ya sea porque escribieron la dirección a mano sin elegir la sugerencia,
 // o porque directamente dejaron el campo de dirección vacío
@@ -1092,6 +1096,8 @@ setSaveStatus('saving');
 // Limpiamos undefined para que Firestore no los ignore
 if (perfilDataToSave.matricula2 === undefined) perfilDataToSave.matricula2 = '';
 if (perfilDataToSave.tipoMatricula2 === undefined) perfilDataToSave.tipoMatricula2 = '';
+      // Contacto (PV-026): lo que no es "Todo público" va a los documentos privados. Primero lo privado, después el perfil.
+      Object.assign(perfilDataToSave, await guardarContactoProfesional(currentUser.uid, perfilDataToSave));
       await setDoc(docRef, perfilDataToSave);
 
 // Sincronizamos nombre y slug en la colección usuarios
@@ -2127,7 +2133,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
   <Accordion title="Cómo y dónde atendés" icon={MapPin} isOpen={openSection === 'zonas'} onToggle={() => setOpenSection(openSection === 'zonas' ? null : 'zonas')} tooltip="Así es exactamente como van a ver tus datos los tutores en tu perfil público.">
 
     <div className="mb-5">
-      <ToggleSwitch label="Ofrezco consultas virtuales" checked={formData.atiendeVirtual} onChange={(v) => setFormData(p => ({ ...p, atiendeVirtual: v }))} tooltip="Aparecerá un distintivo en tu perfil y los tutores podrán encontrarte con el filtro Consulta virtual." />
+      <ToggleSwitch label="Ofrezco consultas virtuales" checked={formData.atiendeVirtual} onChange={(v) => setFormData(p => (v ? { ...p, atiendeVirtual: true, whatsappActivo: true, whatsappVisibilidad: 'todos' } : { ...p, atiendeVirtual: false }))} tooltip="Aparecerá un distintivo en tu perfil y los tutores podrán encontrarte con el filtro Consulta virtual." />
 
       {formData.atiendeVirtual && (
         <div className="mt-4 pl-4 border-l-2 border-[#2D6A6A]/20">
@@ -2185,13 +2191,13 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
   </div>
 )}
 
-{/* WHATSAPP FORZADO — solo visible si ofrece domicilio */}
-{formData.atiendeDomicilio && (
+{/* WHATSAPP FORZADO — si ofrece domicilio o consultas virtuales */}
+{(formData.atiendeDomicilio || formData.atiendeVirtual) && (
   <div className="mt-5 animate-in fade-in slide-in-from-top-2 duration-300">
     <div className="flex items-start gap-3 bg-[#25D366]/8 border border-[#25D366]/20 rounded-2xl px-4 py-3.5 mb-4">
       <Phone className="w-4 h-4 text-[#25D366] shrink-0 mt-0.5" />
       <p className="text-xs font-medium text-[#1A3D3D] leading-relaxed">
-        Como ofrecés consultas a domicilio, tu WhatsApp es <span className="font-black">obligatorio y visible para todo el público</span> para que los tutores puedan coordinar con vos.
+        Como {formData.atiendeDomicilio ? 'ofrecés consultas a domicilio' : 'hacés consultas virtuales'}, tu WhatsApp es <span className="font-black">obligatorio y visible para todo el público</span> para que los tutores puedan coordinar con vos.
       </p>
     </div>
     <div className="mb-6 w-full">
@@ -2617,24 +2623,24 @@ ref={(el) => {
           type="radio"
           name="emailVisibilidad"
           value="registrados"
-          checked={formData.emailVisibilidad === 'registrados'}
+          checked={formData.emailVisibilidad === 'registrados' || formData.emailVisibilidad === 'nadie'}
           onChange={() => setFormData(p => ({...p, emailVisibilidad: 'registrados'}))}
           className="accent-[#2D6A6A] w-4 h-4"
         />
         <div>
-          <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Solo colegas registrados</p>
-          <p className="text-xs text-gray-400 font-medium">El email solo es visible para profesionales y proveedores con cuenta en la plataforma.</p>
+          <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Solo colegas</p>
+          <p className="text-xs text-gray-400 font-medium">Solo lo ven colegas con cuenta verificada.</p>
         </div>
       </label>
     </div>
   </div>
 )}
                       <div className="mt-6">
-  {formData.atiendeDomicilio ? (
+  {(formData.atiendeDomicilio || formData.atiendeVirtual) ? (
     <div className="flex items-start gap-3 bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3.5">
       <Phone className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-      <p className="text-xs font-medium text-[#666666] leading-relaxed">
-        El WhatsApp se configura automáticamente en la sección <span className="font-black text-[#1A3D3D]">Cómo y dónde atendés</span> porque ofrecés consultas a domicilio.
+      <p className="text-[13px] font-medium text-[#666666] leading-relaxed">
+        <span className="font-black text-[#1A3D3D]">Tu WhatsApp es visible para todos</span>, porque {formData.atiendeDomicilio ? 'atendés a domicilio' : 'hacés consultas virtuales'} y así te contactan los tutores. El número se carga en <span className="font-black text-[#1A3D3D]">Cómo y dónde atendés</span>.
       </p>
     </div>
   ) : (
@@ -2682,22 +2688,33 @@ ref={(el) => {
             </div>
           </label>
           <div className="w-full h-px bg-gray-200 my-1"></div>
-          <label className={`flex items-center gap-3 cursor-pointer group ${formData.atiendeDomicilio ? 'opacity-40 pointer-events-none' : ''}`}>
+          <label className="flex items-center gap-3 cursor-pointer group">
             <input
               type="radio"
               name="whatsappVisibilidad"
               value="registrados"
               checked={formData.whatsappVisibilidad === 'registrados'}
               onChange={() => setFormData(p => ({...p, whatsappVisibilidad: 'registrados'}))}
-              disabled={formData.atiendeDomicilio}
               className="accent-[#2D6A6A] w-4 h-4"
             />
             <div>
-              <p className="text-xm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Solo usuarios registrados</p>
-              <p className="text-xs text-gray-400 font-medium">El botón de WhatsApp solo aparece si el visitante tiene cuenta en la plataforma (solo visible para profesionales y proveedores).</p>
-              {formData.atiendeDomicilio && (
-                <p className="text-xs text-[#2D6A6A] font-bold mt-1">No disponible para profesionales que atienden a domicilio.</p>
-              )}
+              <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Solo colegas</p>
+              <p className="text-xs text-gray-400 font-medium">El botón de WhatsApp solo aparece para colegas con cuenta verificada.</p>
+            </div>
+          </label>
+          <div className="w-full h-px bg-gray-200 my-1"></div>
+          <label className="flex items-center gap-3 cursor-pointer group">
+            <input
+              type="radio"
+              name="whatsappVisibilidad"
+              value="nadie"
+              checked={formData.whatsappVisibilidad === 'nadie'}
+              onChange={() => setFormData(p => ({...p, whatsappVisibilidad: 'nadie'}))}
+              className="accent-[#2D6A6A] w-4 h-4"
+            />
+            <div>
+              <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Nadie</p>
+              <p className="text-xs text-gray-400 font-medium">El botón de WhatsApp no se muestra en tu perfil.</p>
             </div>
           </label>
         </div>

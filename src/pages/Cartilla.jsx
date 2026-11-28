@@ -12,6 +12,7 @@ import TourGuia from '../components/TourGuia';
 import BarraFiltros from '../components/BarraFiltros';
 import { coincideBusqueda } from '../utils/busquedaTolerante';
 import especialidadesData from '../data/especialidades.json';
+import { marcarVisitaCartilla, registrarBusqueda } from '../utils/medicion';
 
 // Íconos de cada grupo de especialidades (para las pastillas de "Explorá por especialidad")
 const ICONOS_GRUPO = {
@@ -748,6 +749,38 @@ const Cartilla = () => {
 
   const hayFiltrosActivos = terminoBuscado.trim() || filtros.zonas.length > 0 || filtros.especialidades.length > 0 || grupoElegido || filtros.domicilio || filtros.virtual || filtros.urgenciaDomicilio || filtros.guardia24hs;
 
+  // Medición anónima: anotamos que pasó por la Cartilla (así sabemos que un contacto vino de acá)
+  useEffect(() => { marcarVisitaCartilla(); }, []);
+
+  // Medición anónima de búsquedas: cuando deja quietos los filtros 2,5 segundos, guardamos qué buscó
+  // y cuántos resultados vio. Cada búsqueda distinta se guarda una sola vez por visita.
+  const busquedasGuardadas = useRef(new Set());
+  const cantidadResultados = veterinariosFiltrados.length;
+  const claveBusqueda = JSON.stringify([
+    terminoBuscado.trim().toLowerCase(), activeTab, filtros.grupo, filtros.especialidades, filtros.zonas,
+    filtros.domicilio, filtros.virtual, filtros.urgenciaDomicilio, filtros.guardia24hs
+  ]);
+  useEffect(() => {
+    if (loading || !hayFiltrosActivos || busquedasGuardadas.current.has(claveBusqueda)) return undefined;
+    const espera = setTimeout(() => {
+      busquedasGuardadas.current.add(claveBusqueda);
+      registrarBusqueda({
+        texto: terminoBuscado,
+        pestana: activeTab,
+        grupo: filtros.grupo,
+        especialidades: filtros.especialidades,
+        zonas: filtros.zonas,
+        extras: [
+          filtros.domicilio && 'domicilio', filtros.virtual && 'virtual',
+          filtros.urgenciaDomicilio && 'urgencia a domicilio', filtros.guardia24hs && 'guardia 24 hs'
+        ].filter(Boolean),
+        resultados: cantidadResultados
+      });
+    }, 2500);
+    return () => clearTimeout(espera);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [claveBusqueda, loading, cantidadResultados]);
+
   return (
     <>
       <main className="min-h-screen bg-[#F9F5F0] pb-24 relative flex flex-col gap-4 sm:gap-6 animate-in fade-in duration-500 overflow-hidden">
@@ -774,6 +807,10 @@ const Cartilla = () => {
                 <p className="text-[#666666] text-[14px] md:text-[16px] lg:text-[18px] font-medium mb-6 max-w-lg mx-auto lg:mx-0 lg:text-left leading-relaxed font-['Inter']">
                   Buscá por especialidad, zona o servicio. Profesionales verificados y clínicas de alta complejidad en toda Argentina.
                 </p>
+                {/* Para el tutor que quiere saber qué significa "verificados" */}
+                <a href="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 -mt-3 mb-6 text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 lg:text-left">
+                  Cómo verificamos a cada profesional
+                </a>
               </div>
             </section>
 

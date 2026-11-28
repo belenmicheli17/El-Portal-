@@ -7,6 +7,7 @@ import { TODAS_LAS_AREAS, JORNADAS, HORARIOS, EXPERIENCIAS, FORMAS_CONTACTO_DISP
 import { nuevoVencimiento, conPrefijo54, serviciosDePerfil, permisosBolsa, linkCV } from '../../utils/bolsa';
 import { BuscadorDireccionGoogle, CampoWhatsapp, esEmailValido, whatsappCompleto } from '../editor/EditorComponents';
 import { SelectorPills, SelectorAreas, CampoBolsa, irAlPrimerError } from './ElementosBolsa';
+import { leerContactoProfesional } from '../../utils/contactoPrivado';
 import CajaCV, { useMiCV } from './CajaCV';
 
 const claseCaja = "bg-white p-6 md:p-8 rounded-[24px] border border-gray-100 shadow-sm mb-5";
@@ -65,6 +66,9 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
         if (cancelado) return;
         const datosPerfil = snapPerfil.exists() ? snapPerfil.data() : {};
         if (esAlumnx) Object.assign(datosPerfil, { whatsappNum: currentUser.whatsapp || '', emailContacto: currentUser.email || '' });
+        // Profesionales: el mail o el WhatsApp pueden estar en sus documentos privados (PV-026)
+        else Object.assign(datosPerfil, await leerContactoProfesional(uid, datosPerfil, currentUser));
+        if (cancelado) return;
         setPerfil(datosPerfil);
 
         if (snapDisp.exists()) {

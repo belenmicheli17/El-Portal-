@@ -14,7 +14,17 @@ export const etiquetaRol = (id) => ROLES.find((r) => r.id === id)?.label || 'Vet
 // Devuelve null si no encuentra nada; a los alumnos/as les suma esAlumnx: true.
 export const leerPerfilPostulante = async (uid) => {
   const snapPro = await getDoc(doc(db, 'profesionales', uid));
-  if (snapPro.exists()) return snapPro.data();
+  if (snapPro.exists()) {
+    // Contacto en "Solo colegas" (PV-026): lo puede leer una clínica verificada. Si no puede, queda lo público.
+    const snapColegas = await getDoc(doc(db, 'profesionales', uid, 'privado', 'colegas')).catch(() => null);
+    const colegas = snapColegas?.exists() ? snapColegas.data() : {};
+    const perfil = snapPro.data();
+    return {
+      ...perfil,
+      emailContacto: colegas.emailContacto || perfil.emailContacto || '',
+      whatsappNum: colegas.whatsappNum || perfil.whatsappNum || ''
+    };
+  }
   const snapAlumno = await getDoc(doc(db, 'alumnos', uid));
   return snapAlumno.exists() ? { ...snapAlumno.data(), esAlumnx: true } : null;
 };

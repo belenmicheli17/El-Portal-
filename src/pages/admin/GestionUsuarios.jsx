@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Search, Edit2, Ban, X, Save, Trash2,
-  User, Building, ShieldAlert, Store, Loader2, Crown, Image as ImageIcon, ExternalLink, GraduationCap
+  User, Building, ShieldAlert, Store, Loader2, Crown, Image as ImageIcon, ExternalLink, GraduationCap, Lock
 } from 'lucide-react';
 import { db } from '../../firebase';
 import PiezaBienvenida, { extraerInstagram } from '../../components/PiezaBienvenida';
 import CuentasSinCompletar from '../../components/admin/CuentasSinCompletar';
+import { contarMudanzaContacto, correrMudanzaContacto } from '../../utils/contactoPrivado';
 import { collection, getDocs, doc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 
 // La fecha puede venir como Timestamp, texto o número: la pasamos a fecha común
@@ -204,6 +205,9 @@ export default function GestionUsuarios() {
 
       {/* Cuentas de Authentication que quedaron sin documento en "usuarios" (para escribirles) */}
       <CuentasSinCompletar />
+
+      {/* Mudanza del contacto privado de los profesionales (PV-026). La corre la admin a mano. */}
+      <MudanzaContacto />
 
       <div className="bg-white rounded-[24px] p-4 border border-gray-100 shadow-sm flex flex-col md:flex-row gap-4 mb-8">
         <div className="flex-1 relative flex items-center bg-[#F4F7F7] rounded-2xl px-4 py-3">
@@ -506,6 +510,110 @@ export default function GestionUsuarios() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Mudanza del contacto privado (PV-026) ───
+// Pasa el mail y el WhatsApp que no son "Todo público" del perfil público a sus documentos privados.
+// Nunca corre sola: primero cuenta, después pide confirmación. Se puede correr varias veces sin romper nada.
+function MudanzaContacto() {
+  const [estado, setEstado] = useState('inicio'); // inicio | contando | listo-para-confirmar | moviendo | terminado | error
+  const [conteo, setConteo] = useState(null);
+  const [avance, setAvance] = useState({ hechos: 0, total: 0 });
+  const [resultado, setResultado] = useState(null);
+  const [mensajeError, setMensajeError] = useState('');
+
+  const contar = async () => {
+    setEstado('contando');
+    setMensajeError('');
+    try {
+      setConteo(await contarMudanzaContacto());
+      setEstado('listo-para-confirmar');
+    } catch (e) {
+      setMensajeError(e?.message || String(e));
+      setEstado('error');
+    }
+  };
+
+  const mover = async () => {
+    setEstado('moviendo');
+    try {
+      const r = await correrMudanzaContacto((hechos, total) => setAvance({ hechos, total }));
+      setResultado(r);
+      setEstado('terminado');
+    } catch (e) {
+      setMensajeError(e?.message || String(e));
+      setEstado('error');
+    }
+  };
+
+  const claseBoton = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-bold transition-colors';
+  return (
+    <div className="bg-white rounded-[24px] p-5 border border-gray-100 shadow-sm mb-6">
+      <div className="flex items-start gap-3">
+        <div className="w-10 h-10 rounded-xl bg-[#2D6A6A]/10 flex items-center justify-center shrink-0"><Lock className="w-5 h-5 text-[#2D6A6A]" /></div>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px]">Pasar el contacto privado a su lugar</h3>
+          <p className="text-[13px] text-[#666666] mt-1 leading-relaxed">
+            Mueve el mail y el WhatsApp en «Solo colegas» o «Nadie» del perfil público a sus documentos privados. Primero guarda lo privado y recién después lo borra del perfil. Un mail en «Nadie» pasa a «Solo colegas».
+          </p>
+
+          {estado === 'inicio' && (
+            <button type="button" onClick={contar} className={`${claseBoton} mt-4 bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#E8EFEF]`}>Ver cuántos perfiles hay que cambiar</button>
+          )}
+          {estado === 'contando' && <p className="mt-4 text-[13px] text-[#666666] flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Contando…</p>}
+
+          {estado === 'listo-para-confirmar' && conteo && (
+            <div className="mt-4">
+              {conteo.pendientes.length === 0 ? (
+                <p className="text-[13px] font-semibold text-[#2D6A6A]">No hay nada para mover: los {conteo.total} perfiles ya están en orden.</p>
+              ) : (
+                <>
+                  <p className="text-[13px] text-[#1A3D3D]">
+                    Se van a cambiar <strong>{conteo.pendientes.length}</strong> de {conteo.total} perfiles:
+                  </p>
+                  <ul className="mt-2 max-h-40 overflow-y-auto text-[13px] text-[#666666] space-y-1">
+                    {conteo.pendientes.map((p) => (
+                      <li key={p.id}>
+                        {p.nombre || p.id}: {[p.cambios.emailAMover && 'mail', p.cambios.waAMover && 'WhatsApp', p.cambios.emailNadie && 'mail «Nadie» → «Solo colegas»'].filter(Boolean).join(', ')}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    <button type="button" onClick={mover} className={`${claseBoton} bg-[#2D6A6A] text-white hover:bg-[#1A3D3D]`}>Sí, mover {conteo.pendientes.length} perfiles</button>
+                    <button type="button" onClick={() => setEstado('inicio')} className={`${claseBoton} bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#E8EFEF]`}>Cancelar</button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {estado === 'moviendo' && (
+            <p className="mt-4 text-[13px] text-[#666666] flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Moviendo… {avance.hechos} de {avance.total}</p>
+          )}
+
+          {estado === 'terminado' && resultado && (
+            <div className="mt-4 text-[13px]">
+              <p className="font-semibold text-[#2D6A6A]">Listo: {resultado.movidos} perfiles movidos.</p>
+              {resultado.errores.length > 0 && (
+                <div className="mt-2 text-red-600">
+                  <p className="font-semibold">No se pudieron mover {resultado.errores.length} (su dato público quedó como estaba):</p>
+                  <ul className="mt-1 space-y-1">{resultado.errores.map((e) => <li key={e.id}>{e.nombre || e.id}: {e.mensaje}</li>)}</ul>
+                </div>
+              )}
+              <button type="button" onClick={contar} className={`${claseBoton} mt-3 bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#E8EFEF]`}>Volver a contar</button>
+            </div>
+          )}
+
+          {estado === 'error' && (
+            <div className="mt-4 text-[13px] text-red-600">
+              <p>No se pudo completar: {mensajeError}</p>
+              <button type="button" onClick={() => setEstado('inicio')} className={`${claseBoton} mt-2 bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#E8EFEF]`}>Volver</button>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

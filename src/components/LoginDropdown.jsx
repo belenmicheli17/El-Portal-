@@ -7,6 +7,7 @@ import { db } from '../firebase';
 import { AlertCircle, CheckCircle, Eye, EyeOff, Loader } from 'lucide-react';
 import { traducirErrorFirebase, MENSAJE_FALLA_DATOS, ATRIBUTOS_CAMPO_LOGIN } from '../utils/erroresLogin';
 import BotonAvisarProblema from './BotonAvisarProblema';
+import { olvidarVieneDeBolsa } from '../utils/bolsa';
 
 // Cartelito de inicio de sesión (el mismo que usa la Sala de Espera).
 // Se muestra pegado debajo del botón que lo abre. El cierre al hacer clic afuera lo maneja quien lo usa.
@@ -56,6 +57,8 @@ export default function LoginDropdown({ onClose }) {
       }
 
       onClose();
+      // Entró desde el menú de arriba, no desde la Bolsa: borramos la marca vieja (PV-023)
+      olvidarVieneDeBolsa();
       if (!snap.exists()) {
         // Cuenta creada en Authentication pero sin documento en "usuarios": elige su tipo de cuenta y lo crea
         navigate('/completar-cuenta');

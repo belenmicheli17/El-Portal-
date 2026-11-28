@@ -24,7 +24,7 @@ export default function Footer() {
           {/* COLUMNA 1: Branding */}
           <div className="md:col-span-1 text-left">
             <button onClick={() => handleNavClick('/')} className="text-white font-['Montserrat'] font-bold text-2xl mb-4 text-left leading-none cursor-pointer block hover:opacity-80 transition-opacity">
-              El Portal<span className="text-white/40">.</span>
+              Portal Veterinario<span className="text-white/40">.</span>
             </button>
             <p className="text-white/50 text-sm md:text-[13px] leading-relaxed font-medium text-left">
               La red profesional exclusiva para medicina veterinaria. Conectando talento con vocación.
@@ -50,6 +50,8 @@ export default function Footer() {
               <ul className="space-y-2 text-white/40 text-sm">
                 <li><button onClick={() => handleNavClick('/')} className="hover:text-white transition-colors">Profesionales</button></li>
                 <li><button onClick={() => handleNavClick('/')} className="hover:text-white transition-colors">Clínicas</button></li>
+                <li><button onClick={() => handleNavClick('/nosotros')} className="hover:text-white transition-colors">Quiénes somos</button></li>
+                <li><button onClick={() => handleNavClick('/nosotros?seccion=como-funciona')} className="hover:text-white transition-colors">Cómo funciona</button></li>
               </ul>
             </div>
 
@@ -93,7 +95,7 @@ export default function Footer() {
           
           {/* Copyright */}
           <div className="text-white/40 text-[11px] md:text-xs font-medium leading-relaxed text-center">
-            <p>&copy; {new Date().getFullYear()} El Portal. Todos los derechos reservados.</p>
+            <p>&copy; {new Date().getFullYear()} Portal Veterinario. Todos los derechos reservados.</p>
             {location.pathname.toLowerCase() === '/cartilla' && (
               <p className="text-white/25 text-[11px] mt-1">
                 Ilustración de <a href="https://www.freepik.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-white/40">Magnific</a>

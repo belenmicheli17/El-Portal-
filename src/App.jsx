@@ -26,6 +26,7 @@ const Papers = lazy(() => import('./pages/Papers'));
 const BolsaDeTrabajo = lazy(() => import('./pages/bolsa-de-trabajo'));
 const LegalPage = lazy(() => import('./pages/legales/privacidad'));
 const Login = lazy(() => import('./pages/Login'));
+const Nosotros = lazy(() => import('./pages/Nosotros'));
 const CompletarCuenta = lazy(() => import('./pages/CompletarCuenta'));
 const Capacitaciones = lazy(() => import('./pages/Capacitaciones'));
 const CartillaProveedores = lazy(() => import('./pages/CartillaProveedores'));
@@ -61,6 +62,7 @@ const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const DashboardAdmin = lazy(() => import('./pages/admin/DashboardAdmin'));
 const GestionUsuarios = lazy(() => import('./pages/admin/GestionUsuarios'));
 const AvisosProblemas = lazy(() => import('./pages/admin/AvisosProblemas'));
+const ActividadCartilla = lazy(() => import('./pages/admin/ActividadCartilla'));
 const Validaciones = lazy(() => import('./pages/admin/Validaciones'));
 const GestionBolsa = lazy(() => import('./pages/admin/GestionBolsa'));
 
@@ -205,6 +207,10 @@ export default function App() {
             <Route path="/cv/:uid/:archivo" element={<VerCV />} />
             <Route path="/postulacion/:postId" element={<VerPostulacion />} />
 
+            {/* Quiénes somos y cómo funciona (una sola página; /como-funciona baja a "Cómo verificamos") */}
+            <Route path="/nosotros" element={<Nosotros />} />
+            <Route path="/como-funciona" element={<Nosotros />} />
+
             {/* Legales */}
             <Route path="/terminos-y-condiciones" element={<LegalPage />} />
             <Route path="/politica-de-privacidad" element={<LegalPage />} />
@@ -241,6 +247,7 @@ export default function App() {
                        <Route path="validaciones" element={<Validaciones />} />
             <Route path="usuarios" element={<GestionUsuarios />} />
             <Route path="avisos" element={<AvisosProblemas />} />
+            <Route path="actividad" element={<ActividadCartilla />} />
             <Route path="bolsa" element={<GestionBolsa />} />
 
             <Route path="capacitaciones" element={<GestionCapacitaciones />} />

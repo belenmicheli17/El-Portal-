@@ -12,6 +12,7 @@ import FooterSimple from '../components/FooterSimple';
 import TourGuia from '../components/TourGuia';
 import PantallaCarga from '../components/PantallaCarga';
 import { calcularProgresoPerfil, calcularProgresoClinica } from '../utils/progresoPerfil';
+import { leerContactoProfesional } from '../utils/contactoPrivado';
 import { BotonCompartirPerfil } from '../components/CompartirPerfil';
 
 // ── Tarjeta de una herramienta que ya funciona ─────────────────────────────
@@ -800,7 +801,10 @@ export default function Ecosistema() {
           setAvance(calcularProgresoClinica(datos, esPro));
         } else {
           const incluyeCasos = currentUser.socioVitalicio === true || datos.planActual !== 'gratis';
-          setAvance(calcularProgresoPerfil(datos, incluyeCasos));
+          // El mail o el WhatsApp pueden estar en los documentos privados (PV-026)
+          const contacto = await leerContactoProfesional(currentUser.uid, datos, currentUser);
+          if (cancelado) return;
+          setAvance(calcularProgresoPerfil({ ...datos, ...contacto }, incluyeCasos));
         }
       } catch (e) {
         console.error('Error calculando el avance del perfil:', e);

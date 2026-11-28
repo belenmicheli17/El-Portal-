@@ -4,6 +4,19 @@
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { calcularAvance } from './_progreso.js';
+
+// Contacto de profesionales en documentos privados (PV-026): lo sumamos para calcular bien el avance
+async function conContactoPrivado(db, coleccion, id, perfil) {
+  if (coleccion !== 'profesionales') return perfil;
+  const [c, o] = await Promise.all(['colegas', 'oculto'].map((d) =>
+    db.collection('profesionales').doc(id).collection('privado').doc(d).get().catch(() => null)));
+  const privado = { ...(o?.exists ? o.data() : {}), ...(c?.exists ? c.data() : {}) };
+  return {
+    ...perfil,
+    emailContacto: privado.emailContacto || perfil.emailContacto || '',
+    whatsappNum: privado.whatsappNum || perfil.whatsappNum || ''
+  };
+}
 import { armarMailPerfilListo } from './_mailPerfilListo.js';
 
 // Mail "perfil listo": desde qué porcentaje sale
@@ -95,7 +108,7 @@ async function mandarPerfilListo(db, cuentas, simular) {
 
     const perfilSnap = await db.collection(coleccion).doc(documento.id).get();
     if (!perfilSnap.exists) continue;
-    const perfil = perfilSnap.data();
+    const perfil = await conContactoPrivado(db, coleccion, documento.id, perfilSnap.data());
     // Si el perfil no se ve todavía (sin verificar), el link no le serviría
     if (perfil.visible === false) continue;
     const slug = perfil.slug || usuario.slug || '';
@@ -180,7 +193,7 @@ export default async function handler(req, res) {
 
       const perfilSnap = await db.collection(coleccion).doc(documento.id).get();
       if (!perfilSnap.exists) { sinPerfil++; continue; }
-      const perfil = perfilSnap.data();
+      const perfil = await conContactoPrivado(db, coleccion, documento.id, perfilSnap.data());
 
       if (perfil.visible === false) continue;
 
