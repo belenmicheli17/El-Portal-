@@ -62,10 +62,16 @@ export async function guardarContactoProfesional(uid, c) {
   return publico;
 }
 
-// Lee el contacto completo que este usuario puede ver: el privado que le corresponde
-// y, durante la mudanza, también el dato viejo del perfil público.
+// Del perfil público solo vale lo que está en "Todo público" (o el WhatsApp forzado por domicilio/virtual).
+// Lo demás vive únicamente en los documentos privados (la mudanza ya se hizo).
+export const contactoPublico = (data) => ({
+  emailContacto: visibilidadEmail(data?.emailVisibilidad) === 'todos' ? (data?.emailContacto || '') : '',
+  whatsappNum: (whatsappForzado(data || {}) || visibilidadWhatsapp(data?.whatsappVisibilidad) === 'todos') ? (data?.whatsappNum || '') : ''
+});
+
+// Lee el contacto completo que este usuario puede ver: lo público y el privado que le corresponde.
 export async function leerContactoProfesional(perfilId, data, usuario) {
-  const resultado = { emailContacto: data?.emailContacto || '', whatsappNum: data?.whatsappNum || '' };
+  const resultado = contactoPublico(data);
   if (!perfilId || !usuario) return resultado;
   const docs = [];
   if (esDuenaOAdmin(usuario, perfilId) || usuario.estado === 'activo') docs.push('colegas');

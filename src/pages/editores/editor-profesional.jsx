@@ -2596,7 +2596,15 @@ ref={(el) => {
   onToggle={() => setOpenSection(openSection === 'contacto' ? null : 'contacto')}
   alerta={(mostrarErroresSecciones || savedData === null) && seccionesIncompletas().has('contacto')}
 >
-                      <InputGroup label="Email Público" id="emailContacto" type="email" value={formData.emailContacto} onChange={handleChange} required tooltip="Este es el email que verán las personas en tu perfil público, sirve para que te contacten directamente." />
+                      <InputGroup label="Email de contacto" id="emailContacto" type="email" value={formData.emailContacto} onChange={handleChange} required tooltip="El email para que te escriban desde tu perfil. Abajo elegís quién lo puede ver." />
+                      {/* Quién lo va a ver, según la opción elegida (PV-028) */}
+                      {formData.emailContacto && (
+                        <p className="text-[13px] font-medium text-[#2D6A6A] -mt-4 mb-4 ml-1">
+                          {visibilidadEmail(formData.emailVisibilidad) === 'registrados'
+                            ? 'Lo van a ver solo colegas con cuenta verificada.'
+                            : 'Lo va a ver cualquier persona que entre a tu perfil.'}
+                        </p>
+                      )}
 
 {/* VISIBILIDAD DEL EMAIL */}
 {formData.emailContacto && (

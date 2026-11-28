@@ -11,10 +11,14 @@ async function conContactoPrivado(db, coleccion, id, perfil) {
   const [c, o] = await Promise.all(['colegas', 'oculto'].map((d) =>
     db.collection('profesionales').doc(id).collection('privado').doc(d).get().catch(() => null)));
   const privado = { ...(o?.exists ? o.data() : {}), ...(c?.exists ? c.data() : {}) };
+  // Del perfil público solo vale lo que está en "Todo público" (o el WhatsApp forzado por domicilio/virtual)
+  const emailPublico = !['registrados', 'nadie'].includes(perfil.emailVisibilidad) ? (perfil.emailContacto || '') : '';
+  const waForzado = !!(perfil.atiendeDomicilio || perfil.atiendeVirtual);
+  const waPublico = waForzado || !['registrados', 'nadie'].includes(perfil.whatsappVisibilidad) ? (perfil.whatsappNum || '') : '';
   return {
     ...perfil,
-    emailContacto: privado.emailContacto || perfil.emailContacto || '',
-    whatsappNum: privado.whatsappNum || perfil.whatsappNum || ''
+    emailContacto: privado.emailContacto || emailPublico,
+    whatsappNum: privado.whatsappNum || waPublico
   };
 }
 import { armarMailPerfilListo } from './_mailPerfilListo.js';

@@ -19,7 +19,7 @@ import {
 import { opcionesConAnimales } from '../../utils/animales';
 import { armarLinkWhatsapp } from '../../utils/whatsapp';
 // Quién ve el mail y el WhatsApp, y lectura del contacto privado (PV-026)
-import { puedeVerEmail, puedeVerWhatsapp, leerContactoProfesional } from '../../utils/contactoPrivado';
+import { puedeVerEmail, puedeVerWhatsapp, leerContactoProfesional, contactoPublico } from '../../utils/contactoPrivado';
 
 
 const IconoHueso = ({ className }) => (
@@ -242,6 +242,7 @@ const [verTodosCasos, setVerTodosCasos] = useState(false);
         
 setData({
   ...datosProfesional,
+  ...contactoPublico(datosProfesional), // del perfil público, solo el contacto en "Todo público"
   _id: docProfesional.id, // para la medición de contactos
   papers: papersDelProfesional
 });

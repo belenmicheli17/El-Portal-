@@ -2,6 +2,7 @@
 import { ROLES, SOLO_VERIFICADOS, DIAS_DE_VIGENCIA } from '../data/bolsaOpciones';
 import { armarLinkWhatsapp } from './whatsapp';
 import { doc, getDoc } from 'firebase/firestore';
+import { contactoPublico } from './contactoPrivado';
 import { db } from '../firebase';
 
 export const SITIO = 'https://www.portalveterinario.ar';
@@ -19,10 +20,11 @@ export const leerPerfilPostulante = async (uid) => {
     const snapColegas = await getDoc(doc(db, 'profesionales', uid, 'privado', 'colegas')).catch(() => null);
     const colegas = snapColegas?.exists() ? snapColegas.data() : {};
     const perfil = snapPro.data();
+    const publico = contactoPublico(perfil); // del perfil público, solo lo que está en "Todo público"
     return {
       ...perfil,
-      emailContacto: colegas.emailContacto || perfil.emailContacto || '',
-      whatsappNum: colegas.whatsappNum || perfil.whatsappNum || ''
+      emailContacto: colegas.emailContacto || publico.emailContacto,
+      whatsappNum: colegas.whatsappNum || publico.whatsappNum
     };
   }
   const snapAlumno = await getDoc(doc(db, 'alumnos', uid));
