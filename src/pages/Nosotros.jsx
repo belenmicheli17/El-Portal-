@@ -4,7 +4,7 @@ import { collection, getDocs } from 'firebase/firestore';
 import {
   ShieldCheck, Clock, Lock, Search, MapPin, MessageCircle, Stethoscope, Hospital,
   GraduationCap, Briefcase, ArrowRight, UserCheck, Quote, ChevronDown,
-  ImageIcon, Check, X, Star, Flag, Store, BookOpen, FileText, Upload
+  Check, X, Star, Flag, Store, BookOpen, FileText, Upload
 } from 'lucide-react';
 import { db } from '../firebase';
 import { DIAS_DE_VIGENCIA } from '../data/bolsaOpciones';
@@ -237,14 +237,18 @@ function QuienesSomos() {
       {/* Foto y texto: en el celu uno abajo del otro, en PC lado a lado (la foto no ocupa todo el ancho) */}
       <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
         <div className="grid md:grid-cols-[1fr_1.15fr] gap-10 md:gap-14 items-center">
-          {/* Lugar para la foto (todavía vacío). Atrás lleva burbujas difuminadas para que no quede plano. */}
+          {/* Foto de Belén con su mamá. Atrás lleva burbujas difuminadas para que no quede plano. */}
           <div className="relative mx-2 md:mx-0">
             <div className="absolute -top-10 -left-10 w-3/4 h-3/4 rounded-full bg-[#4DB6AC]/45 blur-[50px] pointer-events-none" />
             <div className="absolute -bottom-10 -right-8 w-1/2 h-1/2 rounded-full bg-[#FF9800]/35 blur-[50px] pointer-events-none" />
-            <div className="relative aspect-[4/3] rounded-[28px] bg-white border-2 border-dashed border-[#2D6A6A]/25 flex flex-col items-center justify-center gap-2 text-[#2D6A6A]/50 shadow-[0_20px_50px_rgba(26,61,61,0.12)]">
-              <ImageIcon className="w-10 h-10" />
-              <span className="text-[13px] font-semibold">Foto</span>
-            </div>
+            <img
+              src="/nosotros/belen-y-mama.webp"
+              alt="Belén y su mamá, veterinaria, en el quirófano"
+              width="1200"
+              height="900"
+              loading="lazy"
+              className="relative w-full aspect-[4/3] object-cover rounded-[28px] shadow-[0_20px_50px_rgba(26,61,61,0.15)]"
+            />
           </div>
 
           <div>
