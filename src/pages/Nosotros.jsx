@@ -141,7 +141,7 @@ function useNumeros() {
 
 function TituloSeccion({ etiqueta, titulo, bajada, centrado = false }) {
   return (
-    <div className={`mb-10 ${centrado ? 'text-center' : ''}`}>
+    <div className={`mb-7 md:mb-10 ${centrado ? 'text-center' : ''}`}>
       <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">{etiqueta}</p>
       <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[38px] tracking-tight leading-tight">{titulo}</h2>
       <div className={`w-10 h-[3px] bg-[#2D6A6A] rounded-full mt-3 ${centrado ? 'mx-auto' : ''}`} />
@@ -264,7 +264,7 @@ function QuienesSomos() {
       </section>
 
       {/* En qué estamos trabajando: tarjetas con color propio y una burbuja difuminada */}
-      <section className="max-w-6xl mx-auto px-6 pt-16 md:pt-20">
+      <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
         <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">En qué estamos trabajando</p>
         <div className="grid sm:grid-cols-2 gap-4">
           {[
@@ -333,33 +333,40 @@ const PASOS = [
   { dibujo: 'publicado', titulo: 'Tu perfil sale', texto: 'Aparece en la Cartilla con el sello de verificado.' }
 ];
 
-// Los pasos se encienden uno por uno al bajar (antes se ven apagados, nunca invisibles)
+// Los pasos se encienden uno por uno al bajar (antes se ven apagados, nunca invisibles).
+// En el celu son una línea vertical con números (sin dibujitos), para que no quede larguísimo.
 function Pasos() {
   const [ref, visto] = useAlVer();
   return (
-    <ol ref={ref} className="grid md:grid-cols-4 gap-4">
+    <ol ref={ref} className="relative grid md:grid-cols-4 gap-5 md:gap-4">
+      {/* Línea vertical que une los pasos (solo celu) */}
+      <span className="md:hidden absolute left-[17px] top-3 bottom-3 w-[2px] bg-[#2D6A6A]/15" />
       {PASOS.map(({ dibujo, titulo, texto, destacado }, i) => {
         const Dibujo = MiniPaso[dibujo];
         return (
           <li
             key={titulo}
             style={{ transitionDelay: `${i * 180}ms` }}
-            className={`relative bg-white rounded-[24px] border shadow-sm p-5 transition-all duration-700 ${visto ? 'opacity-100 translate-y-0 border-[#2D6A6A]/25 shadow-[0_10px_30px_rgba(26,61,61,0.08)]' : 'opacity-50 translate-y-2 border-gray-100'}`}
+            className={`relative flex md:block gap-4 md:bg-white md:rounded-[24px] md:border md:shadow-sm md:p-5 transition-all duration-700 ${visto ? 'opacity-100 translate-y-0 md:border-[#2D6A6A]/25 md:shadow-[0_10px_30px_rgba(26,61,61,0.08)]' : 'opacity-50 translate-y-2 md:border-gray-100'}`}
           >
             {i < PASOS.length - 1 && (
               <span className="hidden md:flex absolute top-1/2 -right-[14px] -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-[#F4F7F7] border border-gray-200 items-center justify-center">
                 <ArrowRight className="w-3.5 h-3.5 text-[#2D6A6A]" />
               </span>
             )}
-            <div className="bg-[#F4F7F7] rounded-2xl p-3 h-[118px] flex flex-col justify-center"><Dibujo /></div>
-            <p className="mt-4 text-[12px] font-bold text-[#4DB6AC]">PASO {i + 1}</p>
-            <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mt-1">{titulo}</h3>
-            <p className="text-[15px] text-[#666666] leading-relaxed mt-2">{texto}</p>
-            {destacado && (
-              <span className="inline-flex items-center gap-1.5 mt-3 bg-[#4DB6AC]/15 text-[#1A3D3D] text-[12px] font-bold px-3 py-1.5 rounded-full">
-                <Clock className="w-3.5 h-3.5 text-[#2D6A6A]" /> {destacado}
-              </span>
-            )}
+            {/* Número en el círculo (celu) */}
+            <span className="md:hidden relative z-10 w-9 h-9 shrink-0 rounded-full bg-white border-2 border-[#4DB6AC] text-[#2D6A6A] font-['Montserrat'] font-black text-[14px] flex items-center justify-center">{i + 1}</span>
+            <div className="hidden md:flex bg-[#F4F7F7] rounded-2xl p-3 h-[118px] flex-col justify-center"><Dibujo /></div>
+            <div>
+              <p className="hidden md:block mt-4 text-[12px] font-bold text-[#4DB6AC]">PASO {i + 1}</p>
+              <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] md:text-[18px] md:mt-1 pt-1.5 md:pt-0">{titulo}</h3>
+              <p className="text-[14px] md:text-[15px] text-[#666666] leading-relaxed mt-1 md:mt-2">{texto}</p>
+              {destacado && (
+                <span className="inline-flex items-center gap-1.5 mt-2 md:mt-3 bg-[#4DB6AC]/15 text-[#1A3D3D] text-[12px] font-bold px-3 py-1.5 rounded-full">
+                  <Clock className="w-3.5 h-3.5 text-[#2D6A6A]" /> {destacado}
+                </span>
+              )}
+            </div>
           </li>
         );
       })}
@@ -370,13 +377,13 @@ function Pasos() {
 // Un documento de ejemplo (matrícula o título)
 function Documento({ titulo, filas, className }) {
   return (
-    <div className={`bg-white rounded-2xl border border-gray-200 shadow-[0_10px_30px_rgba(26,61,61,0.08)] p-5 w-full max-w-[300px] ${className}`}>
-      <p className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#666666] mb-3">{titulo}</p>
-      <dl className="space-y-2.5">
+    <div className={`bg-white rounded-2xl border border-gray-200 shadow-[0_10px_30px_rgba(26,61,61,0.08)] p-3 sm:p-5 w-full max-w-[300px] ${className}`}>
+      <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.12em] uppercase text-[#666666] mb-2 sm:mb-3">{titulo}</p>
+      <dl className="space-y-1.5 sm:space-y-2.5">
         {filas.map(([k, v, resaltado]) => (
           <div key={k}>
-            <dt className="text-[11px] text-gray-400">{k}</dt>
-            <dd className={`text-[14px] font-semibold text-[#1A3D3D] ${resaltado ? 'bg-[#4DB6AC]/15 border border-[#4DB6AC]/40 rounded-md px-2 py-0.5 -mx-2' : ''}`}>{v}</dd>
+            <dt className="text-[10px] sm:text-[11px] text-gray-400">{k}</dt>
+            <dd className={`text-[12px] sm:text-[14px] font-semibold text-[#1A3D3D] leading-tight ${resaltado ? 'bg-[#4DB6AC]/15 border border-[#4DB6AC]/40 rounded-md px-2 py-0.5 -mx-2' : ''}`}>{v}</dd>
           </div>
         ))}
       </dl>
@@ -388,14 +395,14 @@ function Documento({ titulo, filas, className }) {
 function DibujoRevision() {
   return (
     <div>
-      <div className="relative flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-0 pt-4 pb-20">
-        <Documento titulo="Matrícula" className="sm:-rotate-2 sm:translate-x-4" filas={[['Nombre', 'María Gómez', true], ['Matrícula', 'MP 1234'], ['Provincia', 'Buenos Aires']]} />
-        <Documento titulo="Título" className="sm:rotate-2 sm:-translate-x-4 sm:translate-y-6" filas={[['Otorgado a', 'María Gómez', true], ['Título', 'Médica Veterinaria'], ['Universidad', 'Universidad de Buenos Aires']]} />
-        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rotate-[-6deg] border-2 border-[#2D6A6A] text-[#2D6A6A] bg-white/90 font-['Montserrat'] font-black tracking-widest text-[15px] px-4 py-1.5 rounded-lg shadow-md">
+      <div className="relative flex flex-row items-start justify-center gap-2 sm:gap-0 pt-2 sm:pt-4 pb-16 sm:pb-20">
+        <Documento titulo="Matrícula" className="-rotate-2 sm:translate-x-4" filas={[['Nombre', 'María Gómez', true], ['Matrícula', 'MP 1234'], ['Provincia', 'Buenos Aires']]} />
+        <Documento titulo="Título" className="rotate-2 translate-y-4 sm:-translate-x-4 sm:translate-y-6" filas={[['Otorgado a', 'María Gómez', true], ['Título', 'Médica Veterinaria'], ['Universidad', 'UBA']]} />
+        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rotate-[-6deg] border-2 border-[#2D6A6A] text-[#2D6A6A] bg-white/90 font-['Montserrat'] font-black tracking-widest text-[13px] sm:text-[15px] px-3 sm:px-4 py-1.5 rounded-lg shadow-md">
           VERIFICADO ✓
         </span>
       </div>
-      <p className="text-center text-[13px] text-[#666666] mt-2">Ejemplo con datos ficticios. Lo resaltado tiene que coincidir en los dos documentos.</p>
+      <p className="text-center text-[12px] sm:text-[13px] text-[#666666] mt-2">Ejemplo con datos ficticios. Lo resaltado tiene que coincidir.</p>
     </div>
   );
 }
@@ -405,18 +412,18 @@ function ComoFunciona() {
   const elegido = TIPOS[tipo];
   return (
     <>
-      <section className="max-w-6xl mx-auto px-6 pt-16 md:pt-20">
+      <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
         <TituloSeccion etiqueta="Cómo verificamos" titulo="De la inscripción a la Cartilla" bajada="Cada cuenta pasa por una revisión antes de hacerse pública." centrado />
         <Pasos />
       </section>
 
       {/* Así revisamos: honesto y mostrado */}
-      <section className="max-w-6xl mx-auto px-6 pt-16">
-        <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm p-6 md:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-10 items-center">
+      <section className="max-w-6xl mx-auto px-6 pt-10 md:pt-16">
+        <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm p-5 md:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-6 md:gap-10 items-center">
           <div>
             <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Así revisamos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] md:text-[32px] tracking-tight leading-tight">Persona por persona</h2>
-            <p className="text-[16px] text-[#666666] leading-relaxed mt-4">
+            <p className="text-[15px] md:text-[16px] text-[#666666] leading-relaxed mt-3 md:mt-4">
               No hay una base de datos oficial conectada para validar matrículas en línea. Por eso lo hacemos nosotros: comparamos que el nombre de la matrícula coincida con el del título o carnet. Si no pasa esta revisión, no aparece en {NOMBRE}.
             </p>
             <p className="text-[14px] text-[#666666] leading-relaxed mt-4 flex items-start gap-2">
@@ -428,12 +435,12 @@ function ComoFunciona() {
       </section>
 
       {/* Qué pedimos, según el tipo de cuenta */}
-      <section className="max-w-6xl mx-auto px-6 pt-8">
-        <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm p-6 md:p-10 grid md:grid-cols-[260px_1fr] gap-8">
-          <div>
+      <section className="max-w-6xl mx-auto px-6 pt-4 md:pt-8">
+        <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm p-5 md:p-10 grid md:grid-cols-[260px_1fr] gap-5 md:gap-8">
+          <div className="min-w-0">
             <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[22px]">¿Qué pedimos?</h3>
             <p className="text-[14px] text-[#666666] mt-2">Depende del tipo de cuenta.</p>
-            <div className="flex md:flex-col gap-2 mt-6 overflow-x-auto">
+            <div className="flex md:flex-col gap-2 mt-4 md:mt-6 overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0 [scrollbar-width:none]">
               {Object.entries(TIPOS).map(([id, t]) => (
                 <button
                   key={id}
@@ -446,34 +453,34 @@ function ComoFunciona() {
               ))}
             </div>
           </div>
-          <div key={tipo} className="bg-[#F4F7F7] rounded-[24px] p-7 md:p-9 animate-[aparecer_300ms_ease-out]">
-            <ul className="space-y-4">
+          <div key={tipo} className="min-w-0 bg-[#F4F7F7] rounded-[24px] p-5 md:p-9 animate-[aparecer_300ms_ease-out]">
+            <ul className="space-y-3 md:space-y-4">
               {elegido.pedimos.map((p, i) => (
                 <li key={p} className="flex items-center gap-4">
                   <span className="w-9 h-9 rounded-xl bg-white text-[#2D6A6A] font-['Montserrat'] font-black flex items-center justify-center shrink-0">{i + 1}</span>
-                  <span className="text-[17px] text-[#1A3D3D] font-medium">{p}</span>
+                  <span className="text-[15px] md:text-[17px] text-[#1A3D3D] font-medium">{p}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-7 pt-5 border-t border-gray-200 text-[15px] text-[#666666]">{elegido.nota}</p>
+            <p className="mt-5 md:mt-7 pt-4 md:pt-5 border-t border-gray-200 text-[14px] md:text-[15px] text-[#666666]">{elegido.nota}</p>
           </div>
         </div>
       </section>
 
       {/* Qué significa el sello */}
-      <section className="max-w-6xl mx-auto px-6 pt-8">
-        <div className="grid md:grid-cols-3 gap-4">
-          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6">
-            <div className="mb-3"><Sello /></div>
+      <section className="max-w-6xl mx-auto px-6 pt-4 md:pt-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-4 md:p-6">
+            <div className="mb-3 hidden md:block"><Sello /></div>
             <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] flex items-center gap-2"><Check className="w-5 h-5 text-[#2D6A6A]" /> Significa</h3>
             <p className="text-[15px] text-[#666666] leading-relaxed mt-2">Que la persona detrás del perfil tiene matrícula y que ese título es suyo.</p>
           </div>
-          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6">
-            <div className="mb-3"><Sello className="opacity-60" /></div>
+          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-4 md:p-6">
+            <div className="mb-3 hidden md:block"><Sello className="opacity-60" /></div>
             <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] flex items-center gap-2"><X className="w-5 h-5 text-[#FF9800]" /> No significa</h3>
             <p className="text-[15px] text-[#666666] leading-relaxed mt-2">Que evaluemos cómo atiende ni que garanticemos un resultado.</p>
           </div>
-          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6">
+          <div className="col-span-2 md:col-span-1 bg-white rounded-[24px] border border-gray-100 shadow-sm p-4 md:p-6">
             <div className="mb-3">
               <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 text-[12px] font-bold px-3 py-1.5 rounded-full"><Award className="w-4 h-4" /> Socio fundador</span>
             </div>
@@ -484,22 +491,24 @@ function ComoFunciona() {
       </section>
 
       {/* Para tutores: encontrá al profesional indicado */}
-      <section className="max-w-6xl mx-auto px-6 pt-16 md:pt-20">
+      <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
         <TituloSeccion
           etiqueta="Para tutores de mascotas"
           titulo="Encontrá al profesional indicado"
           bajada="En la Cartilla están los veterinarios/as y las clínicas de todo el país. Solo aparecen perfiles verificados por nuestro equipo."
         />
-        <div className="grid md:grid-cols-3 gap-5">
+        <div className="grid md:grid-cols-3 md:gap-5 bg-white md:bg-transparent rounded-[24px] border border-gray-100 md:border-0 shadow-sm md:shadow-none divide-y divide-gray-100 md:divide-y-0">
           {[
             { Icono: Search, titulo: 'Buscá', texto: 'Por especialidad, zona y tipo de animal: perros, gatos, exóticos o de campo.' },
             { Icono: ShieldCheck, titulo: 'Elegí con confianza', texto: 'Cada perfil muestra su matrícula, su trayectoria y dónde atiende.' },
             { Icono: MessageCircle, titulo: 'Contactá directo', texto: 'Por WhatsApp o mail, sin intermediarios y sin costo.' }
           ].map(({ Icono, titulo, texto }) => (
-            <div key={titulo} className="bg-white rounded-[24px] border border-gray-100 p-7 shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-[#2D6A6A]/10 flex items-center justify-center mb-5"><Icono className="w-6 h-6 text-[#2D6A6A]" /></div>
-              <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[19px] mb-2">{titulo}</h3>
-              <p className="text-[15px] text-[#666666] leading-relaxed">{texto}</p>
+            <div key={titulo} className="flex md:block items-start gap-4 md:bg-white md:rounded-[24px] md:border md:border-gray-100 p-4 md:p-7 md:shadow-sm">
+              <div className="w-11 h-11 md:w-12 md:h-12 shrink-0 rounded-2xl bg-[#2D6A6A]/10 flex items-center justify-center md:mb-5"><Icono className="w-5 h-5 md:w-6 md:h-6 text-[#2D6A6A]" /></div>
+              <div>
+                <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px] md:text-[19px] mb-1 md:mb-2">{titulo}</h3>
+                <p className="text-[14px] md:text-[15px] text-[#666666] leading-relaxed">{texto}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -532,7 +541,7 @@ function ComoFunciona() {
 function Bolsa() {
   return (
     <>
-      <section className="max-w-6xl mx-auto px-6 pt-16 md:pt-20">
+      <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
         <div className="grid md:grid-cols-2 gap-10 items-center">
           <div>
             <TituloSeccion
@@ -561,7 +570,7 @@ function Bolsa() {
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-6 pt-16">
+      <section className="max-w-6xl mx-auto px-6 pt-10 md:pt-16">
         <div className="bg-white rounded-[32px] border border-gray-100 shadow-[0_10px_50px_rgba(0,0,0,0.06)] p-8 md:p-12 text-center">
           <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[24px] md:text-[32px] tracking-tight">¿Sos veterinario/a, tenés una clínica o estudiás veterinaria?</h2>
           <p className="text-[#666666] text-[16px] mt-3 max-w-xl mx-auto">Sumate a {NOMBRE}: armá tu perfil, aparecé en la Cartilla y usá la Bolsa de trabajo.</p>
