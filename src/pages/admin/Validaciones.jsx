@@ -10,6 +10,7 @@ import { db, storage, auth } from '../../firebase';
 import { collection, getDocs, getDoc, getCountFromServer, doc, query, where, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { ref, getDownloadURL } from 'firebase/storage';
 // Dirección del archivo que hace el trabajo pesado de pdf.js (es solo un link, no carga nada)
+import { leerContactoProfesional } from '../../utils/contactoPrivado';
 import urlTrabajadorPdf from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 // Visor de PDF dentro de la página: dibuja cada hoja como imagen.
@@ -272,6 +273,7 @@ export default function Validaciones() {
       const esClin = req.tipo === 'clinica';
       const snapPerfil = await getDoc(doc(db, esClin ? 'clinicas' : 'profesionales', req.uid));
       const perfilAprobado = snapPerfil.exists() ? snapPerfil.data() : {};
+      if (!esClin) Object.assign(perfilAprobado, await leerContactoProfesional(req.uid, perfilAprobado, { uid: 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2' }));
       const numero = esClin ? perfilAprobado.whatsapp : perfilAprobado.whatsappNum;
       if (numero && req.slug && perfilAprobado.whatsappVisibilidad !== 'nadie') {
         const link = armarLinkPerfil(esClin ? 'clinica' : 'profesional', req.slug);

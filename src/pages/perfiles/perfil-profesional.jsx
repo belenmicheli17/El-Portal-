@@ -18,21 +18,9 @@ import {
 } from 'lucide-react';
 import { opcionesConAnimales } from '../../utils/animales';
 import { armarLinkWhatsapp } from '../../utils/whatsapp';
+// Quién ve el mail y el WhatsApp, y lectura del contacto privado (PV-026)
+import { puedeVerEmail, puedeVerWhatsapp, leerContactoProfesional } from '../../utils/contactoPrivado';
 
-
-// ─── Quién puede ver el contacto (mail y WhatsApp) ───
-// "todos" = cualquiera · "registrados" (Solo colegas) = cuentas verificadas y la admin · "nadie" = solo la persona y la admin
-const UID_ADMIN = 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2';
-const puedeVerContacto = (visibilidad, usuario, perfilId) => {
-  if (!visibilidad || visibilidad === 'todos') return true;
-  const esDuenaOAdmin = !!usuario && (usuario.uid === perfilId || usuario.uid === UID_ADMIN || usuario.rol === 'admin');
-  if (visibilidad === 'registrados') return esDuenaOAdmin || usuario?.estado === 'activo';
-  return esDuenaOAdmin; // "nadie"
-};
-// Si atiende a domicilio o hace consultas virtuales, el WhatsApp es público a la fuerza (así se contactan los tutores)
-const puedeVerWhatsapp = (data, usuario) =>
-  !!(data.atiendeDomicilio || data.atiendeVirtual) || puedeVerContacto(data.whatsappVisibilidad, usuario, data._id);
-const puedeVerEmail = (data, usuario) => puedeVerContacto(data.emailVisibilidad, usuario, data._id);
 
 const IconoHueso = ({ className }) => (
    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`lucide lucide-bone-icon lucide-bone ${className}`}><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></svg>
@@ -153,6 +141,17 @@ function PerfilPublico() {
   // Medición anónima: cuenta los toques en WhatsApp, mail, teléfono y redes de este perfil
   
   useMedirContactos(data?._id, 'profesional');
+
+  // Si quien mira puede ver el contacto privado (colega verificado, la propia persona o la admin), lo sumamos al perfil
+  useEffect(() => {
+    if (!data?._id || !currentUser) return undefined;
+    let cancelado = false;
+    leerContactoProfesional(data._id, data, currentUser).then((contacto) => {
+      if (cancelado) return;
+      setData((prev) => (prev && prev._id === data._id ? { ...prev, ...contacto } : prev));
+    });
+    return () => { cancelado = true; };
+  }, [data?._id, currentUser?.uid, currentUser?.estado]); // eslint-disable-line react-hooks/exhaustive-deps
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('perfil');
   const [mostrarTodosLogros, setMostrarTodosLogros] = useState(false);

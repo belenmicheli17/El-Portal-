@@ -5,6 +5,7 @@ import { db, storage, registrarEvento } from '../firebase';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytesResumable, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import { direccionCorta, vieneDeBolsa, olvidarVieneDeBolsa, rutaFormularioBolsa } from '../utils/bolsa';
+import { guardarContactoProfesional, leerContactoProfesional } from '../utils/contactoPrivado';
 import { BotonCompartirPerfil, armarClaseBoton } from '../components/CompartirPerfil';
 import {
   Camera, Check, Loader2, Search, MapPin, Trash2, X, Plus, Clock,
@@ -402,8 +403,9 @@ const EXPLICACION_VISIBILIDAD = {
 
 // Nombre del campo con los cartelitos "Todo público / Colegas / Nadie".
 // En PC van a la derecha del nombre, en la misma línea. En celular van debajo del nombre.
-function EtiquetaConVisibilidad({ id, texto, valor, onCambio }) {
-  const opciones = [['todos', 'Todo público'], ['colegas', 'Colegas'], ['nadie', 'Nadie']];
+// sinNadie: el mail solo puede ser «Todo público» o «Colegas» (decisión de Belén)
+function EtiquetaConVisibilidad({ id, texto, valor, onCambio, sinNadie = false }) {
+  const opciones = [['todos', 'Todo público'], ['colegas', 'Colegas'], ...(sinNadie ? [] : [['nadie', 'Nadie']])];
   return (
     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mt-5 mb-2">
       <label htmlFor={id} className="text-[15px] font-semibold text-[#1A3D3D]">{texto}</label>
@@ -837,6 +839,9 @@ export default function Onboarding() {
         if (cancelado) return;
 
         const perfil = snapPerfil.exists() ? snapPerfil.data() : {};
+        // El mail y el WhatsApp que no son "Todo público" viven en documentos privados (PV-026)
+        Object.assign(perfil, await leerContactoProfesional(uid, perfil, currentUser));
+        if (cancelado) return;
         const verificacion = snapVerificacion && snapVerificacion.exists() ? snapVerificacion.data() : {};
 
         // Modo corrección: solo se puede entrar si la solicitud fue rechazada
@@ -871,7 +876,7 @@ export default function Onboarding() {
           wa: (perfil.whatsappNum || '').replace(/^\+?54/, ''),
           zonas: Array.isArray(perfil.zonas) ? perfil.zonas : [],
           email: perfil.emailContacto || '',
-          emailV: visibilidadAPantalla(perfil.emailVisibilidad),
+          emailV: perfil.emailVisibilidad === 'nadie' ? 'colegas' : visibilidadAPantalla(perfil.emailVisibilidad),
           waV: visibilidadAPantalla(perfil.whatsappVisibilidad),
           ig: instagramAUsuario(perfil.instagram),
           tiktok: tiktokAUsuario(perfil.tiktok),
@@ -1257,6 +1262,24 @@ export default function Onboarding() {
       const slugFinal = currentUser.slug || await generarSlugUnico(perfil.nombreCompleto, currentUser.uid);
       perfil.slug = slugFinal;
       usuario.slug = slugFinal;
+    }
+    // Paso 5 (contacto, PV-026): lo que no es "Todo público" va a los documentos privados, antes que el perfil
+    if (p === 5) {
+      const forzado = d.dom || d.virtual;
+      const publico = await guardarContactoProfesional(currentUser.uid, {
+        emailContacto: d.email,
+        emailVisibilidad: visibilidadADB(d.emailV),
+        whatsappNum: d.wa ? `54${d.wa}` : '',
+        whatsappVisibilidad: forzado ? 'todos' : visibilidadADB(d.waV),
+        atiendeDomicilio: d.dom,
+        atiendeVirtual: !!d.virtual
+      });
+      perfil.emailContacto = publico.emailContacto;
+      perfil.emailVisibilidad = publico.emailVisibilidad;
+      if (!forzado) {
+        perfil.whatsappNum = publico.whatsappNum;
+        perfil.whatsappVisibilidad = publico.whatsappVisibilidad;
+      }
     }
     await guardarCampos('profesionales', currentUser.uid, perfil);
     await guardarCampos('usuarios', currentUser.uid, { ...usuario, onboardingPaso: p + 1 });
@@ -1681,7 +1704,7 @@ export default function Onboarding() {
     if (paso === 5) {
       return (
         <>
-          <EtiquetaConVisibilidad id="ob-email" texto="Email de contacto" valor={datos.emailV} onCambio={(v) => cambiar('emailV', v)} />
+          <EtiquetaConVisibilidad id="ob-email" texto="Email de contacto" valor={datos.emailV} onCambio={(v) => cambiar('emailV', v)} sinNadie />
           <input id="ob-email" type="email" value={datos.email} onChange={(e) => cambiar('email', e.target.value)} placeholder="nombre@email.com" autoComplete="off" className={CLASE_INPUT} />
           <p className={CLASE_AYUDA}>{EXPLICACION_VISIBILIDAD[datos.emailV]}</p>
 

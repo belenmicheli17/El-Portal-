@@ -15,6 +15,7 @@ import especialidadesData from '../../data/especialidades.json';
 import animalesData from '../../data/animales.json';
 import provincias from '../../data/provincias.js';
 import { calcularProgresoPerfil } from '../../utils/progresoPerfil';
+import { guardarContactoProfesional, leerContactoProfesional, visibilidadEmail } from '../../utils/contactoPrivado';
 import { 
   Camera, Info, AlertCircle, Save, X, Plus, Trash2, Crown,
   ArrowUp, ArrowDown, MapPin, ShieldCheck, Check, ArrowLeft,
@@ -665,6 +666,9 @@ const [tooltipHintVisto, setTooltipHintVisto] = useState(true);
           dbData.cuentaEmail = auth.currentUser?.email || '';
           // Inyectamos socioVitalicio desde 'usuarios'
           dbData.socioVitalicio = datosUsuario.socioVitalicio || false;
+          // El mail y el WhatsApp que no son "Todo público" viven en documentos privados (PV-026)
+          Object.assign(dbData, await leerContactoProfesional(currentUser.uid, dbData, currentUser));
+          dbData.emailVisibilidad = visibilidadEmail(dbData.emailVisibilidad); // el mail no tiene "Nadie"
           // Leemos el plan real guardado: socio vitalicio siempre es PRO; si no, usamos el que tenga ('gratis' o 'pro'; si falta, 'pro' como hasta ahora)
           setPlanType(datosUsuario.socioVitalicio ? 'pro' : (dbData.planActual === 'gratis' ? 'gratis' : 'pro'));
           if (userDocSnap.exists()) {
@@ -1092,6 +1096,8 @@ setSaveStatus('saving');
 // Limpiamos undefined para que Firestore no los ignore
 if (perfilDataToSave.matricula2 === undefined) perfilDataToSave.matricula2 = '';
 if (perfilDataToSave.tipoMatricula2 === undefined) perfilDataToSave.tipoMatricula2 = '';
+      // Contacto (PV-026): lo que no es "Todo público" va a los documentos privados. Primero lo privado, después el perfil.
+      Object.assign(perfilDataToSave, await guardarContactoProfesional(currentUser.uid, perfilDataToSave));
       await setDoc(docRef, perfilDataToSave);
 
 // Sincronizamos nombre y slug en la colección usuarios
@@ -2617,28 +2623,13 @@ ref={(el) => {
           type="radio"
           name="emailVisibilidad"
           value="registrados"
-          checked={formData.emailVisibilidad === 'registrados'}
+          checked={formData.emailVisibilidad === 'registrados' || formData.emailVisibilidad === 'nadie'}
           onChange={() => setFormData(p => ({...p, emailVisibilidad: 'registrados'}))}
           className="accent-[#2D6A6A] w-4 h-4"
         />
         <div>
           <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Solo colegas</p>
           <p className="text-xs text-gray-400 font-medium">Solo lo ven colegas con cuenta verificada.</p>
-        </div>
-      </label>
-      <div className="w-full h-px bg-gray-200 my-1"></div>
-      <label className="flex items-center gap-3 cursor-pointer group">
-        <input
-          type="radio"
-          name="emailVisibilidad"
-          value="nadie"
-          checked={formData.emailVisibilidad === 'nadie'}
-          onChange={() => setFormData(p => ({...p, emailVisibilidad: 'nadie'}))}
-          className="accent-[#2D6A6A] w-4 h-4"
-        />
-        <div>
-          <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Nadie</p>
-          <p className="text-xs text-gray-400 font-medium">No se muestra en tu perfil.</p>
         </div>
       </label>
     </div>
