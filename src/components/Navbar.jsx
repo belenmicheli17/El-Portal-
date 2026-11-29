@@ -9,7 +9,7 @@ import BotonAcceso from './BotonAcceso';
 import {
   Menu, X, Search, User, ChevronRight,
   Briefcase, BookOpen, Package, FileText,
-  LogOut, Home, Stethoscope
+  LogOut, Home, Stethoscope, Info, HelpCircle, LogIn
 } from 'lucide-react';
 
 // ─── Links del menú hamburguesa según rol ───────────────────────────────────
@@ -44,6 +44,14 @@ const MENU_POR_ROL = {
   ],
 };
 
+// ─── Menú para quien entra sin cuenta ───
+const MENU_VISITANTE = [
+  { label: 'Cartilla veterinaria', icon: Search, path: '/Cartilla' },
+  { label: 'Bolsa de trabajo', icon: Briefcase, path: '/bolsa-de-trabajo' },
+  { label: 'Quiénes somos', icon: Info, path: '/nosotros' },
+  { label: 'Cómo funciona', icon: HelpCircle, path: '/nosotros?seccion=como-funciona' },
+];
+
 // ─── Secciones que todavía no están habilitadas: se ven grisadas con "Próximamente" ───
 const RUTAS_PROXIMAMENTE = ['/capacitaciones', '/cartilla-proveedores'];
 
@@ -69,7 +77,7 @@ export default function Navbar() {
   const enCartilla = location.pathname.toLowerCase() === '/cartilla';
   const rol = currentUser?.rol || null;
   // Las secciones "Próximamente" van al final de la lista
-  const linksMenu = (rol ? MENU_POR_ROL[rol] || [] : [])
+  const linksMenu = (rol ? MENU_POR_ROL[rol] || [] : (currentUser ? [] : MENU_VISITANTE))
     .slice()
     .sort((a, b) => Number(RUTAS_PROXIMAMENTE.includes(a.path)) - Number(RUTAS_PROXIMAMENTE.includes(b.path)));
 
@@ -207,6 +215,7 @@ export default function Navbar() {
             ) : (
               <div className="relative" ref={loginRef}>
                 <BotonAcceso
+                  loginSoloPc
                   loginAbierto={showLogin}
                   onRegistro={() => navigate('/login', { state: { registro: true } })}
                   onLogin={() => setShowLogin(v => !v)}
@@ -215,8 +224,9 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* Hamburguesa — SOLO para usuarios logueados */}
-            {currentUser && (
+            {/* Hamburguesa — para todos (sin cuenta: Cartilla, Bolsa, Nosotros y acceso) */}
+            {(
+
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -282,7 +292,28 @@ export default function Navbar() {
                         ))}
                       </div>
 
+                      {/* Sin cuenta: registrarse e iniciar sesión */}
+                      {!currentUser && (
+                        <div className="px-3 py-4 border-t border-gray-100 shrink-0 space-y-2">
+                          <button
+                            onClick={() => { setIsMenuOpen(false); navigate('/login', { state: { registro: true } }); }}
+                            className="w-full flex items-center justify-center gap-2 px-4 py-3.5 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white rounded-2xl transition-colors"
+                          >
+                            <Stethoscope className="w-5 h-5" />
+                            <span className="text-[16px] font-bold">¿Sos veterinario/a? Registrate</span>
+                          </button>
+                          <button
+                            onClick={() => { setIsMenuOpen(false); navigate('/login'); }}
+                            className="w-full flex items-center justify-center gap-2 px-4 py-3.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-2xl transition-colors"
+                          >
+                            <LogIn className="w-5 h-5" />
+                            <span className="text-[16px] font-bold">Iniciar sesión</span>
+                          </button>
+                        </div>
+                      )}
+
                       {/* Cerrar sesión */}
+                      {currentUser && (
                       <div className="px-3 py-4 border-t border-gray-100 shrink-0">
                         <button
                           onClick={handleLogout}
@@ -292,6 +323,7 @@ export default function Navbar() {
                           <span className="text-[16px] font-bold text-[#1A3D3D] group-hover:text-red-500">Cerrar sesión</span>
                         </button>
                       </div>
+                      )}
                     </aside>
                   </div>,
                   document.body

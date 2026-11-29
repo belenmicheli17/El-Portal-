@@ -3,7 +3,8 @@ import { Stethoscope, LogIn } from 'lucide-react';
 
 // Botón compartido de acceso: una mitad "Registrate" (esmeralda) y otra "Iniciar sesión" (blanca).
 // Se usa igual en la Sala de Espera y en la Navbar del resto del sitio.
-export default function BotonAcceso({ onRegistro, onLogin, loginAbierto = false }) {
+// loginSoloPc: en el celu se ve solo "Registrate" (el inicio de sesión queda dentro del menú)
+export default function BotonAcceso({ onRegistro, onLogin, loginAbierto = false, loginSoloPc = false }) {
   return (
     <div className="flex items-stretch rounded-2xl overflow-hidden shadow-[0_4px_15px_rgba(0,0,0,0.08)]">
       {/* Mitad izquierda: registro de profesionales */}
@@ -21,7 +22,7 @@ export default function BotonAcceso({ onRegistro, onLogin, loginAbierto = false 
       <button
         type="button"
         onClick={onLogin}
-        className={`flex items-center gap-2 px-4 md:px-5 py-2.5 text-[12px] md:text-[13px] font-bold text-[#1A3D3D] border-y border-r border-gray-200 transition-all duration-300 ease-in-out ${
+        className={`${loginSoloPc ? 'hidden md:flex' : 'flex'} items-center gap-2 px-4 md:px-5 py-2.5 text-[12px] md:text-[13px] font-bold text-[#1A3D3D] border-y border-r border-gray-200 transition-all duration-300 ease-in-out ${
           loginAbierto ? 'bg-gray-200' : 'bg-[#F4F7F7] hover:bg-gray-200'
         }`}
       >
