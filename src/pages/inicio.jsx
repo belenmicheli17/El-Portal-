@@ -94,30 +94,45 @@ export default function Inicio() {
 
   return (
     <div className="bg-[#F4F7F7] font-['Inter'] antialiased text-[#333333]">
-      {/* HERO: frase de marca, números en vivo e ilustración (solo PC) */}
+      {/* HERO: frase de marca, números en vivo + urgencia (un solo grupo) e ilustración (solo PC) */}
       <header className="relative overflow-hidden">
-        <div className="absolute top-[-20%] left-[-15%] w-[320px] lg:w-[600px] h-[320px] lg:h-[600px] bg-[#FF9800]/20 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute top-[0%] right-[-15%] w-[360px] lg:w-[700px] h-[360px] lg:h-[700px] bg-[#4DB6AC]/30 rounded-full blur-[120px] pointer-events-none" />
-        <div className="max-w-6xl mx-auto px-6 pt-10 pb-8 lg:pt-16 lg:pb-16 relative grid lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
+        {/* Burbujas: en el celu quedan en esquinas opuestas para que entre ellas se vea el blanco */}
+        <div className="absolute top-[-6%] left-[-28%] w-[280px] h-[280px] lg:top-[-20%] lg:left-[-12%] lg:w-[560px] lg:h-[560px] bg-[#FF9800]/40 rounded-full blur-[70px] lg:blur-[110px] pointer-events-none" />
+        <div className="absolute top-[42%] right-[-32%] w-[280px] h-[280px] lg:top-[0%] lg:right-[-12%] lg:w-[680px] lg:h-[680px] bg-[#4DB6AC]/35 rounded-full blur-[70px] lg:blur-[110px] pointer-events-none" />
+        <div className="max-w-6xl mx-auto px-6 pt-10 pb-14 lg:pt-16 lg:pb-20 relative grid lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
           <div>
             <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] lg:text-[48px] tracking-tighter leading-[1.05]">
               La red profesional <span className="text-[#2D6A6A]">exclusiva para medicina veterinaria.</span>
             </h1>
             <p className="text-[#666666] text-[16px] lg:text-[18px] leading-relaxed mt-4">Conectando talento con vocación.</p>
-            <div className="grid grid-cols-3 gap-2.5 lg:gap-4 mt-6 lg:mt-8 max-w-md">
-              {[
-                { valor: numeros.profesionales, texto: 'profesionales verificados', Icono: Stethoscope },
-                { valor: numeros.clinicas, texto: 'clínicas verificadas', Icono: Hospital },
-                { valor: numeros.provincias, texto: 'provincias', Icono: MapPin }
-              ].map(({ valor, texto, Icono }) => (
-                <div key={texto} className="bg-white/80 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl px-3 lg:px-4 py-3.5 lg:py-4">
-                  <Icono className="w-5 h-5 text-[#2D6A6A] mb-3" />
-                  <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] leading-none"><Contador valor={valor} /></p>
-                  <p className="text-[#666666] text-[13px] font-medium mt-2 leading-snug">{texto}</p>
-                </div>
-              ))}
+            <div className="mt-6 lg:mt-8 max-w-md">
+              <div className="grid grid-cols-3 gap-2.5 lg:gap-3">
+                {[
+                  { valor: numeros.profesionales, texto: 'profesionales verificados', Icono: Stethoscope },
+                  { valor: numeros.clinicas, texto: 'clínicas verificadas', Icono: Hospital },
+                  { valor: numeros.provincias, texto: 'provincias', Icono: MapPin }
+                ].map(({ valor, texto, Icono }) => (
+                  <div key={texto} className="bg-white/80 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl px-3 lg:px-4 py-3.5 lg:py-4">
+                    <Icono className="w-5 h-5 text-[#2D6A6A] mb-3" />
+                    <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] leading-none"><Contador valor={valor} /></p>
+                    <p className="text-[#666666] text-[13px] font-medium mt-2 leading-snug">{texto}</p>
+                  </div>
+                ))}
+              </div>
+              {/* Urgencia: misma tarjeta blanca que los números y pegada a ellos. Solo aparece si hay al menos una clínica con guardia 24 hs. */}
+              {numeros.guardias > 0 && (
+                <Link
+                  to="/Cartilla?guardia24hs=true"
+                  className="mt-2.5 lg:mt-3 flex items-center gap-3 bg-white/80 hover:bg-white backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl px-3 py-2.5 transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-xl bg-[#FDECEC] flex items-center justify-center shrink-0"><Siren className="w-5 h-5 text-[#C0392B]" /></span>
+                  <span className="flex-1 text-[14px] font-bold text-[#1A3D3D] leading-tight">Necesito atención de urgencia</span>
+                  <ChevronRight className="w-5 h-5 text-[#2D6A6A] shrink-0" />
+                </Link>
+              )}
             </div>
           </div>
+          {/* Ilustración provisional (la de la Cartilla): se cambia por una propia de la inicio */}
           <div className="hidden lg:flex items-center justify-center">
             <img
               src="/cartilla-hero-ilustracion.svg"
@@ -130,48 +145,41 @@ export default function Inicio() {
         </div>
       </header>
 
-      {/* URGENCIA: solo aparece si hay al menos una clínica con guardia 24 hs. En PC cuelga del borde del hero. */}
-      {numeros.guardias > 0 && (
-        <div className="max-w-6xl mx-auto px-6 relative z-10 lg:flex lg:justify-center lg:-mt-7">
-          <Link
-            to="/Cartilla?guardia24hs=true"
-            className="flex items-center gap-3 bg-[#FDECEC] hover:bg-[#FBDCDC] border border-[#F09595] text-[#791F1F] rounded-2xl px-5 py-3.5 shadow-[0_8px_24px_rgba(163,45,45,0.12)] transition-colors"
-          >
-            <Siren className="w-5 h-5 text-[#A32D2D] shrink-0" />
-            <span className="flex-1">
-              <span className="block text-[14px] font-bold leading-tight">Necesito atención de urgencia</span>
-              <span className="block text-[13px]">Guardias 24 hs cerca tuyo</span>
-            </span>
-            <ChevronRight className="w-5 h-5 shrink-0" />
-          </Link>
-        </div>
-      )}
-
-      {/* DOS CAMINOS: tutores y mundo veterinario */}
-      <section className="max-w-6xl mx-auto px-6 pt-5 pb-12 lg:pt-8 lg:pb-16 grid md:grid-cols-2 gap-4 lg:gap-5">
-        <div className="relative overflow-hidden rounded-[24px] bg-[#E3F1EF] p-6 lg:p-8">
-          <div className="absolute -right-10 -top-12 w-44 h-44 rounded-full bg-[#4DB6AC] opacity-40 blur-[40px] pointer-events-none" />
-          <div className="relative w-11 h-11 rounded-2xl bg-[#4DB6AC] flex items-center justify-center mb-4"><PawPrint className="w-6 h-6 text-white" /></div>
-          <h2 className="relative font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] lg:text-[26px] tracking-tight leading-[1.1]">Busco atención para mi mascota</h2>
-          <p className="relative text-[#555555] text-[15px] leading-relaxed mt-2 mb-5">Especialistas y clínicas con perfiles verificados. No necesitás cuenta.</p>
-          <Link to="/Cartilla" className="relative inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
-            Buscar un profesional <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="relative overflow-hidden rounded-[24px] bg-[#FFF1DC] p-6 lg:p-8">
-          <div className="absolute -right-10 -top-12 w-44 h-44 rounded-full bg-[#FF9800] opacity-30 blur-[40px] pointer-events-none" />
-          <div className="relative w-11 h-11 rounded-2xl bg-[#FF9800] flex items-center justify-center mb-4"><Stethoscope className="w-6 h-6 text-white" /></div>
-          <h2 className="relative font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] lg:text-[26px] tracking-tight leading-[1.1]">Soy parte del mundo veterinario</h2>
-          <p className="relative text-[#555555] text-[15px] leading-relaxed mt-2 mb-4">Profesional, clínica o estudiante: armá tu perfil verificado y conectá con colegas.</p>
-          <div className="relative flex flex-wrap gap-2 mb-5">
-            {['Perfil verificado', 'Bolsa de trabajo', 'Cartilla de colegas'].map((t) => (
-              <span key={t} className="bg-white/80 text-[#1A3D3D] text-[13px] font-medium px-3 py-1.5 rounded-full">{t}</span>
-            ))}
+      {/* DOS CAMINOS sobre fondo blanco, para que las cajas de color resalten */}
+      <section className="relative z-10 -mt-8 bg-white rounded-t-[32px] shadow-[0_-10px_30px_rgba(26,61,61,0.04)]">
+        <div className="max-w-6xl mx-auto px-6 pt-6 pb-12 lg:pt-10 lg:pb-16 grid md:grid-cols-2 gap-3 lg:gap-5">
+          <div className="relative overflow-hidden rounded-[22px] bg-[#E3F1EF] p-5 lg:p-7 flex flex-col">
+            <div className="absolute -right-10 -top-12 w-40 h-40 rounded-full bg-[#4DB6AC] opacity-40 blur-[40px] pointer-events-none" />
+            <div className="relative flex items-center gap-3">
+              <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#4DB6AC] flex items-center justify-center"><PawPrint className="w-6 h-6 text-white" /></div>
+              <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Busco atención para mi mascota</h2>
+            </div>
+            <p className="relative text-[#555555] text-[15px] leading-relaxed mt-3">Especialistas y clínicas con perfiles verificados. No necesitás cuenta.</p>
+            <div className="relative flex justify-end mt-auto pt-5">
+              <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
+                Buscar un profesional <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
-          <Link to="/Login?registro=elegir" className="relative inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
-            Sumate <ArrowRight className="w-4 h-4" />
-          </Link>
+
+          <div className="relative overflow-hidden rounded-[22px] bg-[#FFF1DC] p-5 lg:p-7 flex flex-col">
+            <div className="absolute -right-10 -top-12 w-40 h-40 rounded-full bg-[#FF9800] opacity-30 blur-[40px] pointer-events-none" />
+            <div className="relative flex items-center gap-3">
+              <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#FF9800] flex items-center justify-center"><Stethoscope className="w-6 h-6 text-white" /></div>
+              <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Soy parte del mundo veterinario</h2>
+            </div>
+            <p className="relative text-[#555555] text-[15px] leading-relaxed mt-3">Profesional, clínica o estudiante: armá tu perfil verificado y conectá con colegas.</p>
+            <div className="relative flex flex-wrap gap-2 mt-3">
+              {['Bolsa de trabajo', 'Cartilla de colegas'].map((t) => (
+                <span key={t} className="bg-white/80 text-[#1A3D3D] text-[13px] font-medium px-3 py-1.5 rounded-full">{t}</span>
+              ))}
+            </div>
+            <div className="relative flex justify-end mt-auto pt-5">
+              <Link to="/Login?registro=elegir" className="inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
+                Sumate <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </div>
