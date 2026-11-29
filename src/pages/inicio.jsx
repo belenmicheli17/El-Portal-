@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { collection, getDocs } from 'firebase/firestore';
-import { Stethoscope, Hospital, MapPin, PawPrint, Siren, ChevronRight, ChevronDown, ArrowRight, Search, ShieldCheck, MessageCircle, Check } from 'lucide-react';
+import { Stethoscope, Hospital, MapPin, PawPrint, Siren, ChevronRight, ChevronDown, ChevronLeft, ArrowRight, Search, ShieldCheck, MessageCircle, Check, Home, Video } from 'lucide-react';
 import { db } from '../firebase';
 import BarraCupos from '../components/BarraCupos';
 import especialidadesData from '../data/especialidades.json';
@@ -51,7 +51,7 @@ export function Contador({ valor }) {
 export function useNumeros() {
   // Arrancamos con los últimos números guardados en este navegador, así no aparece vacío mientras carga
   const [numeros, setNumeros] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('numerosPortal')) || { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, especialidades: [] }; } catch { return { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, especialidades: [] }; }
+    try { return JSON.parse(localStorage.getItem('numerosPortal')) || { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, especialidades: [], destacados: [] }; } catch { return { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, especialidades: [], destacados: [] }; }
   });
   useEffect(() => {
     let cancelado = false;
@@ -59,7 +59,7 @@ export function useNumeros() {
       try {
         const [pros, clis] = await Promise.all([getDocs(collection(db, 'profesionales')), getDocs(collection(db, 'clinicas'))]);
         const visibles = (snap) => snap.docs.map((d) => d.data()).filter((p) => p.visible !== false && (p.nombre || '').trim());
-        const listaPros = visibles(pros);
+        const listaPros = pros.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.visible !== false && (p.nombre || '').trim());
         const listaClis = visibles(clis);
         const provincias = new Set([...listaPros, ...listaClis].map((p) => (p.provincia || '').trim()).filter(Boolean));
         const guardias = listaClis.filter((c) => c.guardia24hs === true).length;
@@ -76,7 +76,18 @@ export function useNumeros() {
           new Set(opcionesDe(p)).forEach((o) => { if (validas.has(o)) cuenta[o] = (cuenta[o] || 0) + 1; });
         });
         const especialidades = Object.entries(cuenta).map(([nombre, cantidad]) => ({ nombre, cantidad })).sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre)).slice(0, 10);
-        const nuevos = { profesionales: listaPros.length, clinicas: listaClis.length, provincias: provincias.size, guardias, especialidades };
+        // Perfiles para el banner: con foto y especialidad, en orden al azar para que todos tengan su lugar
+        const mezclados = listaPros.filter((p) => p.foto && (p.especialidad || '').trim()).sort(() => Math.random() - 0.5).slice(0, 8);
+        const destacados = mezclados.map((p) => ({
+          id: p.slug || p.id,
+          nombre: `${p.nombre || ''} ${p.apellido || ''}`.trim(),
+          foto: p.foto,
+          especialidad: p.especialidad,
+          lugar: ((p.zonas || []).map((z) => (z.nombre || '').trim()).filter(Boolean).slice(0, 2).join(' · ')) || p.provincia || '',
+          domicilio: !!(p.atiendeDomicilio || p.urgenciasDomicilio),
+          virtual: !!p.atiendeVirtual
+        }));
+        const nuevos = { profesionales: listaPros.length, clinicas: listaClis.length, provincias: provincias.size, guardias, especialidades, destacados };
         if (!cancelado) setNumeros(nuevos);
         try { localStorage.setItem('numerosPortal', JSON.stringify(nuevos)); } catch { /* sin almacenamiento */ }
       } catch (error) {
@@ -124,6 +135,75 @@ function ChecksCortos({ items, tilde }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+// Banner de perfiles de la red: se desliza con el dedo (celu) o con las flechas (PC)
+function Destacados({ perfiles }) {
+  const pista = useRef(null);
+  const [actual, setActual] = useState(0);
+  const [pausado, setPausado] = useState(false);
+
+  const irA = (n) => {
+    const el = pista.current;
+    if (!el) return;
+    const destino = (n + perfiles.length) % perfiles.length;
+    el.scrollTo({ left: destino * el.clientWidth, behavior: 'smooth' });
+  };
+
+  // Pasa solo cada 6 segundos, salvo que la persona lo esté tocando o prefiera menos movimiento
+  useEffect(() => {
+    if (pausado || perfiles.length < 2) return undefined;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const t = setInterval(() => irA(actual + 1), 6000);
+    return () => clearInterval(t);
+  });
+
+  if (!perfiles.length) return null;
+  return (
+    <div onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)} onTouchStart={() => setPausado(true)}>
+      <div className="relative">
+        <div
+          ref={pista}
+          onScroll={(e) => setActual(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+          className="flex overflow-x-auto snap-x snap-mandatory rounded-[28px] shadow-[0_20px_50px_rgba(26,61,61,0.12)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {perfiles.map((p) => (
+            <article key={p.id} className="min-w-full snap-center grid md:grid-cols-[1fr_1.25fr] bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
+              <img src={p.foto} alt={p.nombre} loading="lazy" className="w-full h-[260px] md:h-[360px] object-cover object-top" />
+              <div className="p-6 lg:p-10 flex flex-col justify-center items-start">
+                <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>
+                <h3 className="font-['Montserrat'] font-black text-white text-[28px] lg:text-[36px] tracking-tight leading-[1.1]">{p.nombre}</h3>
+                <p className="text-[#FFB74D] font-bold text-[18px] mt-2">{p.especialidad}</p>
+                <div className="flex flex-wrap gap-2 mt-4">
+                  {p.lugar && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><MapPin className="w-4 h-4" /> {p.lugar}</span>}
+                  {p.domicilio && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><Home className="w-4 h-4" /> A domicilio</span>}
+                  {p.virtual && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><Video className="w-4 h-4" /> Consulta virtual</span>}
+                </div>
+                <Link to={`/profesional/${p.id}`} className="inline-flex items-center gap-2 bg-[#FFB74D] hover:bg-[#FFA726] text-[#1A3D3D] px-7 py-3.5 rounded-full text-[15px] font-bold shadow-[0_10px_24px_rgba(0,0,0,0.25)] mt-6 transition-colors">
+                  Ver perfil <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+        {perfiles.length > 1 && (
+          <>
+            <button type="button" onClick={() => irA(actual - 1)} aria-label="Anterior" className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-lg items-center justify-center text-[#1A3D3D] hover:scale-105 transition-transform"><ChevronLeft className="w-5 h-5" /></button>
+            <button type="button" onClick={() => irA(actual + 1)} aria-label="Siguiente" className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-lg items-center justify-center text-[#1A3D3D] hover:scale-105 transition-transform"><ChevronRight className="w-5 h-5" /></button>
+          </>
+        )}
+      </div>
+      {perfiles.length > 1 && (
+        <div className="flex justify-center gap-2.5 mt-5 flex-wrap">
+          {perfiles.map((p, i) => (
+            <button key={p.id} type="button" onClick={() => irA(i)} aria-label={`Ver a ${p.nombre}`} className={`w-11 h-11 rounded-full overflow-hidden border-[3px] transition-all ${i === actual ? 'border-[#FFB74D] scale-110 shadow-md' : 'border-white opacity-70 hover:opacity-100'}`}>
+              <img src={p.foto} alt="" loading="lazy" className="w-full h-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -259,6 +339,19 @@ export default function Inicio() {
           </ol>
         </div>
       </section>
+
+      {/* PERFILES DE LA RED (solo si ya hay perfiles con foto) */}
+      {(numeros.destacados || []).length > 0 && (
+        <section className="bg-white">
+          <div className="max-w-6xl mx-auto px-6 py-12 lg:py-16">
+            <TituloBloque etiqueta="Profesionales de la red" titulo="Conocé a algunos de nuestros perfiles" />
+            <Destacados perfiles={numeros.destacados} />
+            <div className="text-center mt-6">
+              <Link to="/Cartilla" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver todos en la Cartilla <ArrowRight className="w-4 h-4" /></Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* VERIFICACIÓN: banda oscura, el punto donde el ojo descansa */}
       <section className="relative overflow-hidden bg-[#1A3D3D]">
