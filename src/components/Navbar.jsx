@@ -75,6 +75,13 @@ export default function Navbar() {
 
   const esPerfil = esRutaDePerfil(location.pathname);
   const enCartilla = location.pathname.toLowerCase() === '/cartilla';
+
+  // El logo lleva al inicio; si ya estás ahí, sube hasta arriba de todo
+  const irAlInicio = () => {
+    const destino = currentUser ? '/ecosistema' : '/';
+    if (location.pathname === destino) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else navigate(destino);
+  };
   const rol = currentUser?.rol || null;
   // Las secciones "Próximamente" van al final de la lista
   const linksMenu = (rol ? MENU_POR_ROL[rol] || [] : (currentUser ? [] : MENU_VISITANTE))
@@ -174,7 +181,11 @@ export default function Navbar() {
           <div
             className="font-['Montserrat'] font-extrabold tracking-tighter cursor-pointer transition-transform hover:scale-105"
             style={{ lineHeight: 0.75 }}
-            onClick={() => navigate(currentUser ? '/ecosistema' : '/')}
+            role="link"
+            tabIndex={0}
+            aria-label="Ir al inicio"
+            onClick={irAlInicio}
+            onKeyDown={(e) => { if (e.key === 'Enter') irAlInicio(); }}
           >
             <div className="text-[#1A3D3D] text-xl md:text-2xl" style={{ lineHeight: '1' }}>Portal</div>
             <div className="text-[#1A3D3D] text-xl md:text-2xl" style={{ lineHeight: '0.9' }}>Veterinario<span className="text-[#2D6A6A]">.</span></div>

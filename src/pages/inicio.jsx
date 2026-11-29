@@ -127,7 +127,7 @@ function TituloBloque({ etiqueta, titulo, centrado = true }) {
 // Lista corta con tilde, para las cajas por rol
 function ChecksCortos({ items, tilde }) {
   return (
-    <ul className="relative space-y-2 mt-4">
+    <ul className="relative space-y-2 mt-4 hidden md:block">
       {items.map((t) => (
         <li key={t} className="flex items-center gap-2.5 text-[16px] text-[#1A3D3D] font-medium">
           <span className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center ${tilde}`}><Check className="w-3 h-3 text-white" /></span>
@@ -170,7 +170,7 @@ function Destacados({ perfiles }) {
         >
           {perfiles.map((p) => (
             <article key={p.id} className="min-w-full snap-center grid md:grid-cols-[1fr_1.25fr] bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
-              <img src={p.foto} alt={p.nombre} loading="lazy" className="w-full h-[260px] md:h-[360px] object-cover object-top" />
+              <img src={p.foto} alt={p.nombre} loading="lazy" className="w-full h-[230px] md:h-[360px] object-cover object-top" />
               <div className="p-6 lg:p-10 flex flex-col justify-center items-start">
                 <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>
                 <h3 className="font-['Montserrat'] font-black text-white text-[28px] lg:text-[36px] tracking-tight leading-[1.1]">{p.nombre}</h3>
@@ -231,11 +231,11 @@ export default function Inicio() {
   return (
     <div className="bg-[#F4F7F7] font-['Inter'] antialiased text-[#333333]">
       {/* HERO: frase de marca, números en vivo + urgencia (un solo grupo) e ilustración (solo PC) */}
-      <header className="relative overflow-hidden">
+      <div className="relative overflow-hidden">
         {/* Burbujas: en el celu quedan en esquinas opuestas para que entre ellas se vea el blanco */}
         <div className="absolute top-[-6%] left-[-28%] w-[280px] h-[280px] lg:top-[-20%] lg:left-[-12%] lg:w-[560px] lg:h-[560px] bg-[#FF9800]/40 rounded-full blur-[70px] lg:blur-[110px] pointer-events-none" />
         <div className="absolute top-[42%] right-[-32%] w-[280px] h-[280px] lg:top-[0%] lg:right-[-12%] lg:w-[680px] lg:h-[680px] bg-[#4DB6AC]/35 rounded-full blur-[70px] lg:blur-[110px] pointer-events-none" />
-        <div className="max-w-6xl mx-auto px-6 pt-10 pb-14 lg:pt-16 lg:pb-20 relative grid lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
+        <div className="max-w-6xl mx-auto px-6 pt-10 pb-6 lg:pt-16 lg:pb-14 relative grid lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
           <div>
             <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[32px] lg:text-[48px] tracking-tighter leading-[1.05]">
               La red profesional <span className="text-[#2D6A6A]">exclusiva para medicina veterinaria.</span>
@@ -279,38 +279,37 @@ export default function Inicio() {
             />
           </div>
         </div>
-      </header>
 
-      {/* DOS CAMINOS sobre fondo blanco, para que las cajas de color resalten */}
-      <section className="relative z-10 -mt-8 bg-white rounded-t-[32px] shadow-[0_-10px_30px_rgba(26,61,61,0.04)]">
-        <div className="max-w-6xl mx-auto px-6 pt-6 pb-12 lg:pt-10 lg:pb-16 grid md:grid-cols-2 gap-3 lg:gap-5">
-          <div className="relative overflow-hidden rounded-[22px] bg-[#E3F1EF] p-5 lg:p-7 flex flex-col">
+      {/* DOS CAMINOS: siguen sobre el mismo fondo del hero, sin corte */}
+      <section className="relative">
+        <div className="max-w-6xl mx-auto px-6 pb-12 lg:pb-16 grid md:grid-cols-2 gap-3 lg:gap-5">
+          <div className="relative overflow-hidden rounded-[22px] bg-[#E3F1EF]/90 p-4 lg:p-7 flex flex-col">
             <div className="absolute -right-10 -top-12 w-40 h-40 rounded-full bg-[#4DB6AC] opacity-40 blur-[40px] pointer-events-none" />
             <div className="relative flex items-center gap-3">
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#4DB6AC] flex items-center justify-center"><PawPrint className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Busco atención para mi mascota</h2>
             </div>
-            <p className="relative text-[#3F4F4F] text-[16px] leading-relaxed mt-3">Especialistas y clínicas con perfiles verificados.</p>
+            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Especialistas y clínicas con perfiles verificados.</p>
             <ChecksCortos items={['Por especialidad y animal', 'Guardias y atención a domicilio', 'Gratis y sin cuenta']} tilde="bg-[#4DB6AC]" />
-            <div className="relative flex justify-end mt-auto pt-5">
+            <div className="relative flex justify-end mt-auto pt-3 md:pt-5">
               <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Buscar un profesional <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-[22px] bg-[#FFF1DC] p-5 lg:p-7 flex flex-col">
+          <div className="relative overflow-hidden rounded-[22px] bg-[#FFF1DC]/90 p-4 lg:p-7 flex flex-col">
             <div className="absolute -right-10 -top-12 w-40 h-40 rounded-full bg-[#FF9800] opacity-30 blur-[40px] pointer-events-none" />
             <div className="relative flex items-center gap-3">
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#FF9800] flex items-center justify-center"><Stethoscope className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Soy parte del mundo veterinario</h2>
             </div>
-            <p className="relative text-[#3F4F4F] text-[16px] leading-relaxed mt-3">Profesional, clínica o estudiante: armá tu perfil verificado y conectá con colegas.</p>
+            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Profesional, clínica o estudiante: armá tu perfil verificado y conectá con colegas.</p>
             <ChecksCortos items={['Que los tutores te encuentren', 'Bolsa de trabajo', 'Cartilla de colegas para derivar casos']} tilde="bg-[#FF9800]" />
             <div className="relative mt-4">
               <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
             </div>
-            <div className="relative flex justify-end mt-auto pt-5">
+            <div className="relative flex justify-end mt-auto pt-3 md:pt-5">
               <Link to="/Login?registro=elegir" className="inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Sumate <ArrowRight className="w-4 h-4" />
               </Link>
@@ -318,6 +317,7 @@ export default function Inicio() {
           </div>
         </div>
       </section>
+      </div>
 
       {/* CÓMO FUNCIONA (para quien busca): una sola tarjeta compacta */}
       <section className="bg-[#F4F7F7]">
@@ -344,7 +344,7 @@ export default function Inicio() {
       {(numeros.destacados || []).length > 0 && (
         <section className="bg-white">
           <div className="max-w-6xl mx-auto px-6 py-12 lg:py-16">
-            <TituloBloque etiqueta="Profesionales de la red" titulo="Conocé a algunos de nuestros perfiles" />
+            <TituloBloque etiqueta="Perfiles verificados" titulo="Conocé a profesionales de la red" />
             <Destacados perfiles={numeros.destacados} />
             <div className="text-center mt-6">
               <Link to="/Cartilla" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver todos en la Cartilla <ArrowRight className="w-4 h-4" /></Link>
