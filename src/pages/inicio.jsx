@@ -242,16 +242,16 @@ export default function Inicio() {
             </h1>
             <p className="text-[#3F4F4F] text-[19px] font-medium lg:text-[20px] leading-relaxed mt-4">Conectando talento con vocación.</p>
             <div className="mt-6 lg:mt-8 max-w-md">
-              <div className="grid grid-cols-3 gap-2.5 lg:gap-3">
+              <div className="grid grid-cols-3 lg:gap-3 bg-white/80 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl lg:bg-transparent lg:backdrop-blur-none lg:border-0 lg:shadow-none lg:rounded-none">
                 {[
                   { valor: numeros.profesionales, texto: 'profesionales verificados', Icono: Stethoscope },
                   { valor: numeros.clinicas, texto: 'clínicas verificadas', Icono: Hospital },
                   { valor: numeros.provincias, texto: 'provincias', Icono: MapPin }
                 ].map(({ valor, texto, Icono }) => (
-                  <div key={texto} className="bg-white/80 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl px-3 lg:px-4 py-3.5 lg:py-4">
-                    <Icono className="w-5 h-5 text-[#2D6A6A] mb-3" />
-                    <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] leading-none"><Contador valor={valor} /></p>
-                    <p className="text-[#4A5757] text-[14px] font-medium mt-2 leading-snug">{texto}</p>
+                  <div key={texto} className="px-2 py-3 text-center border-l border-[#1A3D3D]/10 first:border-l-0 lg:border-l-0 lg:text-left lg:px-4 lg:py-4 lg:bg-white/80 lg:backdrop-blur-sm lg:border lg:border-white lg:shadow-[0_10px_30px_rgba(26,61,61,0.06)] lg:rounded-2xl">
+                    <Icono className="hidden lg:block w-5 h-5 text-[#2D6A6A] mb-3" />
+                    <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[24px] lg:text-[34px] leading-none"><Contador valor={valor} /></p>
+                    <p className="text-[#4A5757] text-[13px] lg:text-[14px] font-medium mt-1.5 lg:mt-2 leading-snug">{texto}</p>
                   </div>
                 ))}
               </div>
