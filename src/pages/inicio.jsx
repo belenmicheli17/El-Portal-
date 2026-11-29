@@ -106,7 +106,7 @@ const PREGUNTAS = [
 function TituloBloque({ etiqueta, titulo, centrado = true }) {
   return (
     <div className={`mb-8 lg:mb-10 ${centrado ? 'text-center' : ''}`}>
-      <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">{etiqueta}</p>
+      <p className="text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">{etiqueta}</p>
       <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] tracking-tight leading-[1.1]">{titulo}</h2>
       <div className={`w-10 h-[3px] bg-[#2D6A6A] rounded-full mt-3 ${centrado ? 'mx-auto' : ''}`} />
     </div>
@@ -118,7 +118,7 @@ function ChecksCortos({ items, tilde }) {
   return (
     <ul className="relative space-y-2 mt-4">
       {items.map((t) => (
-        <li key={t} className="flex items-center gap-2.5 text-[15px] text-[#1A3D3D] font-medium">
+        <li key={t} className="flex items-center gap-2.5 text-[16px] text-[#1A3D3D] font-medium">
           <span className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center ${tilde}`}><Check className="w-3 h-3 text-white" /></span>
           {t}
         </li>
@@ -157,10 +157,10 @@ export default function Inicio() {
         <div className="absolute top-[42%] right-[-32%] w-[280px] h-[280px] lg:top-[0%] lg:right-[-12%] lg:w-[680px] lg:h-[680px] bg-[#4DB6AC]/35 rounded-full blur-[70px] lg:blur-[110px] pointer-events-none" />
         <div className="max-w-6xl mx-auto px-6 pt-10 pb-14 lg:pt-16 lg:pb-20 relative grid lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
           <div>
-            <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] lg:text-[48px] tracking-tighter leading-[1.05]">
+            <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[32px] lg:text-[48px] tracking-tighter leading-[1.05]">
               La red profesional <span className="text-[#2D6A6A]">exclusiva para medicina veterinaria.</span>
             </h1>
-            <p className="text-[#666666] text-[16px] lg:text-[18px] leading-relaxed mt-4">Conectando talento con vocación.</p>
+            <p className="text-[#3F4F4F] text-[19px] font-medium lg:text-[20px] leading-relaxed mt-4">Conectando talento con vocación.</p>
             <div className="mt-6 lg:mt-8 max-w-md">
               <div className="grid grid-cols-3 gap-2.5 lg:gap-3">
                 {[
@@ -171,7 +171,7 @@ export default function Inicio() {
                   <div key={texto} className="bg-white/80 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl px-3 lg:px-4 py-3.5 lg:py-4">
                     <Icono className="w-5 h-5 text-[#2D6A6A] mb-3" />
                     <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] leading-none"><Contador valor={valor} /></p>
-                    <p className="text-[#666666] text-[13px] font-medium mt-2 leading-snug">{texto}</p>
+                    <p className="text-[#4A5757] text-[14px] font-medium mt-2 leading-snug">{texto}</p>
                   </div>
                 ))}
               </div>
@@ -182,7 +182,7 @@ export default function Inicio() {
                   className="mt-2.5 lg:mt-3 flex items-center gap-3 bg-white/80 hover:bg-white backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl px-3 py-2.5 transition-colors"
                 >
                   <span className="w-9 h-9 rounded-xl bg-[#FDECEC] flex items-center justify-center shrink-0"><Siren className="w-5 h-5 text-[#C0392B]" /></span>
-                  <span className="flex-1 text-[14px] font-bold text-[#1A3D3D] leading-tight">Necesito atención de urgencia</span>
+                  <span className="flex-1 text-[15px] font-bold text-[#1A3D3D] leading-tight">Necesito atención de urgencia</span>
                   <ChevronRight className="w-5 h-5 text-[#2D6A6A] shrink-0" />
                 </Link>
               )}
@@ -210,10 +210,10 @@ export default function Inicio() {
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#4DB6AC] flex items-center justify-center"><PawPrint className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Busco atención para mi mascota</h2>
             </div>
-            <p className="relative text-[#555555] text-[15px] leading-relaxed mt-3">Especialistas y clínicas con perfiles verificados.</p>
+            <p className="relative text-[#3F4F4F] text-[16px] leading-relaxed mt-3">Especialistas y clínicas con perfiles verificados.</p>
             <ChecksCortos items={['Por especialidad y animal', 'Guardias y atención a domicilio', 'Gratis y sin cuenta']} tilde="bg-[#4DB6AC]" />
             <div className="relative flex justify-end mt-auto pt-5">
-              <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
+              <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Buscar un profesional <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -225,13 +225,13 @@ export default function Inicio() {
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#FF9800] flex items-center justify-center"><Stethoscope className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Soy parte del mundo veterinario</h2>
             </div>
-            <p className="relative text-[#555555] text-[15px] leading-relaxed mt-3">Profesional, clínica o estudiante: armá tu perfil verificado y conectá con colegas.</p>
+            <p className="relative text-[#3F4F4F] text-[16px] leading-relaxed mt-3">Profesional, clínica o estudiante: armá tu perfil verificado y conectá con colegas.</p>
             <ChecksCortos items={['Que los tutores te encuentren', 'Bolsa de trabajo', 'Cartilla de colegas para derivar casos']} tilde="bg-[#FF9800]" />
             <div className="relative mt-4">
               <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
             </div>
             <div className="relative flex justify-end mt-auto pt-5">
-              <Link to="/Login?registro=elegir" className="inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
+              <Link to="/Login?registro=elegir" className="inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Sumate <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -248,11 +248,11 @@ export default function Inicio() {
               <li key={titulo} className="flex gap-4 items-start">
                 <div className="relative w-11 h-11 shrink-0 rounded-2xl bg-[#2D6A6A]/10 flex items-center justify-center">
                   <Icono className="w-5 h-5 text-[#2D6A6A]" />
-                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#4DB6AC] text-white text-[12px] font-bold flex items-center justify-center">{i + 1}</span>
+                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#4DB6AC] text-white text-[13px] font-bold flex items-center justify-center">{i + 1}</span>
                 </div>
                 <div>
-                  <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px] leading-tight">{titulo}</h3>
-                  <p className="text-[14px] text-[#666666] leading-snug mt-1">{texto}</p>
+                  <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] leading-tight">{titulo}</h3>
+                  <p className="text-[15px] text-[#4A5757] leading-snug mt-1">{texto}</p>
                 </div>
               </li>
             ))}
@@ -263,13 +263,13 @@ export default function Inicio() {
       {/* VERIFICACIÓN: banda oscura, el punto donde el ojo descansa */}
       <section className="relative overflow-hidden bg-[#1A3D3D]">
         <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-[#4DB6AC] opacity-30 blur-[80px] pointer-events-none" />
-        <div className="absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-[#FF9800] opacity-20 blur-[80px] pointer-events-none" />
+        <div className="absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-[#2FBF9B] opacity-25 blur-[80px] pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-6 py-14 lg:py-20 grid lg:grid-cols-[1fr_1.1fr] gap-8 lg:gap-14 items-center">
           <div>
-            <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-[13px] font-bold px-3 py-1.5 rounded-full mb-4"><ShieldCheck className="w-4 h-4" /> Verificado</span>
+            <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-4"><ShieldCheck className="w-4 h-4" /> Verificado</span>
             <h2 className="font-['Montserrat'] font-black text-white text-[28px] lg:text-[38px] tracking-tight leading-[1.1]">Cada perfil lo revisa <span className="text-[#7FD6CC]">una persona.</span></h2>
-            <p className="text-[15px] lg:text-[16px] text-white/80 leading-relaxed mt-3">Sin matrícula y título que coincidan, nadie aparece en la Cartilla. Tus documentos son privados y no se muestran nunca.</p>
-            <Link to="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 mt-5 text-[14px] font-bold text-white underline underline-offset-4 decoration-[#4DB6AC] hover:decoration-white transition-colors">
+            <p className="text-[16px] lg:text-[16px] text-white/90 leading-relaxed mt-3">Sin matrícula y título que coincidan, nadie aparece en la Cartilla. Tus documentos son privados y no se muestran nunca.</p>
+            <Link to="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 mt-5 text-[15px] font-bold text-white underline underline-offset-4 decoration-[#4DB6AC] hover:decoration-white transition-colors">
               Ver cómo verificamos <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -280,8 +280,8 @@ export default function Inicio() {
               'Recién ahí el perfil aparece con el sello de verificado.'
             ].map((t, i) => (
               <li key={t} className="flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3.5">
-                <span className="w-8 h-8 shrink-0 rounded-full bg-[#4DB6AC] text-white font-['Montserrat'] font-black text-[14px] flex items-center justify-center">{i + 1}</span>
-                <span className="text-[15px] text-white font-medium leading-snug">{t}</span>
+                <span className="w-8 h-8 shrink-0 rounded-full bg-[#4DB6AC] text-white font-['Montserrat'] font-black text-[15px] flex items-center justify-center">{i + 1}</span>
+                <span className="text-[16px] text-white font-medium leading-snug">{t}</span>
               </li>
             ))}
           </ol>
@@ -298,15 +298,15 @@ export default function Inicio() {
                 <Link
                   key={nombre}
                   to={`/Cartilla?especialidades=${encodeURIComponent(nombre)}`}
-                  className="inline-flex items-center gap-2 bg-[#F4F7F7] hover:bg-[#E3F1EF] border border-gray-200 hover:border-[#2D6A6A]/40 text-[#1A3D3D] rounded-full pl-4 pr-2 py-2 text-[14px] font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 bg-[#F4F7F7] hover:bg-[#E3F1EF] border-2 border-[#2D6A6A]/45 hover:border-[#2D6A6A] text-[#1A3D3D] rounded-full pl-4 pr-2 py-2 text-[15px] font-semibold transition-colors"
                 >
                   {nombre}
-                  <span className="bg-white text-[#2D6A6A] text-[13px] font-bold rounded-full min-w-[26px] h-[26px] px-2 flex items-center justify-center">{cantidad}</span>
+                  <span className="bg-white text-[#2D6A6A] text-[14px] font-bold rounded-full min-w-[26px] h-[26px] px-2 flex items-center justify-center">{cantidad}</span>
                 </Link>
               ))}
             </div>
             <div className="text-center mt-6">
-              <Link to="/Cartilla" className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver todas en la Cartilla <ArrowRight className="w-4 h-4" /></Link>
+              <Link to="/Cartilla" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver todas en la Cartilla <ArrowRight className="w-4 h-4" /></Link>
             </div>
           </div>
         </section>
@@ -322,17 +322,17 @@ export default function Inicio() {
               return (
                 <div key={p}>
                   <button type="button" onClick={() => setAbierta(estaAbierta ? -1 : i)} aria-expanded={estaAbierta} className="w-full flex items-center justify-between gap-4 py-5 text-left">
-                    <span className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px] lg:text-[17px]">{p}</span>
+                    <span className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] lg:text-[17px]">{p}</span>
                     <ChevronDown className={`w-5 h-5 text-[#2D6A6A] shrink-0 transition-transform duration-300 ${estaAbierta ? 'rotate-180' : ''}`} />
                   </button>
                   <div className={`grid transition-all duration-300 ease-out ${estaAbierta ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
-                    <div className="overflow-hidden"><p className="text-[15px] lg:text-[16px] text-[#666666] leading-relaxed pb-5">{r}</p></div>
+                    <div className="overflow-hidden"><p className="text-[16px] lg:text-[16px] text-[#4A5757] leading-relaxed pb-5">{r}</p></div>
                   </div>
                 </div>
               );
             })}
           </div>
-          <p className="text-center text-[14px] text-[#666666] mt-5">¿Querés saber más? <Link to="/nosotros" className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]">Conocé quiénes somos</Link></p>
+          <p className="text-center text-[15px] text-[#4A5757] mt-5">¿Querés saber más? <Link to="/nosotros#foto" className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]">Conocé quiénes somos</Link></p>
         </div>
       </section>
 
@@ -342,14 +342,14 @@ export default function Inicio() {
           <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#E3F1EF] via-white to-[#FFF1DC] border border-white shadow-[0_20px_50px_rgba(26,61,61,0.10)] px-6 py-12 lg:px-12 lg:py-16 text-center">
             <div className="absolute -top-20 -left-16 w-64 h-64 rounded-full bg-[#4DB6AC] opacity-30 blur-[70px] pointer-events-none" />
             <div className="absolute -bottom-20 -right-16 w-72 h-72 rounded-full bg-[#FF9800] opacity-25 blur-[70px] pointer-events-none" />
-            <p className="relative text-[13px] font-bold tracking-[0.2em] uppercase text-[#2D6A6A] mb-3">Portal Veterinario</p>
+            <p className="relative text-[14px] font-bold tracking-[0.2em] uppercase text-[#2D6A6A] mb-3">Portal Veterinario</p>
             <h2 className="relative font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] lg:text-[40px] tracking-tight leading-[1.1]">Conectando talento <span className="text-[#2D6A6A]">con vocación.</span></h2>
-            <p className="relative text-[15px] lg:text-[17px] text-[#666666] mt-3 max-w-md mx-auto">Encontrá al profesional que tu mascota necesita, o sumate a la red del sector.</p>
+            <p className="relative text-[16px] lg:text-[17px] text-[#4A5757] mt-3 max-w-md mx-auto">Encontrá al profesional que tu mascota necesita, o sumate a la red del sector.</p>
             <div className="relative flex flex-col sm:flex-row sm:justify-center gap-3 mt-8 max-w-sm sm:max-w-none mx-auto">
-              <Link to="/Cartilla" className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#2D6A6A] to-[#1A3D3D] text-white px-8 py-4 rounded-full text-[15px] font-bold shadow-[0_12px_28px_rgba(45,106,106,0.35)] hover:-translate-y-0.5 transition-all">
+              <Link to="/Cartilla" className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#2D6A6A] to-[#1A3D3D] text-white px-8 py-4 rounded-full text-[16px] font-bold shadow-[0_12px_28px_rgba(45,106,106,0.35)] hover:-translate-y-0.5 transition-all">
                 Buscar un profesional <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-8 py-4 rounded-full text-[15px] font-bold shadow-sm hover:-translate-y-0.5 transition-all">
+              <Link to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-8 py-4 rounded-full text-[16px] font-bold shadow-sm hover:-translate-y-0.5 transition-all">
                 Sumate a la red
               </Link>
             </div>

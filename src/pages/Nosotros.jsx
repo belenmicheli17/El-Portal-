@@ -174,7 +174,7 @@ function QuienesSomos() {
       <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
         <div className="grid md:grid-cols-[1fr_1.15fr] gap-10 md:gap-14 items-center">
           {/* Foto de Belén con su mamá. Atrás lleva burbujas difuminadas para que no quede plano. */}
-          <div className="relative mx-2 md:mx-0">
+          <div id="foto" className="relative mx-2 md:mx-0 scroll-mt-24">
             <div className="absolute -top-10 -left-10 w-3/4 h-3/4 rounded-full bg-[#4DB6AC]/45 blur-[50px] pointer-events-none" />
             <div className="absolute -bottom-10 -right-8 w-1/2 h-1/2 rounded-full bg-[#FF9800]/35 blur-[50px] pointer-events-none" />
             <img
@@ -579,7 +579,13 @@ export default function Nosotros() {
     || (location.pathname.toLowerCase() === '/como-funciona' ? 'como-funciona' : 'quienes-somos');
   const activa = PESTANAS.some((p) => p.id === pedida) ? pedida : 'quienes-somos';
 
-  useEffect(() => { if (!location.hash) window.scrollTo(0, 0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!location.hash) { window.scrollTo(0, 0); return; }
+    // Si viene con #foto (desde la inicio), baja hasta la foto para que sea lo primero que se ve
+    const id = location.hash.slice(1);
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 150);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const elegir = (id) => {
     navigate({ pathname: '/nosotros', search: id === 'quienes-somos' ? '' : `?seccion=${id}` }, { replace: true });
