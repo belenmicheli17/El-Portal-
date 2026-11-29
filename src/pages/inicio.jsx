@@ -4,6 +4,7 @@ import { collection, getDocs } from 'firebase/firestore';
 import { Stethoscope, Hospital, MapPin, PawPrint, Siren, ChevronRight, ChevronDown, ArrowRight, Search, ShieldCheck, MessageCircle, Check } from 'lucide-react';
 import { db } from '../firebase';
 import BarraCupos from '../components/BarraCupos';
+import especialidadesData from '../data/especialidades.json';
 
 // Pantalla de inicio de Portal Veterinario ("/"). Reemplaza a la Sala de Espera.
 // Los contadores en vivo (useAlVer, Contador, useNumeros) también los usa /nosotros.
@@ -50,7 +51,7 @@ export function Contador({ valor }) {
 export function useNumeros() {
   // Arrancamos con los últimos números guardados en este navegador, así no aparece vacío mientras carga
   const [numeros, setNumeros] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('numerosPortal')) || { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, porProvincia: [] }; } catch { return { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, porProvincia: [] }; }
+    try { return JSON.parse(localStorage.getItem('numerosPortal')) || { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, especialidades: [] }; } catch { return { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, especialidades: [] }; }
   });
   useEffect(() => {
     let cancelado = false;
@@ -62,10 +63,20 @@ export function useNumeros() {
         const listaClis = visibles(clis);
         const provincias = new Set([...listaPros, ...listaClis].map((p) => (p.provincia || '').trim()).filter(Boolean));
         const guardias = listaClis.filter((c) => c.guardia24hs === true).length;
+        // Especialidades más cargadas (misma lógica que la Cartilla: servicios activos de cada perfil)
+        const validas = new Set(especialidadesData.flatMap((g) => g.opciones));
+        const opcionesDe = (p) => {
+          const sv = p.servicios;
+          if (!sv) return [];
+          if (Array.isArray(sv)) return sv.map((x) => x.titulo);
+          return Object.values(sv).filter((x) => x && x.activo).flatMap((x) => [...(x.subOpcionesSeleccionadas || []), ...(x.serviciosPersonalizados || [])]);
+        };
         const cuenta = {};
-        [...listaPros, ...listaClis].forEach((p) => { const n = (p.provincia || '').trim(); if (n) cuenta[n] = (cuenta[n] || 0) + 1; });
-        const porProvincia = Object.entries(cuenta).map(([nombre, cantidad]) => ({ nombre, cantidad })).sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre));
-        const nuevos = { profesionales: listaPros.length, clinicas: listaClis.length, provincias: provincias.size, guardias, porProvincia };
+        [...listaPros, ...listaClis].forEach((p) => {
+          new Set(opcionesDe(p)).forEach((o) => { if (validas.has(o)) cuenta[o] = (cuenta[o] || 0) + 1; });
+        });
+        const especialidades = Object.entries(cuenta).map(([nombre, cantidad]) => ({ nombre, cantidad })).sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre)).slice(0, 10);
+        const nuevos = { profesionales: listaPros.length, clinicas: listaClis.length, provincias: provincias.size, guardias, especialidades };
         if (!cancelado) setNumeros(nuevos);
         try { localStorage.setItem('numerosPortal', JSON.stringify(nuevos)); } catch { /* sin almacenamiento */ }
       } catch (error) {
@@ -122,7 +133,7 @@ const DESCRIPCION = 'La red profesional exclusiva para medicina veterinaria: per
 export default function Inicio() {
   const numeros = useNumeros();
   const [abierta, setAbierta] = useState(-1);
-  const provincias = numeros.porProvincia || [];
+  const especialidades = numeros.especialidades || [];
 
   // Título y descripción propios para Google; al salir se devuelven los de antes
   useEffect(() => {
@@ -277,22 +288,25 @@ export default function Inicio() {
         </div>
       </section>
 
-      {/* VETERINARIOS POR PROVINCIA (solo las que ya tienen perfiles) */}
-      {provincias.length > 0 && (
+      {/* ESPECIALIDADES MÁS BUSCADAS (solo las que ya tienen perfiles) */}
+      {especialidades.length > 0 && (
         <section className="bg-white">
           <div className="max-w-6xl mx-auto px-6 py-12 lg:py-16">
-            <TituloBloque etiqueta="En todo el país" titulo="Veterinarios por provincia" />
+            <TituloBloque etiqueta="Explorá por especialidad" titulo="Especialidades con más profesionales" />
             <div className="flex flex-wrap justify-center gap-2 lg:gap-3">
-              {provincias.map(({ nombre, cantidad }) => (
+              {especialidades.map(({ nombre, cantidad }) => (
                 <Link
                   key={nombre}
-                  to={`/Cartilla?zonas=${encodeURIComponent(nombre)}`}
+                  to={`/Cartilla?especialidades=${encodeURIComponent(nombre)}`}
                   className="inline-flex items-center gap-2 bg-[#F4F7F7] hover:bg-[#E3F1EF] border border-gray-200 hover:border-[#2D6A6A]/40 text-[#1A3D3D] rounded-full pl-4 pr-2 py-2 text-[14px] font-semibold transition-colors"
                 >
                   {nombre}
                   <span className="bg-white text-[#2D6A6A] text-[13px] font-bold rounded-full min-w-[26px] h-[26px] px-2 flex items-center justify-center">{cantidad}</span>
                 </Link>
               ))}
+            </div>
+            <div className="text-center mt-6">
+              <Link to="/Cartilla" className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver todas en la Cartilla <ArrowRight className="w-4 h-4" /></Link>
             </div>
           </div>
         </section>
@@ -324,17 +338,19 @@ export default function Inicio() {
 
       {/* CIERRE */}
       <section className="bg-white">
-        <div className="max-w-6xl mx-auto px-6 py-12 lg:py-16">
-          <div className="relative overflow-hidden rounded-[28px] bg-[#F4F7F7] p-8 lg:p-12 text-center">
-            <div className="absolute -top-16 -left-12 w-56 h-56 rounded-full bg-[#FF9800] opacity-25 blur-[60px] pointer-events-none" />
-            <div className="absolute -bottom-16 -right-12 w-64 h-64 rounded-full bg-[#4DB6AC] opacity-30 blur-[60px] pointer-events-none" />
-            <h2 className="relative font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] tracking-tight leading-[1.1]">Conectando talento <span className="text-[#2D6A6A]">con vocación.</span></h2>
-            <div className="relative flex flex-col sm:flex-row sm:justify-center gap-3 mt-6">
-              <Link to="/Cartilla" className="inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-7 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
-                <PawPrint className="w-4 h-4" /> Buscar un profesional
+        <div className="max-w-6xl mx-auto px-6 pb-14 lg:pb-20 pt-4">
+          <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#E3F1EF] via-white to-[#FFF1DC] border border-white shadow-[0_20px_50px_rgba(26,61,61,0.10)] px-6 py-12 lg:px-12 lg:py-16 text-center">
+            <div className="absolute -top-20 -left-16 w-64 h-64 rounded-full bg-[#4DB6AC] opacity-30 blur-[70px] pointer-events-none" />
+            <div className="absolute -bottom-20 -right-16 w-72 h-72 rounded-full bg-[#FF9800] opacity-25 blur-[70px] pointer-events-none" />
+            <p className="relative text-[13px] font-bold tracking-[0.2em] uppercase text-[#2D6A6A] mb-3">Portal Veterinario</p>
+            <h2 className="relative font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] lg:text-[40px] tracking-tight leading-[1.1]">Conectando talento <span className="text-[#2D6A6A]">con vocación.</span></h2>
+            <p className="relative text-[15px] lg:text-[17px] text-[#666666] mt-3 max-w-md mx-auto">Encontrá al profesional que tu mascota necesita, o sumate a la red del sector.</p>
+            <div className="relative flex flex-col sm:flex-row sm:justify-center gap-3 mt-8 max-w-sm sm:max-w-none mx-auto">
+              <Link to="/Cartilla" className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#2D6A6A] to-[#1A3D3D] text-white px-8 py-4 rounded-full text-[15px] font-bold shadow-[0_12px_28px_rgba(45,106,106,0.35)] hover:-translate-y-0.5 transition-all">
+                Buscar un profesional <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-7 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
-                <Stethoscope className="w-4 h-4" /> Sumate
+              <Link to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-8 py-4 rounded-full text-[15px] font-bold shadow-sm hover:-translate-y-0.5 transition-all">
+                Sumate a la red
               </Link>
             </div>
           </div>
