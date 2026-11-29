@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { collection, getDocs } from 'firebase/firestore';
 import {
   ShieldCheck, Clock, Lock, Search, MapPin, MessageCircle, Stethoscope, Hospital,
   GraduationCap, Briefcase, ArrowRight, UserCheck, Quote, ChevronDown,
   Check, X, Star, Flag, Store, BookOpen, FileText, Upload
 } from 'lucide-react';
-import { db } from '../firebase';
+import { useAlVer, Contador, useNumeros } from './inicio';
 import { DIAS_DE_VIGENCIA } from '../data/bolsaOpciones';
 
 // Página "Quiénes somos y cómo funciona" de Portal Veterinario. Funciona con pestañas (las pills):
@@ -81,69 +80,6 @@ const TIPOS = {
 };
 
 // ---------- Piezas reutilizables ----------
-
-// Avisa cuando el bloque entra en pantalla (una sola vez)
-function useAlVer() {
-  const ref = useRef(null);
-  const [visto, setVisto] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisto(true); obs.disconnect(); } }, { threshold: 0.25 });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-  return [ref, visto];
-}
-
-// Número que cuenta hasta su valor cuando aparece
-function Contador({ valor }) {
-  const [ref, visto] = useAlVer();
-  const [mostrado, setMostrado] = useState(0);
-  useEffect(() => {
-    if (!visto || !valor) return undefined;
-    let cuadro;
-    const inicio = performance.now();
-    const duracion = 900;
-    const paso = (ahora) => {
-      const avance = Math.min(1, (ahora - inicio) / duracion);
-      setMostrado(Math.round(valor * (1 - Math.pow(1 - avance, 3))));
-      if (avance < 1) cuadro = requestAnimationFrame(paso);
-    };
-    cuadro = requestAnimationFrame(paso);
-    return () => cancelAnimationFrame(cuadro);
-  }, [visto, valor]);
-  // Mientras carga: una barrita que late (en vez de una raya)
-  if (!valor) return <span ref={ref} className="inline-block w-12 h-[0.8em] rounded-md bg-[#2D6A6A]/10 animate-pulse align-middle" />;
-  return <span ref={ref}>{mostrado}</span>;
-}
-
-// Números reales: perfiles visibles en la Cartilla y provincias con al menos uno
-function useNumeros() {
-  // Arrancamos con los últimos números guardados en este navegador, así no aparece vacío mientras carga
-  const [numeros, setNumeros] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('numerosPortal')) || { profesionales: 0, clinicas: 0, provincias: 0 }; } catch { return { profesionales: 0, clinicas: 0, provincias: 0 }; }
-  });
-  useEffect(() => {
-    let cancelado = false;
-    (async () => {
-      try {
-        const [pros, clis] = await Promise.all([getDocs(collection(db, 'profesionales')), getDocs(collection(db, 'clinicas'))]);
-        const visibles = (snap) => snap.docs.map((d) => d.data()).filter((p) => p.visible !== false && (p.nombre || '').trim());
-        const listaPros = visibles(pros);
-        const listaClis = visibles(clis);
-        const provincias = new Set([...listaPros, ...listaClis].map((p) => (p.provincia || '').trim()).filter(Boolean));
-        const nuevos = { profesionales: listaPros.length, clinicas: listaClis.length, provincias: provincias.size };
-        if (!cancelado) setNumeros(nuevos);
-        try { localStorage.setItem('numerosPortal', JSON.stringify(nuevos)); } catch { /* sin almacenamiento */ }
-      } catch (error) {
-        console.warn('No se pudieron contar los perfiles:', error?.code || error);
-      }
-    })();
-    return () => { cancelado = true; };
-  }, []);
-  return numeros;
-}
 
 function TituloSeccion({ etiqueta, titulo, bajada, centrado = false, etiquetaSoloPc = false }) {
   return (

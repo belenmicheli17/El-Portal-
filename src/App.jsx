@@ -12,6 +12,7 @@ import AccessibilityWidget from './components/AccessibilityWidget';
 
 // Páginas: la Sala de espera (portada) se carga directo; el resto se descarga recién cuando alguien entra
 import SalaDeEspera from './pages/SalaDeEspera';
+const Inicio = lazy(() => import('./pages/inicio'));
 const LandingPage = lazy(() => import('./pages/landing-page'));
 const Cartilla = lazy(() => import('./pages/Cartilla'));
 const Perfil = lazy(() => import('./pages/perfiles/perfil-profesional'));
@@ -181,6 +182,7 @@ export default function App() {
           {/* RUTAS PÚBLICAS — con Navbar y Footer completo    */}
           {/* ================================================ */}
           <Route element={<MainLayout />}>
+            <Route path="/" element={<Inicio />} />
             <Route path="/landing" element={<LandingPage />} />
             <Route path="/Cartilla" element={<Cartilla />} />
             <Route path="/cartilla/:esp/:lugar" element={<IrAEspecialidadZona />} />
@@ -255,7 +257,6 @@ export default function App() {
           </Route>
 
 <Route path="/sala-de-espera" element={<SalaDeEspera />} />
-          <Route path="/" element={<SalaDeEspera />} />
           <Route path="*" element={<Navigate to="/" replace />} />
 
         </Routes>
