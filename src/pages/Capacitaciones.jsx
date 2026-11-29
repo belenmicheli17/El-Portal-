@@ -1191,7 +1191,7 @@ const handleAbrirInscripcion = () => {
                 </div>
 
                 <div className="pdf-legal-footer">
-                    <p style={{margin: '0 0 3px 0'}}><strong>Portal Veterinario - Red Exclusiva para Veterinarios</strong></p>
+                    <p style={{margin: '0 0 3px 0'}}><strong>Portal Veterinario - La red profesional exclusiva para medicina veterinaria</strong></p>
                     <p style={{margin: '0 0 3px 0'}}>Plataforma tecnológica de conexión académica y desarrollo profesional.</p>
                     <p style={{margin: '0 0 8px 0'}}>Buenos Aires, Argentina | www.elportal.vet</p>
                     <p style={{margin: 0}}>© {new Date().getFullYear()} Portal Veterinario. Todos los derechos reservados. Documento confidencial de uso institucional.</p>
