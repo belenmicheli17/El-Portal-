@@ -239,7 +239,7 @@ setLugares(contarLugares([
             Resumen General
           </h1>
           <p className="text-[#666666] text-[15px] font-medium">
-            Monitoreá la actividad y el crecimiento de El Portal en tiempo real.
+            Monitoreá la actividad y el crecimiento de Portal Veterinario en tiempo real.
           </p>
         </div>
 

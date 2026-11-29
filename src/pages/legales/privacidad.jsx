@@ -38,7 +38,7 @@ export default function LegalPage() {
       id: 3,
       title: "3. Derechos del Usuario (Ley 25.326)",
       icon: <Scale className="w-5 h-5 text-[#2D6A6A]" />,
-      content: "Usted tiene derecho a acceder, rectificar, actualizar o suprimir sus datos en cualquier momento. El Portal garantiza el ejercicio gratuito de estos derechos conforme a la normativa argentina vigente."
+      content: "Usted tiene derecho a acceder, rectificar, actualizar o suprimir sus datos en cualquier momento. Portal Veterinario garantiza el ejercicio gratuito de estos derechos conforme a la normativa argentina vigente."
     },
     {
       id: 4,
@@ -53,7 +53,7 @@ export default function LegalPage() {
       id: 1,
       title: "1. Aceptación de los Términos",
       icon: <FileSignature className="w-5 h-5 text-[#2D6A6A]" />,
-      content: "Al acceder a El Portal, usted acepta quedar vinculado por estos términos. Si no está de acuerdo con alguna parte de los términos, no podrá acceder al servicio."
+      content: "Al acceder a Portal Veterinario, usted acepta quedar vinculado por estos términos. Si no está de acuerdo con alguna parte de los términos, no podrá acceder al servicio."
     },
     {
       id: 2,
@@ -65,19 +65,19 @@ export default function LegalPage() {
       id: 3,
       title: "3. Contenido y Responsabilidad",
       icon: <Edit className="w-5 h-5 text-[#2D6A6A]" />,
-      content: "Usted es responsable del contenido que publique en el Servicio, incluida su legalidad, fiabilidad y adecuación. El Portal se reserva el derecho de moderar contenidos que no cumplan con los estándares profesionales."
+      content: "Usted es responsable del contenido que publique en el Servicio, incluida su legalidad, fiabilidad y adecuación. Portal Veterinario se reserva el derecho de moderar contenidos que no cumplan con los estándares profesionales."
     },
     {
       id: 4,
       title: "4. Propiedad Intelectual",
       icon: <Copyright className="w-5 h-5 text-[#2D6A6A]" />,
-      content: "El Servicio y su contenido original (excluyendo el contenido proporcionado por los usuarios), las características y la funcionalidad son y seguirán siendo propiedad exclusiva de El Portal y sus licenciantes. El Servicio está protegido por derechos de autor y marcas registradas tanto de Argentina como de países extranjeros."
+      content: "El Servicio y su contenido original (excluyendo el contenido proporcionado por los usuarios), las características y la funcionalidad son y seguirán siendo propiedad exclusiva de Portal Veterinario y sus licenciantes. El Servicio está protegido por derechos de autor y marcas registradas tanto de Argentina como de países extranjeros."
     },
     {
       id: 5,
       title: "5. Publicación de Contenido Comercial (Capacitaciones, Bolsa de Trabajo y Proveedores)",
       icon: <AlertCircle className="w-5 h-5 text-[#2D6A6A]" />,
-      content: "Quienes publiquen capacitaciones, ofertas laborales o productos/servicios en El Portal declaran bajo su responsabilidad que los datos proporcionados (identidad, matrícula profesional, DNI, razón social, precios, condiciones y demás información comercial) son verídicos, exactos y vigentes al momento de la publicación. El Portal se reserva el derecho de solicitar documentación adicional que respalde dicha información, así como de suspender o eliminar de forma preventiva cualquier publicación que presente indicios de información falsa, engañosa o fraudulenta, sin necesidad de aviso previo. La responsabilidad por el contenido, la veracidad de los datos y el cumplimiento de las obligaciones comerciales asumidas frente a terceros (alumnos, postulantes o compradores) corresponde exclusivamente a quien publica. El Portal actúa únicamente como intermediario tecnológico de difusión y, en los casos donde corresponda, de procesamiento de pagos, y no garantiza ni se responsabiliza por la calidad, idoneidad o resultado de los servicios ofrecidos por terceros. Cualquier usuario que detecte una publicación sospechosa de fraude puede reportarla a través de los canales de contacto oficiales para su revisión inmediata."
+      content: "Quienes publiquen capacitaciones, ofertas laborales o productos/servicios en Portal Veterinario declaran bajo su responsabilidad que los datos proporcionados (identidad, matrícula profesional, DNI, razón social, precios, condiciones y demás información comercial) son verídicos, exactos y vigentes al momento de la publicación. Portal Veterinario se reserva el derecho de solicitar documentación adicional que respalde dicha información, así como de suspender o eliminar de forma preventiva cualquier publicación que presente indicios de información falsa, engañosa o fraudulenta, sin necesidad de aviso previo. La responsabilidad por el contenido, la veracidad de los datos y el cumplimiento de las obligaciones comerciales asumidas frente a terceros (alumnos, postulantes o compradores) corresponde exclusivamente a quien publica. Portal Veterinario actúa únicamente como intermediario tecnológico de difusión y, en los casos donde corresponda, de procesamiento de pagos, y no garantiza ni se responsabiliza por la calidad, idoneidad o resultado de los servicios ofrecidos por terceros. Cualquier usuario que detecte una publicación sospechosa de fraude puede reportarla a través de los canales de contacto oficiales para su revisión inmediata."
     }
   ];
 

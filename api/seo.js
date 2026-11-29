@@ -240,11 +240,11 @@ async function armarCartilla(db) {
     .join('\n');
 
   const cuerpo = `<h1>Cartilla Veterinaria de Argentina</h1>
-<p>Encontrá veterinarios, especialistas y clínicas veterinarias verificados en todo el país. Hoy hay ${totalProf} profesionales y ${totalCli} clínicas en El Portal Veterinario.</p>
+<p>Encontrá veterinarios, especialistas y clínicas veterinarias verificados en todo el país. Hoy hay ${totalProf} profesionales y ${totalCli} clínicas en Portal Veterinario.</p>
 ${secciones}`;
 
   return pagina({
-    titulo: 'Cartilla Veterinaria de Argentina | Veterinarios y clínicas | El Portal Veterinario',
+    titulo: 'Cartilla Veterinaria de Argentina | Veterinarios y clínicas | Portal Veterinario',
     descripcion: 'Buscá veterinarios, especialistas y clínicas veterinarias verificados en Argentina, por zona y especialidad. Perfiles con servicios, horarios y contacto.',
     ruta: '/cartilla',
     cuerpo
@@ -305,7 +305,7 @@ ${items ? `<h2>Ofertas activas (${ofertas.length})</h2>\n<ul>\n${items}\n</ul>` 
 <p><a href="${DOMINIO}/bolsa-de-trabajo">Ver la Bolsa de Trabajo</a></p>`;
 
   return pagina({
-    titulo: 'Bolsa de trabajo veterinaria en Argentina | Empleos para veterinarios | El Portal Veterinario',
+    titulo: 'Bolsa de trabajo veterinaria en Argentina | Empleos para veterinarios | Portal Veterinario',
     descripcion: 'Empleos para veterinarios, asistentes y peluqueros caninos en clínicas de toda Argentina: guardias, reemplazos y puestos fijos. Publicar es gratis.',
     ruta: '/bolsa-de-trabajo',
     cuerpo
@@ -334,7 +334,7 @@ ${datos.trim() ? `<ul>\n${datos}\n</ul>` : ''}
 ${descripcionLibre ? `<h2>Descripción</h2>\n<p>${esc(descripcionLibre)}</p>` : ''}
 ${lista(o.requisitos) ? `<h2>Requisitos</h2>\n${lista(o.requisitos)}` : ''}
 ${lista(o.equipo) ? `<h2>La clínica cuenta con</h2>\n${lista(o.equipo)}` : ''}
-<p>Para postularte, ingresá a El Portal Veterinario con tu cuenta.</p>
+<p>Para postularte, ingresá a Portal Veterinario con tu cuenta.</p>
 <p><a href="${DOMINIO}/bolsa-de-trabajo">Ver todas las ofertas de la Bolsa de Trabajo</a></p>`;
 
   const textoGoogle = [descripcionLibre, textoDe(o.jornada) ? `Jornada: ${textoDe(o.jornada)}.` : '', o.experiencia ? `Experiencia: ${o.experiencia}.` : '',

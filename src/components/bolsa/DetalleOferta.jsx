@@ -235,7 +235,7 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
 
       {/* Aviso legal: chiquito, sin caja */}
       <p className="text-[12px] text-[#666666] leading-relaxed mt-8 max-w-3xl">
-        <strong className="text-[#1A3D3D]">Aviso legal:</strong> El Portal es un canal de difusión gratuito de búsquedas laborales de terceros. No interviene en la selección, la contratación ni las condiciones acordadas. Cada postulación queda bajo la responsabilidad del profesional y de la institución.
+        <strong className="text-[#1A3D3D]">Aviso legal:</strong> Portal Veterinario es un canal de difusión gratuito de búsquedas laborales de terceros. No interviene en la selección, la contratación ni las condiciones acordadas. Cada postulación queda bajo la responsabilidad del profesional y de la institución.
       </p>
 
       {contacto && (

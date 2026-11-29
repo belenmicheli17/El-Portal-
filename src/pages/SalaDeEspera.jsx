@@ -191,7 +191,7 @@ function QuienesSomos() {
 
         {/* Texto en cursiva */}
         <p className="text-[#666666] text-[16px] md:text-[17px] leading-loose font-['Inter',sans-serif] italic relative z-10">
-          El Portal nació de una necesidad real: conectar el mundo veterinario argentino en un solo lugar, disponible en cualquier momento para todos los públicos. Lo construí con la convicción de que la salud animal merece una red profesional accesible y a la altura.
+          Portal Veterinario nació de una necesidad real: conectar el mundo veterinario argentino en un solo lugar, disponible en cualquier momento para todos los públicos. Lo construí con la convicción de que la salud animal merece una red profesional accesible y a la altura.
         </p>
 
         {/* Firma */}
@@ -418,7 +418,7 @@ Creá tu perfil, aparecé en búsquedas y conectate con colegas, clínicas y pro
               Exclusivo para veterinarios registrados
             </h2>
             <p className="text-[#333333] mt-1 text-[19px] md:text-[17px] font-normal leading-relaxed">
-              Lo que ya podés usar hoy en El Portal.
+              Lo que ya podés usar hoy en Portal Veterinario.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pl-0 sm:pl-4">

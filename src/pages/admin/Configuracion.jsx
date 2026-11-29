@@ -136,7 +136,7 @@ export default function Configuracion() {
           </div>
           <div className="p-8">
             <div className="max-w-md">
-              <label className="block text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-2">Porcentaje que retiene El Portal (%)</label>
+              <label className="block text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-2">Porcentaje que retiene Portal Veterinario (%)</label>
               <div className="relative">
                 <input 
                   type="number" name="comisionCapacitaciones" value={config.comisionCapacitaciones} onChange={handleChange} min="1" max="50"

@@ -95,7 +95,7 @@ export default function AdminLayout() {
               <ShieldAlert className="w-5 h-5 text-[#4DB6AC]" />
             </div>
             <div>
-              <h1 className="font-['Montserrat'] font-black text-[20px] tracking-tight leading-none text-white">El Portal</h1>
+              <h1 className="font-['Montserrat'] font-black text-[20px] tracking-tight leading-none text-white">Portal Veterinario</h1>
               </div>
           </div>
           <button onClick={() => setIsMobileMenuOpen(false)} className="lg:hidden text-white/50 hover:text-white">

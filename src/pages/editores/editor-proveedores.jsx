@@ -928,7 +928,7 @@ const location = useLocation();
               </button>
               <div className="w-px h-6 bg-gray-200 hidden sm:block"></div>
               <div className="text-[#1A3D3D] font-['Montserrat'] font-extrabold text-xl tracking-tight">
-                 El Portal<span className="text-[#2D6A6A]">.</span>
+                 Portal Veterinario<span className="text-[#2D6A6A]">.</span>
               </div>
             </div>
 

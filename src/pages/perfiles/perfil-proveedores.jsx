@@ -270,7 +270,7 @@ export default function PerfilProveedor() {
   return (
     <div className="bg-[#F4F7F7] font-['Inter'] antialiased min-h-screen relative text-[#333333] text-left overflow-x-hidden selection:bg-[#2D6A6A] selection:text-white flex flex-col">
       <Helmet>
-        <title>{`${proveedor.nombre} | Perfil de Proveedor | El Portal`}</title>
+        <title>{`${proveedor.nombre} | Perfil de Proveedor | Portal Veterinario`}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       
@@ -923,7 +923,7 @@ export default function PerfilProveedor() {
                 {/* Botón CTA Consultar WhatsApp (CORREGIDO: Referencia plana whatsappVentas) */}
                 <div className="mt-auto pt-8 border-t border-gray-100">
                   <a 
-                    href={(proveedor.whatsappActivo && proveedor.whatsappVentas) ? `https://wa.me/${proveedor.whatsappVentas.replace(/[^0-9]/g, '')}?text=Hola, vi el producto "${productoSeleccionado.titulo}" en tu perfil de El Portal Veterinario y me interesa recibir más información.` : '#'}
+                    href={(proveedor.whatsappActivo && proveedor.whatsappVentas) ? `https://wa.me/${proveedor.whatsappVentas.replace(/[^0-9]/g, '')}?text=Hola, vi el producto "${productoSeleccionado.titulo}" en tu perfil de Portal Veterinario y me interesa recibir más información.` : '#'}
                     target="_blank" 
                     rel="noreferrer"
                     className={`w-full py-4 bg-[#25D366] text-white rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-lg hover:bg-[#20b858] transition-all flex items-center justify-center gap-3 active:scale-95 ${!(proveedor.whatsappActivo && proveedor.whatsappVentas) ? 'opacity-50 pointer-events-none' : ''}`}

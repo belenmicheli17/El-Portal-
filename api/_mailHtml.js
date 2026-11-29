@@ -10,7 +10,7 @@ export function armarMailHtml({ titulo, parrafos, boton, enlace, posdata, botonS
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:24px;overflow:hidden;">
         <tr><td style="background:#1A3D3D;padding:22px 32px;">
-          <span style="font-size:18px;font-weight:bold;color:#FFFFFF;letter-spacing:0.5px;">El Portal Veterinario</span>
+          <span style="font-size:18px;font-weight:bold;color:#FFFFFF;letter-spacing:0.5px;">Portal Veterinario</span>
         </td></tr>
         <tr><td style="padding:32px 32px 8px 32px;">
           <h1 style="margin:0 0 18px 0;font-size:24px;line-height:1.25;color:#1A3D3D;">${escaparHtml(titulo)}</h1>

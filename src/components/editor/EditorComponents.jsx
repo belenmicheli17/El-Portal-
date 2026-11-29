@@ -1094,7 +1094,7 @@ export function RecortadorPortada({ imagen, onAplicar, onCancelar }) {
 export function CajaTuPagina({ tipo, slug, className = '', datosCompartir = null }) {
   return (
     <div className={`bg-[#1A3D3D]/5 border border-[#1A3D3D]/10 rounded-2xl p-5 ${className}`}>
-      <p className="text-sm font-bold text-[#1A3D3D] leading-snug mb-3">Tu página en El Portal</p>
+      <p className="text-sm font-bold text-[#1A3D3D] leading-snug mb-3">Tu página en Portal Veterinario</p>
       {datosCompartir && (
         <BotonCompartirPerfil
           tipo={tipo}

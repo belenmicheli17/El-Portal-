@@ -483,8 +483,8 @@ export default function PerfilClinica() {
   const textoPresentacion = data.historia || data.descripcion || '';
   const presentacionLarga = textoPresentacion.length > 260;
 
-  const linkUrgencia = armarLinkWhatsapp(data.telefonoGuardia || data.whatsapp, 'Hola, necesito atención de urgencia para mi mascota. Los encontré en El Portal Veterinario.');
-  const linkWhatsapp = armarLinkWhatsapp(data.whatsapp, 'Hola, los encontré en El Portal Veterinario y quería hacerles una consulta.');
+  const linkUrgencia = armarLinkWhatsapp(data.telefonoGuardia || data.whatsapp, 'Hola, necesito atención de urgencia para mi mascota. Los encontré en Portal Veterinario.');
+  const linkWhatsapp = armarLinkWhatsapp(data.whatsapp, 'Hola, los encontré en Portal Veterinario y quería hacerles una consulta.');
   const linkMapa = data.direccion
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.direccion)}${data.placeId ? `&query_place_id=${data.placeId}` : ''}`
     : null;

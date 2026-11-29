@@ -34,13 +34,13 @@ const faqConComision = (comision) => [
     items: [
       { q: "¿De cuánto es la comisión por venta?", a: `Retenemos un ${comision}% por cada alumnx generado efectivamente. Este margen ya cubre los costos de las pasarelas de pago y nuestras campañas de marketing. No hay costos ocultos.` },
       { q: "¿Cómo y cuándo recibo mis ganancias?", a: "Realizamos liquidaciones quincenales. El dinero de las ventas (menos la comisión) se transfiere directamente a tu cuenta bancaria institucional." },
-      { q: "¿Quién emite la factura al alumno?", a: `La institución o docente le factura el 100% del curso al alumnx. El Portal emite una factura a la institución por el servicio de intermediación (la comisión del ${comision}%).` }
+      { q: "¿Quién emite la factura al alumno?", a: `La institución o docente le factura el 100% del curso al alumnx. Portal Veterinario emite una factura a la institución por el servicio de intermediación (la comisión del ${comision}%).` }
     ]
   },
   {
     title: "Propiedad y Control",
     items: [
-      { q: "¿Sigo siendo dueñx de mi contenido?", a: "Absolutamente. La propiedad intelectual es 100% tuya. El Portal actúa únicamente como un canal de difusión y venta para potenciar tu alcance." },
+      { q: "¿Sigo siendo dueñx de mi contenido?", a: "Absolutamente. La propiedad intelectual es 100% tuya. Portal Veterinario actúa únicamente como un canal de difusión y venta para potenciar tu alcance." },
       { q: "¿Debo vender mi curso exclusivamente acá?", a: "No exigimos exclusividad. Sos libre de vender tu curso por otros canales; solo cobramos comisión por los alumnxs que nosotros generamos efectivamente." },
       { q: "¿Tengo acceso a los datos de mis alumnxs?", a: "Sí. Una vez concretada la inscripción, recibís el perfil y contacto del profesional para que puedas integrarlo a tu propia comunidad y seguimiento académico." }
     ]
@@ -48,7 +48,7 @@ const faqConComision = (comision) => [
   {
     title: "Operativa y Logística",
     items: [
-      { q: "¿Dónde se alojan y dictan los cursos?", a: "Tu metodología no cambia. El alumnx paga en El Portal, pero consume las clases en tu propia plataforma (Zoom, Moodle, Web propia), manteniendo tu identidad." },
+      { q: "¿Dónde se alojan y dictan los cursos?", a: "Tu metodología no cambia. El alumnx paga en Portal Veterinario, pero consume las clases en tu propia plataforma (Zoom, Moodle, Web propia), manteniendo tu identidad." },
       { q: "¿Mi curso se publica inmediatamente?", a: "No. Para garantizar el nivel de nuestra comunidad, todo el material pasa por un breve proceso de curaduría de 24/48hs por parte de nuestro comité antes de ser visible en el repertorio." },
       { q: "¿Qué sucede si un alumnx solicita un reembolso?", a: "Nos regimos por una política de satisfacción de 7 días. Si el alumnx solicita la baja justificada dentro de ese período, gestionamos la devolución sin costo administrativo para la institución." }
     ]
@@ -1120,7 +1120,7 @@ const handleAbrirInscripcion = () => {
             
             <div className="pdf-page">
                 <div className="pdf-header">
-                    <div className="pdf-logo">El Portal<span>.</span></div>
+                    <div className="pdf-logo">Portal Veterinario<span>.</span></div>
                     <div className="pdf-doc-meta">Documento Institucional<br/>Información para Instituciones y Docentes Veterinarios</div>
                 </div>
                 <h1 className="pdf-h1">Potenciamos el alcance<br/>de su propuesta académica.</h1>
@@ -1128,7 +1128,7 @@ const handleAbrirInscripcion = () => {
                 
                 <h2 className="pdf-h2">1. El contexto de la formación continua</h2>
                 <p className="pdf-p">El desarrollo de un programa académico de excelencia en medicina veterinaria exige años de investigación, actualización constante y dedicación en la clínica diaria. Entendemos que, para los especialistas y las instituciones educativas, la difusión de este conocimiento hacia los colegas adecuados a menudo representa un desafío técnico y un esfuerzo económico adicional que desvía recursos de su labor principal: la enseñanza.</p>
-                <div className="pdf-highlight"><p className="pdf-p" style={{fontWeight: 500, color: '#1A3D3D', marginBottom: 0}}>El propósito de El Portal es facilitar la conexión entre su rigor académico y los profesionales médicos que buscan especializarse de manera continua.</p></div>
+                <div className="pdf-highlight"><p className="pdf-p" style={{fontWeight: 500, color: '#1A3D3D', marginBottom: 0}}>El propósito de Portal Veterinario es facilitar la conexión entre su rigor académico y los profesionales médicos que buscan especializarse de manera continua.</p></div>
                 
                 <h2 className="pdf-h2">2. Nuestro modelo de colaboración</h2>
                 <p className="pdf-p">Proponemos un esquema de trabajo diseñado para acompañar a las instituciones educativas, basado en resultados concretos y exento de costos fijos que puedan comprometer su presupuesto:</p>
@@ -1142,7 +1142,7 @@ const handleAbrirInscripcion = () => {
 
             <div className="pdf-page">
                 <div className="pdf-header">
-                    <div className="pdf-logo">El Portal<span>.</span></div>
+                    <div className="pdf-logo">Portal Veterinario<span>.</span></div>
                     <div className="pdf-doc-meta">Anexo Técnico<br/>Fomento y Condiciones Económicas</div>
                 </div>
 
@@ -1155,18 +1155,18 @@ const handleAbrirInscripcion = () => {
                 
                 <h2 className="pdf-h2">4. Condiciones económicas y administrativas</h2>
                 <h3 className="pdf-h3">Comisión del {comision}% sobre inscripciones</h3>
-                <p className="pdf-p">El Portal retiene un {comision}% del valor abonado por el alumno inscrito a través de la plataforma. Este porcentaje es de carácter final y cubre integralmente los aranceles por transacciones bancarias, el mantenimiento de los servidores y las acciones de difusión.</p>
+                <p className="pdf-p">Portal Veterinario retiene un {comision}% del valor abonado por el alumno inscrito a través de la plataforma. Este porcentaje es de carácter final y cubre integralmente los aranceles por transacciones bancarias, el mantenimiento de los servidores y las acciones de difusión.</p>
                 <h3 className="pdf-h3">Rendiciones quincenales</h3>
                 <p className="pdf-p">Efectuamos un proceso de rendición claro y estructurado cada 15 días. El monto neto de las inscripciones se transfiere directamente a la cuenta bancaria designada por el profesional o la institución académica.</p>
                 <h3 className="pdf-h3">Manejo de la facturación</h3>
-                <p className="pdf-p">La relación comercial y formativa con el alumno la mantiene enteramente su institución, siendo la responsable de emitirle la factura por el 100% del valor del curso. El Portal emitirá, a su vez, una factura a nombre de su institución exclusivamente por el monto correspondiente al servicio de intermediación.</p>
+                <p className="pdf-p">La relación comercial y formativa con el alumno la mantiene enteramente su institución, siendo la responsable de emitirle la factura por el 100% del valor del curso. Portal Veterinario emitirá, a su vez, una factura a nombre de su institución exclusivamente por el monto correspondiente al servicio de intermediación.</p>
                 
                 <div className="pdf-page-number">Página 2 de 3</div>
             </div>
 
             <div className="pdf-page">
                 <div className="pdf-header">
-                    <div className="pdf-logo">El Portal<span>.</span></div>
+                    <div className="pdf-logo">Portal Veterinario<span>.</span></div>
                     <div className="pdf-doc-meta">Anexo Técnico<br/>Propiedad Intelectual y Operativa</div>
                 </div>
                 
@@ -1180,9 +1180,9 @@ const handleAbrirInscripcion = () => {
 
                 <h2 className="pdf-h2">6. Aspectos operativos</h2>
                 <h3 className="pdf-h3">Lugar de dictado y metodologías</h3>
-                <p className="pdf-p">La metodología de enseñanza y el entorno virtual quedan a total criterio de su institución. El alumno abona su vacante a través de El Portal, pero asiste a las clases directamente en la plataforma que ustedes designen (Moodle, Zoom, Web propia o en su defecto, formato presencial), preservando íntegramente la experiencia y el prestigio de su institución.</p>
+                <p className="pdf-p">La metodología de enseñanza y el entorno virtual quedan a total criterio de su institución. El alumno abona su vacante a través de Portal Veterinario, pero asiste a las clases directamente en la plataforma que ustedes designen (Moodle, Zoom, Web propia o en su defecto, formato presencial), preservando íntegramente la experiencia y el prestigio de su institución.</p>
                 <h3 className="pdf-h3">Criterios de calidad y política de reembolsos</h3>
-                <p className="pdf-p">Para resguardar el estándar científico de la plataforma, toda propuesta formativa atraviesa un breve proceso de revisión por parte de nuestro comité previo a su publicación en el repertorio. Asimismo, para brindar seguridad a los colegas, rige una política de garantía de 7 días: en caso de que un alumno presente una baja justificada dentro de este plazo, El Portal gestionará el reembolso directamente, sin generar gastos administrativos ni compromisos económicos para su institución.</p>
+                <p className="pdf-p">Para resguardar el estándar científico de la plataforma, toda propuesta formativa atraviesa un breve proceso de revisión por parte de nuestro comité previo a su publicación en el repertorio. Asimismo, para brindar seguridad a los colegas, rige una política de garantía de 7 días: en caso de que un alumno presente una baja justificada dentro de este plazo, Portal Veterinario gestionará el reembolso directamente, sin generar gastos administrativos ni compromisos económicos para su institución.</p>
 
                 <div className="pdf-contact-box">
                     <h3 className="pdf-h3" style={{textAlign: 'center', color: '#1A3D3D', marginTop: 0}}>¿Tienen alguna consulta adicional sobre este documento?</h3>
@@ -1191,10 +1191,10 @@ const handleAbrirInscripcion = () => {
                 </div>
 
                 <div className="pdf-legal-footer">
-                    <p style={{margin: '0 0 3px 0'}}><strong>El Portal - Red Exclusiva para Veterinarios</strong></p>
+                    <p style={{margin: '0 0 3px 0'}}><strong>Portal Veterinario - Red Exclusiva para Veterinarios</strong></p>
                     <p style={{margin: '0 0 3px 0'}}>Plataforma tecnológica de conexión académica y desarrollo profesional.</p>
                     <p style={{margin: '0 0 8px 0'}}>Buenos Aires, Argentina | www.elportal.vet</p>
-                    <p style={{margin: 0}}>© {new Date().getFullYear()} El Portal. Todos los derechos reservados. Documento confidencial de uso institucional.</p>
+                    <p style={{margin: 0}}>© {new Date().getFullYear()} Portal Veterinario. Todos los derechos reservados. Documento confidencial de uso institucional.</p>
                 </div>
 
                 <div className="pdf-page-number">Página 3 de 3</div>
@@ -1240,7 +1240,7 @@ const handleAbrirInscripcion = () => {
 
           <div className="relative z-10">
             <span className="text-[#2D6A6A] font-bold text-[11px] uppercase tracking-[0.3em] mb-6 block">
-              Alianzas Estratégicas - El Portal
+              Alianzas Estratégicas - Portal Veterinario
             </span>
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-black font-['Montserrat'] leading-[1.05] tracking-tighter text-[#1A3D3D]">
               Multiplicá el impacto<br/>
@@ -1266,7 +1266,7 @@ const handleAbrirInscripcion = () => {
               <div className="space-y-5 text-[#666666] font-medium text-[15px] md:text-[16px] leading-relaxed">
                 <p>Crear un programa de excelencia en medicina veterinaria requiere años de investigación y dedicación en la clínica diaria.</p>
                 <p>Sin embargo, lograr que ese conocimiento llegue a los colegas correctos no debería representar un gasto incalculable en publicidad ni un esfuerzo técnico desgastante.</p>
-                <p className="text-[#1A3D3D] font-bold">En El Portal, conectamos tu rigor académico directamente con la demanda insatisfecha del sector.</p>
+                <p className="text-[#1A3D3D] font-bold">En Portal Veterinario, conectamos tu rigor académico directamente con la demanda insatisfecha del sector.</p>
               </div>
             </div>
           </div>
@@ -1312,7 +1312,7 @@ const handleAbrirInscripcion = () => {
               <div className="w-full md:w-2/3 text-left relative z-10">
                 <h2 className="text-3xl md:text-4xl font-black font-['Montserrat'] mb-5 tracking-tight text-white">El "Beneficio Comunidad"</h2>
                 <div className="space-y-5 text-white/70 font-medium text-[15px] md:text-[16px] leading-relaxed">
-                  <p>Para maximizar la conversión, te proponemos ofrecer un valor preferencial exclusivo para los usuarios que adquieren tu curso desde El Portal.</p>
+                  <p>Para maximizar la conversión, te proponemos ofrecer un valor preferencial exclusivo para los usuarios que adquieren tu curso desde Portal Veterinario.</p>
                   <p>Al generar este incentivo, cambiás un pequeño margen individual por un <strong className="text-white">volumen de ventas mayor</strong>, aprovechando una audiencia cautiva por la que no tuviste que pagar un solo anuncio.</p>
                 </div>
               </div>
@@ -1543,7 +1543,7 @@ const handleAbrirInscripcion = () => {
                           <span className="text-[13px] font-bold text-[#1A3D3D]">$ {Number(courseForm.precio).toLocaleString('es-AR')}</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-[13px] text-[#666666] font-medium">Comisión El Portal ({comision}%)</span>
+                          <span className="text-[13px] text-[#666666] font-medium">Comisión Portal Veterinario ({comision}%)</span>
                           <span className="text-[13px] font-bold text-red-500">- $ {Math.round(Number(courseForm.precio) * comision / 100).toLocaleString('es-AR')}</span>
                         </div>
                         <div className="border-t border-gray-200 pt-2 flex justify-between items-center">
@@ -1817,7 +1817,7 @@ const handleAbrirInscripcion = () => {
                       <a href="/terminos-y-condiciones" target="_blank" rel="noreferrer" className="text-[#2D6A6A] font-bold underline">
                         Términos y Condiciones
                       </a>{' '}
-                      de publicación de contenido comercial de El Portal.
+                      de publicación de contenido comercial de Portal Veterinario.
                     </label>
                   </div>
                   {errors.aceptaTerminos && <p className="text-red-500 text-[11px] font-bold flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.aceptaTerminos}</p>}
@@ -1894,7 +1894,7 @@ const handleAbrirInscripcion = () => {
             Mis Cursos
           </h1>
           <p className="text-[#2D6A6A] text-[11px] md:text-[11px] font-bold uppercase tracking-[0.2em] mt-1.5">
-            Cursos que publicaste en El Portal ({misCursos.length})
+            Cursos que publicaste en Portal Veterinario ({misCursos.length})
           </p>
         </header>
 

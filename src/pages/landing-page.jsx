@@ -576,7 +576,7 @@ export default function LandingPage() {
             icon={Clock}
             subtitle="Atemporalidad"
             title="Foco en tu vocación, no en el algoritmo."
-            text="El Portal está diseñado para que no pierdas tiempo en redes sociales que exigen creación de contenido constante y no están pensadas para profesionales de la salud.
+            text="Portal Veterinario está diseñado para que no pierdas tiempo en redes sociales que exigen creación de contenido constante y no están pensadas para profesionales de la salud.
             Acá, tu perfil actua como portafolio atemporal: no necesitás depender tus seguidores para que encuentren tu información esencial."
             isReversed={false}
             customMockup={<StackedMockups navigate={navigate} />}

@@ -30,7 +30,7 @@ export const escucharAvisosEnPrimerPlano = () => {
   try {
     const messaging = getMessaging(getApp());
     return onMessage(messaging, async (mensaje) => {
-      const titulo = mensaje.notification?.title || 'El Portal';
+      const titulo = mensaje.notification?.title || 'Portal Veterinario';
       const cuerpo = mensaje.notification?.body || '';
       const link = mensaje.fcmOptions?.link || mensaje.data?.link || '/admin/validaciones';
       const registro = await navigator.serviceWorker.getRegistration('/firebase-messaging-sw.js');
