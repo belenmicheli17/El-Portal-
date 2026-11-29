@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { collection, getDocs } from 'firebase/firestore';
-import { Stethoscope, Hospital, MapPin, PawPrint, Siren, ChevronRight, ChevronDown, ArrowRight, Search, ShieldCheck, MessageCircle, Check, Briefcase, Users } from 'lucide-react';
+import { Stethoscope, Hospital, MapPin, PawPrint, Siren, ChevronRight, ChevronDown, ArrowRight, Search, ShieldCheck, MessageCircle, Check } from 'lucide-react';
 import { db } from '../firebase';
 import BarraCupos from '../components/BarraCupos';
 
@@ -83,20 +83,6 @@ const PASOS_USO = [
   { Icono: MessageCircle, titulo: 'Escribís directo', texto: 'Por WhatsApp o mail, sin intermediarios.' }
 ];
 
-const PARA_TUTORES = [
-  { t: 'Perfiles verificados', d: 'Antes de aparecer, se revisa la matrícula y el título de cada uno.' },
-  { t: 'Por especialidad y animal', d: 'Desde perros y gatos hasta exóticos y animales de campo.' },
-  { t: 'Guardias, domicilio y consulta virtual', d: 'Filtrás según lo que necesitás hoy.' },
-  { t: 'Gratis y sin cuenta', d: 'Buscás y escribís directo al profesional o a la clínica.' }
-];
-
-const PARA_VETERINARIOS = [
-  { t: 'Que te encuentren', d: 'Los tutores buscan por especialidad, zona y animal, y te escriben directo.' },
-  { t: 'Bolsa de trabajo', d: 'Publicá búsquedas o postulate. El contacto se ve solo entre cuentas verificadas.' },
-  { t: 'Cartilla de colegas', d: 'Encontrá especialistas para derivar casos.' },
-  { t: 'Hoy es gratis', d: 'Sumarte a Portal Veterinario no tiene costo.' }
-];
-
 const PREGUNTAS = [
   { p: '¿Es gratis? ¿Tengo que registrarme?', r: 'Para buscar es gratis y no necesitás cuenta: buscás en la Cartilla y escribís directo al profesional o a la clínica. Y si querés sumarte, hoy también es gratis.' },
   { p: '¿Cómo sé que el profesional es real?', r: 'Antes de aparecer en la Cartilla, cada perfil se revisa a mano: la matrícula y el título o carnet tienen que coincidir.' },
@@ -116,14 +102,14 @@ function TituloBloque({ etiqueta, titulo, centrado = true }) {
   );
 }
 
-// Lista de beneficios con tilde, para las dos columnas
-function ListaBeneficios({ items, tilde }) {
+// Lista corta con tilde, para las cajas por rol
+function ChecksCortos({ items, tilde }) {
   return (
-    <ul className="space-y-3.5">
-      {items.map(({ t, d }) => (
-        <li key={t} className="flex gap-3">
-          <span className={`mt-0.5 w-6 h-6 shrink-0 rounded-full flex items-center justify-center ${tilde}`}><Check className="w-3.5 h-3.5 text-white" /></span>
-          <p className="text-[15px] text-[#666666] leading-snug"><strong className="block text-[#1A3D3D] font-bold">{t}</strong>{d}</p>
+    <ul className="relative space-y-2 mt-4">
+      {items.map((t) => (
+        <li key={t} className="flex items-center gap-2.5 text-[15px] text-[#1A3D3D] font-medium">
+          <span className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center ${tilde}`}><Check className="w-3 h-3 text-white" /></span>
+          {t}
         </li>
       ))}
     </ul>
@@ -213,7 +199,8 @@ export default function Inicio() {
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#4DB6AC] flex items-center justify-center"><PawPrint className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Busco atención para mi mascota</h2>
             </div>
-            <p className="relative text-[#555555] text-[15px] leading-relaxed mt-3">Especialistas y clínicas con perfiles verificados. No necesitás cuenta.</p>
+            <p className="relative text-[#555555] text-[15px] leading-relaxed mt-3">Especialistas y clínicas con perfiles verificados.</p>
+            <ChecksCortos items={['Por especialidad y animal', 'Guardias y atención a domicilio', 'Gratis y sin cuenta']} tilde="bg-[#4DB6AC]" />
             <div className="relative flex justify-end mt-auto pt-5">
               <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
                 Buscar un profesional <ArrowRight className="w-4 h-4" />
@@ -228,10 +215,9 @@ export default function Inicio() {
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Soy parte del mundo veterinario</h2>
             </div>
             <p className="relative text-[#555555] text-[15px] leading-relaxed mt-3">Profesional, clínica o estudiante: armá tu perfil verificado y conectá con colegas.</p>
-            <div className="relative flex flex-wrap gap-2 mt-3">
-              {['Bolsa de trabajo', 'Cartilla de colegas'].map((t) => (
-                <span key={t} className="bg-white/80 text-[#1A3D3D] text-[13px] font-medium px-3 py-1.5 rounded-full">{t}</span>
-              ))}
+            <ChecksCortos items={['Que los tutores te encuentren', 'Bolsa de trabajo', 'Cartilla de colegas para derivar casos']} tilde="bg-[#FF9800]" />
+            <div className="relative mt-4">
+              <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
             </div>
             <div className="relative flex justify-end mt-auto pt-5">
               <Link to="/Login?registro=elegir" className="inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
@@ -242,18 +228,20 @@ export default function Inicio() {
         </div>
       </section>
 
-      {/* CÓMO FUNCIONA (para quien busca) */}
+      {/* CÓMO FUNCIONA (para quien busca): una sola tarjeta compacta */}
       <section className="bg-[#F4F7F7]">
-        <div className="max-w-6xl mx-auto px-6 py-12 lg:py-16">
+        <div className="max-w-5xl mx-auto px-6 py-10 lg:py-14">
           <TituloBloque etiqueta="Cómo funciona" titulo="Encontrar atención es simple" />
-          <ol className="grid md:grid-cols-3 gap-3 lg:gap-5">
+          <ol className="bg-white rounded-[22px] border border-gray-100 shadow-sm p-5 lg:p-7 grid md:grid-cols-3 gap-5 md:gap-8">
             {PASOS_USO.map(({ Icono, titulo, texto }, i) => (
-              <li key={titulo} className="bg-white rounded-[22px] border border-gray-100 shadow-sm p-5 lg:p-6 flex md:block gap-4 items-start">
-                <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#2D6A6A]/10 flex items-center justify-center md:mb-4"><Icono className="w-5 h-5 text-[#2D6A6A]" /></div>
+              <li key={titulo} className="flex gap-4 items-start">
+                <div className="relative w-11 h-11 shrink-0 rounded-2xl bg-[#2D6A6A]/10 flex items-center justify-center">
+                  <Icono className="w-5 h-5 text-[#2D6A6A]" />
+                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#4DB6AC] text-white text-[12px] font-bold flex items-center justify-center">{i + 1}</span>
+                </div>
                 <div>
-                  <p className="text-[13px] font-bold text-[#4DB6AC]">PASO {i + 1}</p>
-                  <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] lg:text-[18px] mt-0.5">{titulo}</h3>
-                  <p className="text-[15px] text-[#666666] leading-relaxed mt-1">{texto}</p>
+                  <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px] leading-tight">{titulo}</h3>
+                  <p className="text-[14px] text-[#666666] leading-snug mt-1">{texto}</p>
                 </div>
               </li>
             ))}
@@ -261,64 +249,31 @@ export default function Inicio() {
         </div>
       </section>
 
-      {/* DOS COLUMNAS: qué encuentra cada uno */}
-      <section className="bg-white">
-        <div className="max-w-6xl mx-auto px-6 py-12 lg:py-16">
-          <TituloBloque etiqueta="Un lugar para cada uno" titulo="Pensado para quien cuida y para quien atiende" />
-          <div className="grid md:grid-cols-2 gap-3 lg:gap-5">
-            <div className="rounded-[22px] bg-[#E3F1EF] p-5 lg:p-7 flex flex-col">
-              <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-1">Para tutores</p>
-              <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[22px] tracking-tight mb-4">Encontrá el cuidado que tu mascota necesita</h3>
-              <ListaBeneficios items={PARA_TUTORES} tilde="bg-[#4DB6AC]" />
-              <div className="flex justify-end mt-auto pt-6">
-                <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
-                  Buscar un profesional <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-            <div className="rounded-[22px] bg-[#FFF1DC] p-5 lg:p-7 flex flex-col">
-              <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#B86E00] mb-1">Para el ámbito veterinario</p>
-              <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[22px] tracking-tight mb-4">Una red solo para el sector</h3>
-              <ListaBeneficios items={PARA_VETERINARIOS} tilde="bg-[#FF9800]" />
-              <div className="mt-5">
-                <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
-              </div>
-              <div className="flex justify-end mt-auto pt-2">
-                <Link to="/Login?registro=elegir" className="inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
-                  Sumate <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
+      {/* VERIFICACIÓN: banda oscura, el punto donde el ojo descansa */}
+      <section className="relative overflow-hidden bg-[#1A3D3D]">
+        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-[#4DB6AC] opacity-30 blur-[80px] pointer-events-none" />
+        <div className="absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-[#FF9800] opacity-20 blur-[80px] pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto px-6 py-14 lg:py-20 grid lg:grid-cols-[1fr_1.1fr] gap-8 lg:gap-14 items-center">
+          <div>
+            <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-[13px] font-bold px-3 py-1.5 rounded-full mb-4"><ShieldCheck className="w-4 h-4" /> Verificado</span>
+            <h2 className="font-['Montserrat'] font-black text-white text-[28px] lg:text-[38px] tracking-tight leading-[1.1]">Cada perfil lo revisa <span className="text-[#7FD6CC]">una persona.</span></h2>
+            <p className="text-[15px] lg:text-[16px] text-white/80 leading-relaxed mt-3">Sin matrícula y título que coincidan, nadie aparece en la Cartilla. Tus documentos son privados y no se muestran nunca.</p>
+            <Link to="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 mt-5 text-[14px] font-bold text-white underline underline-offset-4 decoration-[#4DB6AC] hover:decoration-white transition-colors">
+              Ver cómo verificamos <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-        </div>
-      </section>
-
-      {/* VERIFICACIÓN */}
-      <section className="bg-[#F4F7F7]">
-        <div className="max-w-6xl mx-auto px-6 py-12 lg:py-16">
-          <div className="relative overflow-hidden rounded-[24px] bg-white border border-gray-100 shadow-sm p-6 lg:p-10 grid lg:grid-cols-[1fr_1.2fr] gap-6 lg:gap-10 items-center">
-            <div className="absolute -left-10 -bottom-16 w-52 h-52 rounded-full bg-[#4DB6AC] opacity-25 blur-[50px] pointer-events-none" />
-            <div className="relative">
-              <span className="inline-flex items-center gap-1.5 bg-[#2D6A6A] text-white text-[13px] font-bold px-3 py-1.5 rounded-full mb-4"><ShieldCheck className="w-4 h-4" /> Verificado</span>
-              <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[24px] lg:text-[30px] tracking-tight leading-[1.1]">Cada perfil lo revisa <span className="text-[#2D6A6A]">una persona.</span></h2>
-              <p className="text-[15px] text-[#666666] leading-relaxed mt-3">Sin matrícula y título que coincidan, nadie aparece en la Cartilla. Tus documentos son privados y no se muestran nunca.</p>
-              <Link to="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 mt-4 text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">
-                Ver cómo verificamos <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-            <ol className="relative space-y-2.5">
-              {[
-                'Pedimos matrícula y foto del título o carnet.',
-                'Una persona lo revisa a mano, en 24 a 48 hs.',
-                'Recién ahí el perfil aparece con el sello de verificado.'
-              ].map((t, i) => (
-                <li key={t} className="flex items-center gap-3 bg-[#F4F7F7] rounded-2xl px-4 py-3">
-                  <span className="w-8 h-8 shrink-0 rounded-full bg-white border-2 border-[#4DB6AC] text-[#2D6A6A] font-['Montserrat'] font-black text-[14px] flex items-center justify-center">{i + 1}</span>
-                  <span className="text-[15px] text-[#1A3D3D] font-medium leading-snug">{t}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <ol className="space-y-2.5">
+            {[
+              'Pedimos matrícula y foto del título o carnet.',
+              'Una persona lo revisa a mano, en 24 a 48 hs.',
+              'Recién ahí el perfil aparece con el sello de verificado.'
+            ].map((t, i) => (
+              <li key={t} className="flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3.5">
+                <span className="w-8 h-8 shrink-0 rounded-full bg-[#4DB6AC] text-white font-['Montserrat'] font-black text-[14px] flex items-center justify-center">{i + 1}</span>
+                <span className="text-[15px] text-white font-medium leading-snug">{t}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
