@@ -13,6 +13,7 @@ export default function BarraCupos({
   ancha = false, // true = versión grande, para usarla a lo ancho en PC
   color = '#4DB6AC', // color de la barra y del número (cada tipo de cuenta tiene el suyo)
   etiqueta = '', // título chico arriba de la barra (ej: "Profesionales")
+  claro = false, // true = textos oscuros, para usarla sobre un fondo claro
 }) {
   const [total, setTotal] = useState(null);
 
@@ -44,21 +45,21 @@ export default function BarraCupos({
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] mb-1.5 md:mb-0.5" style={{ color }}>{etiqueta}</p>
       )}
       <div className="flex items-center justify-between mb-3 md:mb-1.5">
-        <p className={`${ancha ? 'text-[18px]' : 'text-[13px] md:text-[12px]'} font-black text-white leading-snug font-['Montserrat']`}>
+        <p className={`${ancha ? 'text-[18px]' : 'text-[13px] md:text-[12px]'} font-black ${claro ? 'text-[#1A3D3D]' : 'text-white'} leading-snug font-['Montserrat']`}>
           {quedan > 0
             ? <>Quedan <span style={{ color }}>{quedan} lugares</span> de {limite} {textoQuedan}</>
             : <>Los {limite} {textoAgotado}</>
           }
         </p>
       </div>
-      <div className="w-full h-3 md:h-2 bg-white/20 rounded-full overflow-hidden mb-3 md:mb-1.5">
+      <div className={`w-full h-3 md:h-2 ${claro ? 'bg-white' : 'bg-white/20'} rounded-full overflow-hidden mb-3 md:mb-1.5`}>
         <div
           className="h-full rounded-full transition-all duration-700"
           style={{ width: `${porcentaje === 0 ? 2 : porcentaje}%`, backgroundColor: porcentaje > 80 ? '#F87171' : color }}
         />
       </div>
       {pie && (
-        <p className={`${ancha ? 'text-[14px]' : 'text-[11px] md:text-[13px]'} text-white/50 font-medium`}>
+        <p className={`${ancha ? 'text-[14px]' : 'text-[11px] md:text-[13px]'} ${claro ? 'text-[#666666]' : 'text-white/50'} font-medium`}>
           {pie}
         </p>
       )}
