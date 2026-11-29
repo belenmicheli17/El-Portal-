@@ -233,8 +233,8 @@ export default function Inicio() {
       {/* HERO: frase de marca, números en vivo + urgencia (un solo grupo) e ilustración (solo PC) */}
       <div className="relative overflow-hidden">
         {/* Burbujas: en el celu quedan en esquinas opuestas para que entre ellas se vea el blanco */}
-        <div className="absolute top-[-6%] left-[-28%] w-[280px] h-[280px] lg:top-[-20%] lg:left-[-12%] lg:w-[560px] lg:h-[560px] bg-[#FF9800]/25 rounded-full blur-[70px] lg:blur-[110px] pointer-events-none" />
-        <div className="absolute top-[42%] right-[-32%] w-[280px] h-[280px] lg:top-[0%] lg:right-[-12%] lg:w-[680px] lg:h-[680px] bg-[#4DB6AC]/20 rounded-full blur-[70px] lg:blur-[110px] pointer-events-none" />
+        <div className="absolute top-[-6%] left-[-28%] w-[280px] h-[280px] lg:top-[-20%] lg:left-[-12%] lg:w-[560px] lg:h-[560px] bg-[#FF9800]/30 rounded-full blur-[70px] lg:blur-[110px] pointer-events-none" />
+        <div className="absolute top-[42%] right-[-32%] w-[280px] h-[280px] lg:top-[0%] lg:right-[-12%] lg:w-[680px] lg:h-[680px] bg-[#4DB6AC]/25 rounded-full blur-[70px] lg:blur-[110px] pointer-events-none" />
         <div className="max-w-6xl mx-auto px-6 pt-10 pb-6 lg:pt-16 lg:pb-14 relative grid lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
           <div>
             <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[32px] lg:text-[48px] tracking-tighter leading-[1.05]">
@@ -283,7 +283,7 @@ export default function Inicio() {
       {/* DOS CAMINOS: siguen sobre el mismo fondo del hero, sin corte */}
       <section className="relative">
         <div className="max-w-6xl mx-auto px-6 pb-12 lg:pb-16 grid md:grid-cols-2 gap-3 lg:gap-5">
-          <div className="relative overflow-hidden rounded-[22px] bg-white/90 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] p-4 lg:p-7 flex flex-col">
+          <div className="relative overflow-hidden rounded-[22px] bg-[#E3F1EF] border border-[#4DB6AC]/25 p-4 lg:p-7 flex flex-col">
             <div className="relative flex items-center gap-3">
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#4DB6AC] flex items-center justify-center"><PawPrint className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Busco atención para mi mascota</h2>
@@ -297,7 +297,7 @@ export default function Inicio() {
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-[22px] bg-white/90 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] p-4 lg:p-7 flex flex-col">
+          <div className="relative overflow-hidden rounded-[22px] bg-[#FFF1DC] border border-[#FF9800]/25 p-4 lg:p-7 flex flex-col">
             <div className="relative flex items-center gap-3">
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#FF9800] flex items-center justify-center"><Stethoscope className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Soy parte del mundo veterinario</h2>
