@@ -169,18 +169,20 @@ function Destacados({ perfiles }) {
           className="flex overflow-x-auto snap-x snap-mandatory rounded-[28px] shadow-[0_20px_50px_rgba(26,61,61,0.12)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {perfiles.map((p) => (
-            <article key={p.id} className="min-w-full snap-center grid md:grid-cols-[1fr_1.25fr] bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
-              <img src={p.foto} alt={p.nombre} loading="lazy" className="w-full h-[230px] md:h-[360px] object-cover object-top" />
-              <div className="p-6 lg:p-10 flex flex-col justify-center items-start">
-                <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>
-                <h3 className="font-['Montserrat'] font-black text-white text-[28px] lg:text-[36px] tracking-tight leading-[1.1]">{p.nombre}</h3>
-                <p className="text-[#FFB74D] font-bold text-[18px] mt-2">{p.especialidad}</p>
-                <div className="flex flex-wrap gap-2 mt-4">
+            <article key={p.id} className="min-w-full snap-center flex md:grid md:grid-cols-[1fr_1.25fr] items-center md:items-stretch gap-4 md:gap-0 p-4 md:p-0 bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
+              <img src={p.foto} alt={p.nombre} loading="lazy" className="w-24 h-24 shrink-0 rounded-2xl md:rounded-none md:w-full md:h-[360px] object-cover object-top" />
+              <div className="min-w-0 md:p-10 flex flex-col justify-center items-start">
+                <span className="items-center gap-1.5 hidden md:inline-flex bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>
+                <h3 className="font-['Montserrat'] font-black text-white text-[19px] md:text-[36px] tracking-tight leading-[1.1] line-clamp-2">{p.nombre}</h3>
+                <p className="text-[#FFB74D] font-bold text-[14px] md:text-[18px] mt-1 md:mt-2 line-clamp-1 first-letter:uppercase">{p.especialidad}</p>
+                <div className="hidden md:flex flex-wrap gap-2 mt-4">
                   {p.lugar && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><MapPin className="w-4 h-4" /> {p.lugar}</span>}
                   {p.domicilio && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><Home className="w-4 h-4" /> A domicilio</span>}
                   {p.virtual && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><Video className="w-4 h-4" /> Consulta virtual</span>}
                 </div>
-                <Link to={`/profesional/${p.id}`} className="inline-flex items-center gap-2 bg-[#FFB74D] hover:bg-[#FFA726] text-[#1A3D3D] px-7 py-3.5 rounded-full text-[15px] font-bold shadow-[0_10px_24px_rgba(0,0,0,0.25)] mt-6 transition-colors">
+                {p.lugar && <p className="md:hidden flex items-center gap-1 text-white/85 text-[14px] mt-1 truncate max-w-full"><MapPin className="w-3.5 h-3.5 shrink-0" /> {p.lugar}</p>}
+                <Link to={`/profesional/${p.id}`} className="md:hidden inline-flex items-center gap-1 text-[#FFB74D] text-[14px] font-bold mt-2">Ver perfil <ArrowRight className="w-4 h-4" /></Link>
+                <Link to={`/profesional/${p.id}`} className="items-center gap-2 bg-[#FFB74D] hover:bg-[#FFA726] text-[#1A3D3D] px-7 py-3.5 rounded-full text-[15px] font-bold shadow-[0_10px_24px_rgba(0,0,0,0.25)] mt-6 transition-colors hidden md:inline-flex">
                   Ver perfil <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -195,9 +197,9 @@ function Destacados({ perfiles }) {
         )}
       </div>
       {perfiles.length > 1 && (
-        <div className="flex justify-center gap-2.5 mt-5 flex-wrap">
+        <div className="flex justify-center gap-2 md:gap-2.5 mt-4 md:mt-5 flex-wrap">
           {perfiles.map((p, i) => (
-            <button key={p.id} type="button" onClick={() => irA(i)} aria-label={`Ver a ${p.nombre}`} className={`w-11 h-11 rounded-full overflow-hidden border-[3px] transition-all ${i === actual ? 'border-[#FFB74D] scale-110 shadow-md' : 'border-white opacity-70 hover:opacity-100'}`}>
+            <button key={p.id} type="button" onClick={() => irA(i)} aria-label={`Ver a ${p.nombre}`} className={`w-9 h-9 md:w-11 md:h-11 rounded-full overflow-hidden border-[3px] transition-all ${i === actual ? 'border-[#FFB74D] scale-110 shadow-md' : 'border-white opacity-70 hover:opacity-100'}`}>
               <img src={p.foto} alt="" loading="lazy" className="w-full h-full object-cover" />
             </button>
           ))}
@@ -288,7 +290,7 @@ export default function Inicio() {
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#4DB6AC] flex items-center justify-center"><PawPrint className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Busco atención para mi mascota</h2>
             </div>
-            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Especialistas, clínicas y guardias.</p>
+            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Buscá en la Cartilla por especialidad, zona o tipo de animal.</p>
             <ChecksCortos items={['Por especialidad y animal', 'Guardias y atención a domicilio', 'Gratis y sin cuenta']} tilde="bg-[#4DB6AC]" />
             <div className="relative flex justify-end mt-auto pt-3 md:pt-5">
               <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
@@ -302,14 +304,14 @@ export default function Inicio() {
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#FF9800] flex items-center justify-center"><Stethoscope className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Soy parte del mundo veterinario</h2>
             </div>
-            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Profesional, clínica o estudiante: armá tu perfil verificado y conectá con colegas.</p>
+            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Creá tu perfil gratis como profesional, clínica o estudiante.</p>
             <ChecksCortos items={['Que los tutores te encuentren', 'Bolsa de trabajo', 'Cartilla de colegas para derivar casos']} tilde="bg-[#FF9800]" />
             <div className="relative mt-4">
               <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
             </div>
             <div className="relative flex justify-end mt-auto pt-3 md:pt-5">
               <Link to="/Login?registro=elegir" className="inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
-                Sumate <ArrowRight className="w-4 h-4" />
+                Crear mi perfil <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
