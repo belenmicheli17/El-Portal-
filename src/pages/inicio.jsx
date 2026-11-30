@@ -108,17 +108,30 @@ export function useNumeros() {
 const PERFIL_FIJO = 'mercedes-arenas';
 
 const PASOS_USO = [
-  { Icono: Search, titulo: 'Buscás', texto: 'Por especialidad, zona o tipo de animal.' },
-  { Icono: ShieldCheck, titulo: 'Ves un perfil verificado', texto: 'Cada perfil lo revisó una persona antes de aparecer.' },
-  { Icono: MessageCircle, titulo: 'Escribís directo', texto: 'Por WhatsApp o mail, sin intermediarios.' }
+  { Icono: Search, titulo: 'Buscás', texto: 'Elegís la especialidad, tu zona o el tipo de animal.' },
+  { Icono: ShieldCheck, titulo: 'Ves un perfil verificado', texto: 'Cada perfil lo revisa una persona de nuestro equipo antes de publicarse.' },
+  { Icono: MessageCircle, titulo: 'Escribís directo', texto: 'Le escribís por WhatsApp o mail al profesional, sin intermediarios.' }
 ];
 
+// Preguntas separadas según a quién le hablan
 const PREGUNTAS = [
-  { p: '¿Es gratis? ¿Tengo que registrarme?', r: 'Para buscar es gratis y no necesitás cuenta: buscás en la Cartilla y escribís directo al profesional o a la clínica. Y si querés sumarte, hoy también es gratis.' },
-  { p: '¿Cómo sé que el profesional es real?', r: 'Antes de aparecer en la Cartilla, cada perfil se revisa a mano: la matrícula y el título o carnet tienen que coincidir.' },
-  { p: '¿Cómo contacto a un profesional?', r: 'Entrás a su perfil y le escribís por WhatsApp o mail, directo. No hay intermediarios: lo que coordinás queda entre vos y el profesional.' },
-  { p: '¿Hay profesionales en mi zona?', r: 'En la Cartilla filtrás por provincia, ciudad o barrio. Muchos también atienden a domicilio o por consulta virtual.' },
-  { p: 'Soy veterinario/a, ¿qué me suma estar en el Portal?', r: 'Un perfil verificado donde los tutores te encuentran por especialidad y zona, la Bolsa de trabajo y una cartilla de colegas para derivar casos. Hoy sumarte es gratis.' }
+  {
+    grupo: 'Si buscás atención para tu mascota',
+    items: [
+      { p: '¿Tengo que registrarme para buscar?', r: 'No. Para buscar en la Cartilla no necesitás registrarte, y es gratis. Entrás, buscás y le escribís directo al profesional o a la clínica.' },
+      { p: '¿Cómo sé que el profesional es real?', r: 'Porque antes de aparecer en la Cartilla revisamos cada perfil a mano: la matrícula y el título o carnet tienen que coincidir.' },
+      { p: '¿Cómo me contacto con un profesional?', r: 'Entrás a su perfil y le escribís por WhatsApp o mail. No hay intermediarios: lo que coordinen queda entre ustedes.' },
+      { p: '¿Hay profesionales cerca mío?', r: 'En la Cartilla podés filtrar por provincia, ciudad o barrio. Además, muchos atienden a domicilio o hacen consultas virtuales.' }
+    ]
+  },
+  {
+    grupo: 'Si sos del mundo veterinario',
+    items: [
+      { p: '¿Qué me suma estar en el Portal?', r: 'Un perfil verificado donde los tutores te encuentran por especialidad y zona, acceso a la Bolsa de trabajo y una cartilla de colegas para derivar casos.' },
+      { p: '¿Tiene costo sumarme?', r: 'Hoy no: armar tu perfil y sumarte a la red es gratis.' },
+      { p: '¿Quién ve mi teléfono y mi mail?', r: 'Lo elegís vos. Y la foto de tu título no se muestra nunca: solo la usamos para verificar tu cuenta.' }
+    ]
+  }
 ];
 
 // Título de cada bloque (mismo estilo que /nosotros)
@@ -253,7 +266,7 @@ const DESCRIPCION = 'La red profesional exclusiva para medicina veterinaria: per
 
 export default function Inicio() {
   const numeros = useNumeros();
-  const [abierta, setAbierta] = useState(-1);
+  const [abierta, setAbierta] = useState('');
   const especialidades = numeros.especialidades || [];
 
   // Título y descripción propios para Google; al salir se devuelven los de antes
@@ -332,8 +345,8 @@ export default function Inicio() {
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#4DB6AC] flex items-center justify-center"><PawPrint className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Busco atención para mi mascota</h2>
             </div>
-            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Buscá en la Cartilla por especialidad, zona o tipo de animal.</p>
-            <ChecksCortos items={['Por especialidad y animal', 'Guardias y atención a domicilio', 'Gratis y sin cuenta']} tilde="bg-[#4DB6AC]" />
+            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Buscá veterinarios y clínicas en nuestra Cartilla, por especialidad, zona o tipo de animal.</p>
+            <ChecksCortos items={['Búsqueda por especialidad, zona y animal', 'Guardias y atención a domicilio', 'Gratis y sin registrarte']} tilde="bg-[#4DB6AC]" />
             <div className="relative flex justify-end mt-auto pt-3 md:pt-5">
               <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Buscar un profesional <ArrowRight className="w-4 h-4" />
@@ -348,8 +361,8 @@ export default function Inicio() {
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#FF9800] flex items-center justify-center"><Stethoscope className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Soy parte del mundo veterinario</h2>
             </div>
-            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Creá tu perfil gratis como profesional, clínica o estudiante.</p>
-            <ChecksCortos items={['Que los tutores te encuentren', 'Bolsa de trabajo', 'Cartilla de colegas para derivar casos']} tilde="bg-[#FF9800]" />
+            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Seas profesional, clínica o estudiante, armá tu perfil gratis y sumate a la red.</p>
+            <ChecksCortos items={['Perfil verificado en la Cartilla', 'Bolsa de trabajo', 'Cartilla de colegas para derivar casos']} tilde="bg-[#FF9800]" />
             <div className="relative mt-4 empty:hidden">
               <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
             </div>
@@ -405,16 +418,16 @@ export default function Inicio() {
           <div>
             <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-4"><ShieldCheck className="w-4 h-4" /> Verificado</span>
             <h2 className="font-['Montserrat'] font-black text-white text-[28px] lg:text-[38px] tracking-tight leading-[1.1]">Cada perfil lo revisa <span className="text-[#7FD6CC]">una persona.</span></h2>
-            <p className="text-[16px] lg:text-[16px] text-white/90 leading-relaxed mt-3">Sin matrícula y título que coincidan, nadie aparece en la Cartilla. Tus documentos son privados y no se muestran nunca.</p>
+            <p className="text-[16px] lg:text-[16px] text-white/90 leading-relaxed mt-3">Nadie aparece en la Cartilla sin que su matrícula y su título coincidan. Los documentos que nos mandan son privados y no se muestran nunca.</p>
             <Link to="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 mt-5 text-[15px] font-bold text-white underline underline-offset-4 decoration-[#4DB6AC] hover:decoration-white transition-colors">
               Ver cómo verificamos <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
           <ol className="space-y-2.5">
             {[
-              'Pedimos matrícula y foto del título o carnet.',
-              'Una persona lo revisa a mano, en 24 a 48 hs.',
-              'Recién ahí el perfil aparece con el sello de verificado.'
+              'Cada profesional nos manda su matrícula y una foto del título o carnet.',
+              'Una persona de nuestro equipo lo revisa a mano, en 24 a 48 horas.',
+              'Recién ahí el perfil se publica con el sello de verificado.'
             ].map((t, i) => (
               <li key={t} className="flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3.5">
                 <span className="w-8 h-8 shrink-0 rounded-full bg-[#4DB6AC] text-white font-['Montserrat'] font-black text-[15px] flex items-center justify-center">{i + 1}</span>
@@ -453,21 +466,28 @@ export default function Inicio() {
       <section className="bg-[#F4F7F7]">
         <div className="max-w-3xl mx-auto px-6 py-12 lg:py-16">
           <TituloBloque etiqueta="Dudas comunes" titulo="Preguntas frecuentes" />
-          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm divide-y divide-gray-100 px-5 lg:px-8">
-            {PREGUNTAS.map(({ p, r }, i) => {
-              const estaAbierta = abierta === i;
-              return (
-                <div key={p}>
-                  <button type="button" onClick={() => setAbierta(estaAbierta ? -1 : i)} aria-expanded={estaAbierta} className="w-full flex items-center justify-between gap-4 py-5 text-left">
-                    <span className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] lg:text-[17px]">{p}</span>
-                    <ChevronDown className={`w-5 h-5 text-[#2D6A6A] shrink-0 transition-transform duration-300 ${estaAbierta ? 'rotate-180' : ''}`} />
-                  </button>
-                  <div className={`grid transition-all duration-300 ease-out ${estaAbierta ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
-                    <div className="overflow-hidden"><p className="text-[16px] lg:text-[16px] text-[#4A5757] leading-relaxed pb-5">{r}</p></div>
-                  </div>
+          <div className="space-y-6">
+            {PREGUNTAS.map(({ grupo, items }) => (
+              <div key={grupo}>
+                <h3 className="font-['Montserrat'] font-bold text-[#2D6A6A] text-[15px] mb-2.5 px-1">{grupo}</h3>
+                <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm divide-y divide-gray-100 px-5 lg:px-8">
+                  {items.map(({ p, r }) => {
+                    const estaAbierta = abierta === p;
+                    return (
+                      <div key={p}>
+                        <button type="button" onClick={() => setAbierta(estaAbierta ? '' : p)} aria-expanded={estaAbierta} className="w-full flex items-center justify-between gap-4 py-5 text-left">
+                          <span className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px]">{p}</span>
+                          <ChevronDown className={`w-5 h-5 text-[#2D6A6A] shrink-0 transition-transform duration-300 ${estaAbierta ? 'rotate-180' : ''}`} />
+                        </button>
+                        <div className={`grid transition-all duration-300 ease-out ${estaAbierta ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                          <div className="overflow-hidden"><p className="text-[16px] text-[#4A5757] leading-relaxed pb-5">{r}</p></div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
           <p className="text-center text-[15px] text-[#4A5757] mt-5">¿Querés saber más? <Link to="/nosotros#foto" className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]">Conocé quiénes somos</Link></p>
           <RenglonSugerencias className="mt-6" />
@@ -482,7 +502,7 @@ export default function Inicio() {
             <div className="absolute -bottom-20 -right-16 w-72 h-72 rounded-full bg-[#FF9800] opacity-25 blur-[70px] pointer-events-none" />
             <p className="relative text-[14px] font-bold tracking-[0.2em] uppercase text-[#2D6A6A] mb-3">Portal Veterinario</p>
             <h2 className="relative font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] lg:text-[40px] tracking-tight leading-[1.1]">Conectando talento <span className="text-[#2D6A6A]">con vocación.</span></h2>
-            <p className="relative text-[16px] lg:text-[17px] text-[#4A5757] mt-3 max-w-md mx-auto">Encontrá al profesional que tu mascota necesita, o sumate a la red del sector.</p>
+            <p className="relative text-[16px] lg:text-[17px] text-[#4A5757] mt-3 max-w-md mx-auto">Si buscás atención para tu mascota, acá vas a encontrar al profesional indicado. Y si sos del mundo veterinario, sumate a la red.</p>
             <div className="relative flex flex-col sm:flex-row sm:justify-center gap-3 mt-8 max-w-sm sm:max-w-none mx-auto">
               <Link to="/Cartilla" className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#2D6A6A] to-[#1A3D3D] text-white px-8 py-4 rounded-full text-[16px] font-bold shadow-[0_12px_28px_rgba(45,106,106,0.35)] hover:-translate-y-0.5 transition-all">
                 Buscar un profesional <ArrowRight className="w-4 h-4" />
