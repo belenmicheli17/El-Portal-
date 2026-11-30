@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Search, Edit2, Ban, X, Save, Trash2,
-  User, Building, ShieldAlert, Store, Loader2, Crown, Image as ImageIcon, ExternalLink, GraduationCap, Lock
+  User, Building, ShieldAlert, Store, Loader2, Crown, Image as ImageIcon, ExternalLink, GraduationCap, Lock, SpellCheck, ChevronDown
 } from 'lucide-react';
 import { db } from '../../firebase';
 import PiezaBienvenida, { extraerInstagram } from '../../components/PiezaBienvenida';
@@ -205,6 +205,9 @@ export default function GestionUsuarios() {
 
       {/* Cuentas de Authentication que quedaron sin documento en "usuarios" (para escribirles) */}
       <CuentasSinCompletar />
+
+      {/* Corrección de textos de los perfiles (tildes, repetidos), todo junto */}
+      <RevisarTextos />
 
       {/* Mudanza del contacto privado de los profesionales (PV-026). La corre la admin a mano. */}
       <MudanzaContacto />
@@ -614,6 +617,165 @@ function MudanzaContacto() {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+// Palabras que suelen escribirse sin tilde (se comparan en minúscula)
+const TILDES = {
+  clinica: 'clínica', clinico: 'clínico', clinicas: 'clínicas', medica: 'médica', medico: 'médico',
+  nutricion: 'nutrición', radiologia: 'radiología', cardiologia: 'cardiología', dermatologia: 'dermatología',
+  nefrourologia: 'nefrourología', nefrologia: 'nefrología', urologia: 'urología', neonatologia: 'neonatología',
+  pediatria: 'pediatría', anestesiologia: 'anestesiología', diagnostico: 'diagnóstico', compania: 'compañía',
+  cirugia: 'cirugía', oftalmologia: 'oftalmología', odontologia: 'odontología', etologia: 'etología',
+  oncologia: 'oncología', endocrinologia: 'endocrinología', traumatologia: 'traumatología', fisiatria: 'fisiatría',
+  ecografia: 'ecografía', otologia: 'otología', gastroenterologia: 'gastroenterología', endoscopia: 'endoscopía',
+  reproduccion: 'reproducción', rehabilitacion: 'rehabilitación', neurologia: 'neurología', imagenes: 'imágenes',
+  infectologia: 'infectología', hematologia: 'hematología', citologia: 'citología', patologia: 'patología',
+  geriatria: 'geriatría', acupuntura: 'acupuntura', homeopatia: 'homeopatía', ozonoterapia: 'ozonoterapia',
+  felinos: 'felinos', exoticos: 'exóticos', exotico: 'exótico', medicina: 'medicina', integrativa: 'integrativa',
+  fisioterapia: 'fisioterapia', alimentacion: 'alimentación', produccion: 'producción', fauna: 'fauna'
+};
+
+// Pone tildes, saca palabras repetidas seguidas y deja todo prolijo
+const corregirEspecialidad = (texto = '') => {
+  let t = String(texto).trim().replace(/\s+/g, ' ');
+  if (!t) return t;
+  // Si está todo en mayúsculas, lo pasamos a minúsculas para después capitalizar
+  if (t === t.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3,}/.test(t)) t = t.toLowerCase();
+  // Tildes palabra por palabra, respetando si arrancaba con mayúscula
+  t = t.replace(/[A-Za-zÁÉÍÓÚáéíóúÑñÜü]+/g, (palabra) => {
+    const arreglada = TILDES[palabra.toLowerCase()];
+    if (!arreglada) return palabra;
+    return palabra[0] === palabra[0].toUpperCase() ? arreglada[0].toUpperCase() + arreglada.slice(1) : arreglada;
+  });
+  // Frases repetidas seguidas: "de animales de animales" → "de animales"
+  t = t.replace(/\b((?:\S+\s+){1,3}?\S+)\s+\1\b/gi, '$1');
+  // Barras con espacios desparejos: "blandos/ Clínica" → "blandos / clínica"
+  t = t.replace(/\s*\/\s*/g, ' / ');
+  // Sin punto al final
+  t = t.replace(/[.\s]+$/, '');
+  // Primera letra en mayúscula
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
+// Nombres y apellidos: saca palabras repetidas ("Mattiaccio Mattiaccio") y espacios de más
+const corregirNombre = (texto = '') => {
+  const t = String(texto).trim().replace(/\s+/g, ' ');
+  return t.replace(/\b(\S+)(\s+\1\b)+/gi, '$1');
+};
+
+const CAMPOS_TEXTO = [
+  { campo: 'especialidad', etiqueta: 'Especialidad', corregir: corregirEspecialidad },
+  { campo: 'nombre', etiqueta: 'Nombre', corregir: corregirNombre },
+  { campo: 'apellido', etiqueta: 'Apellido', corregir: corregirNombre }
+];
+
+// Revisa los textos que escribió cada profesional (especialidad, nombre y apellido) y propone
+// una versión corregida: tildes, mayúsculas, palabras repetidas y puntos sueltos. Se aplica todo junto.
+function RevisarTextos() {
+  const [abierto, setAbierto] = useState(false);
+  const [propuestas, setPropuestas] = useState([]);
+  const [cargando, setCargando] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [aviso, setAviso] = useState('');
+
+  const cargar = async () => {
+    setCargando(true);
+    setAviso('');
+    try {
+      const snap = await getDocs(collection(db, 'profesionales'));
+      const lista = [];
+      snap.docs.forEach((d) => {
+        const p = d.data();
+        const quien = `${p.nombre || ''} ${p.apellido || ''}`.trim() || d.id;
+        CAMPOS_TEXTO.forEach(({ campo, etiqueta, corregir }) => {
+          const actual = typeof p[campo] === 'string' ? p[campo] : '';
+          if (!actual.trim()) return;
+          const propuesta = corregir(actual);
+          if (propuesta !== actual) lista.push({ clave: `${d.id}-${campo}`, id: d.id, quien, campo, etiqueta, actual, propuesta, elegida: true });
+        });
+      });
+      lista.sort((a, b) => a.quien.localeCompare(b.quien));
+      setPropuestas(lista);
+    } catch (e) {
+      console.error('Error cargando perfiles:', e);
+      setAviso('No se pudieron cargar los perfiles. Probá de nuevo.');
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  const abrir = () => {
+    setAbierto(!abierto);
+    if (!abierto) cargar();
+  };
+
+  const elegidas = propuestas.filter((p) => p.elegida && p.propuesta.trim());
+  const cambiar = (clave, cambios) => setPropuestas((prev) => prev.map((p) => (p.clave === clave ? { ...p, ...cambios } : p)));
+
+  // Guarda todas las correcciones elegidas de una sola vez
+  const aplicar = async () => {
+    if (!elegidas.length) return;
+    if (!window.confirm(`¿Aplicar ${elegidas.length} correcciones en los perfiles?`)) return;
+    setGuardando(true);
+    try {
+      for (let i = 0; i < elegidas.length; i += 400) {
+        const tanda = writeBatch(db);
+        elegidas.slice(i, i + 400).forEach((p) => tanda.update(doc(db, 'profesionales', p.id), { [p.campo]: p.propuesta.trim() }));
+        await tanda.commit();
+      }
+      setAviso(`Listo: se corrigieron ${elegidas.length} textos.`);
+      await cargar();
+    } catch (e) {
+      console.error('Error aplicando correcciones:', e);
+      setAviso('Algo falló al guardar. Probá de nuevo.');
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-[24px] p-5 border border-gray-100 shadow-sm mb-6">
+      <button type="button" onClick={abrir} className="w-full flex items-start gap-3 text-left">
+        <div className="w-10 h-10 rounded-xl bg-[#2D6A6A]/10 flex items-center justify-center shrink-0"><SpellCheck className="w-5 h-5 text-[#2D6A6A]" /></div>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px]">Revisar textos de perfiles</h3>
+          <p className="text-[13px] text-[#666666] mt-1 leading-relaxed">Tildes que faltan, mayúsculas, palabras repetidas y puntos sueltos en la especialidad, el nombre y el apellido. Podés editar cada propuesta o destildarla.</p>
+        </div>
+        <ChevronDown className={`w-5 h-5 text-[#2D6A6A] shrink-0 mt-2 transition-transform ${abierto ? 'rotate-180' : ''}`} />
+      </button>
+
+      {abierto && (
+        <div className="mt-4">
+          {aviso && <p className="mb-3 bg-[#E3F1EF] text-[#1A3D3D] text-[13px] font-semibold rounded-xl px-4 py-3">{aviso}</p>}
+          {cargando ? (
+            <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-[#2D6A6A]" /></div>
+          ) : propuestas.length === 0 ? (
+            <p className="text-[14px] text-[#666666] text-center py-6">No hay textos para corregir. Todo prolijo.</p>
+          ) : (
+            <>
+              <div className="border border-gray-100 rounded-2xl divide-y divide-gray-100 max-h-[480px] overflow-y-auto">
+                {propuestas.map((p) => (
+                  <label key={p.clave} className="flex items-start gap-3 p-3 cursor-pointer">
+                    <input type="checkbox" checked={p.elegida} onChange={(e) => cambiar(p.clave, { elegida: e.target.checked })} className="mt-1.5 w-4 h-4 accent-[#2D6A6A]" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-bold text-[#2D6A6A]">{p.quien} · {p.etiqueta}</p>
+                      <p className="text-[13px] text-[#999999] line-through mt-0.5 break-words">{p.actual}</p>
+                      <input type="text" value={p.propuesta} onChange={(e) => cambiar(p.clave, { propuesta: e.target.value })} className="mt-1 w-full text-[14px] text-[#1A3D3D] font-medium border border-gray-200 focus:border-[#2D6A6A] outline-none rounded-lg px-3 py-2" />
+                    </div>
+                  </label>
+                ))}
+              </div>
+              <div className="flex justify-end mt-3">
+                <button type="button" onClick={aplicar} disabled={!elegidas.length || guardando} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[13px] font-bold disabled:opacity-40">
+                  {guardando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Aplicar {elegidas.length || ''}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
