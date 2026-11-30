@@ -8,8 +8,7 @@ import { db } from '../../firebase';
 import {
   LayoutDashboard, Users, CheckSquare, Briefcase,
   Settings, LogOut, Menu, X, ShieldAlert, BookOpen, MessageCircle,
-  Home, MapPin, Store, FileText, Globe, ChevronDown, BellRing, Activity
-} from 'lucide-react';
+  Home, MapPin, Store, FileText, Globe, ChevronDown, BellRing, Activity, SpellCheck } from 'lucide-react';
 
 export default function AdminLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -44,6 +43,7 @@ export default function AdminLayout() {
     { path: '/admin', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard', exact: true },
        { path: '/admin/validaciones', icon: <CheckSquare className="w-5 h-5" />, label: 'Validaciones' },
     { path: '/admin/usuarios', icon: <Users className="w-5 h-5" />, label: 'Gestión Usuarios' },
+    { path: '/admin/textos', icon: <SpellCheck className="w-5 h-5" />, label: 'Revisar textos' },
     { path: '/admin/avisos', icon: <BellRing className="w-5 h-5" />, label: 'Avisos de problemas', contador: avisosNuevos },
     { path: '/admin/actividad', icon: <Activity className="w-5 h-5" />, label: 'Actividad de la Cartilla' },
     { path: '/admin/bolsa', icon: <Briefcase className="w-5 h-5" />, label: 'Gestión Bolsa' },

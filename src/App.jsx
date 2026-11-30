@@ -65,6 +65,7 @@ const GestionUsuarios = lazy(() => import('./pages/admin/GestionUsuarios'));
 const AvisosProblemas = lazy(() => import('./pages/admin/AvisosProblemas'));
 const ActividadCartilla = lazy(() => import('./pages/admin/ActividadCartilla'));
 const Validaciones = lazy(() => import('./pages/admin/Validaciones'));
+const RevisarTextos = lazy(() => import('./pages/admin/RevisarTextos'));
 const GestionBolsa = lazy(() => import('./pages/admin/GestionBolsa'));
 
 const GestionCapacitaciones = lazy(() => import('./pages/admin/GestionCapacitaciones'));
@@ -248,6 +249,7 @@ export default function App() {
             <Route index element={<DashboardAdmin />} />
                        <Route path="validaciones" element={<Validaciones />} />
             <Route path="usuarios" element={<GestionUsuarios />} />
+            <Route path="textos" element={<RevisarTextos />} />
             <Route path="avisos" element={<AvisosProblemas />} />
             <Route path="actividad" element={<ActividadCartilla />} />
             <Route path="bolsa" element={<GestionBolsa />} />
