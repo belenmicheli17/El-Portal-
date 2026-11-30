@@ -333,7 +333,7 @@ export default function Inicio() {
               alt=""
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
-              className="w-full max-w-[560px] h-auto select-none pointer-events-none"
+              className="w-full max-w-[520px] h-auto select-none pointer-events-none"
             />
           </div>
         </div>

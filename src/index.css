@@ -30,3 +30,24 @@ html, body {
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Barra de scroll con la identidad del Portal (en todas las páginas) */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #4DB6AC #EEF4F3;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #EEF4F3;
+}
+::-webkit-scrollbar-thumb {
+  background: #4DB6AC;
+  border-radius: 999px;
+  border: 2px solid #EEF4F3;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2D6A6A;
+}
