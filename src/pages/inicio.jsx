@@ -298,16 +298,20 @@ export default function Inicio() {
             <div className="mt-6 lg:mt-8 max-w-md">
               <div className="grid grid-cols-3 lg:gap-3 bg-white/80 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl lg:bg-transparent lg:backdrop-blur-none lg:border-0 lg:shadow-none lg:rounded-none">
                 {[
-                  { valor: numeros.profesionales, texto: 'profesionales verificados', Icono: Stethoscope },
-                  { valor: numeros.clinicas, texto: 'clínicas verificadas', Icono: Hospital },
+                  { valor: numeros.profesionales, texto: 'profesionales verificados', Icono: Stethoscope, ir: '/Cartilla?vista=especialistas' },
+                  { valor: numeros.clinicas, texto: 'clínicas verificadas', Icono: Hospital, ir: '/Cartilla?vista=clinicas' },
                   { valor: numeros.provincias, texto: 'provincias', Icono: MapPin }
-                ].map(({ valor, texto, Icono }) => (
-                  <div key={texto} className="px-2 py-3 text-center border-l border-[#1A3D3D]/10 first:border-l-0 lg:border-l-0 lg:text-left lg:px-4 lg:py-4 lg:bg-white/80 lg:backdrop-blur-sm lg:border lg:border-white lg:shadow-[0_10px_30px_rgba(26,61,61,0.06)] lg:rounded-2xl">
+                ].map(({ valor, texto, Icono, ir }) => {
+                  // Profesionales y clínicas llevan a la Cartilla con esa pestaña elegida; provincias no lleva a ningún lado
+                  const Caja = ir ? Link : 'div';
+                  return (
+                  <Caja key={texto} {...(ir ? { to: ir } : {})} className="block px-2 py-3 text-center border-l border-[#1A3D3D]/10 first:border-l-0 lg:border-l-0 lg:text-left lg:px-4 lg:py-4 lg:bg-white/80 lg:backdrop-blur-sm lg:border lg:border-white lg:shadow-[0_10px_30px_rgba(26,61,61,0.06)] lg:rounded-2xl transition-colors hover:bg-white/60 lg:hover:bg-white">
                     <Icono className="hidden lg:block w-5 h-5 text-[#2D6A6A] mb-3" />
                     <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[24px] lg:text-[34px] leading-none"><Contador valor={valor} /></p>
                     <p className="text-[#4A5757] text-[13px] lg:text-[14px] font-medium mt-1.5 lg:mt-2 leading-snug">{texto}</p>
-                  </div>
-                ))}
+                  </Caja>
+                  );
+                })}
               </div>
               {/* Urgencia: misma tarjeta blanca que los números y pegada a ellos. Solo aparece si hay al menos una clínica con guardia 24 hs. */}
               {numeros.guardias > 0 && (
