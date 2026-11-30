@@ -390,7 +390,7 @@ export default function BolsaTrabajo() {
         </p>
         {cantidadAlumnos >= MINIMO_ALUMNOS && (
           <p className="flex items-center justify-center lg:justify-start gap-2 text-[14px] font-semibold text-rose-500 -mt-3 mb-6">
-            <GraduationCap className="w-4 h-4" /> Ya somos {cantidadAlumnos} estudiantes en el Portal
+            <GraduationCap className="w-4 h-4" /> Ya hay {cantidadAlumnos} estudiantes en el Portal
           </p>
         )}
         <div className="flex flex-wrap gap-2 justify-center lg:justify-start">

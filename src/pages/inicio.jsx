@@ -5,7 +5,7 @@ import { Stethoscope, Hospital, MapPin, PawPrint, Siren, ChevronRight, ChevronDo
 import { db } from '../firebase';
 import BarraCupos from '../components/BarraCupos';
 import especialidadesData from '../data/especialidades.json';
-import { LinkSugerencias } from '../components/BuzonSugerencias';
+import { RenglonSugerencias } from '../components/BuzonSugerencias';
 
 // Pantalla de inicio de Portal Veterinario ("/"). Reemplaza a la Sala de Espera.
 // Los contadores en vivo (useAlVer, Contador, useNumeros) también los usa /nosotros.
@@ -78,7 +78,11 @@ export function useNumeros() {
         });
         const especialidades = Object.entries(cuenta).map(([nombre, cantidad]) => ({ nombre, cantidad })).sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre)).slice(0, 10);
         // Perfiles para el banner: con foto y especialidad, en orden al azar para que todos tengan su lugar
-        const mezclados = listaPros.filter((p) => p.foto && (p.especialidad || '').trim()).sort(() => Math.random() - 0.5).slice(0, 8);
+        const conFoto = listaPros.filter((p) => p.foto && (p.especialidad || '').trim()).sort(() => Math.random() - 0.5);
+        // Perfil que aparece siempre, en un lugar al azar entre los primeros 4
+        const fijo = conFoto.find((p) => p.slug === PERFIL_FIJO);
+        const mezclados = conFoto.filter((p) => p !== fijo).slice(0, fijo ? 7 : 8);
+        if (fijo) mezclados.splice(Math.floor(Math.random() * Math.min(4, mezclados.length + 1)), 0, fijo);
         const destacados = mezclados.map((p) => ({
           id: p.slug || p.id,
           nombre: `${p.nombre || ''} ${p.apellido || ''}`.trim(),
@@ -100,6 +104,9 @@ export function useNumeros() {
   return numeros;
 }
 
+// Slug del perfil que siempre aparece en el banner de perfiles de la red
+const PERFIL_FIJO = 'mercedes-arenas';
+
 const PASOS_USO = [
   { Icono: Search, titulo: 'Buscás', texto: 'Por especialidad, zona o tipo de animal.' },
   { Icono: ShieldCheck, titulo: 'Ves un perfil verificado', texto: 'Cada perfil lo revisó una persona antes de aparecer.' },
@@ -109,9 +116,9 @@ const PASOS_USO = [
 const PREGUNTAS = [
   { p: '¿Es gratis? ¿Tengo que registrarme?', r: 'Para buscar es gratis y no necesitás cuenta: buscás en la Cartilla y escribís directo al profesional o a la clínica. Y si querés sumarte, hoy también es gratis.' },
   { p: '¿Cómo sé que el profesional es real?', r: 'Antes de aparecer en la Cartilla, cada perfil se revisa a mano: la matrícula y el título o carnet tienen que coincidir.' },
-  { p: '¿Hay guardias o atención de urgencia?', r: 'Sí. En la Cartilla filtrá por «Guardia 24hs» o «Urgencia a domicilio».' },
-  { p: '¿Puedo ser parte si soy estudiante o tengo una clínica?', r: 'Sí. Podés registrarte como profesional, clínica o estudiante. Cada tipo de cuenta tiene su propio perfil.' },
-  { p: '¿Quién ve mi teléfono y mi mail?', r: 'Lo elegís vos. La foto de tu título no se muestra nunca.' }
+  { p: '¿Cómo contacto a un profesional?', r: 'Entrás a su perfil y le escribís por WhatsApp o mail, directo. No hay intermediarios: lo que coordinás queda entre vos y el profesional.' },
+  { p: '¿Hay profesionales en mi zona?', r: 'En la Cartilla filtrás por provincia, ciudad o barrio. Muchos también atienden a domicilio o por consulta virtual.' },
+  { p: 'Soy veterinario/a, ¿qué me suma estar en el Portal?', r: 'Un perfil verificado donde los tutores te encuentran por especialidad y zona, la Bolsa de trabajo y una cartilla de colegas para derivar casos. Hoy sumarte es gratis.' }
 ];
 
 // Título de cada bloque (mismo estilo que /nosotros)
@@ -142,41 +149,66 @@ function ChecksCortos({ items, tilde }) {
 // Banner de perfiles de la red: se desliza con el dedo (celu) o con las flechas (PC)
 function Destacados({ perfiles }) {
   const pista = useRef(null);
+  const posicion = useRef(0); // tarjeta centrada, contando las tres copias
+  const espera = useRef(null);
   const [actual, setActual] = useState(0);
   const [pausado, setPausado] = useState(false);
+  const n = perfiles.length;
+  // Para que el deslizado sea infinito, la lista se repite tres veces y siempre volvemos a la del medio
+  const copias = n > 1 ? [...perfiles, ...perfiles, ...perfiles] : perfiles;
 
-  const irA = (n) => {
+  // Lleva la tarjeta número i al centro de la pista
+  const centrar = (i, suave = true) => {
     const el = pista.current;
-    if (!el) return;
-    const destino = (n + perfiles.length) % perfiles.length;
-    // Cada tarjeta puede ser más angosta que la pista (en celu se asoma la siguiente)
-    const tarjetas = el.children;
-    el.scrollTo({ left: tarjetas[destino].offsetLeft - tarjetas[0].offsetLeft, behavior: 'smooth' });
+    const t = el?.children[i];
+    if (!t) return;
+    el.scrollTo({ left: t.offsetLeft - el.offsetLeft - (el.clientWidth - t.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' });
+    posicion.current = i;
+  };
+
+  // Al cargar, arranca en la copia del medio
+  useEffect(() => {
+    if (n > 1) requestAnimationFrame(() => centrar(n, false));
+  }, [n]);
+
+  const irA = (i) => centrar(posicion.current + (i - actual));
+
+  // Cuál tarjeta quedó en el centro; si salió de la copia del medio, salta sin que se note
+  const alDeslizar = (e) => {
+    const el = e.currentTarget;
+    const t = el.children;
+    if (t.length < 2) return;
+    const paso = t[1].offsetLeft - t[0].offsetLeft;
+    const centro = el.scrollLeft + el.clientWidth / 2;
+    const primero = t[0].offsetLeft - el.offsetLeft + t[0].offsetWidth / 2;
+    const i = Math.max(0, Math.min(t.length - 1, Math.round((centro - primero) / paso)));
+    posicion.current = i;
+    setActual(i % n);
+    clearTimeout(espera.current);
+    espera.current = setTimeout(() => {
+      if (i < n || i >= 2 * n) centrar((i % n) + n, false);
+    }, 140);
   };
 
   // Pasa solo cada 6 segundos, salvo que la persona lo esté tocando o prefiera menos movimiento
   useEffect(() => {
-    if (pausado || perfiles.length < 2) return undefined;
+    if (pausado || n < 2) return undefined;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setInterval(() => irA(actual + 1), 6000);
+    const t = setInterval(() => centrar(posicion.current + 1), 6000);
     return () => clearInterval(t);
   });
 
-  if (!perfiles.length) return null;
+  if (!n) return null;
   return (
     <div onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)} onTouchStart={() => setPausado(true)}>
       <div className="relative">
         <div
           ref={pista}
-          onScroll={(e) => {
-            const t = e.currentTarget.children;
-            const paso = t.length > 1 ? t[1].offsetLeft - t[0].offsetLeft : 1;
-            setActual(Math.round(e.currentTarget.scrollLeft / paso));
-          }}
-          className="flex gap-3 md:gap-0 overflow-x-auto snap-x snap-mandatory -mx-6 px-6 scroll-px-6 md:mx-0 md:px-0 md:scroll-px-0 pb-3 md:pb-0 md:rounded-[28px] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={alDeslizar}
+          className="flex gap-3 md:gap-0 overflow-x-auto snap-x snap-mandatory -mx-6 md:mx-0 pb-3 md:pb-0 md:rounded-[28px] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {perfiles.map((p) => (
-            <article key={p.id} className="min-w-[86%] md:min-w-full snap-start md:snap-center rounded-[22px] md:rounded-none shadow-[0_10px_24px_rgba(26,61,61,0.15)] md:shadow-none flex md:grid md:grid-cols-[1fr_1.25fr] items-center md:items-stretch gap-4 md:gap-0 p-4 md:p-0 bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
+          {copias.map((p, i) => (
+            <article key={`${p.id}-${i}`} className="min-w-[84%] md:min-w-full snap-center rounded-[22px] md:rounded-none shadow-[0_10px_24px_rgba(26,61,61,0.15)] md:shadow-none flex md:grid md:grid-cols-[1fr_1.25fr] items-center md:items-stretch gap-4 md:gap-0 p-4 md:p-0 bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
               <img src={p.foto} alt={p.nombre} loading="lazy" className="w-24 h-24 shrink-0 rounded-2xl md:rounded-none md:w-full md:h-[360px] object-cover object-top" />
               <div className="min-w-0 md:p-10 flex flex-col justify-center items-start">
                 <span className="items-center gap-1.5 hidden md:inline-flex bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>
@@ -293,6 +325,9 @@ export default function Inicio() {
       <section className="relative">
         <div className="max-w-6xl mx-auto px-6 pb-12 lg:pb-16 grid md:grid-cols-2 gap-3 lg:gap-5">
           <div className="relative overflow-hidden rounded-[22px] bg-[#E3F1EF] p-4 lg:p-7 flex flex-col">
+            {/* Burbujas muy suaves adentro de la caja */}
+            <div className="absolute -top-10 -right-8 w-36 h-36 rounded-full bg-[#4DB6AC]/25 blur-[40px] pointer-events-none" />
+            <div className="absolute -bottom-12 -left-10 w-32 h-32 rounded-full bg-white/60 blur-[40px] pointer-events-none" />
             <div className="relative flex items-center gap-3">
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#4DB6AC] flex items-center justify-center"><PawPrint className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Busco atención para mi mascota</h2>
@@ -307,13 +342,15 @@ export default function Inicio() {
           </div>
 
           <div className="relative overflow-hidden rounded-[22px] bg-[#FFF1DC] p-4 lg:p-7 flex flex-col">
+            <div className="absolute -top-10 -right-8 w-36 h-36 rounded-full bg-[#FF9800]/25 blur-[40px] pointer-events-none" />
+            <div className="absolute -bottom-12 -left-10 w-32 h-32 rounded-full bg-white/60 blur-[40px] pointer-events-none" />
             <div className="relative flex items-center gap-3">
               <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#FF9800] flex items-center justify-center"><Stethoscope className="w-6 h-6 text-white" /></div>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Soy parte del mundo veterinario</h2>
             </div>
             <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Creá tu perfil gratis como profesional, clínica o estudiante.</p>
             <ChecksCortos items={['Que los tutores te encuentren', 'Bolsa de trabajo', 'Cartilla de colegas para derivar casos']} tilde="bg-[#FF9800]" />
-            <div className="relative mt-4">
+            <div className="relative mt-4 empty:hidden">
               <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
             </div>
             <div className="relative flex justify-end mt-auto pt-3 md:pt-5">
@@ -433,7 +470,7 @@ export default function Inicio() {
             })}
           </div>
           <p className="text-center text-[15px] text-[#4A5757] mt-5">¿Querés saber más? <Link to="/nosotros#foto" className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]">Conocé quiénes somos</Link></p>
-          <p className="text-center text-[15px] text-[#4A5757] mt-2">¿Se te ocurre algo para sumar? <LinkSugerencias className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]" texto="Mandanos tu sugerencia" /></p>
+          <RenglonSugerencias className="mt-6" />
         </div>
       </section>
 

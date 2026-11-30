@@ -108,7 +108,7 @@ const ContadorEstudiantes = ({ className = '' }) => {
   if (cantidad < MINIMO_ESTUDIANTES) return null;
   return (
     <p className={`flex items-center gap-2 font-semibold text-rose-300 ${className}`}>
-      <GraduationCap className="w-4 h-4 shrink-0" /> Ya somos {cantidad} estudiantes en el Portal
+      <GraduationCap className="w-4 h-4 shrink-0" /> Ya hay {cantidad} estudiantes en el Portal
     </p>
   );
 };

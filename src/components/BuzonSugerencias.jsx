@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { Lightbulb, Send, CheckCircle2, X, Loader2 } from 'lucide-react';
+import { Lightbulb, Send, CheckCircle2, X, Loader2, ArrowRight } from 'lucide-react';
 import { db, auth } from '../firebase';
 
 // Buzón de sugerencias: la gente cuenta qué le sumaría al Portal.
@@ -16,6 +16,15 @@ function Formulario({ alTerminar }) {
   const location = useLocation();
   const [texto, setTexto] = useState('');
   const [estado, setEstado] = useState('listo'); // listo | enviando | enviado | fallo
+  const caja = useRef(null);
+
+  // La caja de texto crece a medida que se escribe, así se puede releer todo sin scrollear adentro
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [texto]);
 
   const enviar = async (e) => {
     e.preventDefault();
@@ -58,11 +67,12 @@ function Formulario({ alTerminar }) {
   return (
     <form onSubmit={enviar}>
       <textarea
+        ref={caja}
         value={texto}
         onChange={(e) => setTexto(e.target.value.slice(0, MAXIMO))}
         rows={3}
         placeholder="Una función, algo que te falta, algo que mejorarías…"
-        className="w-full rounded-xl border border-gray-200 focus:border-[#2D6A6A] outline-none px-4 py-3 text-[15px] text-[#1A3D3D] resize-none bg-white"
+        className="w-full rounded-xl border border-gray-200 focus:border-[#2D6A6A] outline-none px-4 py-3 text-[15px] text-[#1A3D3D] resize-none overflow-hidden bg-white min-h-[96px]"
       />
       <div className="flex items-center justify-between gap-3 mt-2">
         <span className="text-[13px] text-[#888888]">{texto.length}/{MAXIMO}</span>
@@ -91,14 +101,28 @@ export function CajaSugerencias({ className = '' }) {
   );
 }
 
+// Renglón llamativo (inicio y Nosotros): toda la tarjeta abre la ventanita
+export function RenglonSugerencias({ className = '' }) {
+  return (
+    <LinkSugerencias className={`w-full flex items-center gap-3 bg-[#FFF8EC] hover:bg-[#FFF1DC] border border-[#FF9800]/25 rounded-2xl px-4 py-3.5 text-left transition-colors ${className}`}>
+      <span className="w-10 h-10 shrink-0 rounded-xl bg-[#FF9800] flex items-center justify-center"><Lightbulb className="w-5 h-5 text-white" /></span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-['Montserrat'] font-bold text-[#1A3D3D] text-[15px] leading-tight">¿Se te ocurre algo para sumar al Portal?</span>
+        <span className="block text-[14px] text-[#4A5757] mt-0.5">Mandanos tu sugerencia</span>
+      </span>
+      <ArrowRight className="w-5 h-5 text-[#E08600] shrink-0" />
+    </LinkSugerencias>
+  );
+}
+
 // Link que abre una ventanita con el formulario (footer, preguntas frecuentes)
-export function LinkSugerencias({ className = '', texto = 'Mandanos tu sugerencia' }) {
+export function LinkSugerencias({ className = '', texto = 'Mandanos tu sugerencia', children }) {
   const [abierto, setAbierto] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setAbierto(true)} className={className}>{texto}</button>
+      <button type="button" onClick={() => setAbierto(true)} className={className}>{children || texto}</button>
       {abierto && (
-        <div className="fixed inset-0 z-[600] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-4" onClick={() => setAbierto(false)}>
+        <div className="fixed inset-0 z-[600] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setAbierto(false)}>
           <div className="relative bg-white rounded-[24px] w-full max-w-md p-6 shadow-2xl text-left" onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#F4F7F7] flex items-center justify-center"><X className="w-4 h-4 text-[#1A3D3D]" /></button>
             <div className="flex items-center gap-2 mb-1 pr-10">
