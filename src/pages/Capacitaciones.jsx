@@ -1420,7 +1420,7 @@ const handleAbrirInscripcion = () => {
           <div className="flex-1">
             <p className="text-[13px] font-black text-yellow-800 mb-1">Este curso volverá a revisión al guardar</p>
             <p className="text-[12px] text-yellow-700 font-medium leading-relaxed">
-              Si modificás <strong>título, precio, descripción, temario, tipo de curso, fechas o link de acceso</strong>, nuestro equipo lo revisará nuevamente antes de republicarlo. Suele tardar menos de 48hs.
+              Si modificás <strong>título, precio, descripción, temario, tipo de curso, fechas o link de acceso</strong>, lo vamos a revisar de nuevo antes de volver a publicarlo. Suele tardar menos de 48hs.
             </p>
           </div>
           <button onClick={() => setEditandoCursoId(null)} className="text-yellow-400 hover:text-yellow-600 transition-colors shrink-0">

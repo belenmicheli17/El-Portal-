@@ -1194,7 +1194,7 @@ export default function OnboardingClinica() {
               <input type="file" accept="image/*,application/pdf" className="hidden" onChange={manejarTitulo} disabled={subiendoTitulo} />
             </label>
           )}
-          <p className={CLASE_AYUDA}>Solo lo ve nuestro equipo para verificar la matrícula. No se publica.</p>
+          <p className={CLASE_AYUDA}>Solo lo usamos para verificar la matrícula. No se publica.</p>
         </>
       );
     }
