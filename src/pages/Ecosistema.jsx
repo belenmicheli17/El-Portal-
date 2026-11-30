@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import FooterSimple from '../components/FooterSimple';
 import TourGuia from '../components/TourGuia';
+import { CajaSugerencias } from '../components/BuzonSugerencias';
 import PantallaCarga from '../components/PantallaCarga';
 import { calcularProgresoPerfil, calcularProgresoClinica } from '../utils/progresoPerfil';
 import { leerContactoProfesional } from '../utils/contactoPrivado';
@@ -1091,6 +1092,9 @@ export default function Ecosistema() {
               />
             </div>
           </div>
+
+          {/* Buzón de sugerencias: lo que la gente le sumaría al Portal (llega al panel de admin) */}
+          <CajaSugerencias className="mt-10 md:mt-12" />
 
         </div>
       </div>

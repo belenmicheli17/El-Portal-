@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useAlVer, Contador, useNumeros } from './inicio';
 import { DIAS_DE_VIGENCIA } from '../data/bolsaOpciones';
+import { LinkSugerencias } from '../components/BuzonSugerencias';
 
 // Página "Quiénes somos y cómo funciona" de Portal Veterinario. Funciona con pestañas (las pills):
 // cada una muestra su contenido; abajo van las preguntas frecuentes, separadas por tipo de persona.
@@ -664,6 +665,7 @@ export default function Nosotros() {
         {activa === 'como-funciona' && <ComoFunciona />}
         {activa === 'bolsa' && <Bolsa />}
         <PreguntasFrecuentes grupoInicial={GRUPO_POR_PESTANA[activa]} soloBolsa={activa === 'bolsa'} />
+        <p className="text-center text-[15px] text-[#4A5757] -mt-4 mb-10 px-6">¿Se te ocurre algo para sumar? <LinkSugerencias className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]" texto="Mandanos tu sugerencia" /></p>
       </div>
 
       {/* Pestañas de nuevo al final, para seguir leyendo sin volver arriba */}

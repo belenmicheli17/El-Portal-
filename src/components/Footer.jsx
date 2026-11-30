@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { LinkSugerencias } from './BuzonSugerencias';
 import { Mail, Globe, Facebook, Instagram, Linkedin, Heart, ShieldCheck } from 'lucide-react';
 
 export default function Footer() {
@@ -66,6 +67,9 @@ export default function Footer() {
                   <Mail className="w-4 h-4 shrink-0 mt-0.5" /> 
                   <span className="break-all leading-snug text-[13px]">portalveterinario.ar@gmail.com</span>
                 </a>
+              </li>
+              <li>
+                <LinkSugerencias className="flex items-center gap-3 hover:text-white transition-colors text-left text-[13px]" texto="💡 Mandanos tu sugerencia" />
               </li>
               <li>
                 <a href="https://www.portalveterinario.ar" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-white transition-colors">

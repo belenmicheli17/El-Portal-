@@ -8,6 +8,7 @@ import { db } from '../../firebase';
 
 // Nombre legible de cada lugar desde donde se puede avisar
 const NOMBRES_LUGAR = {
+  sugerencia: '💡 Sugerencia',
   bolsa: 'Bolsa de trabajo',
   ingreso: 'Ingreso (login)',
   'completar-cuenta': 'Completar cuenta'

@@ -5,6 +5,7 @@ import { Stethoscope, Hospital, MapPin, PawPrint, Siren, ChevronRight, ChevronDo
 import { db } from '../firebase';
 import BarraCupos from '../components/BarraCupos';
 import especialidadesData from '../data/especialidades.json';
+import { LinkSugerencias } from '../components/BuzonSugerencias';
 
 // Pantalla de inicio de Portal Veterinario ("/"). Reemplaza a la Sala de Espera.
 // Los contadores en vivo (useAlVer, Contador, useNumeros) también los usa /nosotros.
@@ -432,6 +433,7 @@ export default function Inicio() {
             })}
           </div>
           <p className="text-center text-[15px] text-[#4A5757] mt-5">¿Querés saber más? <Link to="/nosotros#foto" className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]">Conocé quiénes somos</Link></p>
+          <p className="text-center text-[15px] text-[#4A5757] mt-2">¿Se te ocurre algo para sumar? <LinkSugerencias className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]" texto="Mandanos tu sugerencia" /></p>
         </div>
       </section>
 
