@@ -72,7 +72,7 @@ function Formulario({ alTerminar }) {
         onChange={(e) => setTexto(e.target.value.slice(0, MAXIMO))}
         rows={3}
         placeholder="Una función, algo que te falta, algo que mejorarías…"
-        className="w-full rounded-xl border border-gray-200 focus:border-[#2D6A6A] outline-none px-4 py-3 text-[15px] text-[#1A3D3D] resize-none overflow-hidden bg-white min-h-[96px]"
+        className="w-full rounded-xl border border-gray-200 focus:border-[#2D6A6A] outline-none px-4 py-3 text-[15px] text-[#1A3D3D] resize-none overflow-hidden bg-white min-h-[160px]"
       />
       <div className="flex items-center justify-between gap-3 mt-2">
         <span className="text-[13px] text-[#888888]">{texto.length}/{MAXIMO}</span>
@@ -122,12 +122,12 @@ export function LinkSugerencias({ className = '', texto = 'Mandanos tu sugerenci
     <>
       <button type="button" onClick={() => setAbierto(true)} className={className}>{children || texto}</button>
       {abierto && (
-        <div className="fixed inset-0 z-[600] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setAbierto(false)}>
-          <div className="relative bg-white rounded-[24px] w-full max-w-md p-6 shadow-2xl text-left" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[600] bg-[#1A3D3D]/40 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setAbierto(false)}>
+          <div className="relative bg-white rounded-[28px] w-full max-w-xl p-6 md:p-9 shadow-2xl text-left" onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#F4F7F7] flex items-center justify-center"><X className="w-4 h-4 text-[#1A3D3D]" /></button>
             <div className="flex items-center gap-2 mb-1 pr-10">
               <Lightbulb className="w-5 h-5 text-[#FF9800]" />
-              <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[18px]">¿Qué le sumarías al Portal?</h2>
+              <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] md:text-[24px]">¿Qué le sumarías al Portal?</h2>
             </div>
             <p className="text-[14px] text-[#4A5757] mb-4">Es una red pensada para ustedes: cualquier mejora o necesidad nos sirve.</p>
             <Formulario alTerminar={() => setAbierto(false)} />

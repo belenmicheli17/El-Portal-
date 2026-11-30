@@ -166,7 +166,18 @@ function Destacados({ perfiles }) {
   const espera = useRef(null);
   const [actual, setActual] = useState(0);
   const [pausado, setPausado] = useState(false);
+  const [enVista, setEnVista] = useState(false);
+  const caja = useRef(null);
   const n = perfiles.length;
+
+  // Solo pasa solo mientras el bloque está a la vista: así arranca desde el primero cuando llegás
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return undefined;
+    const obs = new IntersectionObserver(([e]) => setEnVista(e.isIntersecting), { threshold: 0.5 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [n]);
   // Para que el deslizado sea infinito, la lista se repite tres veces y siempre volvemos a la del medio
   const copias = n > 1 ? [...perfiles, ...perfiles, ...perfiles] : perfiles;
 
@@ -205,7 +216,7 @@ function Destacados({ perfiles }) {
 
   // Pasa solo cada 6 segundos, salvo que la persona lo esté tocando o prefiera menos movimiento
   useEffect(() => {
-    if (pausado || n < 2) return undefined;
+    if (pausado || !enVista || n < 2) return undefined;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const t = setInterval(() => centrar(posicion.current + 1), 6000);
     return () => clearInterval(t);
@@ -213,7 +224,7 @@ function Destacados({ perfiles }) {
 
   if (!n) return null;
   return (
-    <div onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)} onTouchStart={() => setPausado(true)}>
+    <div ref={caja} onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)} onTouchStart={() => setPausado(true)}>
       <div className="relative">
         <div
           ref={pista}
@@ -222,7 +233,11 @@ function Destacados({ perfiles }) {
         >
           {copias.map((p, i) => (
             <article key={`${p.id}-${i}`} className="min-w-[84%] md:min-w-full snap-center rounded-[22px] md:rounded-none shadow-[0_10px_24px_rgba(26,61,61,0.15)] md:shadow-none flex md:grid md:grid-cols-[1fr_1.25fr] items-center md:items-stretch gap-4 md:gap-0 p-4 md:p-0 bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
-              <img src={p.foto} alt={p.nombre} loading="lazy" className="w-24 h-24 shrink-0 rounded-2xl md:rounded-none md:w-full md:h-[360px] object-cover object-top" />
+              <div className="relative shrink-0 md:h-[360px] md:flex md:items-center md:justify-center md:overflow-hidden">
+                {/* En PC la foto no se estira: va cuadrada al centro y detrás la misma foto desenfocada */}
+                <img src={p.foto} alt="" aria-hidden="true" loading="lazy" className="hidden md:block absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60" />
+                <img src={p.foto} alt={p.nombre} loading="lazy" className="relative w-24 h-24 md:w-[280px] md:h-[280px] rounded-2xl md:rounded-3xl object-cover object-top md:shadow-[0_16px_40px_rgba(0,0,0,0.3)] md:border-4 md:border-white/80" />
+              </div>
               <div className="min-w-0 md:p-10 flex flex-col justify-center items-start">
                 <span className="items-center gap-1.5 hidden md:inline-flex bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>
                 <h3 className="font-['Montserrat'] font-black text-white text-[19px] md:text-[36px] tracking-tight leading-[1.1] line-clamp-2">{p.nombre}</h3>
@@ -477,7 +492,7 @@ export default function Inicio() {
           <div>
             <p className="text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Quiénes somos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] tracking-tight leading-[1.1]">Portal Veterinario nació <span className="text-[#2D6A6A]">en casa.</span></h2>
-            <p className="text-[16px] lg:text-[17px] text-[#4A5757] leading-relaxed mt-4">Mi mamá es veterinaria y siempre le pedían que se hiciera un Instagram. Le armé una página propia, y ahí pensé que esto les podía servir a muchos colegas más. Así arrancó una red pensada para conectar a un sector que necesita comunicarse mejor.</p>
+            <p className="text-[16px] lg:text-[17px] text-[#4A5757] leading-relaxed mt-4">Mi mamá es veterinaria y siempre le recomendaban que se hiciera un Instagram, pero las redes sociales no iban ni con ella ni con su trabajo. Entonces le armé una página propia, y ahí pensé que esto les podía servir a muchos colegas más. Así arrancó una red pensada para conectar a un sector que necesita comunicarse mejor.</p>
             <Link to="/nosotros#foto" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors mt-6">
               Conocé la historia completa <ArrowRight className="w-4 h-4" />
             </Link>
