@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
 import {
   X, PersonStanding, ZoomIn, ZoomOut, Palette, Type, RotateCcw, 
   ExternalLink, ZapOff, MinusSquare, MessageCircle, Send, Loader2
@@ -30,7 +29,6 @@ export default function AccessibilityWidget() {
 
   const [position, setPosition] = useState(null);
   const [panelStyle, setPanelStyle] = useState({});
-const location = useLocation();
   const dragState = useRef({
     isDragging: false,
     hasDragged: false,
@@ -242,7 +240,6 @@ return () => {
     </div>
   );
 
-  if (location.pathname === '/sala-de-espera') return null;
 
   return (
     <>
@@ -255,7 +252,7 @@ return () => {
 
       <div 
         className={`accessibility-widget-container fixed z-[10000] transition-none 
-          ${!position ? `top-[40%] right-3 md:top-auto md:right-auto md:left-5 ${hasCookiesBanner ? 'md:bottom-28' : 'md:bottom-5'}` : ''}
+          ${!position ? `left-3 md:left-5 ${hasCookiesBanner ? 'bottom-36 md:bottom-28' : 'bottom-4 md:bottom-5'}` : ''}
         `}
         ref={widgetRef}
         style={{

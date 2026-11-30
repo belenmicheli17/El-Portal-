@@ -11,7 +11,6 @@ import FooterSimple from './components/FooterSimple';
 import AccessibilityWidget from './components/AccessibilityWidget';
 
 // Páginas: la Sala de espera (portada) se carga directo; el resto se descarga recién cuando alguien entra
-import SalaDeEspera from './pages/SalaDeEspera';
 const Inicio = lazy(() => import('./pages/inicio'));
 const LandingPage = lazy(() => import('./pages/landing-page'));
 const Cartilla = lazy(() => import('./pages/Cartilla'));
@@ -152,7 +151,7 @@ export default function App() {
 
   return (
     <AuthProvider loadingFallback={
-      window.location.pathname === '/' || window.location.pathname === '/sala-de-espera'
+      window.location.pathname === '/'
         ? null
         : <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center">
             <div className="w-10 h-10 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" />
@@ -256,7 +255,8 @@ export default function App() {
             <Route path="configuracion" element={<Configuracion />} />
           </Route>
 
-<Route path="/sala-de-espera" element={<SalaDeEspera />} />
+{/* La vieja Sala de Espera se reemplazó por el inicio: los links viejos llevan ahí */}
+          <Route path="/sala-de-espera" element={<Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
 
         </Routes>
