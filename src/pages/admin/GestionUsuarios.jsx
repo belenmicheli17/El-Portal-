@@ -652,7 +652,8 @@ const corregirEspecialidad = (texto = '') => {
   // Frases repetidas seguidas: "de animales de animales" → "de animales"
   t = t.replace(/\b((?:\S+\s+){1,3}?\S+)\s+\1\b/gi, '$1');
   // Barras con espacios desparejos: "blandos/ Clínica" → "blandos / clínica"
-  t = t.replace(/\s*\/\s*/g, ' / ');
+  // Solo cuando hay letras de los dos lados ("Guardia 24/7" queda igual)
+  t = t.replace(/([A-Za-zÁÉÍÓÚáéíóúÑñÜü])\s*\/\s*(?=[A-Za-zÁÉÍÓÚáéíóúÑñÜü])/g, '$1 / ');
   // Sin punto al final
   t = t.replace(/[.\s]+$/, '');
   // Primera letra en mayúscula

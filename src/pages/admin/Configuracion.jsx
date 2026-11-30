@@ -14,7 +14,6 @@ export default function Configuracion() {
     comisionCapacitaciones: '10',
     emailSoporte: '',
     instagramUrl: '',
-    perfilFijoInicio: '',
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -167,20 +166,6 @@ export default function Configuracion() {
               <input type="url" name="instagramUrl" value={config.instagramUrl} onChange={handleChange}
                 className="w-full bg-[#F4F7F7] border border-gray-200 rounded-2xl px-5 py-4 text-[14px] font-medium focus:outline-none focus:border-[#2D6A6A] focus:bg-white text-[#333333] transition-all" />
             </div>
-          </div>
-        </div>
-
-        {/* TARJETA 4: Inicio */}
-        <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm overflow-hidden">
-          <div className="bg-[#F4F7F7] px-8 py-5 border-b border-gray-100 flex items-center gap-3">
-            <Globe className="w-5 h-5 text-[#2D6A6A]" />
-            <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[16px]">Página de inicio</h2>
-          </div>
-          <div className="p-8">
-            <label className="block text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-2">Perfil fijo en «Conocé a profesionales de la red»</label>
-            <input type="text" name="perfilFijoInicio" value={config.perfilFijoInicio} onChange={handleChange} placeholder="Pegá el link del perfil, ej: portalveterinario.ar/profesional/nombre-apellido"
-              className="w-full bg-[#F4F7F7] border border-gray-200 rounded-2xl px-5 py-4 text-[14px] font-medium focus:outline-none focus:border-[#2D6A6A] focus:bg-white text-[#333333] transition-all" />
-            <p className="text-[12px] text-[#666666] mt-2 font-medium">Ese perfil aparece siempre entre los primeros 4 del banner, en un lugar al azar. Dejalo vacío para que sean todos al azar.</p>
           </div>
         </div>
 

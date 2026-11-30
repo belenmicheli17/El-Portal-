@@ -240,7 +240,10 @@ export default function Navbar() {
 
               <div className="relative" ref={menuRef}>
                 <button
+                  type="button"
                   onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+                  aria-expanded={isMenuOpen}
                   className="w-10 h-10 md:w-11 md:h-11 bg-white rounded-2xl border border-[#1A3D3D]/10 shadow-sm flex items-center justify-center text-[#1A3D3D] hover:bg-[#F4F7F7] transition-all active:scale-95 relative overflow-hidden"
                 >
                   <Menu className={`w-5 h-5 absolute transition-all duration-300 ${isMenuOpen ? 'opacity-0 rotate-90 scale-50' : 'opacity-100 rotate-0 scale-100'}`} />

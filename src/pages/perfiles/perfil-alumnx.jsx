@@ -13,6 +13,14 @@ export default function PerfilAlumnx() {
   const location = useLocation();
   // Foto abierta en grande (índice) o null si está cerrado
   const [visor, setVisor] = useState(null);
+
+  // Mientras el visor está abierto, Escape lo cierra; al cerrarse se saca el aviso del teclado
+  useEffect(() => {
+    if (visor === null) return undefined;
+    const alTeclear = (e) => { if (e.key === 'Escape') setVisor(null); };
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [visor]);
   const { currentUser } = useAuth();
   const [data, setData] = useState(null);
   const [cargando, setCargando] = useState(true);
