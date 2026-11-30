@@ -148,7 +148,9 @@ function Destacados({ perfiles }) {
     const el = pista.current;
     if (!el) return;
     const destino = (n + perfiles.length) % perfiles.length;
-    el.scrollTo({ left: destino * el.clientWidth, behavior: 'smooth' });
+    // Cada tarjeta puede ser más angosta que la pista (en celu se asoma la siguiente)
+    const tarjetas = el.children;
+    el.scrollTo({ left: tarjetas[destino].offsetLeft - tarjetas[0].offsetLeft, behavior: 'smooth' });
   };
 
   // Pasa solo cada 6 segundos, salvo que la persona lo esté tocando o prefiera menos movimiento
@@ -165,11 +167,15 @@ function Destacados({ perfiles }) {
       <div className="relative">
         <div
           ref={pista}
-          onScroll={(e) => setActual(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-          className="flex overflow-x-auto snap-x snap-mandatory rounded-[28px] shadow-[0_20px_50px_rgba(26,61,61,0.12)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={(e) => {
+            const t = e.currentTarget.children;
+            const paso = t.length > 1 ? t[1].offsetLeft - t[0].offsetLeft : 1;
+            setActual(Math.round(e.currentTarget.scrollLeft / paso));
+          }}
+          className="flex gap-3 md:gap-0 overflow-x-auto snap-x snap-mandatory -mx-6 px-6 scroll-px-6 md:mx-0 md:px-0 md:scroll-px-0 pb-3 md:pb-0 md:rounded-[28px] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {perfiles.map((p) => (
-            <article key={p.id} className="min-w-full snap-center flex md:grid md:grid-cols-[1fr_1.25fr] items-center md:items-stretch gap-4 md:gap-0 p-4 md:p-0 bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
+            <article key={p.id} className="min-w-[86%] md:min-w-full snap-start md:snap-center rounded-[22px] md:rounded-none shadow-[0_10px_24px_rgba(26,61,61,0.15)] md:shadow-none flex md:grid md:grid-cols-[1fr_1.25fr] items-center md:items-stretch gap-4 md:gap-0 p-4 md:p-0 bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
               <img src={p.foto} alt={p.nombre} loading="lazy" className="w-24 h-24 shrink-0 rounded-2xl md:rounded-none md:w-full md:h-[360px] object-cover object-top" />
               <div className="min-w-0 md:p-10 flex flex-col justify-center items-start">
                 <span className="items-center gap-1.5 hidden md:inline-flex bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>

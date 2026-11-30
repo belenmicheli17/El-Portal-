@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { db } from '../../firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
 import { BotonCompartirLink, armarLinkPerfil } from '../../components/CompartirPerfil';
-import { GraduationCap, MapPin, Instagram, Linkedin, Pencil, Clock, Briefcase, ChevronLeft } from 'lucide-react';
+import { GraduationCap, MapPin, Instagram, Linkedin, Pencil, Clock, Briefcase, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 // Perfil público de alumno/a. Se abre solo con el link: no está en la Cartilla, ni en el sitemap, ni en Google.
 export default function PerfilAlumnx() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Foto abierta en grande (índice) o null si está cerrado
+  const [visor, setVisor] = useState(null);
   const { currentUser } = useAuth();
   const [data, setData] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -90,7 +93,7 @@ export default function PerfilAlumnx() {
         {/* Volver: a la página anterior; si entraron directo por el link, al Ecosistema o al inicio */}
         <button
           type="button"
-          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate(currentUser ? '/ecosistema' : '/'))}
+          onClick={() => (location.key !== 'default' ? navigate(-1) : navigate(currentUser ? '/ecosistema' : '/'))}
           className="self-start inline-flex items-center gap-1 text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] -mt-4"
         >
           <ChevronLeft className="w-4 h-4" /> Volver
@@ -208,9 +211,9 @@ export default function PerfilAlumnx() {
             <div className="grid grid-cols-2 gap-3">
               {fotos.map((f) => (
                 <figure key={f.url}>
-                  <a href={f.url} target="_blank" rel="noreferrer" className="aspect-square rounded-2xl overflow-hidden bg-[#F4F7F7] block">
+                  <button type="button" onClick={() => setVisor(fotos.indexOf(f))} className="aspect-square w-full rounded-2xl overflow-hidden bg-[#F4F7F7] block">
                     <img src={f.url} alt={f.texto || `Foto de ${data.nombreCompleto || 'estudiante'}`} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
-                  </a>
+                  </button>
                   {f.texto && <figcaption className="text-[13px] font-medium text-[#666666] leading-snug mt-2">{f.texto}</figcaption>}
                 </figure>
               ))}
@@ -222,6 +225,25 @@ export default function PerfilAlumnx() {
           Perfil de estudiante del Portal Veterinario
         </p>
       </div>
+
+      {/* Visor: la foto se abre en grande dentro de la página, no en otra pestaña */}
+      {visor !== null && fotos[visor] && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[500] flex items-center justify-center p-4" onClick={() => setVisor(null)}>
+          <div className="relative max-w-3xl w-full" onClick={(e) => e.stopPropagation()}>
+            <button type="button" onClick={() => setVisor(null)} aria-label="Cerrar" className="absolute -top-3 -right-3 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg z-10">
+              <X className="w-5 h-5 text-[#1A3D3D]" />
+            </button>
+            <img src={fotos[visor].url} alt={fotos[visor].texto || ''} className="w-full max-h-[78vh] object-contain rounded-2xl" />
+            {fotos.length > 1 && (
+              <>
+                <button type="button" onClick={() => setVisor((visor - 1 + fotos.length) % fotos.length)} aria-label="Anterior" className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 rounded-full flex items-center justify-center shadow-md"><ChevronLeft className="w-5 h-5 text-[#1A3D3D]" /></button>
+                <button type="button" onClick={() => setVisor((visor + 1) % fotos.length)} aria-label="Siguiente" className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 rounded-full flex items-center justify-center shadow-md"><ChevronRight className="w-5 h-5 text-[#1A3D3D]" /></button>
+              </>
+            )}
+            {fotos[visor].texto && <p className="text-center text-white text-[14px] font-medium mt-3">{fotos[visor].texto}</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
