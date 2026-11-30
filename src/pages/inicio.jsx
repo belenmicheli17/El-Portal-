@@ -326,14 +326,14 @@ export default function Inicio() {
               )}
             </div>
           </div>
-          {/* Ilustración provisional (la de la Cartilla): se cambia por una propia de la inicio */}
+          {/* Ilustración propia de la inicio (protegida contra guardado) */}
           <div className="hidden lg:flex items-center justify-center">
             <img
-              src="/cartilla-hero-ilustracion.svg"
+              src="/inicio-hero-ilustracion.svg"
               alt=""
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
-              className="w-full max-w-[460px] h-auto select-none pointer-events-none"
+              className="w-full max-w-[560px] h-auto select-none pointer-events-none"
             />
           </div>
         </div>
@@ -466,6 +466,25 @@ export default function Inicio() {
         </section>
       )}
 
+      {/* QUIÉNES SOMOS: la historia detrás del Portal, con la foto de Belén y su mamá */}
+      <section className="bg-white">
+        <div className="max-w-6xl mx-auto px-6 py-12 lg:py-16 grid md:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-14 items-center">
+          <div className="relative">
+            <div className="absolute -top-8 -left-8 w-3/4 h-3/4 rounded-full bg-[#4DB6AC]/35 blur-[50px] pointer-events-none" />
+            <div className="absolute -bottom-8 -right-6 w-1/2 h-1/2 rounded-full bg-[#FF9800]/30 blur-[50px] pointer-events-none" />
+            <img src="/nosotros/belen-y-mama.webp" alt="Belén y su mamá, veterinaria, en el quirófano" width="1200" height="1000" loading="lazy" className="relative w-full aspect-[6/5] object-cover rounded-[28px] shadow-[0_20px_50px_rgba(26,61,61,0.15)]" />
+          </div>
+          <div>
+            <p className="text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Quiénes somos</p>
+            <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] tracking-tight leading-[1.1]">Portal Veterinario nació <span className="text-[#2D6A6A]">en casa.</span></h2>
+            <p className="text-[16px] lg:text-[17px] text-[#4A5757] leading-relaxed mt-4">Mi mamá es veterinaria y siempre le pedían que se hiciera un Instagram. Le armé una página propia, y ahí pensé que esto les podía servir a muchos colegas más. Así arrancó una red pensada para conectar a un sector que necesita comunicarse mejor.</p>
+            <Link to="/nosotros#foto" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors mt-6">
+              Conocé la historia completa <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* PREGUNTAS FRECUENTES */}
       <section className="bg-[#F4F7F7]">
         <div className="max-w-3xl mx-auto px-6 py-12 lg:py-16">
@@ -493,7 +512,6 @@ export default function Inicio() {
               </div>
             ))}
           </div>
-          <p className="text-center text-[15px] text-[#4A5757] mt-5">¿Querés saber más? <Link to="/nosotros#foto" className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]">Conocé quiénes somos</Link></p>
           <RenglonSugerencias className="mt-6" />
         </div>
       </section>
