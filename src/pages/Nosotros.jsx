@@ -592,7 +592,7 @@ function ParaProfesionales() {
           <div className="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-[#4DB6AC]/25 blur-[70px] pointer-events-none" />
           <div className="relative max-w-2xl">
             <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Para profesionales, clínicas y estudiantes</p>
-            <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] md:text-[46px] tracking-tighter leading-[1.05]">Tu presencia digital en el <span className="text-[#2D6A6A]">mundo veterinario.</span></h2>
+            <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] md:text-[46px] tracking-tighter leading-[1.05]">Sumate a la <span className="text-[#2D6A6A]">red.</span></h2>
             <p className="text-[16px] md:text-[18px] text-[#4A5757] leading-relaxed mt-4">Armá tu perfil verificado, aparecé en las búsquedas y conectate con colegas, clínicas y proveedores de todo el país. Hoy sumarte es gratis.</p>
             <div className="flex flex-col sm:flex-row gap-3 mt-6">
               <Link to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-7 py-3.5 rounded-2xl text-[15px] font-bold shadow-md transition-colors">
@@ -664,7 +664,7 @@ export default function Nosotros() {
         <div className="absolute top-[0%] right-[-15%] w-[360px] md:w-[700px] h-[360px] md:h-[700px] bg-[#4DB6AC]/30 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-6xl mx-auto px-6 pt-10 pb-8 md:pt-20 md:pb-14 relative">
           <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] md:text-[52px] tracking-tighter leading-[1.05] max-w-3xl">
-            Una red solo para el sector veterinario, <span className="text-[#2D6A6A]">con perfiles verificados.</span>
+            Tu presencia digital en el <span className="text-[#2D6A6A]">mundo veterinario.</span>
           </h1>
           <p className="text-[#666666] text-[16px] md:text-[18px] leading-relaxed mt-4 md:mt-5 max-w-2xl">
             <span className="md:hidden">Te contamos cómo trabajamos en {NOMBRE}.</span>
