@@ -5,7 +5,8 @@ import {
   GraduationCap, Briefcase, ArrowRight, UserCheck, Quote, ChevronDown,
   Check, X, Star, Flag, Store, BookOpen, FileText, Upload
 } from 'lucide-react';
-import { useAlVer, Contador, useNumeros } from './inicio';
+import { useAlVer } from './inicio';
+import BarraCupos from '../components/BarraCupos';
 import { DIAS_DE_VIGENCIA } from '../data/bolsaOpciones';
 import { RenglonSugerencias } from '../components/BuzonSugerencias';
 
@@ -19,7 +20,8 @@ const NOMBRE = 'Portal Veterinario';
 const PESTANAS = [
   { id: 'quienes-somos', label: 'Quiénes somos' },
   { id: 'como-funciona', label: 'Cómo funciona' },
-  { id: 'bolsa', label: 'Bolsa de trabajo' }
+  { id: 'bolsa', label: 'Bolsa de trabajo' },
+  { id: 'profesionales', label: 'Para profesionales' }
 ];
 
 // Preguntas frecuentes por tipo de persona (cada pestaña abre con el grupo que más le corresponde)
@@ -71,7 +73,7 @@ const GRUPOS_PREGUNTAS = [
   }
 ];
 
-const GRUPO_POR_PESTANA = { 'quienes-somos': 'tutores', 'como-funciona': 'profesionales', bolsa: 'bolsa' };
+const GRUPO_POR_PESTANA = { 'quienes-somos': 'tutores', 'como-funciona': 'profesionales', bolsa: 'bolsa', profesionales: 'profesionales' };
 
 // Qué pedimos según el tipo de cuenta
 const TIPOS = {
@@ -570,10 +572,66 @@ function Bolsa() {
 
 // ---------- Página ----------
 
+// Herramientas que tiene una cuenta del mundo veterinario (estado: 'ya' o 'pronto')
+const HERRAMIENTAS = [
+  { Icono: ShieldCheck, titulo: 'Tu perfil verificado en la Cartilla', texto: 'Los tutores te encuentran por especialidad, zona y tipo de animal, y te escriben directo a tu WhatsApp o mail.', estado: 'ya' },
+  { Icono: Briefcase, titulo: 'Bolsa de trabajo', texto: 'Las clínicas publican sus búsquedas y los profesionales y estudiantes se postulan o se marcan disponibles.', estado: 'ya' },
+  { Icono: Stethoscope, titulo: 'Cartilla de colegas', texto: 'Encontrás especialistas de confianza para derivar casos o pedir una segunda opinión.', estado: 'ya' },
+  { Icono: FileText, titulo: 'Publicaciones científicas', texto: 'Papers y material para seguir actualizándote, en un solo lugar.', estado: 'ya' },
+  { Icono: BookOpen, titulo: 'Capacitaciones', texto: 'Cursos y especializaciones del sector, para hacer y para publicar.', estado: 'pronto' },
+  { Icono: Store, titulo: 'Cartilla de proveedores', texto: 'Distribuidores, laboratorios y rubros afines, todos en un mismo lugar.', estado: 'pronto' }
+];
+
+// Pestaña para el mundo veterinario: botones para sumarse arriba y las herramientas explicadas abajo
+function ParaProfesionales() {
+  return (
+    <>
+      <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
+        <div className="relative overflow-hidden bg-white rounded-[32px] border border-gray-100 shadow-sm p-6 md:p-12">
+          <div className="absolute -top-20 -right-16 w-64 h-64 rounded-full bg-[#FF9800]/20 blur-[70px] pointer-events-none" />
+          <div className="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-[#4DB6AC]/25 blur-[70px] pointer-events-none" />
+          <div className="relative max-w-2xl">
+            <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Para profesionales, clínicas y estudiantes</p>
+            <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] md:text-[46px] tracking-tighter leading-[1.05]">Tu presencia digital en el <span className="text-[#2D6A6A]">mundo veterinario.</span></h2>
+            <p className="text-[16px] md:text-[18px] text-[#4A5757] leading-relaxed mt-4">Armá tu perfil verificado, aparecé en las búsquedas y conectate con colegas, clínicas y proveedores de todo el país. Hoy sumarte es gratis.</p>
+            <div className="flex flex-col sm:flex-row gap-3 mt-6">
+              <Link to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-7 py-3.5 rounded-2xl text-[15px] font-bold shadow-md transition-colors">
+                Crear mi perfil <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link to="/Login" className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-7 py-3.5 rounded-2xl text-[15px] font-bold transition-colors">
+                Ya tengo cuenta, iniciar sesión
+              </Link>
+            </div>
+            <div className="mt-6 max-w-md empty:hidden">
+              <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-6 pt-10 md:pt-16">
+        <TituloSeccion etiqueta="Herramientas" titulo="Todo lo que podés hacer en el Portal" centrado />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+          {HERRAMIENTAS.map(({ Icono, titulo, texto, estado }) => (
+            <div key={titulo} className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-5 md:p-6">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <div className="w-11 h-11 rounded-2xl bg-[#2D6A6A]/10 flex items-center justify-center"><Icono className="w-5 h-5 text-[#2D6A6A]" /></div>
+                {estado === 'pronto' && <span className="text-[12px] font-bold uppercase tracking-wide text-[#B86E00] bg-[#FFF1DC] px-2.5 py-1 rounded-full">Próximamente</span>}
+              </div>
+              <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] leading-tight">{titulo}</h3>
+              <p className="text-[15px] text-[#4A5757] leading-relaxed mt-1.5">{texto}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-center text-[15px] text-[#4A5757] mt-6">¿Querés saber cómo verificamos tu cuenta? <Link to="/nosotros?seccion=como-funciona" className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]">Mirá cómo funciona</Link></p>
+      </section>
+    </>
+  );
+}
+
 export default function Nosotros() {
   const location = useLocation();
   const navigate = useNavigate();
-  const numeros = useNumeros();
   const menuRef = useRef(null);
 
   const pedida = new URLSearchParams(location.search).get('seccion')
@@ -624,26 +682,12 @@ export default function Nosotros() {
             ))}
           </div>
 
-          {/* Números en vivo (salen de la base: perfiles visibles en la Cartilla) */}
-          <div className="grid grid-cols-3 gap-2.5 md:gap-4 mt-6 md:mt-10 max-w-2xl">
-            {[
-              { valor: numeros.profesionales, texto: 'profesionales verificados', Icono: Stethoscope },
-              { valor: numeros.clinicas, texto: 'clínicas verificadas', Icono: Hospital },
-              { valor: numeros.provincias, texto: 'provincias', Icono: MapPin }
-            ].map(({ valor, texto, Icono }) => (
-              <div key={texto} className="bg-white/80 backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl px-3 md:px-4 py-3.5 md:py-4">
-                <Icono className="w-5 h-5 text-[#2D6A6A] mb-3" />
-                <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] md:text-[36px] leading-none"><Contador valor={valor} /></p>
-                <p className="text-[#666666] text-[13px] font-medium mt-2 leading-snug">{texto}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </header>
 
       {/* PESTAÑAS (fijas debajo de la barra de arriba al bajar) */}
       <nav ref={menuRef} className="sticky top-[72px] z-40 bg-[#F4F7F7]/90 backdrop-blur-md md:border-y border-gray-200/70" aria-label="Secciones">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 grid grid-cols-3 md:flex gap-1.5 md:gap-2" role="tablist">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 grid grid-cols-2 md:flex gap-1.5 md:gap-2" role="tablist">
           {PESTANAS.map((p) => (
             <button
               key={p.id}
@@ -664,12 +708,13 @@ export default function Nosotros() {
         {activa === 'quienes-somos' && <QuienesSomos />}
         {activa === 'como-funciona' && <ComoFunciona />}
         {activa === 'bolsa' && <Bolsa />}
+        {activa === 'profesionales' && <ParaProfesionales />}
         <PreguntasFrecuentes grupoInicial={GRUPO_POR_PESTANA[activa]} soloBolsa={activa === 'bolsa'} />
         <div className="max-w-3xl mx-auto px-4 md:px-6 -mt-4 mb-10"><RenglonSugerencias /></div>
       </div>
 
       {/* Pestañas de nuevo al final, para seguir leyendo sin volver arriba */}
-      <div className="max-w-3xl mx-auto px-4 md:px-6 pb-12 grid grid-cols-3 md:flex md:justify-center gap-1.5 md:gap-2">
+      <div className="max-w-3xl mx-auto px-4 md:px-6 pb-12 grid grid-cols-2 md:flex md:justify-center gap-1.5 md:gap-2">
         {PESTANAS.map((p) => (
           <button
             key={p.id}

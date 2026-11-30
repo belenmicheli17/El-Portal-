@@ -371,8 +371,8 @@ export default function Inicio() {
               <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
             </div>
             <div className="relative flex justify-end mt-auto pt-3 md:pt-5">
-              <Link to="/Login?registro=elegir" className="inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
-                Crear mi perfil <ArrowRight className="w-4 h-4" />
+              <Link to="/nosotros?seccion=profesionales" className="inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
+                Quiero sumarme <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
