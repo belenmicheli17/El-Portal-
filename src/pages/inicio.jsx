@@ -109,7 +109,7 @@ const PERFIL_FIJO = 'mercedes-arenas';
 
 const PASOS_USO = [
   { Icono: Search, titulo: 'Buscás', texto: 'Elegís la especialidad, tu zona o el tipo de animal.' },
-  { Icono: ShieldCheck, titulo: 'Ves un perfil verificado', texto: 'Cada perfil lo revisa una persona de nuestro equipo antes de publicarse.' },
+  { Icono: ShieldCheck, titulo: 'Ves un perfil verificado', texto: 'Cada perfil se revisa a mano antes de publicarse.' },
   { Icono: MessageCircle, titulo: 'Escribís directo', texto: 'Le escribís por WhatsApp o mail al profesional, sin intermediarios.' }
 ];
 
@@ -426,7 +426,7 @@ export default function Inicio() {
           <ol className="space-y-2.5">
             {[
               'Cada profesional nos manda su matrícula y una foto del título o carnet.',
-              'Una persona de nuestro equipo lo revisa a mano, en 24 a 48 horas.',
+              'Lo revisamos a mano, en 24 a 48 horas.',
               'Recién ahí el perfil se publica con el sello de verificado.'
             ].map((t, i) => (
               <li key={t} className="flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3.5">
