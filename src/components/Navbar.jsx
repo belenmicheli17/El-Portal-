@@ -9,7 +9,7 @@ import BotonAcceso from './BotonAcceso';
 import {
   Menu, X, Search, User, ChevronRight,
   Briefcase, BookOpen, Package, FileText,
-  LogOut, Home, Stethoscope, Info, HelpCircle, LogIn
+  LogOut, Home, Stethoscope, Info, HelpCircle, LogIn, LayoutDashboard
 } from 'lucide-react';
 
 // ─── Links del menú hamburguesa según rol ───────────────────────────────────
@@ -41,6 +41,13 @@ const MENU_POR_ROL = {
     { label: 'Capacitaciones', icon: BookOpen, path: '/capacitaciones' },
     { label: 'Cartilla de proveedores', icon: Package, path: '/cartilla-proveedores' },
     { label: 'Publicaciones científicas', icon: FileText, path: '/papers' },
+  ],
+  admin: [
+    { label: 'Panel de admin', icon: LayoutDashboard, path: '/admin' },
+    { label: 'Cartilla veterinaria', icon: Search, path: '/Cartilla' },
+    { label: 'Bolsa de trabajo', icon: Briefcase, path: '/bolsa-de-trabajo' },
+    { label: 'Publicaciones científicas', icon: FileText, path: '/papers' },
+    { label: 'Quiénes somos', icon: Info, path: '/nosotros' },
   ],
 };
 
@@ -84,7 +91,8 @@ export default function Navbar() {
   };
   const rol = currentUser?.rol || null;
   // Las secciones "Próximamente" van al final de la lista
-  const linksMenu = (rol ? MENU_POR_ROL[rol] || [] : (currentUser ? [] : MENU_VISITANTE))
+  // Si el rol no tiene menú propio (o no hay rol), se muestra el de visitante para que nunca quede vacío
+  const linksMenu = (MENU_POR_ROL[rol] || MENU_VISITANTE)
     .slice()
     .sort((a, b) => Number(RUTAS_PROXIMAMENTE.includes(a.path)) - Number(RUTAS_PROXIMAMENTE.includes(b.path)));
 
@@ -286,9 +294,9 @@ export default function Navbar() {
                             >
                               <div className="flex items-center gap-3.5 min-w-0">
                                 <Icon className="w-5 h-5 text-gray-300 shrink-0" />
-                                <span className="text-[16px] font-bold text-gray-400 truncate">{label}</span>
+                                <span className="text-[16px] font-bold text-gray-400 leading-snug">{label}</span>
                               </div>
-                              <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-gray-400 bg-gray-100 rounded-full px-2.5 py-1 shrink-0">Próximamente</span>
+                              <span className="text-[10px] font-bold uppercase tracking-[0.05em] text-gray-400 bg-gray-100 rounded-full px-2 py-1 shrink-0">Próximamente</span>
                             </div>
                           ) : (
                             <button
