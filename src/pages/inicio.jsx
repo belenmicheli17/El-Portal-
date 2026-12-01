@@ -35,7 +35,8 @@ export function Contador({ valor }) {
     const inicio = performance.now();
     const duracion = 900;
     const paso = (ahora) => {
-      const avance = Math.min(1, (ahora - inicio) / duracion);
+      // El primer cuadro puede llegar con una hora apenas anterior al inicio: nunca menos de 0
+      const avance = Math.max(0, Math.min(1, (ahora - inicio) / duracion));
       setMostrado(Math.round(valor * (1 - Math.pow(1 - avance, 3))));
       if (avance < 1) cuadro = requestAnimationFrame(paso);
     };
