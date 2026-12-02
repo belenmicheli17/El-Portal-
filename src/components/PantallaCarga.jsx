@@ -222,7 +222,7 @@ export default function PantallaCarga({ saliendo = false, alTerminar, version = 
         .pc-base { opacity: 0; animation: pcBase .35s ease forwards; }
         .pc-logo { transform-box: fill-box; transform-origin: 50% 80%; transition: opacity .7s ease, transform .8s cubic-bezier(.4,0,.2,1); }
         .pc-renglon { display: block; overflow: hidden; line-height: .95; padding: .04em .3em .2em 0; margin: 0 -.3em -.08em 0; }
-        .pc-letra { display: inline-block; transform: translateY(118%); animation: pcLetra .6s cubic-bezier(.2,.8,.2,1) forwards; }
+        .pc-letra { display: inline-block; transform: translateY(160%); animation: pcLetra .6s cubic-bezier(.2,.8,.2,1) forwards; }
         .pc-punto { display: inline-block; transform-origin: 50% 75%; animation: pcPunto 2.6s ease-in-out 2.4s infinite; }
         .pc-marca { transition: opacity .7s ease, transform .8s cubic-bezier(.4,0,.2,1); }
         .pc-saliendo .pc-marca { opacity: 0; transform: translateY(10px); }
