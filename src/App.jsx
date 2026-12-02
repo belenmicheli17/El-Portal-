@@ -58,7 +58,7 @@ function IrAOferta() {
 import RutaProtegida from './components/admin/RutaProtegida';
 import BannerModoPrueba from './components/admin/BannerModoPrueba';
 import Cookies from './components/Cookies';
-import { CargaDemorada } from './components/PantallaCarga';
+import { CargaDemorada, CapaCarga } from './components/PantallaCarga';
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const DashboardAdmin = lazy(() => import('./pages/admin/DashboardAdmin'));
 const GestionUsuarios = lazy(() => import('./pages/admin/GestionUsuarios'));
@@ -176,7 +176,7 @@ function BarraScroll() {
 
   // Guardamos la última medida en una "cajita" (ref) para usarla mientras se arrastra
   const medida = useRef(null);
-  medida.current = barra;
+  useEffect(() => { medida.current = barra; }, [barra]);
 
   // Lleva la página al punto que corresponde a una posición de la pastilla
   const irA = (arribaPastilla) => {
@@ -238,6 +238,9 @@ export default function App() {
   }, []);
 
   return (
+    <>
+    {/* Pantalla de carga del logo: va afuera de todo para poder animar la salida */}
+    <CapaCarga />
     <AuthProvider loadingFallback={
       window.location.pathname === '/'
         ? null
@@ -346,5 +349,6 @@ export default function App() {
         </Suspense>
       </div>
     </AuthProvider>
+    </>
   );
 }

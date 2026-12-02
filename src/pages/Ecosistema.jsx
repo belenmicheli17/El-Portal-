@@ -11,7 +11,7 @@ import {
 import FooterSimple from '../components/FooterSimple';
 import TourGuia from '../components/TourGuia';
 import { CajaSugerencias } from '../components/BuzonSugerencias';
-import PantallaCarga from '../components/PantallaCarga';
+import { CargaDemorada } from '../components/PantallaCarga';
 import { calcularProgresoPerfil, calcularProgresoClinica } from '../utils/progresoPerfil';
 import { leerContactoProfesional } from '../utils/contactoPrivado';
 import { BotonCompartirPerfil } from '../components/CompartirPerfil';
@@ -876,7 +876,7 @@ export default function Ecosistema() {
     catch (error) { console.error("Error al cerrar sesión", error); }
   };
 
-  if (loading) return <PantallaCarga />;
+  if (loading) return <CargaDemorada />;
   if (!currentUser) return null;
 
   // Profesionales nuevos: primero completan el cuestionario de alta.
@@ -917,7 +917,7 @@ export default function Ecosistema() {
   const necesitaValidacion = ['profesional', 'clinica', 'alumnx'].includes(currentUser.rol);
   if (necesitaValidacion && currentUser.estado !== 'activo') {
     // Flujo nuevo: manda lo que dice su solicitud de verificación
-    if (cargandoVerificacion) return <PantallaCarga />;
+    if (cargandoVerificacion) return <CargaDemorada />;
     if (verificacion?.estado === 'rechazado') return <PantallaRechazo verificacion={verificacion} handleLogout={handleLogout} rol={currentUser.rol} />;
     if (verificacion?.estado === 'pendiente') return <PantallaEspera verificacion={verificacion} handleLogout={handleLogout} rol={currentUser.rol} />;
     // Cuentas viejas sin solicitud: queda la pantalla de antes
