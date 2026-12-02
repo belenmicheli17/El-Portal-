@@ -1,4 +1,4 @@
-import React, { useEffect, Suspense, lazy } from 'react';
+import React, { useEffect, useRef, useState, Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { doc, setDoc } from "firebase/firestore";
@@ -143,6 +143,64 @@ const PrivateLayout = () => (
 );
 
 // ==========================================
+// BARRA DE SCROLL PROPIA (solo PC)
+// La del navegador siempre ocupa una franja con fondo y pasa por al lado del navbar.
+// Esta es solo la pastilla esmeralda, flotando, que arranca debajo del navbar.
+// ==========================================
+function BarraScroll() {
+  const [barra, setBarra] = useState(null); // { alto, arriba } o null si no hace falta
+  const arrastre = useRef(null);
+  const [esPC] = useState(() => typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches);
+
+  useEffect(() => {
+    if (!esPC) return;
+    const calcular = () => {
+      const nav = document.querySelector('[data-navbar]');
+      const tope = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 8;
+      const vista = window.innerHeight;
+      const total = document.documentElement.scrollHeight;
+      if (total <= vista + 2) { setBarra(null); return; }
+      const riel = vista - tope - 8;
+      const alto = Math.max(48, (riel * vista) / total);
+      const avance = window.scrollY / (total - vista);
+      setBarra({ alto, arriba: tope + (riel - alto) * avance, riel, tope });
+    };
+    calcular();
+    window.addEventListener('scroll', calcular, { passive: true });
+    window.addEventListener('resize', calcular);
+    // Si la página crece (carga contenido), se recalcula
+    const obs = new ResizeObserver(calcular);
+    obs.observe(document.body);
+    return () => { window.removeEventListener('scroll', calcular); window.removeEventListener('resize', calcular); obs.disconnect(); };
+  }, [esPC]);
+
+  // Arrastrar la pastilla con el mouse mueve la página
+  const empezar = (e) => {
+    e.preventDefault();
+    arrastre.current = { y: e.clientY, scroll: window.scrollY };
+    const mover = (ev) => {
+      if (!arrastre.current || !barra) return;
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      const factor = total / (barra.riel - barra.alto);
+      window.scrollTo({ top: arrastre.current.scroll + (ev.clientY - arrastre.current.y) * factor, behavior: 'instant' });
+    };
+    const soltar = () => { arrastre.current = null; window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', soltar); };
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', soltar);
+  };
+
+  if (!esPC || !barra) return null;
+  return (
+    <div
+      onPointerDown={empezar}
+      aria-hidden="true"
+      className="fixed right-[3px] w-[7px] hover:w-[9px] rounded-full bg-[#4DB6AC] hover:bg-[#2D6A6A] z-[105] cursor-pointer transition-[width,background-color] duration-150 print:hidden"
+      style={{ top: barra.arriba, height: barra.alto }}
+    />
+  );
+}
+
+// ==========================================
 // APP
 // ==========================================
 export default function App() {
@@ -164,6 +222,7 @@ export default function App() {
         `}} />
 
         <ScrollToTop />
+        <BarraScroll />
         <CanonicalAutomatico />
         <BannerModoPrueba />
         <OcultarEnAdmin><Cookies /></OcultarEnAdmin>

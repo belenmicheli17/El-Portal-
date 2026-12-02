@@ -120,9 +120,8 @@ const PREGUNTAS = [
     grupo: 'Si buscás atención para tu mascota',
     items: [
       { p: '¿Tengo que registrarme para buscar?', r: 'No. Para buscar en la Cartilla no necesitás registrarte, y es gratis. Entrás, buscás y le escribís directo al profesional o a la clínica.' },
-      { p: '¿Cómo sé que el profesional es real?', r: 'Porque antes de aparecer en la Cartilla revisamos cada perfil a mano: la matrícula y el título o carnet tienen que coincidir.' },
-      { p: '¿Cómo me contacto con un profesional?', r: 'Entrás a su perfil y le escribís por WhatsApp o mail. No hay intermediarios: lo que coordinen queda entre ustedes.' },
-      { p: '¿Hay profesionales cerca mío?', r: 'En la Cartilla podés filtrar por provincia, ciudad o barrio. Además, muchos atienden a domicilio o hacen consultas virtuales.' }
+      { p: '¿Cómo sé que el profesional está matriculado?', r: 'Antes de aparecer en la Cartilla, revisamos cada perfil uno por uno: chequeamos que el nombre, la matrícula y el título o carnet coincidan. Si algo no cierra, el perfil no se publica.' },
+      { p: '¿Hay profesionales cerca mío? ¿Cómo los contacto?', r: 'En la Cartilla podés filtrar por provincia, ciudad o barrio, y muchos atienden a domicilio o hacen consultas virtuales. Cuando encontrás uno, le escribís desde su perfil por WhatsApp o mail, sin intermediarios.' }
     ]
   },
   {
@@ -130,7 +129,7 @@ const PREGUNTAS = [
     items: [
       { p: '¿Qué me suma estar en el Portal?', r: 'Un perfil verificado donde los tutores te encuentran por especialidad y zona, acceso a la Bolsa de trabajo y una cartilla de colegas para derivar casos.' },
       { p: '¿Tiene costo sumarme?', r: 'Hoy no: armar tu perfil y sumarte a la red es gratis.' },
-      { p: '¿Quién ve mi teléfono y mi mail?', r: 'Lo elegís vos. Y la foto de tu título no se muestra nunca: solo la usamos para verificar tu cuenta.' }
+      { p: '¿Quién puede ver mi WhatsApp y mi mail en mi perfil?', r: 'Lo elegís vos desde el editor, dato por dato: todo el público o solo colegas verificados. El WhatsApp también podés ocultarlo del todo, salvo que atiendas a domicilio o hagas consultas virtuales, porque ahí los tutores lo necesitan para contactarte. La foto de tu título o carnet no se muestra nunca: solo la usamos para verificar tu cuenta.' }
     ]
   }
 ];
@@ -139,7 +138,7 @@ const PREGUNTAS = [
 function TituloBloque({ etiqueta, titulo, centrado = true }) {
   return (
     <div className={`mb-8 lg:mb-10 ${centrado ? 'text-center' : ''}`}>
-      <p className="text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">{etiqueta}</p>
+      {etiqueta && <p className="text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">{etiqueta}</p>}
       <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] tracking-tight leading-[1.1]">{titulo}</h2>
       <div className={`w-10 h-[3px] bg-[#2D6A6A] rounded-full mt-3 ${centrado ? 'mx-auto' : ''}`} />
     </div>
@@ -479,11 +478,11 @@ export default function Inicio() {
       {/* PREGUNTAS FRECUENTES */}
       <section className="bg-[#F4F7F7]">
         <div className="max-w-3xl mx-auto px-6 py-12 lg:py-16">
-          <TituloBloque etiqueta="Dudas comunes" titulo="Preguntas frecuentes" />
+          <TituloBloque titulo="Preguntas frecuentes" />
           <div className="space-y-6">
             {PREGUNTAS.map(({ grupo, items }) => (
               <div key={grupo}>
-                <h3 className="font-['Montserrat'] font-black text-[#2D6A6A] text-[17px] lg:text-[22px] mb-3 px-1">{grupo}</h3>
+                <h3 className="font-['Montserrat'] font-black text-[#2D6A6A] text-[16px] lg:text-[18px] mb-3 px-1">{grupo}</h3>
                 <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm divide-y divide-gray-100 px-5 lg:px-8">
                   {items.map(({ p, r }) => {
                     const estaAbierta = abierta === p;

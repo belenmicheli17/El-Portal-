@@ -177,6 +177,7 @@ export default function Navbar() {
 
       {/* ── Navbar ──────────────────────────────────────────────────────────── */}
       <nav
+        data-navbar
         className={`fixed ${bannerVisible ? 'top-[36px]' : 'top-0'} left-0 w-full z-[100] h-[72px] flex items-center px-8 md:px-10 transition-all duration-300 print:hidden ${
           isNavbarScrolled
             ? 'bg-white/85 backdrop-blur-md shadow-md border-b border-gray-200'
