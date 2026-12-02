@@ -109,7 +109,7 @@ export function useNumeros() {
 const PERFIL_FIJO = 'mercedes-arenas';
 
 const PASOS_USO = [
-  { Icono: Search, titulo: 'Filtras tu búsqueda', texto: 'Elegís la especialidad, tu zona o el tipo de animal.' },
+  { Icono: Search, titulo: 'Filtrás tu búsqueda', texto: 'Elegís la especialidad, tu zona o el tipo de animal.' },
   { Icono: ShieldCheck, titulo: 'Ves un perfil verificado', texto: 'Cada perfil se revisa a mano antes de publicarse.' },
   { Icono: MessageCircle, titulo: 'Escribís directo', texto: 'Le escribís por WhatsApp o mail al profesional o clínica, sin intermediarios.' }
 ];
