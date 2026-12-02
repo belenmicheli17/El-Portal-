@@ -14,15 +14,34 @@ import React, { useEffect, useRef, useState } from 'react';
 const central = { pedidos: 0, visible: false, oyentes: new Set() };
 const avisar = () => central.oyentes.forEach((f) => f(central.pedidos));
 
-// Tiempo mínimo a la vista (ms): para que la animación de entrada no quede cortada
-const MINIMO = 1500;
+// Tiempo mínimo a la vista (ms) según la versión, para que no se corte la entrada
+const MINIMO = { completa: 1900, simple: 400 };
 
-// Formas del logo (en una cajita de 100x100). Cada puerta va en dos mitades
-// que arrancan abajo y se juntan arriba en el medio.
-const PUERTA_AFUERA = ['M 18 85 V 45 A 32 32 0 0 1 50 13', 'M 82 85 V 45 A 32 32 0 0 0 50 13'];
-const PUERTA_ADENTRO = ['M 38 85 V 55 A 12 12 0 0 1 50 43', 'M 62 85 V 55 A 12 12 0 0 0 50 43'];
-// El hueco de la puerta de adentro: se ilumina y después es "por donde entrás"
-const HUECO = 'M 44 85 V 55 A 6 6 0 0 1 56 55 V 85 Z';
+// Formas del logo (en una cajita de 100x100)
+const PUERTA_AFUERA = 'M 18 85 V 45 A 32 32 0 0 1 50 13 A 32 32 0 0 1 82 45 V 85';
+const PUERTA_ADENTRO = 'M 38 85 V 55 A 12 12 0 0 1 50 43 A 12 12 0 0 1 62 55 V 85';
+// El interior del portal (abierto hacia abajo): por acá aparece la página
+const PORTAL = 'M 18 160 V 45 A 32 32 0 0 1 82 45 V 160 Z';
+// Brillo suave del lado de adentro del arco
+const BRILLO = 'M 24 85 V 45 A 26 26 0 0 1 76 45 V 85';
+
+// La versión completa va la primera vez del día; el resto del día, la simple
+const CLAVE_DIA = 'pv-carga-dia';
+function elegirVersion() {
+  try {
+    const hoy = new Date().toLocaleDateString('sv');
+    if (localStorage.getItem(CLAVE_DIA) === hoy) return 'simple';
+    localStorage.setItem(CLAVE_DIA, hoy);
+  } catch { /* sin localStorage: va la completa */ }
+  return 'completa';
+}
+
+// Mezcla dos colores hex (t de 0 a 1)
+function mezcla(a, b, t) {
+  const n = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return '#' + [0, 1, 2].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t).toString(16).padStart(2, '0')).join('');
+}
+const suave = (q) => 0.5 - 0.5 * Math.cos(Math.PI * q);
 
 // Lo que va en cada página mientras espera: un fondo liso (y avisa a la central)
 export function CargaDemorada({ espera = 300 }) {
@@ -45,6 +64,8 @@ export function CargaDemorada({ espera = 300 }) {
 export function CapaCarga() {
   const [fase, setFase] = useState('oculta'); // oculta | entrando | saliendo
   const [vuelta, setVuelta] = useState(0); // si vuelve a cargar en plena salida, arranca de nuevo
+  const [version, setVersion] = useState('completa');
+  const versionRef = useRef('completa');
   const faseRef = useRef('oculta');
   const inicio = useRef(0);
   const salida = useRef(null);
@@ -55,11 +76,16 @@ export function CapaCarga() {
     const oyente = (n) => {
       if (n > 0) {
         clearTimeout(salida.current);
-        if (faseRef.current === 'oculta') { inicio.current = Date.now(); cambiar('entrando'); }
+        if (faseRef.current === 'oculta') {
+          versionRef.current = elegirVersion();
+          setVersion(versionRef.current);
+          inicio.current = Date.now();
+          cambiar('entrando');
+        }
         else if (faseRef.current === 'saliendo') { inicio.current = Date.now(); setVuelta((v) => v + 1); cambiar('entrando'); }
       } else if (faseRef.current === 'entrando') {
         // Esperamos un toque por si enseguida arranca otra carga, y respetamos el mínimo
-        const falta = Math.max(150, MINIMO - (Date.now() - inicio.current));
+        const falta = Math.max(150, MINIMO[versionRef.current] - (Date.now() - inicio.current));
         clearTimeout(salida.current);
         salida.current = setTimeout(() => { if (central.pedidos === 0) cambiar('saliendo'); }, falta);
       }
@@ -69,15 +95,18 @@ export function CapaCarga() {
   }, []);
 
   if (fase === 'oculta') return null;
-  return <PantallaCarga key={vuelta} saliendo={fase === 'saliendo'} alTerminar={() => cambiar('oculta')} />;
+  return <PantallaCarga key={vuelta} version={version} saliendo={fase === 'saliendo'} alTerminar={() => cambiar('oculta')} />;
 }
 
 // Lo que se ve
-export default function PantallaCarga({ saliendo = false, alTerminar }) {
+export default function PantallaCarga({ saliendo = false, alTerminar, version = 'completa' }) {
   const [medida, setMedida] = useState({ w: window.innerWidth, h: window.innerHeight });
-  const logo = useRef(null);
-  const hueco = useRef(null);
-  const raiz = useRef(null);
+  const arco = useRef(null);
+  const brillo = useRef(null);
+  const portal = useRef(null);
+  const desenfoqueArco = useRef(null);
+  const desenfoquePortal = useRef(null);
+  const simple = version === 'simple';
 
   useEffect(() => {
     const r = () => setMedida({ w: window.innerWidth, h: window.innerHeight });
@@ -87,27 +116,39 @@ export default function PantallaCarga({ saliendo = false, alTerminar }) {
 
   const s = 0.9; // tamaño del logo: 100 unidades = 90px
   const cx = medida.w / 2;
-  const cy = medida.h / 2 - 24; // centro del hueco turquesa
-  // Pone el centro del hueco (50,70) en el centro de la pantalla, con zoom k
+  const cy = medida.h / 2 - 40;
   const transformar = (k) => `translate(${cx} ${cy}) scale(${s * k}) translate(-50 -70)`;
+  // El arco crece desde su centro (50,40)
+  const Y = cy + (40 - 70) * s;
+  const delArco = (k) => `translate(${cx} ${Y}) scale(${s * k}) translate(-50 -40)`;
 
-  // Salida: la cámara se mete por la puerta. El zoom es "exponencial" para que se sienta parejo.
+  // Salida: el arco crece, se engrosa y se funde con el fondo; la página aparece dentro del portal
   useEffect(() => {
     if (!saliendo) return;
     const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (quieto) { const t = setTimeout(() => alTerminar?.(), 350); return () => clearTimeout(t); }
-    const duracion = 950;
-    const kFinal = (Math.max(medida.w, medida.h) / (10 * s)) * 1.5;
-    const arranque = performance.now() + 120; // primero se apaga la luz y se van las letras
+    if (quieto || simple) { const t = setTimeout(() => alTerminar?.(), 350); return () => clearTimeout(t); }
+    const { w, h } = medida;
+    const kFin = 1.25 * Math.max(w / 2 / (32 * s), Y / (27 * s), (h - Y) / (45 * s));
+    const duracion = 1700;
+    const arranque = performance.now();
+    const trazos = arco.current ? [...arco.current.querySelectorAll('path')] : [];
     let cuadro;
     const paso = (ahora) => {
-      const p = Math.min(1, Math.max(0, (ahora - arranque) / duracion));
-      // Arranca lento, acelera y frena al final
-      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-      const t = transformar(Math.pow(kFinal, e));
-      logo.current?.setAttribute('transform', t);
-      hueco.current?.setAttribute('transform', t);
-      if (p < 1) cuadro = requestAnimationFrame(paso);
+      const u = Math.min(1, Math.max(0, (ahora - arranque) / duracion));
+      const k = Math.pow(kFin, Math.pow(u, 1.15));
+      const q = suave(u);
+      const m = Math.min(1, q * 1.3);
+      const color = m < 0.5 ? mezcla('#1A3D3D', '#7FBFB7', m / 0.5) : mezcla('#7FBFB7', '#F4F7F7', (m - 0.5) / 0.5);
+      arco.current?.setAttribute('transform', delArco(k));
+      arco.current?.setAttribute('opacity', Math.max(0, 1 - q * 1.05));
+      desenfoqueArco.current?.setAttribute('stdDeviation', (q * 7).toFixed(2));
+      trazos.forEach((t) => { t.setAttribute('stroke', color); t.setAttribute('stroke-width', (12 * (1 + q * 1.2)).toFixed(2)); });
+      brillo.current?.setAttribute('transform', delArco(k));
+      brillo.current?.setAttribute('opacity', (Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 0.2) / 0.7))) * 0.75).toFixed(3));
+      const kp = Math.max(0.001, 0.9 * k * suave(Math.min(1, Math.max(0, (u - 0.28) / 0.5))));
+      portal.current?.setAttribute('transform', delArco(kp));
+      desenfoquePortal.current?.setAttribute('stdDeviation', (14 / (s * kp)).toFixed(2));
+      if (u < 1) cuadro = requestAnimationFrame(paso);
       else alTerminar?.();
     };
     cuadro = requestAnimationFrame(paso);
@@ -115,70 +156,88 @@ export default function PantallaCarga({ saliendo = false, alTerminar }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saliendo]);
 
-  const marca = 'Portal Veterinario';
-  const arribaMarca = cy + 15 * s + 30; // debajo del logo
+  const renglones = ['Portal', 'Veterinario'];
+  let n = 0;
 
   return (
     <div
-      ref={raiz}
-      className={`pc-raiz fixed inset-0 z-[99999] ${saliendo ? 'pc-saliendo' : ''}`}
+      className={`pc-raiz fixed inset-0 z-[99999] ${saliendo ? 'pc-saliendo' : ''} ${simple ? 'pc-simple' : ''}`}
       style={{ pointerEvents: saliendo ? 'none' : 'auto' }}
-      aria-busy="true"
-      aria-label="Cargando"
+      role="status"
+      aria-busy={!saliendo}
     >
+      {/* Para lectores de pantalla */}
+      <span className="sr-only">Cargando…</span>
+
       <svg width={medida.w} height={medida.h} className="absolute inset-0" aria-hidden="true">
         <defs>
-          {/* La máscara: todo se ve, menos el hueco de la puerta cuando salimos */}
+          <filter id="pc-f-arco" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur ref={desenfoqueArco} stdDeviation="0" /></filter>
+          <filter id="pc-f-portal" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur ref={desenfoquePortal} stdDeviation="2" /></filter>
+          <filter id="pc-f-brillo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" /></filter>
           <mask id="pc-mascara" maskUnits="userSpaceOnUse" x="0" y="0" width={medida.w} height={medida.h}>
             <rect width={medida.w} height={medida.h} fill="white" />
-            <path ref={hueco} d={HUECO} transform={transformar(1)} fill={saliendo ? 'black' : 'white'} />
+            <path ref={portal} d={PORTAL} transform={delArco(0.001)} fill="black" filter="url(#pc-f-portal)" />
           </mask>
         </defs>
         <g mask="url(#pc-mascara)">
           <rect width={medida.w} height={medida.h} fill="#F4F7F7" />
-          <g ref={logo} transform={transformar(1)}>
-            <path className="pc-luz" d={HUECO} fill="#4DB6AC" />
-            {PUERTA_AFUERA.map((d) => (
-              <path key={d} className="pc-trazo pc-afuera" d={d} pathLength="1" stroke="#1A3D3D" strokeWidth="12" strokeLinecap="round" fill="none" />
-            ))}
-            {PUERTA_ADENTRO.map((d) => (
-              <path key={d} className="pc-trazo pc-adentro" d={d} pathLength="1" stroke="#2D6A6A" strokeWidth="12" strokeLinecap="round" fill="none" />
-            ))}
+          <g transform={transformar(1)}>
+            <g className="pc-logo">
+              <path className="pc-base" d={PUERTA_ADENTRO} stroke="#2D6A6A" strokeWidth="12" strokeLinecap="round" fill="none" />
+              <path className="pc-trazo" d={PUERTA_ADENTRO} pathLength="1" stroke="#2D6A6A" strokeWidth="12" strokeLinecap="round" fill="none" />
+            </g>
           </g>
+          {/* La puerta de afuera va aparte: es la que se abre y crece al salir */}
+          <g ref={arco} transform={delArco(1)} filter="url(#pc-f-arco)">
+            <path className="pc-base" d={PUERTA_AFUERA} stroke="#1A3D3D" strokeWidth="12" strokeLinecap="round" fill="none" />
+            <path className="pc-trazo" d={PUERTA_AFUERA} pathLength="1" stroke="#1A3D3D" strokeWidth="12" strokeLinecap="round" fill="none" />
+          </g>
+        </g>
+        <g ref={brillo} transform={delArco(1)} opacity="0" filter="url(#pc-f-brillo)">
+          <path d={BRILLO} stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" fill="none" />
         </g>
       </svg>
 
-      {/* Nombre: letra por letra, y el punto turquesa salta al final */}
-      <p
-        className="pc-marca absolute left-0 right-0 text-center font-['Montserrat'] font-black text-[#1A3D3D] text-[19px] tracking-tight"
-        style={{ top: arribaMarca }}
+      {/* Nombre como en el logo del menú: dos renglones, letra por letra */}
+      <div
+        className="pc-marca absolute left-0 right-0 grid justify-center font-['Montserrat'] font-extrabold text-[#1A3D3D] text-[22px] tracking-tighter"
+        style={{ top: cy + 15 * s + 18 }}
       >
-        {marca.split('').map((letra, i) => (
-          <span key={i} className="pc-letra" style={{ animationDelay: `${0.95 + i * 0.025}s` }}>
-            {letra === ' ' ? ' ' : letra}
+        {renglones.map((r, j) => (
+          <span key={r} className="pc-renglon">
+            {r.split('').map((letra) => (
+              <span key={n} className="pc-letra" style={{ animationDelay: `${0.9 + (n++) * 0.03}s` }}>{letra}</span>
+            ))}
+            {j === 1 && (
+              <span className="pc-letra text-[#2D6A6A]" style={{ animationDelay: `${0.9 + (n++) * 0.03}s` }}>
+                <span className="pc-punto">.</span>
+              </span>
+            )}
           </span>
         ))}
-        <span className="pc-punto text-[#4DB6AC]" style={{ animationDelay: `${0.95 + marca.length * 0.025 + 0.08}s` }}>.</span>
-      </p>
+      </div>
 
       <style>{`
-        .pc-trazo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pcDibujo .9s cubic-bezier(.65,0,.35,1) forwards; }
-        .pc-afuera { animation-delay: .05s; }
-        .pc-adentro { animation-delay: .35s; animation-duration: .75s; }
-        .pc-luz { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%;
-          animation: pcLuz .55s cubic-bezier(.2,.8,.2,1) 1s forwards, pcLatido 1.8s ease-in-out 1.6s infinite; }
-        .pc-letra { display: inline-block; opacity: 0; transform: translateY(10px); animation: pcLetra .5s cubic-bezier(.2,.8,.2,1) forwards; }
-        .pc-punto { display: inline-block; opacity: 0; transform: scale(0); animation: pcPunto .55s cubic-bezier(.34,1.9,.64,1) forwards; }
-        .pc-marca { transition: opacity .2s ease, transform .3s ease; }
-        .pc-saliendo .pc-marca { opacity: 0; transform: translateY(8px); }
-        .pc-saliendo .pc-luz { animation: none; opacity: 0; transition: opacity .12s ease; }
+        .pc-trazo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pcDibujo 1.1s cubic-bezier(.37,0,.63,1) .1s forwards; }
+        .pc-base { opacity: 0; animation: pcBase .35s ease forwards; }
+        .pc-logo { transform-box: fill-box; transform-origin: 50% 80%; transition: opacity .7s ease, transform .8s cubic-bezier(.4,0,.2,1); }
+        .pc-renglon { display: block; overflow: hidden; line-height: .95; padding: .04em .3em .2em 0; margin: 0 -.3em -.08em 0; }
+        .pc-letra { display: inline-block; transform: translateY(118%); animation: pcLetra .6s cubic-bezier(.2,.8,.2,1) forwards; }
+        .pc-punto { display: inline-block; transform-origin: 50% 75%; animation: pcPunto 2.6s ease-in-out 2.4s infinite; }
+        .pc-marca { transition: opacity .7s ease, transform .8s cubic-bezier(.4,0,.2,1); }
+        .pc-saliendo .pc-marca { opacity: 0; transform: translateY(10px); }
+        .pc-saliendo .pc-logo { opacity: 0; transform: scale(.94); }
         @keyframes pcDibujo { to { stroke-dashoffset: 0; } }
-        @keyframes pcLuz { from { opacity: 0; transform: scaleY(.1); } to { opacity: 1; transform: scaleY(1); } }
-        @keyframes pcLatido { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
-        @keyframes pcLetra { to { opacity: 1; transform: none; } }
-        @keyframes pcPunto { to { opacity: 1; transform: scale(1); } }
+        @keyframes pcBase { to { opacity: .1; } }
+        @keyframes pcLetra { to { transform: none; } }
+        @keyframes pcPunto { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: .65; } }
+        /* Versión simple (provisoria, hasta diseñar el círculo de carga): el logo ya dibujado, entra y sale con un fundido */
+        .pc-simple { animation: pcAparece .25s ease backwards; transition: opacity .3s ease; }
+        .pc-simple .pc-trazo, .pc-simple .pc-letra, .pc-simple .pc-base { animation: none; stroke-dashoffset: 0; transform: none; opacity: 1; }
+        .pc-simple.pc-saliendo { opacity: 0; }
+        @keyframes pcAparece { from { opacity: 0; } }
         @media (prefers-reduced-motion: reduce) {
-          .pc-trazo, .pc-luz, .pc-letra, .pc-punto { animation: none !important; stroke-dashoffset: 0; opacity: 1; transform: none; }
+          .pc-trazo, .pc-letra, .pc-punto, .pc-base { animation: none !important; stroke-dashoffset: 0; transform: none; opacity: 1; }
           .pc-raiz { transition: opacity .35s ease; }
           .pc-saliendo.pc-raiz { opacity: 0; }
         }
