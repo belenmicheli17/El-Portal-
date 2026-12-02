@@ -178,36 +178,53 @@ function BarraScroll() {
   const medida = useRef(null);
   medida.current = barra;
 
-  // Arrastrar la pastilla con el mouse mueve la página.
-  // setPointerCapture: "este mouse es mío hasta que lo sueltes", así el navegador no intenta arrastrarla como si fuera una imagen
-  const empezar = (e) => {
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    arrastre.current = { y: e.clientY, scroll: window.scrollY };
-  };
-  const mover = (e) => {
+  // Lleva la página al punto que corresponde a una posición de la pastilla
+  const irA = (arribaPastilla) => {
     const m = medida.current;
-    if (!arrastre.current || !m) return;
     const total = document.documentElement.scrollHeight - window.innerHeight;
-    const factor = total / (m.riel - m.alto);
-    window.scrollTo({ top: arrastre.current.scroll + (e.clientY - arrastre.current.y) * factor, behavior: 'instant' });
+    const avance = Math.min(1, Math.max(0, (arribaPastilla - m.tope) / (m.riel - m.alto)));
+    window.scrollTo({ top: avance * total, behavior: 'instant' });
   };
-  const soltar = () => { arrastre.current = null; };
+
+  // Toda la franja derecha (debajo del navbar) agarra el mouse, no solo la pastilla:
+  // si tocás fuera de la pastilla, salta ahí y seguís arrastrando.
+  const empezar = (e) => {
+    const m = medida.current;
+    if (!m || e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const sobrePastilla = e.clientY >= m.arriba && e.clientY <= m.arriba + m.alto;
+    // "agarre" = a qué altura de la pastilla la agarraste (si saltó, desde el medio)
+    const agarre = sobrePastilla ? e.clientY - m.arriba : m.alto / 2;
+    arrastre.current = { agarre };
+    if (!sobrePastilla) irA(e.clientY - agarre);
+    // Escuchamos en toda la ventana por si el mouse se va de la franja
+    const mover = (ev) => { if (arrastre.current) irA(ev.clientY - arrastre.current.agarre); };
+    const soltar = () => {
+      arrastre.current = null;
+      window.removeEventListener('pointermove', mover);
+      window.removeEventListener('pointerup', soltar);
+      window.removeEventListener('pointercancel', soltar);
+    };
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', soltar);
+    window.addEventListener('pointercancel', soltar);
+  };
 
   if (!esPC || !barra) return null;
   return (
-    // Zona invisible más ancha para que sea fácil agarrarla; adentro, la pastilla
+    // Franja invisible de 22px a la derecha: es la "zona sensible"; adentro, la pastilla
     <div
       onPointerDown={empezar}
-      onPointerMove={mover}
-      onPointerUp={soltar}
-      onPointerCancel={soltar}
       onDragStart={(e) => e.preventDefault()}
       aria-hidden="true"
-      className="group fixed right-0 w-[16px] z-[105] cursor-pointer select-none touch-none flex justify-end pr-[3px] print:hidden"
-      style={{ top: barra.arriba, height: barra.alto }}
+      className="group fixed right-0 bottom-0 w-[22px] z-[105] select-none touch-none print:hidden"
+      style={{ top: barra.tope }}
     >
-      <div className="w-[7px] group-hover:w-[9px] h-full rounded-full bg-[#4DB6AC] group-hover:bg-[#2D6A6A] transition-[width,background-color] duration-150" />
+      <div
+        className="absolute right-[3px] w-[7px] group-hover:w-[10px] rounded-full bg-[#4DB6AC] group-hover:bg-[#2D6A6A] cursor-grab active:cursor-grabbing transition-[width,background-color] duration-150"
+        style={{ top: barra.arriba - barra.tope, height: barra.alto }}
+      />
     </div>
   );
 }
