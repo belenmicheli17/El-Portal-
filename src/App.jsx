@@ -174,29 +174,41 @@ function BarraScroll() {
     return () => { window.removeEventListener('scroll', calcular); window.removeEventListener('resize', calcular); obs.disconnect(); };
   }, [esPC]);
 
-  // Arrastrar la pastilla con el mouse mueve la página
+  // Guardamos la última medida en una "cajita" (ref) para usarla mientras se arrastra
+  const medida = useRef(null);
+  medida.current = barra;
+
+  // Arrastrar la pastilla con el mouse mueve la página.
+  // setPointerCapture: "este mouse es mío hasta que lo sueltes", así el navegador no intenta arrastrarla como si fuera una imagen
   const empezar = (e) => {
     e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
     arrastre.current = { y: e.clientY, scroll: window.scrollY };
-    const mover = (ev) => {
-      if (!arrastre.current || !barra) return;
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      const factor = total / (barra.riel - barra.alto);
-      window.scrollTo({ top: arrastre.current.scroll + (ev.clientY - arrastre.current.y) * factor, behavior: 'instant' });
-    };
-    const soltar = () => { arrastre.current = null; window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', soltar); };
-    window.addEventListener('pointermove', mover);
-    window.addEventListener('pointerup', soltar);
   };
+  const mover = (e) => {
+    const m = medida.current;
+    if (!arrastre.current || !m) return;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    const factor = total / (m.riel - m.alto);
+    window.scrollTo({ top: arrastre.current.scroll + (e.clientY - arrastre.current.y) * factor, behavior: 'instant' });
+  };
+  const soltar = () => { arrastre.current = null; };
 
   if (!esPC || !barra) return null;
   return (
+    // Zona invisible más ancha para que sea fácil agarrarla; adentro, la pastilla
     <div
       onPointerDown={empezar}
+      onPointerMove={mover}
+      onPointerUp={soltar}
+      onPointerCancel={soltar}
+      onDragStart={(e) => e.preventDefault()}
       aria-hidden="true"
-      className="fixed right-[3px] w-[7px] hover:w-[9px] rounded-full bg-[#4DB6AC] hover:bg-[#2D6A6A] z-[105] cursor-pointer transition-[width,background-color] duration-150 print:hidden"
+      className="group fixed right-0 w-[16px] z-[105] cursor-pointer select-none touch-none flex justify-end pr-[3px] print:hidden"
       style={{ top: barra.arriba, height: barra.alto }}
-    />
+    >
+      <div className="w-[7px] group-hover:w-[9px] h-full rounded-full bg-[#4DB6AC] group-hover:bg-[#2D6A6A] transition-[width,background-color] duration-150" />
+    </div>
   );
 }
 
