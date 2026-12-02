@@ -31,23 +31,24 @@ html, body {
   display: none;
 }
 
-/* Barra de scroll con la identidad del Portal (en todas las páginas) */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: #4DB6AC #EEF4F3;
-}
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: #EEF4F3;
-}
-::-webkit-scrollbar-thumb {
-  background: #4DB6AC;
-  border-radius: 999px;
-  border: 2px solid #EEF4F3;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #2D6A6A;
+/* Barra de scroll del Portal: solo en PC (mouse), finita, sin franja de fondo */
+@media (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(26, 61, 61, 0.35) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(26, 61, 61, 0.3);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2D6A6A;
+  }
 }

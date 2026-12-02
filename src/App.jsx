@@ -58,6 +58,7 @@ function IrAOferta() {
 import RutaProtegida from './components/admin/RutaProtegida';
 import BannerModoPrueba from './components/admin/BannerModoPrueba';
 import Cookies from './components/Cookies';
+import { CargaDemorada } from './components/PantallaCarga';
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const DashboardAdmin = lazy(() => import('./pages/admin/DashboardAdmin'));
 const GestionUsuarios = lazy(() => import('./pages/admin/GestionUsuarios'));
@@ -170,11 +171,7 @@ export default function App() {
         <OcultarEnAdmin><Cookies /></OcultarEnAdmin>
         <OcultarEnAdmin><AccessibilityWidget /></OcultarEnAdmin> 
 
-        <Suspense fallback={
-          <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center">
-            <div className="w-10 h-10 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" />
-          </div>
-        }>
+        <Suspense fallback={<CargaDemorada />}>
         <Routes>
 
           {/* ================================================ */}

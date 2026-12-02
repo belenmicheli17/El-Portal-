@@ -75,3 +75,15 @@ export default function PantallaCarga({ saliendo = false, pagina = 'ecosistema' 
     </div>
   );
 }
+
+// Pantalla de carga para todo el sitio: espera un instante antes de aparecer,
+// así en las páginas que cargan rápido no se ve un parpadeo del logo
+export function CargaDemorada({ espera = 300 }) {
+  const [mostrar, setMostrar] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setMostrar(true), espera);
+    return () => clearTimeout(t);
+  }, [espera]);
+  if (!mostrar) return <div className="fixed inset-0 bg-[#F4F7F7]" />;
+  return <PantallaCarga />;
+}

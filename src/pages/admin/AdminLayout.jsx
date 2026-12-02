@@ -7,7 +7,7 @@ import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '../../firebase';
 import {
   LayoutDashboard, Users, CheckSquare, Briefcase,
-  Settings, LogOut, Menu, X, ShieldAlert, BookOpen, MessageCircle,
+  Settings, LogOut, Menu, X, BookOpen, MessageCircle,
   Home, MapPin, Store, FileText, Globe, ChevronDown, BellRing, Activity } from 'lucide-react';
 
 export default function AdminLayout() {
@@ -83,20 +83,16 @@ export default function AdminLayout() {
       )}
 
       {/* Menú Lateral */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-72 bg-[#1A3D3D] text-white flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shadow-2xl ${
-        isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+      <aside className={`fixed inset-y-0 right-0 lg:right-auto lg:left-0 z-50 w-72 bg-[#1A3D3D] text-white flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shadow-2xl ${
+        isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
       }`}>
         
         {/* Logo / Título del Panel */}
         <div className="h-20 flex items-center justify-between px-6 border-b border-white/10 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center border border-white/20">
-              <ShieldAlert className="w-5 h-5 text-[#4DB6AC]" />
-            </div>
-            <div>
-              <h1 className="font-['Montserrat'] font-black text-[20px] tracking-tight leading-none text-white">Portal Veterinario</h1>
-              </div>
-          </div>
+          {/* El nombre lleva al inicio del sitio */}
+          <Link to="/" aria-label="Ir al inicio" className="hover:opacity-80 transition-opacity">
+            <h1 className="font-['Montserrat'] font-black text-[20px] tracking-tight leading-none text-white">Portal Veterinario<span className="text-[#4DB6AC]">.</span></h1>
+          </Link>
           <button onClick={() => setIsMobileMenuOpen(false)} className="lg:hidden text-white/50 hover:text-white">
             <X className="w-6 h-6" />
           </button>
@@ -170,17 +166,6 @@ export default function AdminLayout() {
         {/* Header Superior */}
         <header className="h-20 bg-white border-b border-gray-200 px-6 flex items-center justify-between shrink-0 shadow-sm z-10">
           <div className="flex items-center gap-4">
-            <button
-              onClick={() => setIsMobileMenuOpen(true)}
-              aria-label={avisosNuevos > 0 ? `Abrir menú (${avisosNuevos} avisos nuevos)` : 'Abrir menú'}
-              className="lg:hidden relative text-[#1A3D3D] hover:bg-gray-100 p-2 rounded-xl transition-colors"
-            >
-              <Menu className="w-6 h-6" />
-              {/* En el celu el menú está escondido: el puntito rojo avisa que hay avisos nuevos adentro */}
-              {avisosNuevos > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" />
-              )}
-            </button>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[18px] md:text-[22px] hidden sm:block">
               Centro de Control
             </h2>
@@ -195,6 +180,17 @@ export default function AdminLayout() {
             <div className="w-10 h-10 bg-[#1A3D3D] rounded-full flex items-center justify-center border-2 border-[#4DB6AC]/30 shadow-sm">
               <span className="font-['Montserrat'] font-black text-white text-[18px]">{currentUser?.nombre?.charAt(0) || 'B'}</span>
             </div>
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label={avisosNuevos > 0 ? `Abrir menú (${avisosNuevos} avisos nuevos)` : 'Abrir menú'}
+              className="lg:hidden relative text-[#1A3D3D] hover:bg-gray-100 p-2 rounded-xl transition-colors"
+            >
+              <Menu className="w-6 h-6" />
+              {/* En el celu el menú está escondido: el puntito rojo avisa que hay avisos nuevos adentro */}
+              {avisosNuevos > 0 && (
+                <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" />
+              )}
+            </button>
           </div>
         </header>
 

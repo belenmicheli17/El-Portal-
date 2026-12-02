@@ -387,7 +387,7 @@ export default function Inicio() {
               <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
             </div>
             <div className="relative flex justify-end mt-auto pt-3 md:pt-5">
-              <Link to="/nosotros?seccion=profesionales" className="inline-flex items-center gap-2 bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
+              <Link to="/nosotros?seccion=profesionales" className="inline-flex items-center gap-2 bg-[#FF9800] hover:bg-[#E08600] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Quiero sumarme <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -414,6 +414,9 @@ export default function Inicio() {
               </li>
             ))}
           </ol>
+          <div className="text-center mt-5">
+            <Link to="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver cómo verificamos <ArrowRight className="w-4 h-4" /></Link>
+          </div>
         </div>
       </section>
 
@@ -429,34 +432,6 @@ export default function Inicio() {
           </div>
         </section>
       )}
-
-      {/* VERIFICACIÓN: banda oscura, el punto donde el ojo descansa */}
-      <section className="relative overflow-hidden bg-[#1A3D3D]">
-        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-[#4DB6AC] opacity-30 blur-[80px] pointer-events-none" />
-        <div className="absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-[#2FBF9B] opacity-25 blur-[80px] pointer-events-none" />
-        <div className="relative max-w-6xl mx-auto px-6 py-14 lg:py-20 grid lg:grid-cols-[1fr_1.1fr] gap-8 lg:gap-14 items-center">
-          <div>
-            <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-4"><ShieldCheck className="w-4 h-4" /> Verificado</span>
-            <h2 className="font-['Montserrat'] font-black text-white text-[28px] lg:text-[38px] tracking-tight leading-[1.1]">Cada perfil lo revisa <span className="text-[#7FD6CC]">una persona.</span></h2>
-            <p className="text-[16px] lg:text-[16px] text-white/90 leading-relaxed mt-3">Solo aparecen en la Cartilla quienes son verificados con matrícula y título.</p>
-            <Link to="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 mt-5 text-[15px] font-bold text-white underline underline-offset-4 decoration-[#4DB6AC] hover:decoration-white transition-colors">
-              Ver cómo verificamos <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <ol className="space-y-2.5">
-            {[
-              'Los profesionales nos mandan su matrícula y una foto del título o carnet.',
-              'Lo revisamos manualmente entre 24 y 48 horas.',
-              'Recién ahí el perfil se publica con el sello de verificado.'
-            ].map((t, i) => (
-              <li key={t} className="flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3.5">
-                <span className="w-8 h-8 shrink-0 rounded-full bg-[#4DB6AC] text-white font-['Montserrat'] font-black text-[15px] flex items-center justify-center">{i + 1}</span>
-                <span className="text-[16px] text-white font-medium leading-snug">{t}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
 
       {/* ESPECIALIDADES MÁS BUSCADAS (solo las que ya tienen perfiles) */}
       {especialidades.length > 0 && (
