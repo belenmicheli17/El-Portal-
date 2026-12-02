@@ -154,9 +154,7 @@ export default function App() {
     <AuthProvider loadingFallback={
       window.location.pathname === '/'
         ? null
-        : <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center">
-            <div className="w-10 h-10 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" />
-          </div>
+        : <CargaDemorada />
     }>
       <div className="relative min-h-screen bg-gray-50 selection:bg-[#2D6A6A] selection:text-white">
         

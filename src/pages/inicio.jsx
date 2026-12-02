@@ -483,7 +483,7 @@ export default function Inicio() {
           <div className="space-y-6">
             {PREGUNTAS.map(({ grupo, items }) => (
               <div key={grupo}>
-                <h3 className="font-['Montserrat'] font-bold text-[#2D6A6A] text-[15px] mb-2.5 px-1">{grupo}</h3>
+                <h3 className="font-['Montserrat'] font-black text-[#2D6A6A] text-[17px] lg:text-[22px] mb-3 px-1">{grupo}</h3>
                 <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm divide-y divide-gray-100 px-5 lg:px-8">
                   {items.map(({ p, r }) => {
                     const estaAbierta = abierta === p;

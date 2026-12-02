@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { Lightbulb, Send, CheckCircle2, X, Loader2, ArrowRight } from 'lucide-react';
+import { Lightbulb, Send, CheckCircle2, X, Loader2, ArrowRight, ChevronDown } from 'lucide-react';
 import { db, auth } from '../firebase';
 
 // Buzón de sugerencias: la gente cuenta qué le sumaría al Portal.
@@ -86,17 +86,20 @@ function Formulario({ alTerminar }) {
 }
 
 // Caja completa, para poner dentro de una página (ej. Ecosistema)
+// Desplegable: cerrado es un renglón; al tocarlo se abre el formulario
 export function CajaSugerencias({ className = '' }) {
+  const [abierta, setAbierta] = useState(false);
   return (
-    <section className={`bg-[#FFF8EC] border border-[#FF9800]/20 rounded-[24px] p-5 md:p-7 ${className}`}>
-      <div className="flex items-start gap-3 mb-4">
-        <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#FF9800] flex items-center justify-center"><Lightbulb className="w-5 h-5 text-white" /></div>
-        <div>
-          <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[18px] md:text-[20px] leading-tight">¿Qué le sumarías al Portal?</h2>
-          <p className="text-[14px] text-[#4A5757] mt-1">Es una red pensada para ustedes: cualquier mejora o necesidad nos sirve.</p>
-        </div>
-      </div>
-      <Formulario />
+    <section className={`bg-[#FFF8EC] border border-[#FF9800]/20 rounded-[24px] ${className}`}>
+      <button type="button" onClick={() => setAbierta(!abierta)} aria-expanded={abierta} className="w-full flex items-center gap-3 p-4 md:p-5 text-left">
+        <span className="w-10 h-10 shrink-0 rounded-xl bg-[#FF9800] flex items-center justify-center"><Lightbulb className="w-5 h-5 text-white" /></span>
+        <span className="flex-1 min-w-0">
+          <span className="block font-['Montserrat'] font-black text-[#1A3D3D] text-[16px] md:text-[18px] leading-tight">¿Qué le sumarías al Portal?</span>
+          <span className="block text-[14px] text-[#4A5757] mt-0.5">Es una red pensada para ustedes: cualquier mejora o necesidad nos sirve.</span>
+        </span>
+        <ChevronDown className={`w-5 h-5 text-[#E08600] shrink-0 transition-transform ${abierta ? 'rotate-180' : ''}`} />
+      </button>
+      {abierta && <div className="px-4 pb-4 md:px-5 md:pb-5"><Formulario /></div>}
     </section>
   );
 }
