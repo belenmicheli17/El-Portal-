@@ -108,9 +108,9 @@ export function useNumeros() {
 const PERFIL_FIJO = 'mercedes-arenas';
 
 const PASOS_USO = [
-  { Icono: Search, titulo: 'Buscás', texto: 'Elegís la especialidad, tu zona o el tipo de animal.' },
+  { Icono: Search, titulo: 'Filtras tu búsqueda', texto: 'Elegís la especialidad, tu zona o el tipo de animal.' },
   { Icono: ShieldCheck, titulo: 'Ves un perfil verificado', texto: 'Cada perfil se revisa a mano antes de publicarse.' },
-  { Icono: MessageCircle, titulo: 'Escribís directo', texto: 'Le escribís por WhatsApp o mail al profesional, sin intermediarios.' }
+  { Icono: MessageCircle, titulo: 'Escribís directo', texto: 'Le escribís por WhatsApp o mail al profesional o clínica, sin intermediarios.' }
 ];
 
 // Preguntas separadas según a quién le hablan
@@ -437,15 +437,15 @@ export default function Inicio() {
           <div>
             <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-4"><ShieldCheck className="w-4 h-4" /> Verificado</span>
             <h2 className="font-['Montserrat'] font-black text-white text-[28px] lg:text-[38px] tracking-tight leading-[1.1]">Cada perfil lo revisa <span className="text-[#7FD6CC]">una persona.</span></h2>
-            <p className="text-[16px] lg:text-[16px] text-white/90 leading-relaxed mt-3">Nadie aparece en la Cartilla sin que su matrícula y su título coincidan. Los documentos que nos mandan son privados y no se muestran nunca.</p>
+            <p className="text-[16px] lg:text-[16px] text-white/90 leading-relaxed mt-3">Solo aparecen en la Cartilla quienes son verificados con matrícula y título.</p>
             <Link to="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 mt-5 text-[15px] font-bold text-white underline underline-offset-4 decoration-[#4DB6AC] hover:decoration-white transition-colors">
               Ver cómo verificamos <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
           <ol className="space-y-2.5">
             {[
-              'Cada profesional nos manda su matrícula y una foto del título o carnet.',
-              'Lo revisamos a mano, en 24 a 48 horas.',
+              'Los profesionales nos mandan su matrícula y una foto del título o carnet.',
+              'Lo revisamos manualmente entre 24 y 48 horas.',
               'Recién ahí el perfil se publica con el sello de verificado.'
             ].map((t, i) => (
               <li key={t} className="flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3.5">
@@ -492,7 +492,7 @@ export default function Inicio() {
           <div>
             <p className="text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Quiénes somos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] tracking-tight leading-[1.1]">Portal Veterinario nació <span className="text-[#2D6A6A]">en casa.</span></h2>
-            <p className="text-[16px] lg:text-[17px] text-[#4A5757] leading-relaxed mt-4">Mi mamá es veterinaria y siempre le recomendaban que se hiciera un Instagram, pero las redes sociales no iban ni con ella ni con su trabajo. Entonces le armé una página propia, y ahí pensé que esto les podía servir a muchos colegas más. Así arrancó una red pensada para conectar a un sector que necesita comunicarse mejor.</p>
+            <p className="text-[16px] lg:text-[17px] text-[#4A5757] leading-relaxed mt-4">Mi mamá es veterinaria y siempre le recomendaban que se hiciera un Instagram, pero las redes sociales no iban ni con ella ni con su trabajo. Entonces le armé una página propia, y ahí pensé que esto les podía servir a muchos colegas más. Así arrancó una red pensada para conectar a un sector que necesita un canal oficial de comunicación.</p>
             <Link to="/nosotros#foto" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors mt-6">
               Conocé la historia completa <ArrowRight className="w-4 h-4" />
             </Link>
