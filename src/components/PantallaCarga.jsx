@@ -2,11 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 
 // =====================================================================
 // PANTALLA DE CARGA DEL PORTAL
-// 1. Las dos puertas del logo se dibujan desde abajo, las dos patas a la vez.
-// 2. La puerta de adentro se "enciende" en turquesa y late suave mientras espera.
-// 3. Aparece "Portal Veterinario." letra por letra y el punto salta al final.
-// 4. Cuando la página está lista, entrás a través de la puerta: la cámara se mete
-//    por el hueco turquesa y la página aparece del otro lado.
+// Primera vez del día: el logo se dibuja, sube el nombre y se entra por el portal
+// (el arco crece, se engrosa y se funde; la página aparece adentro).
+// El resto del día: un círculo de carga simple.
 // =====================================================================
 
 // "Central" de cargas: cuenta cuántas partes del sitio están esperando datos.
@@ -156,12 +154,43 @@ export default function PantallaCarga({ saliendo = false, alTerminar, version = 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saliendo]);
 
+  // Versión simple (el resto del día): círculo de carga que se dibuja, gira y pasa de petróleo a esmeralda
+  if (simple) {
+    return (
+      <div
+        className={`pc-simple fixed inset-0 z-[99999] flex items-center justify-center bg-[#F4F7F7] ${saliendo ? 'pc-saliendo' : ''}`}
+        style={{ pointerEvents: saliendo ? 'none' : 'auto' }}
+        role="status"
+        aria-busy={!saliendo}
+      >
+        <span className="sr-only">Cargando…</span>
+        <svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(26,61,61,.1)" strokeWidth="5.4" />
+          <g className="pc-giro">
+            <circle className="pc-circulo" cx="24" cy="24" r="19" pathLength="1" fill="none" strokeWidth="5.4" strokeLinecap="round" transform="rotate(-90 24 24)" />
+          </g>
+        </svg>
+        <style>{`
+          .pc-simple { animation: pcAparece .25s ease backwards; transition: opacity .3s ease; }
+          .pc-simple.pc-saliendo { opacity: 0; }
+          .pc-giro { transform-origin: 24px 24px; animation: pcGira 2.2s linear infinite; }
+          .pc-circulo { stroke: #1A3D3D; stroke-dasharray: 1; animation: pcCirculo 1.6s cubic-bezier(.37,0,.63,1) infinite, pcTono 3.2s ease-in-out infinite; }
+          @keyframes pcAparece { from { opacity: 0; } }
+          @keyframes pcGira { to { transform: rotate(360deg); } }
+          @keyframes pcCirculo { 0% { stroke-dashoffset: 1; } 50% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+          @keyframes pcTono { 0%, 100% { stroke: #1A3D3D; } 50% { stroke: #2D6A6A; } }
+          @media (prefers-reduced-motion: reduce) { .pc-giro, .pc-circulo { animation-duration: 6s; } }
+        `}</style>
+      </div>
+    );
+  }
+
   const renglones = ['Portal', 'Veterinario'];
   let n = 0;
 
   return (
     <div
-      className={`pc-raiz fixed inset-0 z-[99999] ${saliendo ? 'pc-saliendo' : ''} ${simple ? 'pc-simple' : ''}`}
+      className={`pc-raiz fixed inset-0 z-[99999] ${saliendo ? 'pc-saliendo' : ''}`}
       style={{ pointerEvents: saliendo ? 'none' : 'auto' }}
       role="status"
       aria-busy={!saliendo}
@@ -231,11 +260,6 @@ export default function PantallaCarga({ saliendo = false, alTerminar, version = 
         @keyframes pcBase { to { opacity: .1; } }
         @keyframes pcLetra { to { transform: none; } }
         @keyframes pcPunto { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: .65; } }
-        /* Versión simple (provisoria, hasta diseñar el círculo de carga): el logo ya dibujado, entra y sale con un fundido */
-        .pc-simple { animation: pcAparece .25s ease backwards; transition: opacity .3s ease; }
-        .pc-simple .pc-trazo, .pc-simple .pc-letra, .pc-simple .pc-base { animation: none; stroke-dashoffset: 0; transform: none; opacity: 1; }
-        .pc-simple.pc-saliendo { opacity: 0; }
-        @keyframes pcAparece { from { opacity: 0; } }
         @media (prefers-reduced-motion: reduce) {
           .pc-trazo, .pc-letra, .pc-punto, .pc-base { animation: none !important; stroke-dashoffset: 0; transform: none; opacity: 1; }
           .pc-raiz { transition: opacity .35s ease; }
