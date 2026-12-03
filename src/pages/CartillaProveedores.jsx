@@ -25,16 +25,22 @@ const CATEGORIAS_PROVEEDORES = [
 // Mientras la cartilla de proveedores no esté abierta, se ve el "Próximamente" con la lista de espera
 const PROXIMAMENTE = true;
 
-const RUBROS_LISTA = [
-  'Laboratorio o farmacéutica',
-  'Distribuidora mayorista de insumos',
-  'Equipamiento médico y de diagnóstico',
-  'Alimento y nutrición',
-  'Accesorios y pet shop (mayorista)',
-  'Software de gestión',
-  'Laboratorio de análisis clínicos',
-  'Diagnóstico por imágenes',
-  'Otro'
+// Rubros de la lista de espera: productos (mayoristas) y servicios para veterinarias
+const RUBROS_GRUPOS = [
+  ['Productos (mayoristas)', [
+    'Laboratorio o farmacéutica',
+    'Distribuidora mayorista de insumos',
+    'Equipamiento médico',
+    'Alimento y nutrición clínica',
+    'Software de gestión veterinaria'
+  ]],
+  ['Servicios para veterinarias', [
+    'Banco de sangre',
+    'Crematorio y servicios funerarios',
+    'Residuos patogénicos',
+    'Traslados y ambulancias',
+    'Service técnico de equipos'
+  ]]
 ];
 
 // Deja el contacto siempre con el mismo formato, para poder escribirles a todos juntos
@@ -117,7 +123,7 @@ function SeccionProximamente() {
           </ul>
           <h3 className="font-['Montserrat'] font-bold text-[15px] text-[#1A3D3D] mt-6 mb-2">¿Quiénes pueden anotarse?</h3>
           <p className="text-[14px] text-[#666666] leading-relaxed">
-            Empresas y emprendimientos que venden productos o servicios a veterinarias: laboratorios, distribuidoras mayoristas de insumos, equipamiento, alimento, software de gestión y servicios como análisis clínicos o diagnóstico por imágenes.
+            Empresas que le venden productos a veterinarias de forma mayorista (laboratorios, distribuidoras de insumos, equipamiento, alimento clínico, software) y servicios que las veterinarias contratan: bancos de sangre, crematorios, residuos patogénicos, traslados y service de equipos. Cada empresa se revisa antes de aparecer.
             Si sos veterinario/a o tenés una clínica, tu lugar es la Cartilla veterinaria.
           </p>
         </div>
@@ -137,7 +143,12 @@ function SeccionProximamente() {
                 <input className={claseCampo} placeholder="Tu nombre y empresa o marca *" value={datos.nombre} onChange={cambiar('nombre')} maxLength={80} aria-label="Tu nombre y empresa o marca" />
                 <select className={`${claseCampo} ${datos.rubro ? '' : 'text-[#999]'}`} value={datos.rubro} onChange={cambiar('rubro')} aria-label="Rubro">
                   <option value="">Rubro</option>
-                  {RUBROS_LISTA.map((r) => <option key={r} value={r}>{r}</option>)}
+                  {RUBROS_GRUPOS.map(([grupo, rubros]) => (
+                    <optgroup key={grupo} label={grupo}>
+                      {rubros.map((r) => <option key={r} value={r}>{r}</option>)}
+                    </optgroup>
+                  ))}
+                  <option value="Otro">Otro</option>
                 </select>
                 {datos.rubro === 'Otro' && (
                   <input className={claseCampo} placeholder="¿Cuál es tu rubro?" value={datos.rubroOtro} onChange={cambiar('rubroOtro')} maxLength={40} aria-label="Otro rubro" autoFocus />
