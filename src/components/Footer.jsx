@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { LinkSugerencias } from './BuzonSugerencias';
-import { Mail, Globe, Facebook, Instagram, Linkedin, Heart, ShieldCheck } from 'lucide-react';
+import { Mail, Facebook, Instagram, Linkedin, Heart, ShieldCheck } from 'lucide-react';
 
 export default function Footer() {
   const navigate = useNavigate();
@@ -40,8 +40,9 @@ export default function Footer() {
               <h4 className="text-white font-bold text-[11px] md:text-[11px] uppercase tracking-[0.3em] mb-4 font-['Montserrat']">Ecosistema</h4>
               <ul className="space-y-2 text-white/40 text-sm">
                 
-                <li><button onClick={() => handleNavClick('/')} className="hover:text-white transition-colors">Proveedores</button></li>
+                <li><button onClick={() => handleNavClick('/cartilla-proveedores')} className="hover:text-white transition-colors">Proveedores</button></li>
                 <li><button onClick={() => handleNavClick('/bolsa-de-trabajo')} className="hover:text-white transition-colors">Bolsa de Trabajo</button></li>
+                <li><button onClick={() => handleNavClick('/Cartilla')} className="hover:text-white transition-colors">Cartilla veterinaria</button></li>
               </ul>
             </div>
 
@@ -49,8 +50,8 @@ export default function Footer() {
             <div>
               <h4 className="text-white font-bold text-[11px] md:text-[11px] uppercase tracking-[0.3em] mb-4 font-['Montserrat']">Comunidad</h4>
               <ul className="space-y-2 text-white/40 text-sm">
-                <li><button onClick={() => handleNavClick('/')} className="hover:text-white transition-colors">Profesionales</button></li>
-                <li><button onClick={() => handleNavClick('/')} className="hover:text-white transition-colors">Clínicas</button></li>
+                <li><button onClick={() => handleNavClick('/Cartilla?vista=especialistas')} className="hover:text-white transition-colors">Profesionales</button></li>
+                <li><button onClick={() => handleNavClick('/Cartilla?vista=clinicas')} className="hover:text-white transition-colors">Clínicas</button></li>
                 <li><button onClick={() => handleNavClick('/nosotros')} className="hover:text-white transition-colors">Quiénes somos</button></li>
                 <li><button onClick={() => handleNavClick('/nosotros?seccion=como-funciona')} className="hover:text-white transition-colors">Cómo funciona</button></li>
               </ul>
@@ -70,12 +71,6 @@ export default function Footer() {
               </li>
               <li>
                 <LinkSugerencias className="flex items-center gap-3 hover:text-white transition-colors text-left text-[13px]" texto="💡 Mandanos tu sugerencia" />
-              </li>
-              <li>
-                <a href="https://www.portalveterinario.ar" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-white transition-colors">
-                  <Globe className="w-4 h-4 shrink-0" />
-                  <span>portalveterinario.ar</span>
-                </a>
               </li>
             </ul>
           </div>

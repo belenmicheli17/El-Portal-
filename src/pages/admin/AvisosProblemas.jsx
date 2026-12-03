@@ -10,6 +10,7 @@ import CirculoCarga from '../../components/CirculoCarga';
 // Nombre legible de cada lugar desde donde se puede avisar
 const NOMBRES_LUGAR = {
   sugerencia: '💡 Sugerencia',
+  'lista-espera-proveedores': '🏪 Lista de espera proveedores',
   bolsa: 'Bolsa de trabajo',
   ingreso: 'Ingreso (login)',
   'completar-cuenta': 'Completar cuenta'

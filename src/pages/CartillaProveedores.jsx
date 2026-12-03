@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // IMPORTS DE FIREBASE (Siempre arriba de todo)
-import { db } from '../firebase.js'; 
-import { collection, getDocs } from 'firebase/firestore';
+import { db, auth } from '../firebase.js'; 
+import { collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
 
 
 import { 
@@ -21,6 +21,117 @@ const CATEGORIAS_PROVEEDORES = [
   "Software y Gestión",
   "Nutrición Clínica"
 ];
+
+// Mientras la cartilla de proveedores no esté abierta, se ve el "Próximamente" con la lista de espera
+const PROXIMAMENTE = true;
+
+const RUBROS_LISTA = [
+  'Laboratorio o farmacéutica',
+  'Insumos y descartables',
+  'Equipamiento y diagnóstico',
+  'Alimento y nutrición',
+  'Software y gestión',
+  'Servicios (análisis, imágenes, otros)',
+  'Otro'
+];
+
+function SeccionProximamente() {
+  const [datos, setDatos] = useState({ nombre: '', empresa: '', rubro: '', contacto: '', referencia: '' });
+  const [estado, setEstado] = useState('listo'); // listo | enviando | enviado | error
+  const [error, setError] = useState('');
+  const cambiar = (campo) => (e) => setDatos((d) => ({ ...d, [campo]: e.target.value }));
+
+  const enviar = async (e) => {
+    e.preventDefault();
+    if (!datos.nombre.trim() || !datos.empresa.trim() || !datos.contacto.trim()) {
+      setError('Completá tu nombre, la empresa y un mail o celular de contacto.');
+      return;
+    }
+    setError('');
+    setEstado('enviando');
+    try {
+      const usuario = auth.currentUser;
+      // Se guarda como aviso del panel (aparece en Avisos, con su etiqueta)
+      const detalle = [datos.nombre, datos.empresa, datos.rubro, datos.contacto, datos.referencia]
+        .map((t) => t.trim()).filter(Boolean).join(' · ').slice(0, 300);
+      await addDoc(collection(db, 'reportes'), {
+        lugar: 'lista-espera-proveedores',
+        detalle,
+        ruta: '/cartilla-proveedores',
+        uid: usuario?.uid || '',
+        email: usuario?.email || '',
+        navegador: (navigator.userAgent || '').slice(0, 200),
+        fecha: serverTimestamp(),
+        estado: 'nuevo'
+      });
+      setEstado('enviado');
+    } catch (err) {
+      console.error('No se pudo anotar en la lista de espera:', err);
+      setEstado('error');
+    }
+  };
+
+  const claseCampo = 'w-full rounded-xl border border-[#1A3D3D]/15 bg-white px-4 py-3 text-[15px] text-[#1A3D3D] placeholder:text-[#999] focus:outline-none focus:border-[#2D6A6A] focus:ring-2 focus:ring-[#2D6A6A]/15';
+
+  return (
+    <section className="max-w-[880px] mx-auto">
+      <div className="text-center mb-8">
+        <span className="inline-block rounded-full bg-[#2D6A6A]/10 text-[#2D6A6A] text-[13px] font-bold uppercase tracking-[0.15em] px-3 py-1 mb-4">Próximamente</span>
+        <h1 className="font-['Montserrat'] font-extrabold text-[28px] md:text-[38px] leading-tight text-[#1A3D3D] mb-3">Cartilla de proveedores</h1>
+        <p className="text-[16px] md:text-[17px] text-[#666666] leading-relaxed max-w-[620px] mx-auto">
+          Estamos armando un espacio para que las empresas que trabajan con veterinarias lleguen directo a los profesionales y clínicas verificados del Portal.
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-5">
+        <div className="rounded-3xl bg-white border border-[#1A3D3D]/10 p-6 md:p-7">
+          <h2 className="font-['Montserrat'] font-extrabold text-[18px] text-[#1A3D3D] mb-4">Lo que se viene</h2>
+          <ul className="space-y-3 text-[15px] text-[#1A3D3D] leading-relaxed">
+            <li className="flex gap-2.5"><CheckCircle2 className="w-5 h-5 text-[#2D6A6A] shrink-0 mt-0.5" /> Un perfil de tu empresa con tus productos destacados.</li>
+            <li className="flex gap-2.5"><CheckCircle2 className="w-5 h-5 text-[#2D6A6A] shrink-0 mt-0.5" /> Que veterinarios y clínicas te encuentren por rubro y por zona de entrega.</li>
+            <li className="flex gap-2.5"><CheckCircle2 className="w-5 h-5 text-[#2D6A6A] shrink-0 mt-0.5" /> Contacto directo con cada profesional, sin intermediarios.</li>
+          </ul>
+          <h3 className="font-['Montserrat'] font-bold text-[15px] text-[#1A3D3D] mt-6 mb-2">¿Quiénes pueden anotarse?</h3>
+          <p className="text-[14px] text-[#666666] leading-relaxed">
+            Empresas y emprendimientos que venden productos o servicios a veterinarias: laboratorios, distribuidoras de insumos, equipamiento, alimento, software de gestión y servicios como análisis clínicos o diagnóstico por imágenes.
+            Si sos veterinario/a o tenés una clínica, tu lugar es la Cartilla veterinaria.
+          </p>
+        </div>
+
+        <div className="rounded-3xl bg-white border border-[#1A3D3D]/10 p-6 md:p-7">
+          {estado === 'enviado' ? (
+            <div className="h-full flex flex-col items-center justify-center text-center py-6" role="status">
+              <CheckCircle2 className="w-10 h-10 text-[#2D6A6A] mb-3" />
+              <h2 className="font-['Montserrat'] font-extrabold text-[20px] text-[#1A3D3D] mb-2">¡Ya estás en la lista!</h2>
+              <p className="text-[15px] text-[#666666] leading-relaxed">Te escribimos apenas abramos la cartilla de proveedores.</p>
+            </div>
+          ) : (
+            <form onSubmit={enviar} noValidate>
+              <h2 className="font-['Montserrat'] font-extrabold text-[18px] text-[#1A3D3D] mb-1">Anotate en la lista de espera</h2>
+              <p className="text-[14px] text-[#666666] mb-5">Te avisamos primero cuando abramos.</p>
+              <div className="space-y-3">
+                <input className={claseCampo} placeholder="Tu nombre *" value={datos.nombre} onChange={cambiar('nombre')} maxLength={50} aria-label="Tu nombre" />
+                <input className={claseCampo} placeholder="Empresa o marca *" value={datos.empresa} onChange={cambiar('empresa')} maxLength={50} aria-label="Empresa o marca" />
+                <select className={`${claseCampo} ${datos.rubro ? '' : 'text-[#999]'}`} value={datos.rubro} onChange={cambiar('rubro')} aria-label="Rubro">
+                  <option value="">Rubro</option>
+                  {RUBROS_LISTA.map((r) => <option key={r} value={r}>{r}</option>)}
+                </select>
+                <input className={claseCampo} placeholder="Mail o celular de contacto *" value={datos.contacto} onChange={cambiar('contacto')} maxLength={60} aria-label="Mail o celular de contacto" />
+                <input className={claseCampo} placeholder="Instagram o web (opcional)" value={datos.referencia} onChange={cambiar('referencia')} maxLength={60} aria-label="Instagram o web" />
+              </div>
+              {(error || estado === 'error') && (
+                <p className="text-[14px] text-[#B3261E] mt-3" role="alert">{error || 'No se pudo enviar. Revisá tu conexión y probá de nuevo.'}</p>
+              )}
+              <button type="submit" disabled={estado === 'enviando'} className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white font-semibold text-[15px] py-3.5 transition-colors disabled:opacity-70">
+                {estado === 'enviando' && <CirculoCarga className="w-4 h-4" />} Anotarme
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function CartillaProveedores() {
   const navigate = useNavigate();
@@ -418,7 +529,7 @@ const PROVINCIAS_ARG = [
   return (
     <div className="bg-[#F4F7F7] min-h-screen font-['Inter'] antialiased relative">
       <main id="main-content" className="relative z-10 w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-24 pt-5 pb-10 md:pt-9 md:pb-16 flex-grow">
-    {renderGrid()}
+    {PROXIMAMENTE ? <SeccionProximamente /> : renderGrid()}
   </main>
     </div>
   );
