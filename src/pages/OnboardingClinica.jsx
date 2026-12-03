@@ -21,6 +21,7 @@ import {
 } from '../components/editor/EditorComponents';
 
 import CirculoCarga from '../components/CirculoCarga';
+import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
 // ==========================================
 // CONSTANTES DEL CUESTIONARIO
 // ==========================================
@@ -1772,6 +1773,7 @@ export default function OnboardingClinica() {
               <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666] max-w-sm mx-auto">
                 Recibimos la matrícula del director/a técnico/a. La verificamos en 24 a 48 horas y les avisamos por mail.
               </p>
+              <CartelAvisoVerificacion plural />
               <div className="bg-[#F4F7F7] rounded-2xl px-4 py-3.5 my-6 text-left text-[15px] font-medium text-[#1A3D3D] leading-relaxed">
                 {deBolsa
                   ? 'Ya pueden ir armando su publicación. Apenas verifiquemos la cuenta, se publica sola.'

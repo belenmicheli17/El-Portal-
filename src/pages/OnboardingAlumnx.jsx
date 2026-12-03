@@ -13,6 +13,7 @@ import { vieneDeBolsa, olvidarVieneDeBolsa, rutaFormularioBolsa } from '../utils
 import { RecortadorImagen, generarSlug, usuarioDeInstagram, instagramAURL, leerArchivoComoDataURL, comprimirImagen, BuscadorDireccionGoogle } from '../components/editor/EditorComponents';
 
 import CirculoCarga from '../components/CirculoCarga';
+import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
 // Cuestionario de alta de estudiantes. El mismo archivo sirve después para editar el perfil.
 
 const TOTAL_PASOS = 4;
@@ -922,6 +923,7 @@ export default function OnboardingAlumnx() {
               <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666] max-w-sm mx-auto">
                 Recibimos tu comprobante de cursada. Lo revisamos en 24 a 48 horas y te avisamos por mail.
               </p>
+              <CartelAvisoVerificacion />
               <div className="bg-[#F4F7F7] rounded-2xl px-4 py-3.5 my-6 text-left text-[15px] font-medium text-[#1A3D3D] leading-relaxed">
                 {deBolsa
                   ? 'Ya podés ir armando tu publicación. Apenas verifiquemos tu cuenta, se publica sola.'

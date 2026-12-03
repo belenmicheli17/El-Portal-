@@ -99,9 +99,10 @@ exports.volverDeCuentaPrueba = onCall({ region: "us-central1" }, async (request)
 // ------------------------------------------------------------
 const URL_VALIDACIONES = "https://www.portalveterinario.ar/admin/validaciones";
 
-async function mandarAvisoALaAdmin(titulo, cuerpo) {
+// Manda un aviso a todos los dispositivos que activó esa persona
+async function mandarAviso(uid, titulo, cuerpo, link) {
   const db = getFirestore();
-  const dispositivos = await db.collection(`usuarios/${UID_ADMIN}/dispositivosPush`).get();
+  const dispositivos = await db.collection(`usuarios/${uid}/dispositivosPush`).get();
   const tokens = dispositivos.docs.map((d) => d.data().token).filter(Boolean);
   if (tokens.length === 0) return { enviados: 0 };
 
@@ -111,7 +112,7 @@ async function mandarAvisoALaAdmin(titulo, cuerpo) {
     webpush: {
       // El aviso espera hasta 2 semanas si la compu o el celular están apagados
       headers: { TTL: "1209600", Urgency: "high" },
-      fcmOptions: { link: URL_VALIDACIONES },
+      fcmOptions: { link },
     },
   });
 
@@ -127,7 +128,7 @@ async function mandarAvisoALaAdmin(titulo, cuerpo) {
   respuesta.responses.forEach((r, i) => {
     const codigo = (r.error && r.error.code) || "";
     if (!r.success && (codigo.includes("registration-token-not-registered") || codigo.includes("invalid-registration-token"))) {
-      limpieza.push(db.doc(`usuarios/${UID_ADMIN}/dispositivosPush/${tokens[i]}`).delete());
+      limpieza.push(db.doc(`usuarios/${uid}/dispositivosPush/${tokens[i]}`).delete());
     }
   });
   await Promise.all(limpieza);
@@ -138,6 +139,8 @@ async function mandarAvisoALaAdmin(titulo, cuerpo) {
     errores: respuesta.responses.filter((r) => !r.success).map((r) => (r.error && r.error.code) || "desconocido"),
   };
 }
+
+const mandarAvisoALaAdmin = (titulo, cuerpo) => mandarAviso(UID_ADMIN, titulo, cuerpo, URL_VALIDACIONES);
 
 // Se dispara sola cuando una solicitud pasa a "pendiente" (alguien termina el onboarding
 // o reenvía sus datos después de un rechazo)
@@ -165,6 +168,34 @@ exports.avisarNuevaSolicitud = onDocumentWritten(
       );
     } catch (error) {
       console.error("No se pudo mandar el aviso de nueva solicitud:", error);
+    }
+  }
+);
+
+// Se dispara sola cuando una cuenta pasa a "verificado": le avisa a esa persona
+// (solo si activó los avisos en su navegador al enviar a verificación)
+exports.avisarCuentaVerificada = onDocumentWritten(
+  { document: "verificaciones/{uid}", region: "us-central1" },
+  async (event) => {
+    try {
+      const antes = event.data && event.data.before ? event.data.before.data() : null;
+      const despues = event.data && event.data.after ? event.data.after.data() : null;
+      if (!despues || despues.estado !== "verificado") return;
+      if (antes && antes.estado === "verificado") return; // ya estaba verificada: no avisamos de nuevo
+
+      const usuario = (await getFirestore().doc(`usuarios/${event.params.uid}`).get()).data() || {};
+      const rol = usuario.rol || despues.tipo;
+      const base = "https://www.portalveterinario.ar";
+      const aviso =
+        rol === "alumnx"
+          ? { titulo: "¡Tu cuenta de estudiante está verificada!", cuerpo: "Ya podés postularte en la Bolsa de Trabajo.", link: `${base}/ecosistema` }
+          : rol === "clinica"
+          ? { titulo: "¡La clínica está verificada!", cuerpo: "El perfil ya está publicado en el Portal.", link: `${base}/editor-clinica` }
+          : { titulo: "¡Tu matrícula está verificada!", cuerpo: "Tu perfil ya está publicado en el Portal.", link: `${base}/editor-profesional` };
+
+      await mandarAviso(event.params.uid, aviso.titulo, aviso.cuerpo, aviso.link);
+    } catch (error) {
+      console.error("No se pudo mandar el aviso de cuenta verificada:", error);
     }
   }
 );

@@ -1,5 +1,5 @@
 // ============================================================
-// AVISOS PUSH (solo para la admin)
+// AVISOS PUSH (la admin y cada persona que espera su verificación)
 // Pide permiso para mostrar notificaciones, obtiene el "token" de este
 // dispositivo y lo guarda en Firestore para que la función en la nube
 // sepa a dónde mandar los avisos.
@@ -20,7 +20,7 @@ const CLAVE_VAPID = 'BLw09fSrxz3fUMtc21Hx9kINSEvmDcy_rljcJE63d0ZdJPWeHS8OIbLNd59
 export const avisosSoportados = async () => {
   try {
     return 'Notification' in window && 'serviceWorker' in navigator && (await isSupported());
-  } catch (e) {
+  } catch {
     return false;
   }
 };
@@ -38,17 +38,17 @@ export const escucharAvisosEnPrimerPlano = () => {
         registro.showNotification(titulo, { body: cuerpo, icon: '/favicon.ico', data: { link } });
       }
     });
-  } catch (e) {
+  } catch {
     return () => {};
   }
 };
 
-// Activa los avisos en este dispositivo. Si el permiso ya estaba dado, no vuelve a preguntar.
-// Devuelve { ok: true } o { ok: false, motivo: 'no-soportado' | 'denegado' | 'no-admin' | 'sin-token' | 'error' }
-export const activarAvisos = async () => {
+// Registra este dispositivo para la persona con sesión (pide permiso si hace falta)
+// Devuelve { ok: true } o { ok: false, motivo: 'no-soportado' | 'denegado' | 'sin-sesion' | 'sin-token' | 'error' }
+const registrarDispositivo = async () => {
   try {
     const uid = auth.currentUser?.uid;
-    if (uid !== ADMIN_UID) return { ok: false, motivo: 'no-admin' };
+    if (!uid) return { ok: false, motivo: 'sin-sesion' };
     if (!(await avisosSoportados())) return { ok: false, motivo: 'no-soportado' };
 
     const permiso = await Notification.requestPermission();
@@ -73,3 +73,12 @@ export const activarAvisos = async () => {
     return { ok: false, motivo: 'error', detalle: String(error?.code || error?.message || error).slice(0, 90) };
   }
 };
+
+// Panel admin: solo la admin
+export const activarAvisos = async () => {
+  if (auth.currentUser?.uid !== ADMIN_UID) return { ok: false, motivo: 'no-admin' };
+  return registrarDispositivo();
+};
+
+// Quien envía su perfil a verificación: para avisarle cuando quede verificado
+export const activarAvisosDeVerificacion = () => registrarDispositivo();

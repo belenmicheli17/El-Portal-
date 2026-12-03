@@ -1,0 +1,74 @@
+import { useEffect, useState } from 'react';
+import { Bell, Check } from 'lucide-react';
+import { avisosSoportados, activarAvisosDeVerificacion } from '../utils/avisosPush';
+import CirculoCarga from './CirculoCarga';
+
+// Cartel de la pantalla final del onboarding: ofrece avisar por el navegador
+// cuando la cuenta quede verificada. "plural" es para las clínicas (les / avisamos).
+export default function CartelAvisoVerificacion({ plural = false }) {
+  const [estado, setEstado] = useState('oculto'); // oculto | pregunta | activando | listo | error
+
+  useEffect(() => {
+    let vivo = true;
+    avisosSoportados().then((si) => {
+      if (!vivo || !si) return;
+      // Si ya dio permiso antes, lo registramos sin preguntar; si lo negó, no insistimos
+      if (Notification.permission === 'granted') {
+        activarAvisosDeVerificacion().then((r) => vivo && setEstado(r.ok ? 'listo' : 'oculto'));
+      } else if (Notification.permission === 'default') {
+        setEstado('pregunta');
+      }
+    });
+    return () => { vivo = false; };
+  }, []);
+
+  const activar = async () => {
+    setEstado('activando');
+    const r = await activarAvisosDeVerificacion();
+    setEstado(r.ok ? 'listo' : r.motivo === 'denegado' ? 'oculto' : 'error');
+  };
+
+  if (estado === 'oculto') return null;
+
+  if (estado === 'listo') {
+    return (
+      <p className="flex items-center justify-center gap-2 text-[14px] font-semibold text-[#2D6A6A] mt-4">
+        <Check className="w-4 h-4" /> {plural ? 'Les vamos a avisar acá también.' : 'Te vamos a avisar acá también.'}
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-5 rounded-2xl border border-[#2D6A6A]/20 bg-white px-4 py-4 text-left">
+      <div className="flex items-start gap-3">
+        <div className="w-9 h-9 rounded-full bg-[#F4F7F7] text-[#2D6A6A] flex items-center justify-center shrink-0">
+          <Bell className="w-[18px] h-[18px]" />
+        </div>
+        <div className="flex-1">
+          <p className="text-[15px] font-semibold text-[#1A3D3D] leading-snug">
+            {plural ? '¿Les avisamos también por el navegador?' : '¿Te avisamos también por el navegador?'}
+          </p>
+          <p className="text-[14px] text-[#666666] leading-relaxed mt-0.5">
+            {plural ? 'Les llega una notificación apenas verifiquemos la cuenta.' : 'Te llega una notificación apenas verifiquemos tu cuenta.'}
+          </p>
+          {estado === 'error' && (
+            <p className="text-[13px] text-[#B3261E] mt-1.5">No se pudo activar. Probá de nuevo en un rato.</p>
+          )}
+          <div className="flex items-center gap-4 mt-3">
+            <button
+              type="button"
+              onClick={activar}
+              disabled={estado === 'activando'}
+              className="inline-flex items-center gap-2 rounded-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[14px] font-semibold px-4 py-2 transition-colors disabled:opacity-70"
+            >
+              {estado === 'activando' ? <CirculoCarga className="w-4 h-4" /> : <Bell className="w-4 h-4" />} Activar avisos
+            </button>
+            <button type="button" onClick={() => setEstado('oculto')} className="text-[14px] font-semibold text-[#666666] hover:text-[#1A3D3D]">
+              Ahora no
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
