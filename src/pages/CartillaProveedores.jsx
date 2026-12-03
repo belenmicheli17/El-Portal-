@@ -27,24 +27,47 @@ const PROXIMAMENTE = true;
 
 const RUBROS_LISTA = [
   'Laboratorio o farmacéutica',
-  'Insumos y descartables',
-  'Equipamiento y diagnóstico',
+  'Distribuidora mayorista de insumos',
+  'Equipamiento médico y de diagnóstico',
   'Alimento y nutrición',
-  'Software y gestión',
-  'Servicios (análisis, imágenes, otros)',
+  'Accesorios y pet shop (mayorista)',
+  'Software de gestión',
+  'Laboratorio de análisis clínicos',
+  'Diagnóstico por imágenes',
   'Otro'
 ];
 
+// Deja el contacto siempre con el mismo formato, para poder escribirles a todos juntos
+const limpiarWhatsapp = (texto) => {
+  let n = texto.replace(/\D/g, '');
+  if (n.startsWith('54')) n = n.slice(2);
+  if (n.startsWith('9')) n = n.slice(1);
+  if (n.startsWith('0')) n = n.slice(1);
+  // Si quedó con 12 números, es que escribió el 15 después del código de área: lo sacamos
+  if (n.length === 12) {
+    for (const largo of [2, 3, 4]) {
+      if (n.slice(largo, largo + 2) === '15') { n = n.slice(0, largo) + n.slice(largo + 2); break; }
+    }
+  }
+  return n.length === 10 ? `+549${n}` : '';
+};
+const limpiarMail = (texto) => {
+  const m = texto.trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) ? m : '';
+};
+
 function SeccionProximamente() {
-  const [datos, setDatos] = useState({ nombre: '', empresa: '', rubro: '', contacto: '', referencia: '' });
+  const [datos, setDatos] = useState({ nombre: '', rubro: '', rubroOtro: '', via: 'whatsapp', contacto: '', referencia: '' });
   const [estado, setEstado] = useState('listo'); // listo | enviando | enviado | error
   const [error, setError] = useState('');
   const cambiar = (campo) => (e) => setDatos((d) => ({ ...d, [campo]: e.target.value }));
 
   const enviar = async (e) => {
     e.preventDefault();
-    if (!datos.nombre.trim() || !datos.empresa.trim() || !datos.contacto.trim()) {
-      setError('Completá tu nombre, la empresa y un mail o celular de contacto.');
+    if (!datos.nombre.trim()) { setError('Contanos tu nombre y el de la empresa o marca.'); return; }
+    const contacto = datos.via === 'whatsapp' ? limpiarWhatsapp(datos.contacto) : limpiarMail(datos.contacto);
+    if (!contacto) {
+      setError(datos.via === 'whatsapp' ? 'Revisá el WhatsApp: código de área y número, sin el 0 ni el 15.' : 'Revisá el mail, parece que le falta algo.');
       return;
     }
     setError('');
@@ -52,7 +75,8 @@ function SeccionProximamente() {
     try {
       const usuario = auth.currentUser;
       // Se guarda como aviso del panel (aparece en Avisos, con su etiqueta)
-      const detalle = [datos.nombre, datos.empresa, datos.rubro, datos.contacto, datos.referencia]
+      const rubro = datos.rubro === 'Otro' ? `Otro: ${datos.rubroOtro.trim()}` : datos.rubro;
+      const detalle = [datos.nombre, rubro, contacto, datos.referencia]
         .map((t) => t.trim()).filter(Boolean).join(' · ').slice(0, 300);
       await addDoc(collection(db, 'reportes'), {
         lugar: 'lista-espera-proveedores',
@@ -93,7 +117,7 @@ function SeccionProximamente() {
           </ul>
           <h3 className="font-['Montserrat'] font-bold text-[15px] text-[#1A3D3D] mt-6 mb-2">¿Quiénes pueden anotarse?</h3>
           <p className="text-[14px] text-[#666666] leading-relaxed">
-            Empresas y emprendimientos que venden productos o servicios a veterinarias: laboratorios, distribuidoras de insumos, equipamiento, alimento, software de gestión y servicios como análisis clínicos o diagnóstico por imágenes.
+            Empresas y emprendimientos que venden productos o servicios a veterinarias: laboratorios, distribuidoras mayoristas de insumos, equipamiento, alimento, software de gestión y servicios como análisis clínicos o diagnóstico por imágenes.
             Si sos veterinario/a o tenés una clínica, tu lugar es la Cartilla veterinaria.
           </p>
         </div>
@@ -110,13 +134,35 @@ function SeccionProximamente() {
               <h2 className="font-['Montserrat'] font-extrabold text-[18px] text-[#1A3D3D] mb-1">Anotate en la lista de espera</h2>
               <p className="text-[14px] text-[#666666] mb-5">Te avisamos primero cuando abramos.</p>
               <div className="space-y-3">
-                <input className={claseCampo} placeholder="Tu nombre *" value={datos.nombre} onChange={cambiar('nombre')} maxLength={50} aria-label="Tu nombre" />
-                <input className={claseCampo} placeholder="Empresa o marca *" value={datos.empresa} onChange={cambiar('empresa')} maxLength={50} aria-label="Empresa o marca" />
+                <input className={claseCampo} placeholder="Tu nombre y empresa o marca *" value={datos.nombre} onChange={cambiar('nombre')} maxLength={80} aria-label="Tu nombre y empresa o marca" />
                 <select className={`${claseCampo} ${datos.rubro ? '' : 'text-[#999]'}`} value={datos.rubro} onChange={cambiar('rubro')} aria-label="Rubro">
                   <option value="">Rubro</option>
                   {RUBROS_LISTA.map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
-                <input className={claseCampo} placeholder="Mail o celular de contacto *" value={datos.contacto} onChange={cambiar('contacto')} maxLength={60} aria-label="Mail o celular de contacto" />
+                {datos.rubro === 'Otro' && (
+                  <input className={claseCampo} placeholder="¿Cuál es tu rubro?" value={datos.rubroOtro} onChange={cambiar('rubroOtro')} maxLength={40} aria-label="Otro rubro" autoFocus />
+                )}
+                {/* Contacto: WhatsApp (preferido) o mail, siempre con el mismo formato */}
+                <div>
+                  <div className="flex gap-2 mb-2" role="radiogroup" aria-label="Cómo te contactamos">
+                    {[['whatsapp', 'WhatsApp'], ['mail', 'Mail']].map(([v, t]) => (
+                      <button key={v} type="button" role="radio" aria-checked={datos.via === v}
+                        onClick={() => setDatos((d) => ({ ...d, via: v, contacto: '' }))}
+                        className={`rounded-full px-4 py-1.5 text-[14px] font-semibold transition-colors ${datos.via === v ? 'bg-[#2D6A6A] text-white' : 'bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#2D6A6A]/10'}`}>
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                  {datos.via === 'whatsapp' ? (
+                    <div className="flex">
+                      <span className="inline-flex items-center whitespace-nowrap rounded-l-xl border border-r-0 border-[#1A3D3D]/15 bg-[#F4F7F7] px-3 text-[15px] font-semibold text-[#1A3D3D]">+54 9</span>
+                      <input className={`${claseCampo} rounded-l-none`} type="tel" inputMode="numeric" placeholder="Código de área y número *" value={datos.contacto} onChange={cambiar('contacto')} maxLength={20} aria-label="WhatsApp" />
+                    </div>
+                  ) : (
+                    <input className={claseCampo} type="email" placeholder="tu@mail.com *" value={datos.contacto} onChange={cambiar('contacto')} maxLength={60} aria-label="Mail" />
+                  )}
+                  {datos.via === 'whatsapp' && <p className="text-[13px] text-[#666666] mt-1.5">Ej: 11 2345 6789 o 299 412 3456 (sin el 0 ni el 15).</p>}
+                </div>
                 <input className={claseCampo} placeholder="Instagram o web (opcional)" value={datos.referencia} onChange={cambiar('referencia')} maxLength={60} aria-label="Instagram o web" />
               </div>
               {(error || estado === 'error') && (
