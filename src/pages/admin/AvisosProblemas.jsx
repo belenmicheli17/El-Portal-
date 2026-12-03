@@ -134,7 +134,7 @@ export default function AvisosProblemas() {
                   <span className="text-[12px] text-[#666666] font-medium">{formatearFechaHora(a.fecha)}</span>
                 </div>
                 <p className="text-[14px] text-[#1A3D3D] font-semibold break-all">
-                  Error: <span className="font-mono font-medium">{a.detalle || 'sin código'}</span>
+                  {a.lugar === 'sugerencia' ? 'Mensaje:' : a.lugar === 'lista-espera-proveedores' ? 'Datos:' : 'Error:'} <span className="font-mono font-medium">{a.detalle || 'sin código'}</span>
                 </p>
                 <p className="text-[13px] text-[#666666] break-all mt-0.5">Página: {a.ruta || '—'}</p>
                 <p className="text-[13px] text-[#666666] mt-0.5 flex items-center gap-1.5">
