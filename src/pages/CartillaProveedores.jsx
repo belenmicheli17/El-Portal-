@@ -201,6 +201,8 @@ export default function CartillaProveedores() {
   // EFECTO PARA TRAER DATOS DE LA BASE
   // Leemos todos los proveedores pero solo usamos el campo productoDestacado de cada uno
   useEffect(() => {
+    // En "Próximamente" no se pide la lista a la base
+    if (PROXIMAMENTE) { setIsLoading(false); return; }
     const fetchProveedores = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, 'proveedores'));
