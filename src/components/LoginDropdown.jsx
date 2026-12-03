@@ -190,7 +190,7 @@ export default function LoginDropdown({ onClose }) {
           </div>
 
           {/* BOTÓN PRINCIPAL */}
-          <button
+          <button aria-busy={recuperando || loginLoading}
             onClick={loginView === 'forgot' ? handleForgotPassword : handleLogin}
             disabled={loginView === 'forgot' ? recuperando : loginLoading}
             className="w-full bg-[#1A3D3D] text-white font-bold text-[12px] uppercase tracking-widest py-3.5 rounded-xl hover:bg-[#2D6A6A] transition-colors shadow-md flex items-center justify-center gap-2 disabled:opacity-70"

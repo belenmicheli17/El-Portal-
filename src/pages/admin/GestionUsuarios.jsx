@@ -501,7 +501,7 @@ export default function GestionUsuarios() {
                 >
                   Cancelar
                 </button>
-                <button 
+                <button aria-busy={guardando} 
                   type="submit"
                   disabled={guardando}
                   className="px-6 py-3 bg-[#2D6A6A] text-white font-bold text-[12px] uppercase tracking-widest hover:bg-[#1A3D3D] rounded-xl transition-all shadow-md flex items-center gap-2 disabled:opacity-60"
@@ -770,7 +770,7 @@ function RevisarTextos() {
                 ))}
               </div>
               <div className="flex justify-end mt-3">
-                <button type="button" onClick={aplicar} disabled={!elegidas.length || guardando} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[13px] font-bold disabled:opacity-40">
+                <button aria-busy={guardando} type="button" onClick={aplicar} disabled={!elegidas.length || guardando} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[13px] font-bold disabled:opacity-40">
                   {guardando ? <CirculoCarga className="w-4 h-4" /> : <Save className="w-4 h-4" />} Aplicar {elegidas.length || ''}
                 </button>
               </div>

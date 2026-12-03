@@ -996,7 +996,7 @@ const location = useLocation();
                     <button onClick={redo} disabled={future.length === 0} className={`p-2.5 rounded-xl transition-all border ${future.length > 0 ? 'bg-white border-gray-200 text-[#1A3D3D] hover:border-[#4DB6AC] hover:text-[#4DB6AC] shadow-sm' : 'bg-transparent border-transparent text-gray-300'}`} title="Rehacer"><Redo2 className="w-5 h-5" /></button>
                  </div>
 
-                 <button 
+                 <button aria-busy={saveStatus === 'saving'} 
                    onClick={handleSaveData} 
                    disabled={saveStatus === 'saving' || saveStatus === 'saved'} 
                    className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[11px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2

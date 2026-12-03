@@ -874,7 +874,7 @@ export default function OnboardingAlumnx() {
               )}
               <p className="min-h-[20px] text-sm font-medium text-red-500 mt-4" role="alert">{error}</p>
               <div className="flex flex-col gap-3 mt-6">
-                <button type="button" onClick={enviar} disabled={guardando} className={`${CLASE_BTN_PRIMARIO} w-full`}>
+                <button aria-busy={guardando} type="button" onClick={enviar} disabled={guardando} className={`${CLASE_BTN_PRIMARIO} w-full`}>
                   {guardando && <CirculoCarga className="w-4 h-4" />} Enviar a verificación
                 </button>
                 <button type="button" onClick={() => { setEnEncuesta(false); setError(''); }} disabled={guardando} className={`${CLASE_BTN_VOLVER} w-full`}>Volver</button>
@@ -900,7 +900,7 @@ export default function OnboardingAlumnx() {
                 {paso > 0 && modo !== 'edicion' && (
                   <button type="button" onClick={() => irAPaso(paso - 1)} disabled={guardando} className={CLASE_BTN_VOLVER}>Volver</button>
                 )}
-                <button type="button" onClick={modo === 'edicion' ? guardarCambios : siguiente} disabled={guardando || hayAlgoSubiendo} className={CLASE_BTN_PRIMARIO}>
+                <button aria-busy={guardando} type="button" onClick={modo === 'edicion' ? guardarCambios : siguiente} disabled={guardando || hayAlgoSubiendo} className={CLASE_BTN_PRIMARIO}>
                   {guardando && <CirculoCarga className="w-4 h-4" />}
                   {modo === 'edicion' ? 'Guardar cambios' : 'Siguiente'}
                 </button>

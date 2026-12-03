@@ -172,7 +172,7 @@ export default function Configuracion() {
 
         {/* Barra flotante de guardado */}
         <div className="fixed bottom-0 left-0 right-0 lg:left-72 bg-white/80 backdrop-blur-md border-t border-gray-200 p-4 md:p-6 flex justify-end z-40">
-          <button 
+          <button aria-busy={isSaving} 
             type="submit" disabled={isSaving || saved}
             className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-black text-[12px] uppercase tracking-widest transition-all duration-300 shadow-xl flex items-center justify-center gap-2 ${
               saved ? 'bg-[#4DB6AC] text-white' : 'bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] hover:-translate-y-1'

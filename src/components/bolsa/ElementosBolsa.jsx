@@ -122,7 +122,7 @@ export function VentanaConfirmar({ abierta, titulo, texto, textoBoton = 'Confirm
         <button type="button" onClick={onCerrar} disabled={trabajando} className="flex-1 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[14px] font-semibold transition-colors">
           Cancelar
         </button>
-        <button type="button" onClick={onConfirmar} disabled={trabajando} className={`flex-1 py-3.5 rounded-2xl text-[14px] font-semibold text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-70 ${peligro ? 'bg-red-600 hover:bg-red-700' : 'bg-[#2D6A6A] hover:bg-[#1A3D3D]'}`}>
+        <button aria-busy={trabajando} type="button" onClick={onConfirmar} disabled={trabajando} className={`flex-1 py-3.5 rounded-2xl text-[14px] font-semibold text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-70 ${peligro ? 'bg-red-600 hover:bg-red-700' : 'bg-[#2D6A6A] hover:bg-[#1A3D3D]'}`}>
           {trabajando && <CirculoCarga className="w-4 h-4" />} {textoBoton}
         </button>
       </div>
@@ -433,7 +433,7 @@ export function BotonImagenOferta({ oferta, disponible = null, mostrarArroba = f
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" onClick={compartir} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-colors disabled:opacity-60">
+      <button aria-busy={trabajando} type="button" onClick={compartir} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-colors disabled:opacity-60">
         {trabajando ? <CirculoCarga className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5 text-[#2D6A6A]" />} Compartir
       </button>
       {mensaje && <span className="text-[12px] font-semibold text-[#2D6A6A]">{mensaje}</span>}

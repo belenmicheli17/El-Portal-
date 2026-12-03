@@ -1222,7 +1222,7 @@ const handleAbrirInscripcion = () => {
                 Publicar mi curso ahora
               </button>
             </div>
-        <button 
+        <button aria-busy={isGeneratingPDF} 
           onClick={handleDownloadPDF}
           disabled={isGeneratingPDF}
           className="flex items-center gap-2 bg-[#2D6A6A] text-white px-5 py-2.5 font-bold text-[11px] md:text-[11px] uppercase tracking-widest rounded-xl transition-all duration-300 hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-lg disabled:opacity-50 disabled:cursor-wait"
@@ -1866,7 +1866,7 @@ const handleAbrirInscripcion = () => {
               Siguiente <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
-            <button onClick={submitWizard} disabled={isSubmitting} className="px-8 py-3.5 bg-[#2D6A6A] text-white font-black text-xs md:text-[11px] uppercase tracking-widest hover:bg-[#1A3D3D] rounded-xl transition-all shadow-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+            <button aria-busy={isSubmitting} onClick={submitWizard} disabled={isSubmitting} className="px-8 py-3.5 bg-[#2D6A6A] text-white font-black text-xs md:text-[11px] uppercase tracking-widest hover:bg-[#1A3D3D] rounded-xl transition-all shadow-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
               {isSubmitting ? (<><CirculoCarga className="w-4 h-4" /> Enviando...</>) : (<><ShieldCheck className="w-4 h-4" /> Enviar para revisión</>)}
             </button>
           )}
@@ -2094,7 +2094,7 @@ const handleAbrirInscripcion = () => {
         </div>
         <div className="px-8 py-6 border-t border-gray-100 flex gap-3">
           <button onClick={() => setInscripcionModal(false)} className="flex-1 px-6 py-3 rounded-xl border border-gray-200 text-[#666666] font-bold text-[12px] uppercase tracking-widest hover:bg-gray-50 transition-colors">Cancelar</button>
-          <button onClick={handleConfirmarInscripcion} disabled={inscripcionEnviando} className="flex-1 px-6 py-3 rounded-xl bg-[#2D6A6A] text-white font-black text-[12px] uppercase tracking-widest hover:bg-[#1A3D3D] transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+          <button aria-busy={inscripcionEnviando} onClick={handleConfirmarInscripcion} disabled={inscripcionEnviando} className="flex-1 px-6 py-3 rounded-xl bg-[#2D6A6A] text-white font-black text-[12px] uppercase tracking-widest hover:bg-[#1A3D3D] transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
             {inscripcionEnviando ? <><CirculoCarga className="w-4 h-4" /> Procesando...</> : 'Confirmar inscripción'}
           </button>
         </div>

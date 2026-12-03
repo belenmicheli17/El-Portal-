@@ -476,7 +476,7 @@ export default function Login() {
                         <button type="button" onClick={() => setView('forgot_password')} className="text-[11px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">¿Olvidaste tu contraseña?</button>
                       </div>
                     )}
-                    <button type="submit" disabled={isLoading}
+                    <button aria-busy={isLoading} type="submit" disabled={isLoading}
                       className="w-full mt-2 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 md:py-3 flex items-center justify-center gap-2 tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed">
                       {isLoading ? (
                         <><CirculoCarga className="w-4 h-4" /> Ingresando...</>

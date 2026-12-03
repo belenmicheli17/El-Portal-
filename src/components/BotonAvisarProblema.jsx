@@ -75,7 +75,7 @@ export default function BotonAvisarProblema({ lugar, detalle = '', className = '
 
   return (
     <div className={className}>
-      <button
+      <button aria-busy={estado === 'enviando'}
         type="button"
         onClick={enviar}
         disabled={estado === 'enviando'}

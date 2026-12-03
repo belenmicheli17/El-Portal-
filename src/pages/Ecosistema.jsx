@@ -216,7 +216,7 @@ function FormMatricula({ currentUser, onGuardado }) {
           className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
         />
       </div>
-      <button
+      <button aria-busy={guardando}
         onClick={handleGuardar}
         disabled={guardando}
         className="w-full bg-[#2D6A6A] text-white font-bold py-3 rounded-xl text-sm uppercase tracking-widest hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
@@ -298,7 +298,7 @@ function FormDirectorTecnico({ currentUser, onGuardado }) {
           className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
         />
       </div>
-      <button
+      <button aria-busy={guardando}
         onClick={handleGuardar}
         disabled={guardando}
         className="w-full bg-[#2D6A6A] text-white font-bold py-3 rounded-xl text-sm uppercase tracking-widest hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
@@ -396,7 +396,7 @@ const PantallaEstado = ({ tipo, currentUser, handleLogout }) => {
                 </div>
               </div>
             ) : (
-              <button
+              <button aria-busy={reenviando}
                 onClick={handleReenviar}
                 disabled={reenviando}
                 className="w-full bg-[#F4F7F7] border border-[#2D6A6A]/30 text-[#2D6A6A] font-bold py-3.5 rounded-xl text-sm uppercase tracking-widest hover:bg-[#2D6A6A]/10 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
@@ -603,7 +603,7 @@ function AvisoMeRecibi({ currentUser }) {
           <p className="text-[14px] text-[#666666] font-medium leading-relaxed mb-3">
             Te pasamos a una cuenta profesional: vas a cargar tu matrícula, la verificamos y aparecés en la Cartilla. Tu perfil de estudiante se oculta.
           </p>
-          <button
+          <button aria-busy={enviando}
             type="button"
             onClick={pedirCambio}
             disabled={enviando}

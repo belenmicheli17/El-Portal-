@@ -139,7 +139,7 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
           )}
 
           <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-gray-100">
-            <button type="button" onClick={elegirArchivo} disabled={subiendo} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]">
+            <button aria-busy={subiendo} type="button" onClick={elegirArchivo} disabled={subiendo} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]">
               {subiendo ? <CirculoCarga className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />} Reemplazar
             </button>
             {!compacta && (
@@ -150,7 +150,7 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
           </div>
         </div>
       ) : (
-        <button
+        <button aria-busy={subiendo}
           type="button"
           onClick={elegirArchivo}
           disabled={subiendo}

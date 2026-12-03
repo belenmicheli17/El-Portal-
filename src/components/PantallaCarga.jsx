@@ -165,7 +165,7 @@ export default function PantallaCarga({ saliendo = false, alTerminar, version = 
         aria-busy={!saliendo}
       >
         <span className="sr-only">Cargando…</span>
-        <CirculoCarga className="w-14 h-14" marca />
+        <CirculoCarga className="w-14 h-14" marca silencioso />
         <style>{`
           .pc-simple { animation: pcAparece .25s ease backwards; transition: opacity .3s ease; }
           .pc-simple.pc-saliendo { opacity: 0; }

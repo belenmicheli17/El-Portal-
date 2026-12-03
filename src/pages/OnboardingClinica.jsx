@@ -401,7 +401,7 @@ function PantallaComoLlegaste({ datos, cambiar, error, guardando, onVolver, onEn
       <p className="min-h-[20px] text-sm font-medium text-red-500 mt-4" role="alert">{error}</p>
 
       <div className="flex flex-col gap-3 mt-6">
-        <button type="button" onClick={onEnviar} disabled={guardando} className={`${CLASE_BTN_PRIMARIO} w-full`}>
+        <button aria-busy={guardando} type="button" onClick={onEnviar} disabled={guardando} className={`${CLASE_BTN_PRIMARIO} w-full`}>
           {guardando && <CirculoCarga className="w-4 h-4" />}
           Enviar a verificación
         </button>
@@ -1744,7 +1744,7 @@ export default function OnboardingClinica() {
                   {paso > 0 && (
                     <button type="button" onClick={volver} disabled={guardando} className={CLASE_BTN_VOLVER}>Volver</button>
                   )}
-                  <button type="button" onClick={irAlSiguiente} disabled={guardando || hayAlgoSubiendo} className={CLASE_BTN_PRIMARIO}>
+                  <button aria-busy={guardando} type="button" onClick={irAlSiguiente} disabled={guardando || hayAlgoSubiendo} className={CLASE_BTN_PRIMARIO}>
                     {guardando && <CirculoCarga className="w-4 h-4" />}
                     Siguiente
                   </button>

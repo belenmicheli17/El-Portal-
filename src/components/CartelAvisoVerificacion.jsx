@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bell, Check } from 'lucide-react';
 import { avisosSoportados, activarAvisosDeVerificacion } from '../utils/avisosPush';
 import CirculoCarga from './CirculoCarga';
+import { anunciar } from '../utils/anunciar';
 
 // Cartel de la pantalla final del onboarding: ofrece avisar por el navegador
 // cuando la cuenta quede verificada. "plural" es para las clínicas (les / avisamos).
@@ -28,6 +29,11 @@ export default function CartelAvisoVerificacion({ plural = false }) {
     setEstado(r.ok ? 'listo' : r.motivo === 'denegado' ? 'oculto' : 'error');
   };
 
+  // Cuando queda activado, se lo decimos al lector de pantalla
+  useEffect(() => {
+    if (estado === 'listo') anunciar(plural ? 'Les vamos a avisar acá también.' : 'Te vamos a avisar acá también.');
+  }, [estado, plural]);
+
   if (estado === 'oculto') return null;
 
   if (estado === 'listo') {
@@ -52,10 +58,10 @@ export default function CartelAvisoVerificacion({ plural = false }) {
             {plural ? 'Les llega una notificación apenas verifiquemos la cuenta.' : 'Te llega una notificación apenas verifiquemos tu cuenta.'}
           </p>
           {estado === 'error' && (
-            <p className="text-[13px] text-[#B3261E] mt-1.5">No se pudo activar. Probá de nuevo en un rato.</p>
+            <p className="text-[13px] text-[#B3261E] mt-1.5" role="alert">No se pudo activar. Probá de nuevo en un rato.</p>
           )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3">
-            <button
+            <button aria-busy={estado === 'activando'}
               type="button"
               onClick={activar}
               disabled={estado === 'activando'}

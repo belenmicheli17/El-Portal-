@@ -5,6 +5,7 @@ import { Lightbulb, Send, CheckCircle2, X, ArrowRight, ChevronDown } from 'lucid
 import { db, auth } from '../firebase';
 
 import CirculoCarga from './CirculoCarga';
+import { anunciar } from '../utils/anunciar';
 // Buzón de sugerencias: la gente cuenta qué le sumaría al Portal.
 // Se guarda en la colección 'reportes' con lugar 'sugerencia', así aparece en el panel de admin
 // (Avisos de problemas). No manda mails.
@@ -47,6 +48,7 @@ function Formulario({ alTerminar }) {
       const limite = new Promise((_, rechazar) => setTimeout(() => rechazar(new Error('sin respuesta')), ESPERA_MAXIMA_MS));
       await Promise.race([guardado, limite]);
       setEstado('enviado');
+      anunciar('¡Gracias! Ya nos llegó.');
       setTexto('');
     } catch (error) {
       console.error('No se pudo mandar la sugerencia:', error);
@@ -77,7 +79,7 @@ function Formulario({ alTerminar }) {
       />
       <div className="flex items-center justify-between gap-3 mt-2">
         <span className="text-[13px] text-[#888888]">{texto.length}/{MAXIMO}</span>
-        <button type="submit" disabled={!texto.trim() || estado === 'enviando'} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] disabled:opacity-40 text-white px-5 py-2.5 rounded-xl text-[14px] font-bold transition-colors">
+        <button aria-busy={estado === 'enviando'} type="submit" disabled={!texto.trim() || estado === 'enviando'} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] disabled:opacity-40 text-white px-5 py-2.5 rounded-xl text-[14px] font-bold transition-colors">
           {estado === 'enviando' ? <CirculoCarga className="w-4 h-4" /> : <Send className="w-4 h-4" />} Enviar
         </button>
       </div>

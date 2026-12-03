@@ -92,7 +92,7 @@ export default function BotonAvisosPush() {
           <span className="flex items-center gap-1.5 text-[12px] font-bold text-[#2D6A6A] bg-[#2D6A6A]/10 px-3 py-2 rounded-xl">
             <BellRing className="w-4 h-4" /> <span className="hidden sm:inline">Avisos activados</span>
           </span>
-          <button
+          <button aria-busy={probando}
             type="button"
             onClick={probar}
             disabled={probando}
@@ -103,7 +103,7 @@ export default function BotonAvisosPush() {
           </button>
         </>
       ) : (
-        <button
+        <button aria-busy={cargando}
           type="button"
           onClick={activar}
           disabled={cargando}

@@ -116,7 +116,7 @@ export default function CuentasSinCompletar() {
 
         <div className="flex flex-wrap gap-2 shrink-0">
           {pendientes.length > 0 && (
-            <button
+            <button aria-busy={marcando}
               type="button"
               onClick={marcarAvisadas}
               disabled={marcando}
@@ -136,7 +136,7 @@ export default function CuentasSinCompletar() {
               {copiado ? 'Copiados' : 'Copiar mails'}
             </button>
           )}
-          <button
+          <button aria-busy={cargando}
             type="button"
             onClick={cargar}
             disabled={cargando}

@@ -77,7 +77,7 @@ function Fila({ icono: Icono, titulo, subtitulo, item, coleccion, onEditar, onCa
         </div>
         <div className="flex flex-wrap gap-2">
           {!['pausado', 'esperando'].includes(item.estado) && (
-            <button type="button" onClick={extender} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white rounded-2xl px-4 py-2.5 text-[13px] font-semibold transition-colors">
+            <button aria-busy={trabajando} type="button" onClick={extender} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white rounded-2xl px-4 py-2.5 text-[13px] font-semibold transition-colors">
               {trabajando ? <CirculoCarga className="w-4 h-4" /> : <RefreshCw className="w-4 h-4" />} {vencida ? 'Volver a publicar' : 'Extender 30 días'}
             </button>
           )}

@@ -206,7 +206,7 @@ export default function CompletarCuenta() {
               </span>
             </label>
 
-            <button
+            <button aria-busy={guardando}
               type="button"
               onClick={handleContinuar}
               disabled={guardando}

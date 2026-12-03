@@ -209,7 +209,7 @@ export default function RestablecerClave() {
 
                   <p className="text-[11px] text-gray-400 leading-relaxed">Mínimo 6 caracteres.</p>
 
-                  <button
+                  <button aria-busy={guardando}
                     type="submit"
                     disabled={guardando}
                     className="w-full bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"

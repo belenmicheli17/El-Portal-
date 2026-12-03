@@ -903,7 +903,7 @@ export default function EditorClinico() {
 
   // Botón de guardar (se usa arriba y abajo)
   const BotonGuardar = ({ anchoCompleto = false }) => (
-    <button
+    <button aria-busy={saveStatus === 'saving'}
       onClick={handleSaveData}
       disabled={saveStatus === 'saving' || saveStatus === 'saved'}
       className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[11px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2 ${anchoCompleto ? 'w-full md:w-auto' : ''}

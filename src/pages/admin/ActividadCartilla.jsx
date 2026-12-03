@@ -145,7 +145,7 @@ export default function ActividadCartilla() {
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => setRecarga((n) => n + 1)} aria-label="Actualizar" className="p-3 rounded-xl bg-white border border-gray-100 shadow-sm text-[#1A3D3D] hover:bg-[#F4F7F7]">
+          <button aria-busy={cargando} type="button" onClick={() => setRecarga((n) => n + 1)} aria-label="Actualizar" className="p-3 rounded-xl bg-white border border-gray-100 shadow-sm text-[#1A3D3D] hover:bg-[#F4F7F7]">
             {cargando ? <CirculoCarga className="w-4 h-4" /> : <RefreshCw className="w-4 h-4" />}
           </button>
         </div>

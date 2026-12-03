@@ -239,6 +239,8 @@ export default function App() {
 
   return (
     <>
+    {/* Zona invisible para que los lectores de pantalla lean avisos (ver utils/anunciar.js) */}
+    <div id="pv-anuncios" className="sr-only" aria-live="polite" role="status"></div>
     {/* Pantalla de carga del logo: va afuera de todo para poder animar la salida */}
     <CapaCarga />
     <AuthProvider loadingFallback={

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // IMPORTS DE FIREBASE (Siempre arriba de todo)
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import CirculoCarga from '../components/CirculoCarga';
+import { anunciar } from '../utils/anunciar';
 const CATEGORIAS_PROVEEDORES = [
   "Equipamiento Quirúrgico", 
   "Insumos Descartables", 
@@ -65,6 +66,14 @@ const limpiarMail = (texto) => {
 function SeccionProximamente() {
   const [datos, setDatos] = useState({ nombre: '', rubro: '', rubroOtro: '', via: 'whatsapp', contacto: '', referencia: '' });
   const [estado, setEstado] = useState('listo'); // listo | enviando | enviado | error
+  const tituloListo = useRef(null);
+
+  // Al anotarse: se lo decimos al lector de pantalla y llevamos el foco al título
+  useEffect(() => {
+    if (estado !== 'enviado') return;
+    anunciar('¡Ya estás en la lista! Te escribimos apenas abramos la cartilla de proveedores.');
+    tituloListo.current?.focus();
+  }, [estado]);
   const [error, setError] = useState('');
   const cambiar = (campo) => (e) => setDatos((d) => ({ ...d, [campo]: e.target.value }));
 
@@ -132,7 +141,7 @@ function SeccionProximamente() {
           {estado === 'enviado' ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-6" role="status">
               <CheckCircle2 className="w-10 h-10 text-[#2D6A6A] mb-3" />
-              <h2 className="font-['Montserrat'] font-extrabold text-[20px] text-[#1A3D3D] mb-2">¡Ya estás en la lista!</h2>
+              <h2 ref={tituloListo} tabIndex={-1} className="font-['Montserrat'] font-extrabold text-[20px] text-[#1A3D3D] mb-2 outline-none">¡Ya estás en la lista!</h2>
               <p className="text-[15px] text-[#666666] leading-relaxed">Te escribimos apenas abramos la cartilla de proveedores.</p>
             </div>
           ) : (
@@ -179,7 +188,7 @@ function SeccionProximamente() {
               {(error || estado === 'error') && (
                 <p className="text-[14px] text-[#B3261E] mt-3" role="alert">{error || 'No se pudo enviar. Revisá tu conexión y probá de nuevo.'}</p>
               )}
-              <button type="submit" disabled={estado === 'enviando'} className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white font-semibold text-[15px] py-3.5 transition-colors disabled:opacity-70">
+              <button aria-busy={estado === 'enviando'} type="submit" disabled={estado === 'enviando'} className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white font-semibold text-[15px] py-3.5 transition-colors disabled:opacity-70">
                 {estado === 'enviando' && <CirculoCarga className="w-4 h-4" />} Anotarme
               </button>
             </form>

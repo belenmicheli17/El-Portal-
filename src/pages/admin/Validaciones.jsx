@@ -463,7 +463,7 @@ export default function Validaciones() {
               <button type="button" onClick={cerrarRechazo} disabled={!!procesando} className="px-6 py-3 rounded-xl text-[#666666] font-bold hover:bg-gray-100 transition-colors text-[14px] disabled:opacity-60">
                 Cancelar
               </button>
-              <button
+              <button aria-busy={procesando}
                 type="button"
                 onClick={confirmarRechazo}
                 disabled={!!procesando}
@@ -483,7 +483,7 @@ export default function Validaciones() {
               <p className="text-[#e68900] text-[14px] font-medium">
                 No salió el mail de {item.tipo} a <span className="font-bold">{item.nombre}</span>.
               </p>
-              <button
+              <button aria-busy={reenviando === item.uid}
                 type="button"
                 onClick={() => reenviarMail(item)}
                 disabled={reenviando === item.uid}
@@ -672,7 +672,7 @@ export default function Validaciones() {
 
                     {/* Título o carnet */}
                     {req.tituloPath ? (
-                      <button
+                      <button aria-busy={abriendoTitulo === req.uid}
                         type="button"
                         onClick={() => handleVerTitulo(req)}
                         disabled={abriendoTitulo === req.uid}
@@ -713,7 +713,7 @@ export default function Validaciones() {
                   >
                     <XCircle className="w-4 h-4" /> Rechazar
                   </button>
-                  <button
+                  <button aria-busy={ocupado}
                     onClick={() => handleAprobar(req)}
                     disabled={ocupado}
                     className="flex-1 bg-[#2D6A6A] text-white py-3.5 rounded-xl font-black text-[12px] uppercase tracking-[0.15em] hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"

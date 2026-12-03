@@ -1543,7 +1543,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
             {/* BARRA DE ACCIÓN SUPERIOR ALINEADA (Alto 52px) */}
             <div className="flex justify-end items-center mb-6 md:h-[52px] w-full">
               
-               <button 
+               <button aria-busy={saveStatus === 'saving'} 
                  onClick={handleSaveData} disabled={saveStatus === 'saving' || saveStatus === 'saved'} 
                  className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[11px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2
                     ${saveStatus === 'saving' ? 'bg-[#1A3D3D] text-white opacity-70 cursor-not-allowed' : 
@@ -3097,7 +3097,7 @@ ref={(el) => {
             
 
             <div className="flex flex-col md:flex-row items-center justify-center gap-3 mt-8 pb-4">
-              <button
+              <button aria-busy={saveStatus === 'saving'}
                 onClick={handleSaveData}
                 disabled={saveStatus === 'saving' || saveStatus === 'saved'}
                 className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[11px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2 w-full md:w-auto

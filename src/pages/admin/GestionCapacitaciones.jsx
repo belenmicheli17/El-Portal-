@@ -350,7 +350,7 @@ const handleAbrirEdicion = (curso) => {
                   {/* Botones según estado */}
                   {curso.estado === 'pendiente' && (
                     <>
-                      <button
+                      <button aria-busy={procesando === curso.id}
                         onClick={() => handleRechazar(curso)}
                         disabled={procesando === curso.id}
                         className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-100 bg-red-50 text-red-500 hover:bg-red-100 text-[12px] font-bold uppercase tracking-widest transition-colors disabled:opacity-50"
@@ -358,7 +358,7 @@ const handleAbrirEdicion = (curso) => {
                         {procesando === curso.id ? <CirculoCarga className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                         Rechazar
                       </button>
-                      <button
+                      <button aria-busy={procesando === curso.id}
                         onClick={() => handleAprobar(curso)}
                         disabled={procesando === curso.id}
                         className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] text-[12px] font-bold uppercase tracking-widest transition-colors disabled:opacity-50"
@@ -370,7 +370,7 @@ const handleAbrirEdicion = (curso) => {
                   )}
 
                   {curso.estado === 'rechazado' && (
-                    <button
+                    <button aria-busy={procesando === curso.id}
                       onClick={() => handleVolverAPendiente(curso)}
                       disabled={procesando === curso.id}
                       className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-yellow-200 bg-yellow-50 text-yellow-700 hover:bg-yellow-100 text-[12px] font-bold uppercase tracking-widest transition-colors disabled:opacity-50"
@@ -381,7 +381,7 @@ const handleAbrirEdicion = (curso) => {
                   )}
 
                   {curso.estado === 'aprobado' && (
-                    <button
+                    <button aria-busy={procesando === curso.id}
                       onClick={() => handleRechazar(curso)}
                       disabled={procesando === curso.id}
                       className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-100 bg-red-50 text-red-500 hover:bg-red-100 text-[12px] font-bold uppercase tracking-widest transition-colors disabled:opacity-50"
@@ -605,7 +605,7 @@ const handleAbrirEdicion = (curso) => {
               <button onClick={handleCerrarEdicion} className="px-6 py-3 rounded-xl border border-gray-200 text-[#666666] font-bold text-[12px] uppercase tracking-widest hover:bg-gray-50 transition-colors">
                 Cancelar
               </button>
-              <button onClick={handleGuardarEdicion} disabled={guardandoEdicion} className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2D6A6A] text-white font-black text-[12px] uppercase tracking-widest hover:bg-[#1A3D3D] transition-colors disabled:opacity-50">
+              <button aria-busy={guardandoEdicion} onClick={handleGuardarEdicion} disabled={guardandoEdicion} className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2D6A6A] text-white font-black text-[12px] uppercase tracking-widest hover:bg-[#1A3D3D] transition-colors disabled:opacity-50">
                 {guardandoEdicion ? <CirculoCarga className="w-4 h-4" /> : <Save className="w-4 h-4" />}
                 Guardar cambios
               </button>

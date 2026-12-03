@@ -91,7 +91,7 @@ export default function Checkout({ checkoutData, onCancel, onSuccess }) {
               </div>
 
               <div className="pt-6 border-t border-gray-100">
-                <button 
+                <button aria-busy={isProcessingPayment} 
                   type="submit"
                   disabled={isProcessingPayment}
                   className="w-full py-4 bg-[#1A3D3D] text-white font-black text-sm uppercase tracking-widest hover:bg-[#2D6A6A] rounded-xl transition-all shadow-lg flex items-center justify-center gap-3 disabled:opacity-50"

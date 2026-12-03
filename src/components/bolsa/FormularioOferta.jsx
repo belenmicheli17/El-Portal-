@@ -406,7 +406,7 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
       {hayErrores && (
         <p className="text-[14px] font-semibold text-red-600 text-center mb-3">{errores.general || `Faltan completar: ${faltan.join(', ')}.`}</p>
       )}
-      <button type="button" onClick={guardar} disabled={guardando} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] disabled:opacity-70 text-white py-4 rounded-2xl text-[15px] font-semibold flex items-center justify-center gap-2 transition-colors shadow-md">
+      <button aria-busy={guardando} type="button" onClick={guardar} disabled={guardando} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] disabled:opacity-70 text-white py-4 rounded-2xl text-[15px] font-semibold flex items-center justify-center gap-2 transition-colors shadow-md">
         {guardando && <CirculoCarga className="w-5 h-5" />}
         {editando ? 'Guardar cambios' : 'Publicar oferta'}
       </button>

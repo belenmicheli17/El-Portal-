@@ -899,7 +899,7 @@ const BarraFiltros = ({
       {/* EXTENSIÓN DE URGENCIA — solapa que cuelga debajo de la barra (solo PC, solo si hay clínicas con guardia 24hs y la pantalla pasó la función onUrgencia) */}
       {modo === 'default' && hayGuardia24hs && onUrgencia && (
         <div className="block relative z-20 -mt-5">
-          <button
+          <button aria-busy={buscandoUbicacion}
             type="button"
             onClick={onUrgencia}
             disabled={buscandoUbicacion}
