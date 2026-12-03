@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { X, Check, Lock, Search, ChevronDown, Loader2, AlertTriangle, Info, Share2, Copy } from 'lucide-react';
+import { X, Check, Lock, Search, ChevronDown, AlertTriangle, Info, Share2, Copy } from 'lucide-react';
 import { GRUPOS_AREAS } from '../../data/bolsaOpciones';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
@@ -10,6 +10,7 @@ import { usuarioDeInstagram } from '../editor/EditorComponents';
 
 
 
+import CirculoCarga from '../CirculoCarga';
 // Pills para elegir una o varias opciones
 export function SelectorPills({ opciones, seleccion, onCambio, multiple = true, maximo = null, deshabilitado = false }) {
   const lista = opciones.map((o) => (typeof o === 'string' ? { id: o, label: o } : o));
@@ -122,7 +123,7 @@ export function VentanaConfirmar({ abierta, titulo, texto, textoBoton = 'Confirm
           Cancelar
         </button>
         <button type="button" onClick={onConfirmar} disabled={trabajando} className={`flex-1 py-3.5 rounded-2xl text-[14px] font-semibold text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-70 ${peligro ? 'bg-red-600 hover:bg-red-700' : 'bg-[#2D6A6A] hover:bg-[#1A3D3D]'}`}>
-          {trabajando && <Loader2 className="w-4 h-4 animate-spin" />} {textoBoton}
+          {trabajando && <CirculoCarga className="w-4 h-4" />} {textoBoton}
         </button>
       </div>
     </VentanaBolsa>
@@ -433,7 +434,7 @@ export function BotonImagenOferta({ oferta, disponible = null, mostrarArroba = f
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" onClick={compartir} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-colors disabled:opacity-60">
-        {trabajando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Share2 className="w-3.5 h-3.5 text-[#2D6A6A]" />} Compartir
+        {trabajando ? <CirculoCarga className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5 text-[#2D6A6A]" />} Compartir
       </button>
       {mensaje && <span className="text-[12px] font-semibold text-[#2D6A6A]">{mensaje}</span>}
       {/* En el celu la ventana no se abre: dejamos a mano el botón para copiar el @ de la clínica */}
@@ -445,7 +446,7 @@ export function BotonImagenOferta({ oferta, disponible = null, mostrarArroba = f
       {/* Panel admin: si no cargó Instagram, lo decimos en vez de esconder el botón */}
       {mostrarArroba && !instagram && (
         <span className="inline-flex items-center gap-1.5 bg-[#F4F7F7] text-gray-400 rounded-xl px-3.5 py-2 text-[13px] font-semibold">
-          {estadoArroba === 'buscando' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Copy className="w-3.5 h-3.5" />}
+          {estadoArroba === 'buscando' ? <CirculoCarga className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
           {estadoArroba === 'buscando' ? 'Buscando @' : 'Sin Instagram'}
         </span>
       )}

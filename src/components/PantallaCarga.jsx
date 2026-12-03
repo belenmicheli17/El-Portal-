@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import CirculoCarga from './CirculoCarga';
 
 // =====================================================================
 // PANTALLA DE CARGA DEL PORTAL
@@ -164,22 +165,11 @@ export default function PantallaCarga({ saliendo = false, alTerminar, version = 
         aria-busy={!saliendo}
       >
         <span className="sr-only">Cargando…</span>
-        <svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true">
-          <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(26,61,61,.1)" strokeWidth="5.4" />
-          <g className="pc-giro">
-            <circle className="pc-circulo" cx="24" cy="24" r="19" pathLength="1" fill="none" strokeWidth="5.4" strokeLinecap="round" transform="rotate(-90 24 24)" />
-          </g>
-        </svg>
+        <CirculoCarga className="w-14 h-14" marca />
         <style>{`
           .pc-simple { animation: pcAparece .25s ease backwards; transition: opacity .3s ease; }
           .pc-simple.pc-saliendo { opacity: 0; }
-          .pc-giro { transform-origin: 24px 24px; animation: pcGira 2.2s linear infinite; }
-          .pc-circulo { stroke: #1A3D3D; stroke-dasharray: 1; animation: pcCirculo 1.6s cubic-bezier(.37,0,.63,1) infinite, pcTono 3.2s ease-in-out infinite; }
           @keyframes pcAparece { from { opacity: 0; } }
-          @keyframes pcGira { to { transform: rotate(360deg); } }
-          @keyframes pcCirculo { 0% { stroke-dashoffset: 1; } 50% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
-          @keyframes pcTono { 0%, 100% { stroke: #1A3D3D; } 50% { stroke: #2D6A6A; } }
-          @media (prefers-reduced-motion: reduce) { .pc-giro, .pc-circulo { animation-duration: 6s; } }
         `}</style>
       </div>
     );

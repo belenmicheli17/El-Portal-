@@ -5,13 +5,14 @@ import { db, storage, registrarEvento } from '../firebase';
 import { doc, getDoc, setDoc, getDocs, collection, query, where, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytesResumable, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import {
-  Camera, Check, Loader2, X, Clock, GraduationCap, FileCheck, Upload,
+  Camera, Check, X, Clock, GraduationCap, FileCheck, Upload,
   CheckCircle2, AlertCircle, Plus, Trash2, ArrowUp, ArrowDown, ChevronLeft
 } from 'lucide-react';
 import provincias from '../data/provincias.js';
 import { vieneDeBolsa, olvidarVieneDeBolsa, rutaFormularioBolsa } from '../utils/bolsa';
 import { RecortadorImagen, generarSlug, usuarioDeInstagram, instagramAURL, leerArchivoComoDataURL, comprimirImagen, BuscadorDireccionGoogle } from '../components/editor/EditorComponents';
 
+import CirculoCarga from '../components/CirculoCarga';
 // Cuestionario de alta de estudiantes. El mismo archivo sirve después para editar el perfil.
 
 const TOTAL_PASOS = 4;
@@ -615,7 +616,7 @@ export default function OnboardingAlumnx() {
   if (cargando || !currentUser) {
     return (
       <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" />
+        <CirculoCarga className="w-10 h-10" marca />
       </div>
     );
   }
@@ -638,7 +639,7 @@ export default function OnboardingAlumnx() {
             </div>
             <div>
               <label className={`${CLASE_BTN_SECUNDARIO} inline-flex items-center gap-2 cursor-pointer ${subiendoFoto ? 'opacity-60 pointer-events-none' : ''}`}>
-                {subiendoFoto ? <><Loader2 className="w-4 h-4 animate-spin" /> Subiendo…</> : (datos.foto ? 'Cambiar foto' : 'Subir foto')}
+                {subiendoFoto ? <><CirculoCarga className="w-4 h-4" /> Subiendo…</> : (datos.foto ? 'Cambiar foto' : 'Subir foto')}
                 <input type="file" accept="image/*" className="hidden" onChange={elegirFoto} disabled={subiendoFoto} />
               </label>
               <p className={CLASE_AYUDA}>Opcional, pero con foto las clínicas confían más.</p>
@@ -741,7 +742,7 @@ export default function OnboardingAlumnx() {
             ))}
             {datos.galeria.length < MAX_FOTOS && (
               <label className={`aspect-square rounded-2xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center gap-1 text-[#2D6A6A] text-[13px] font-bold cursor-pointer hover:bg-[#2D6A6A]/5 transition-all ${subiendoGaleria ? 'opacity-60 pointer-events-none' : ''}`}>
-                {subiendoGaleria ? <Loader2 className="w-6 h-6 animate-spin" /> : <Camera className="w-6 h-6" strokeWidth={1.5} />}
+                {subiendoGaleria ? <CirculoCarga className="w-6 h-6" /> : <Camera className="w-6 h-6" strokeWidth={1.5} />}
                 {subiendoGaleria ? 'Subiendo…' : 'Agregar fotos'}
                 <input type="file" accept="image/*" multiple className="hidden" onChange={subirFotosGaleria} disabled={subiendoGaleria} />
               </label>
@@ -778,7 +779,7 @@ export default function OnboardingAlumnx() {
         ) : (
           <>
             <label className={`flex items-center gap-3 cursor-pointer rounded-2xl border-2 border-dashed px-4 py-4 transition-all duration-300 ${datos.certificadoPath ? 'border-[#2D6A6A]/40 bg-[#2D6A6A]/5' : 'border-[#2D6A6A]/40 hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'} ${subiendoCertificado ? 'opacity-60 pointer-events-none' : ''}`}>
-              {subiendoCertificado ? <Loader2 className="w-5 h-5 text-[#2D6A6A] animate-spin shrink-0" />
+              {subiendoCertificado ? <CirculoCarga className="w-5 h-5 shrink-0" marca />
                 : datos.certificadoPath ? <FileCheck className="w-5 h-5 text-[#2D6A6A] shrink-0" />
                 : <Upload className="w-5 h-5 text-[#2D6A6A] shrink-0" />}
               <span className="text-[15px] font-semibold text-[#2D6A6A] min-w-0 truncate">
@@ -873,7 +874,7 @@ export default function OnboardingAlumnx() {
               <p className="min-h-[20px] text-sm font-medium text-red-500 mt-4" role="alert">{error}</p>
               <div className="flex flex-col gap-3 mt-6">
                 <button type="button" onClick={enviar} disabled={guardando} className={`${CLASE_BTN_PRIMARIO} w-full`}>
-                  {guardando && <Loader2 className="w-4 h-4 animate-spin" />} Enviar a verificación
+                  {guardando && <CirculoCarga className="w-4 h-4" />} Enviar a verificación
                 </button>
                 <button type="button" onClick={() => { setEnEncuesta(false); setError(''); }} disabled={guardando} className={`${CLASE_BTN_VOLVER} w-full`}>Volver</button>
               </div>
@@ -899,7 +900,7 @@ export default function OnboardingAlumnx() {
                   <button type="button" onClick={() => irAPaso(paso - 1)} disabled={guardando} className={CLASE_BTN_VOLVER}>Volver</button>
                 )}
                 <button type="button" onClick={modo === 'edicion' ? guardarCambios : siguiente} disabled={guardando || hayAlgoSubiendo} className={CLASE_BTN_PRIMARIO}>
-                  {guardando && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {guardando && <CirculoCarga className="w-4 h-4" />}
                   {modo === 'edicion' ? 'Guardar cambios' : 'Siguiente'}
                 </button>
               </div>

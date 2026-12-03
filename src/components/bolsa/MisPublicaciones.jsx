@@ -6,6 +6,7 @@ import { db } from '../../firebase';
 import { etiquetaRol, diasRestantes, estaVencida, nuevoVencimiento, zonaTexto, leerPerfilPostulante, etiquetaAlumnx } from '../../utils/bolsa';
 import { VentanaConfirmar, BotonImagenOferta } from './ElementosBolsa';
 
+import CirculoCarga from '../CirculoCarga';
 function Estado({ item }) {
   if (item.estado === 'esperando') return <span className="bg-amber-50 text-amber-800 text-[12px] font-semibold px-2.5 py-0.5 rounded-full">Esperando la verificación de tu cuenta</span>;
   if (item.estado === 'pausado') return <span className="bg-amber-50 text-amber-800 text-[12px] font-semibold px-2.5 py-0.5 rounded-full">Pausada por el Portal</span>;
@@ -77,7 +78,7 @@ function Fila({ icono: Icono, titulo, subtitulo, item, coleccion, onEditar, onCa
         <div className="flex flex-wrap gap-2">
           {!['pausado', 'esperando'].includes(item.estado) && (
             <button type="button" onClick={extender} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white rounded-2xl px-4 py-2.5 text-[13px] font-semibold transition-colors">
-              <RefreshCw className={`w-4 h-4 ${trabajando ? 'animate-spin' : ''}`} /> {vencida ? 'Volver a publicar' : 'Extender 30 días'}
+              {trabajando ? <CirculoCarga className="w-4 h-4" /> : <RefreshCw className="w-4 h-4" />} {vencida ? 'Volver a publicar' : 'Extender 30 días'}
             </button>
           )}
           <button type="button" onClick={onEditar} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-2xl px-4 py-2.5 text-[13px] font-semibold transition-colors">

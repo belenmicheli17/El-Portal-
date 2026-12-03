@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
-import { MapPin, MessageCircle, Mail, User, FileText, Loader2, Lock, Stethoscope, Clock, Award } from 'lucide-react';
+import { MapPin, MessageCircle, Mail, User, FileText, Lock, Stethoscope, Clock, Award } from 'lucide-react';
 import { db } from '../../firebase';
 import { VentanaBolsa } from './ElementosBolsa';
 import { linkWhatsapp, tiempoDesde, mensajeAProfesional, provinciaCorta, etiquetaAlumnx } from '../../utils/bolsa';
 
+import CirculoCarga from '../CirculoCarga';
 const claseBoton = "w-full py-3.5 rounded-2xl text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors";
 
 // Una fila de información con ícono y título
@@ -100,7 +101,7 @@ export default function DetalleDisponible({ disponible, abierto, onCerrar, conSe
             </div>
           )}
 
-          {conSesion && cargando && <div className="flex justify-center py-3"><Loader2 className="w-6 h-6 text-[#2D6A6A] animate-spin" /></div>}
+          {conSesion && cargando && <div className="flex justify-center py-3"><CirculoCarga className="w-6 h-6" marca /></div>}
 
           {conSesion && !puedeVerContacto && (
             <div className="bg-[#F4F7F7] rounded-2xl p-4">

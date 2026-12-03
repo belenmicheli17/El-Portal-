@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { verifyPasswordResetCode, confirmPasswordReset } from 'firebase/auth';
-import { Lock, Eye, EyeOff, KeyRound, CheckCircle2, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
+import { Lock, Eye, EyeOff, KeyRound, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import { auth } from '../firebase';
 
+import CirculoCarga from '../components/CirculoCarga';
 // Traduce los errores de Firebase a mensajes simples
 const traducirError = (code) => {
   switch (code) {
@@ -119,7 +120,7 @@ export default function RestablecerClave() {
             {/* VERIFICANDO EL LINK */}
             {paso === 'verificando' && (
               <div className="flex flex-col items-center text-center gap-3 py-6">
-                <Loader2 className="w-8 h-8 text-[#2D6A6A] animate-spin" />
+                <CirculoCarga className="w-8 h-8" marca />
                 <p className="text-[#666666] text-[13px]">Verificando tu link...</p>
               </div>
             )}
@@ -214,7 +215,7 @@ export default function RestablecerClave() {
                     className="w-full bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {guardando ? (
-                      <><Loader2 size={16} className="animate-spin" /> Guardando...</>
+                      <><CirculoCarga className="w-4 h-4" /> Guardando...</>
                     ) : (
                       <>Guardar contraseña <ArrowRight size={16} /></>
                     )}

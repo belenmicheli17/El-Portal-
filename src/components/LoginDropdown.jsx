@@ -4,11 +4,12 @@ import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
 import { pedirRecuperacionClave } from '../utils/recuperarClave';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
-import { AlertCircle, CheckCircle, Eye, EyeOff, Loader } from 'lucide-react';
+import { AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react';
 import { traducirErrorFirebase, MENSAJE_FALLA_DATOS, ATRIBUTOS_CAMPO_LOGIN } from '../utils/erroresLogin';
 import BotonAvisarProblema from './BotonAvisarProblema';
 import { olvidarVieneDeBolsa } from '../utils/bolsa';
 
+import CirculoCarga from './CirculoCarga';
 // Cartelito de inicio de sesión (el mismo que usa la Sala de Espera).
 // Se muestra pegado debajo del botón que lo abre. El cierre al hacer clic afuera lo maneja quien lo usa.
 export default function LoginDropdown({ onClose }) {
@@ -195,8 +196,8 @@ export default function LoginDropdown({ onClose }) {
             className="w-full bg-[#1A3D3D] text-white font-bold text-[12px] uppercase tracking-widest py-3.5 rounded-xl hover:bg-[#2D6A6A] transition-colors shadow-md flex items-center justify-center gap-2 disabled:opacity-70"
           >
             {loginView === 'forgot'
-              ? (recuperando ? <><Loader className="w-4 h-4 animate-spin" /> Enviando...</> : 'Enviar link')
-              : (loginLoading ? <><Loader className="w-4 h-4 animate-spin" /> Ingresando...</> : 'Ingresar')
+              ? (recuperando ? <><CirculoCarga className="w-4 h-4" /> Enviando...</> : 'Enviar link')
+              : (loginLoading ? <><CirculoCarga className="w-4 h-4" /> Ingresando...</> : 'Ingresar')
             }
           </button>
 

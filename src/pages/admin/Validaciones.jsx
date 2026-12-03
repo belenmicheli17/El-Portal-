@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  CheckCircle, XCircle, User, Calendar, Mail, AlertTriangle, Loader2,
-  Hash, MapPin, FileText, ExternalLink, X, Megaphone, MessageCircle, Image as ImageIcon, GraduationCap
+  CheckCircle, XCircle, User, Calendar, Mail, AlertTriangle, Hash, MapPin, FileText, ExternalLink, X, Megaphone, MessageCircle, Image as ImageIcon, GraduationCap
 } from 'lucide-react';
 import { armarLinkWhatsapp } from '../../utils/whatsapp';
 import { armarLinkPerfil } from '../../components/CompartirPerfil';
@@ -13,6 +12,7 @@ import { ref, getDownloadURL } from 'firebase/storage';
 import { leerContactoProfesional } from '../../utils/contactoPrivado';
 import urlTrabajadorPdf from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // Visor de PDF dentro de la página: dibuja cada hoja como imagen.
 // Hace falta porque el navegador del celu no muestra PDFs adentro de la página (los manda a abrir aparte).
 // pdf.js se carga recién cuando se abre un PDF, así no pesa en el resto del panel.
@@ -53,7 +53,7 @@ function VisorPdf({ url }) {
   }, [url]);
   return (
     <div className="w-full self-start">
-      {estado === 'cargando' && <p className="flex items-center justify-center gap-2 text-[14px] font-medium text-[#666666] py-10"><Loader2 className="w-5 h-5 animate-spin" /> Cargando el PDF…</p>}
+      {estado === 'cargando' && <p className="flex items-center justify-center gap-2 text-[14px] font-medium text-[#666666] py-10"><CirculoCarga className="w-5 h-5" /> Cargando el PDF…</p>}
       {estado === 'error' && <p className="text-center text-[14px] font-medium text-[#666666] py-10">No pudimos mostrar el PDF acá. Usá «Abrir aparte».</p>}
       <div ref={contenedor} className="w-full" />
     </div>
@@ -469,7 +469,7 @@ export default function Validaciones() {
                 disabled={!!procesando}
                 className="px-6 py-3 rounded-xl bg-red-500 text-white font-bold text-[14px] hover:bg-red-600 transition-all shadow-md flex items-center gap-2 disabled:opacity-60"
               >
-                {procesando ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />} Rechazar y avisar
+                {procesando ? <CirculoCarga className="w-4 h-4" /> : <XCircle className="w-4 h-4" />} Rechazar y avisar
               </button>
             </div>
           </div>
@@ -489,7 +489,7 @@ export default function Validaciones() {
                 disabled={reenviando === item.uid}
                 className="px-4 py-2 rounded-xl bg-white border border-[#FF9800]/30 text-[#e68900] text-[13px] font-bold hover:bg-[#FF9800]/20 transition-colors flex items-center gap-2 disabled:opacity-60"
               >
-                {reenviando === item.uid && <Loader2 className="w-4 h-4 animate-spin" />} Reenviar mail
+                {reenviando === item.uid && <CirculoCarga className="w-4 h-4" />} Reenviar mail
               </button>
             </div>
           ))}
@@ -581,7 +581,7 @@ export default function Validaciones() {
 
       {isLoading ? (
         <div className="flex justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-[#2D6A6A]" />
+          <CirculoCarga className="w-8 h-8" marca />
         </div>
       ) : errorCarga ? (
         <div className="bg-red-50 border border-red-100 rounded-[32px] p-8 text-center text-red-500 font-medium">
@@ -679,7 +679,7 @@ export default function Validaciones() {
                         className="w-full bg-white border border-gray-200 text-[#1A3D3D] py-3 rounded-xl font-bold text-[12px] uppercase tracking-widest hover:border-[#2D6A6A] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
                       >
                         {abriendoTitulo === req.uid
-                          ? <Loader2 className="w-4 h-4 animate-spin text-[#2D6A6A]" />
+                          ? <CirculoCarga className="w-4 h-4" marca />
                           : <FileText className="w-4 h-4 text-[#2D6A6A]" />}
                         {req.tipo === 'alumnx' ? 'Ver comprobante de cursada' : 'Ver título o carnet'}
                       </button>
@@ -718,7 +718,7 @@ export default function Validaciones() {
                     disabled={ocupado}
                     className="flex-1 bg-[#2D6A6A] text-white py-3.5 rounded-xl font-black text-[12px] uppercase tracking-[0.15em] hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
                   >
-                    {ocupado ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />} Aprobar
+                    {ocupado ? <CirculoCarga className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />} Aprobar
                   </button>
                 </div>
               </div>

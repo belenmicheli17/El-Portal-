@@ -44,3 +44,12 @@ html, body {
   ::-webkit-scrollbar-thumb:hover { background-color: #2D6A6A; }
 }
 
+
+/* Círculo de carga del Portal (componente CirculoCarga) */
+.pv-circulo-giro { transform-origin: 24px 24px; animation: pvGira 2.2s linear infinite; }
+.pv-circulo-trazo { stroke-dasharray: 1; animation: pvCirculo 1.6s cubic-bezier(.37,0,.63,1) infinite; }
+.pv-circulo-marca { stroke: #1A3D3D; animation: pvCirculo 1.6s cubic-bezier(.37,0,.63,1) infinite, pvTono 3.2s ease-in-out infinite; }
+@keyframes pvGira { to { transform: rotate(360deg); } }
+@keyframes pvCirculo { 0% { stroke-dashoffset: 1; } 50% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+@keyframes pvTono { 0%, 100% { stroke: #1A3D3D; } 50% { stroke: #2D6A6A; } }
+@media (prefers-reduced-motion: reduce) { .pv-circulo-giro, .pv-circulo-trazo, .pv-circulo-marca { animation-duration: 6s; } }

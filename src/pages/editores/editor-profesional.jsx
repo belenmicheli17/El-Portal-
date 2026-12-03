@@ -21,9 +21,10 @@ import {
   ArrowUp, ArrowDown, MapPin, ShieldCheck, Check, ArrowLeft,
   Smartphone, Home, Mail, Award, ChevronDown, Phone,
   ArrowRight, ExternalLink, Lock, Zap, Clock, Heart, Brain, Turtle, CircleUserRound,
-  Menu, User, LayoutGrid, Edit, Search, Briefcase, FileText, Undo2, Redo2, FileCheck, Building2, AlertTriangle, Syringe, Activity, Microscope, Stethoscope, Crop, Sparkles, Loader2, Globe, CreditCard, ArrowUpRight, Eye, EyeOff, MessageSquare, Image as ImageIcon, BookOpen, UploadCloud, FileDown, Video, Siren 
+  Menu, User, LayoutGrid, Edit, Search, Briefcase, FileText, Undo2, Redo2, FileCheck, Building2, AlertTriangle, Syringe, Activity, Microscope, Stethoscope, Crop, Sparkles, Globe, CreditCard, ArrowUpRight, Eye, EyeOff, MessageSquare, Image as ImageIcon, BookOpen, UploadCloud, FileDown, Video, Siren 
 } from 'lucide-react';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // ==========================================
 // COMPONENTES DE UI REUTILIZABLES 
 // ==========================================
@@ -1549,7 +1550,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                       saveStatus === 'saved' ? 'bg-[#4DB6AC] text-white cursor-default' : 
                       'bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] hover:-translate-y-0.5'}`}
                >
-                 {saveStatus === 'saving' && <Loader2 className="w-4 h-4 animate-spin" />}
+                 {saveStatus === 'saving' && <CirculoCarga className="w-4 h-4" />}
                  {saveStatus === 'saved' && <Check className="w-4 h-4" />}
                  {saveStatus === 'idle' && <Save className="w-4 h-4" />}
                  {saveStatus === 'error' && <AlertCircle className="w-4 h-4 text-red-400" />}
@@ -1579,7 +1580,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                      {/* Mientras carga no mostramos ningún plan; después, socio vitalicio reemplaza toda la sección si aplica */}
                      {!planCargado ? (
                        <div className="bg-gray-50 border border-gray-100 rounded-2xl p-6 flex items-center gap-3 text-gray-400">
-                         <Loader2 className="w-5 h-5 animate-spin" />
+                         <CirculoCarga className="w-5 h-5" />
                          <p className="text-sm font-medium">Cargando tu información...</p>
                        </div>
                      ) : formData.socioVitalicio ? (
@@ -3005,7 +3006,7 @@ ref={(el) => {
                                     >
                                       {isUploadingPdf ? (
                                         <>
-                                          <Loader2 className="w-5 h-5 animate-spin mb-1 text-[#4DB6AC]" />
+                                          <CirculoCarga className="w-5 h-5 mb-1 text-[#4DB6AC]" />
                                           <span className="text-[11px] font-black uppercase text-[#2D6A6A]">{pdfUploadProgress}%</span>
                                         </>
                                       ) : (
@@ -3104,7 +3105,7 @@ ref={(el) => {
                     saveStatus === 'saved' ? 'bg-[#4DB6AC] text-white cursor-default' :
                     'bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] hover:-translate-y-0.5'}`}
               >
-                {saveStatus === 'saving' && <Loader2 className="w-4 h-4 animate-spin" />}
+                {saveStatus === 'saving' && <CirculoCarga className="w-4 h-4" />}
                 {saveStatus === 'saved' && <Check className="w-4 h-4" />}
                 {saveStatus === 'idle' && <Save className="w-4 h-4" />}
                 {saveStatus === 'error' && <AlertCircle className="w-4 h-4 text-red-400" />}

@@ -2,10 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { signInWithCustomToken } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
-import { FlaskConical, Loader2, ClipboardList } from 'lucide-react';
+import { FlaskConical, ClipboardList } from 'lucide-react';
 import { auth, functions } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 
+import CirculoCarga from '../CirculoCarga';
 // Cuentas de prueba a las que se puede saltar
 const CUENTAS = [
   { rol: 'profesional', etiqueta: 'Profesional', onboarding: '/onboarding' },
@@ -202,7 +203,7 @@ export default function BannerModoPrueba() {
         }}
       >
         <p className="text-[11px] font-bold uppercase tracking-widest text-yellow-900 px-1 flex items-center gap-1.5">
-          {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FlaskConical className="w-3.5 h-3.5" strokeWidth={2} />}
+          {isLoading ? <CirculoCarga className="w-3.5 h-3.5" /> : <FlaskConical className="w-3.5 h-3.5" strokeWidth={2} />}
           {enModoPrueba ? 'Modo prueba' : 'Cuentas de prueba'}
         </p>
         {CUENTAS.map(({ rol, etiqueta, onboarding }) => {

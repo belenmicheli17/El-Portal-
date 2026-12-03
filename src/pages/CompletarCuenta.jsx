@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Stethoscope, Hospital, GraduationCap, ShieldCheck, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import { Stethoscope, Hospital, GraduationCap, ShieldCheck, ArrowRight, AlertCircle } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db, registrarEvento } from '../firebase';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +8,7 @@ import { MENSAJE_FALLA_DATOS } from '../utils/erroresLogin';
 import { crearDocumentoUsuario, rutaCuestionario } from '../utils/completarCuenta';
 import BotonAvisarProblema from '../components/BotonAvisarProblema';
 
+import CirculoCarga from '../components/CirculoCarga';
 // Pantalla para cuentas que existen en Authentication pero no tienen documento en "usuarios"
 // (pasó cuando las reglas de Firestore estuvieron incompletas). La persona elige su tipo de cuenta,
 // se crea su documento con los mismos campos que el registro y sigue a su cuestionario.
@@ -125,7 +126,7 @@ export default function CompletarCuenta() {
 
         {estado === 'verificando' && (
           <div className="flex items-center justify-center gap-3 py-10 text-[#2D6A6A]">
-            <Loader2 className="w-6 h-6 animate-spin" />
+            <CirculoCarga className="w-6 h-6" />
             <span className="text-[14px] font-medium">Revisando tu cuenta…</span>
           </div>
         )}
@@ -212,7 +213,7 @@ export default function CompletarCuenta() {
               className="w-full mt-5 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {guardando ? (
-                <><Loader2 size={16} className="animate-spin" /> Guardando...</>
+                <><CirculoCarga className="w-4 h-4" /> Guardando...</>
               ) : (
                 <>Continuar <ArrowRight size={16} /></>
               )}

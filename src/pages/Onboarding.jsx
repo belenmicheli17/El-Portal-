@@ -8,7 +8,7 @@ import { direccionCorta, vieneDeBolsa, olvidarVieneDeBolsa, rutaFormularioBolsa 
 import { guardarContactoProfesional, leerContactoProfesional } from '../utils/contactoPrivado';
 import { BotonCompartirPerfil, armarClaseBoton } from '../components/CompartirPerfil';
 import {
-  Camera, Check, Loader2, Search, MapPin, Trash2, X, Plus, Clock,
+  Camera, Check, Search, MapPin, Trash2, X, Plus, Clock,
   Stethoscope, Home, Crop, ChevronRight, FileCheck, Upload, CheckCircle2,
   Building2, MessageCircle, LogOut, AlertCircle, ChevronDown,
   AlertTriangle, ArrowUp, ArrowDown, Image as ImageIcon
@@ -18,6 +18,7 @@ import provincias from '../data/provincias.js';
 import animalesData from '../data/animales.json';
 import { generarSlugUnico } from '../utils/slugUnico';
 import { SelectorServicios, normalizarServicios } from '../components/editor/EditorComponents';
+import CirculoCarga from '../components/CirculoCarga';
 // ==========================================
 // CONSTANTES DEL CUESTIONARIO
 // ==========================================
@@ -769,7 +770,7 @@ function PantallaComoLlegaste({ datos, cambiar, error, guardando, onVolver, onEn
 
       <div className="flex flex-col gap-3 mt-6">
         <button type="button" onClick={onEnviar} disabled={guardando} className={`${CLASE_BTN_PRIMARIO} w-full`}>
-          {guardando && <Loader2 className="w-4 h-4 animate-spin" />}
+          {guardando && <CirculoCarga className="w-4 h-4" />}
           Enviar a verificación
         </button>
         <button type="button" onClick={onVolver} disabled={guardando} className={`${CLASE_BTN_VOLVER} w-full`}>Volver</button>
@@ -1402,7 +1403,7 @@ export default function Onboarding() {
   if (cargando || !currentUser) {
     return (
       <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" />
+        <CirculoCarga className="w-10 h-10" marca />
       </div>
     );
   }
@@ -1440,7 +1441,7 @@ export default function Onboarding() {
             </div>
             <div>
               <label className={`${CLASE_BTN_SECUNDARIO} inline-flex items-center gap-2 cursor-pointer ${subiendoFoto ? 'opacity-60 pointer-events-none' : ''}`}>
-                {subiendoFoto ? <><Loader2 className="w-4 h-4 animate-spin" /> Subiendo…</> : (datos.foto ? 'Cambiar foto' : 'Subir foto')}
+                {subiendoFoto ? <><CirculoCarga className="w-4 h-4" /> Subiendo…</> : (datos.foto ? 'Cambiar foto' : 'Subir foto')}
                 <input type="file" accept="image/*" className="hidden" onChange={manejarFoto} disabled={subiendoFoto} />
               </label>
               <p className={CLASE_AYUDA}>Una foto tuya genera confianza. La podés sumar después.</p>
@@ -1497,7 +1498,7 @@ export default function Onboarding() {
           ) : (
             <label className={`w-full border-2 border-dashed border-[#2D6A6A]/40 rounded-2xl px-4 py-6 text-[#2D6A6A] text-[15px] font-semibold flex items-center justify-center gap-2.5 transition-all duration-300 ${subiendoTitulo ? 'bg-[#2D6A6A]/5 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
               {subiendoTitulo
-                ? <><Loader2 className="w-5 h-5 animate-spin" /> Subiendo… {progresoTitulo}%</>
+                ? <><CirculoCarga className="w-5 h-5" /> Subiendo… {progresoTitulo}%</>
                 : <><Upload className="w-5 h-5" /> Subir foto de tu título o carnet para validarte (obligatorio)</>}
               <input type="file" accept="image/*,application/pdf" className="hidden" onChange={manejarTitulo} disabled={subiendoTitulo} />
             </label>
@@ -1808,7 +1809,7 @@ export default function Onboarding() {
           {datos.galeria.length < LIMITE_GALERIA ? (
             <label className={`mt-4 w-full border-2 border-dashed border-[#2D6A6A]/40 rounded-2xl px-4 py-6 text-[#2D6A6A] text-[15px] font-semibold flex items-center justify-center gap-2.5 transition-all duration-300 ${subiendoGaleria ? 'bg-[#2D6A6A]/5 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
               {subiendoGaleria
-                ? <><Loader2 className="w-5 h-5 animate-spin" /> Subiendo fotos…</>
+                ? <><CirculoCarga className="w-5 h-5" /> Subiendo fotos…</>
                 : <><ImageIcon className="w-5 h-5" /> Agregar fotos ({datos.galeria.length}/{LIMITE_GALERIA})</>}
               <input type="file" accept="image/*" multiple className="hidden" onChange={manejarGaleria} disabled={subiendoGaleria} />
             </label>
@@ -1843,7 +1844,7 @@ export default function Onboarding() {
               ))}
               {caso.fotos.length < LIMITE_FOTOS_CASO && (
                 <label className={`w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] bg-white transition-colors ${subiendoCaso !== null ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
-                  {subiendoCaso === caso.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <ImageIcon className="w-5 h-5 mb-0.5" />}
+                  {subiendoCaso === caso.id ? <CirculoCarga className="w-5 h-5" /> : <ImageIcon className="w-5 h-5 mb-0.5" />}
                   <span className="text-[11px] font-black uppercase">{subiendoCaso === caso.id ? '' : 'Foto'}</span>
                   <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => manejarFotosCaso(e, caso.id)} disabled={subiendoCaso !== null} />
                 </label>
@@ -1961,7 +1962,7 @@ export default function Onboarding() {
                     <button type="button" onClick={volver} disabled={guardando} className={CLASE_BTN_VOLVER}>Volver</button>
                   )}
                   <button type="button" onClick={irAlSiguiente} disabled={guardando || hayAlgoSubiendo} className={CLASE_BTN_PRIMARIO}>
-                    {guardando && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {guardando && <CirculoCarga className="w-4 h-4" />}
                     Siguiente
                   </button>
                 </div>

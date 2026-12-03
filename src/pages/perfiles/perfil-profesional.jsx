@@ -22,6 +22,7 @@ import { armarLinkWhatsapp } from '../../utils/whatsapp';
 import { puedeVerEmail, puedeVerWhatsapp, leerContactoProfesional, contactoPublico } from '../../utils/contactoPrivado';
 
 
+import CirculoCarga from '../../components/CirculoCarga';
 const IconoHueso = ({ className }) => (
    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`lucide lucide-bone-icon lucide-bone ${className}`}><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></svg>
   );
@@ -345,7 +346,7 @@ setData({
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F4F7F7] flex flex-col items-center justify-center gap-4">
-        <div className="w-10 h-10 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" />
+        <CirculoCarga className="w-10 h-10" marca />
         <p className="text-[#1A3D3D] font-bold text-sm">Cargando perfil...</p>
       </div>
     );

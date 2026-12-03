@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { db } from '../../firebase';
-import { MessageCircle, Mail, Loader2, Check, FileText, UserCircle2 } from 'lucide-react';
+import { MessageCircle, Mail, Check, FileText, UserCircle2 } from 'lucide-react';
 import { VentanaBolsa } from './ElementosBolsa';
 import CajaCV, { useMiCV } from './CajaCV';
 import { etiquetaRol, linkWhatsapp, linkPerfilProfesional, linkPerfilAlumnx, linkPostulacion, mensajePostulacion, cierrePostulacion } from '../../utils/bolsa';
 
+import CirculoCarga from '../CirculoCarga';
 // Se abre al tocar "Postularme". A la izquierda elige con qué se postula (currículum o perfil);
 // a la derecha ve el mensaje que le llega a la clínica y lo manda por WhatsApp o mail.
 export default function VentanaPostulacion({ abierta, onCerrar, oferta, contacto, currentUser }) {
@@ -129,7 +130,7 @@ export default function VentanaPostulacion({ abierta, onCerrar, oferta, contacto
       <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] md:text-[24px] leading-tight pr-10">{puesto} en {oferta?.clinicaNombre || 'la clínica'}</h3>
 
       {cargando ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-[#2D6A6A] animate-spin" /></div>
+        <div className="flex justify-center py-12"><CirculoCarga className="w-6 h-6" marca /></div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mt-6">
           {/* 1. Con qué se postula */}

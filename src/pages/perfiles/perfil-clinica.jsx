@@ -14,6 +14,7 @@ import {
   Award, Eye, X, MessageCircle, Home, Linkedin
 } from 'lucide-react';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // Pasos de urgencia que se muestran si la clínica activó la guardia pero no personalizó los suyos
 const URGENCIAS_FALLBACK = [
   { id: 1, paso: '01', titulo: 'Mantené la calma', desc: 'Asegurá a tu mascota y evitá movimientos bruscos.' },
@@ -421,7 +422,7 @@ export default function PerfilClinica() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F4F7F7] flex flex-col items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#2D6A6A]/30 border-t-[#2D6A6A] rounded-full animate-spin mb-4"></div>
+        <CirculoCarga className="w-12 h-12 mb-4" marca />
         <p className="text-[#1A3D3D] font-bold">Cargando perfil...</p>
       </div>
     );

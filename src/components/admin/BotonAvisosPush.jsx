@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, BellRing, Loader2, Send } from 'lucide-react';
+import { Bell, BellRing, Send } from 'lucide-react';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { ADMIN_UID, avisosSoportados, activarAvisos, escucharAvisosEnPrimerPlano } from '../../utils/avisosPush';
 
+import CirculoCarga from '../CirculoCarga';
 // ============================================================
 // Botón del panel de admin: activa las notificaciones en este dispositivo.
 // Va en: src/components/admin/BotonAvisosPush.jsx
@@ -98,7 +99,7 @@ export default function BotonAvisosPush() {
             title="Mandarme un aviso de prueba"
             className="p-2 rounded-xl text-[#2D6A6A] hover:bg-[#2D6A6A]/10 transition-colors disabled:opacity-60"
           >
-            {probando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+            {probando ? <CirculoCarga className="w-4 h-4" /> : <Send className="w-4 h-4" />}
           </button>
         </>
       ) : (
@@ -108,7 +109,7 @@ export default function BotonAvisosPush() {
           disabled={cargando}
           className="flex items-center gap-1.5 text-[12px] font-bold text-white bg-[#2D6A6A] hover:bg-[#1A3D3D] px-3 py-2 rounded-xl transition-colors disabled:opacity-60"
         >
-          {cargando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />}
+          {cargando ? <CirculoCarga className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
           <span className="hidden sm:inline">Activar avisos</span>
         </button>
       )}

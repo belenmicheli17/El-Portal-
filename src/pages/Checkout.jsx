@@ -1,8 +1,9 @@
 // src/pages/Checkout.jsx
 import React, { useState } from 'react';
-import { ChevronLeft, Lock, CreditCard, Loader2, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, Lock, CreditCard, ShieldCheck } from 'lucide-react';
 import { procesarPagoPublicacion } from '../services/servicio-pago';
 
+import CirculoCarga from '../components/CirculoCarga';
 export default function Checkout({ checkoutData, onCancel, onSuccess }) {
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
@@ -96,7 +97,7 @@ export default function Checkout({ checkoutData, onCancel, onSuccess }) {
                   className="w-full py-4 bg-[#1A3D3D] text-white font-black text-sm uppercase tracking-widest hover:bg-[#2D6A6A] rounded-xl transition-all shadow-lg flex items-center justify-center gap-3 disabled:opacity-50"
                 >
                   {isProcessingPayment ? (
-                    <><Loader2 className="w-5 h-5 animate-spin" /> Procesando el pago...</>
+                    <><CirculoCarga className="w-5 h-5" /> Procesando el pago...</>
                   ) : (
                     <><Lock className="w-5 h-5" /> Pagar ${checkoutData?.precioPublicacion.toLocaleString('es-AR')}</>
                   )}

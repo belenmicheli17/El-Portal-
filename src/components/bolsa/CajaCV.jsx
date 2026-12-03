@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { doc, getDoc, updateDoc, deleteField } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
-import { FileText, Eye, EyeOff, UploadCloud, Trash2, Loader2, ExternalLink } from 'lucide-react';
+import { FileText, Eye, EyeOff, UploadCloud, Trash2, ExternalLink } from 'lucide-react';
 import { db, storage } from '../../firebase';
 import { VentanaConfirmar } from './ElementosBolsa';
 import { linkCV } from '../../utils/bolsa';
 
+import CirculoCarga from '../CirculoCarga';
 const TAMANO_MAXIMO = 5 * 1024 * 1024; // 5 MB
 
 // El currículum puede ser un PDF o una foto (JPG, PNG o WEBP)
@@ -139,7 +140,7 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
 
           <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-gray-100">
             <button type="button" onClick={elegirArchivo} disabled={subiendo} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]">
-              {subiendo ? <Loader2 className="w-4 h-4 animate-spin" /> : <UploadCloud className="w-4 h-4" />} Reemplazar
+              {subiendo ? <CirculoCarga className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />} Reemplazar
             </button>
             {!compacta && (
               <button type="button" onClick={() => { setError(''); setConfirmarBorrar(true); }} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#666666] hover:text-red-600">
@@ -156,7 +157,7 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
           className="w-full border-2 border-dashed border-gray-200 hover:border-[#2D6A6A] rounded-2xl p-4 flex items-center gap-3 text-left transition-all duration-300 bg-white"
         >
           <div className="w-10 h-10 shrink-0 rounded-xl bg-[#F4F7F7] text-[#2D6A6A] flex items-center justify-center">
-            {subiendo ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileText className="w-5 h-5" />}
+            {subiendo ? <CirculoCarga className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
           </div>
           <div>
             <p className="text-[13px] font-semibold text-[#1A3D3D]">{subiendo ? 'Subiendo tu currículum…' : 'Subir mi currículum (PDF o foto)'}</p>

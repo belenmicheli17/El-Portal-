@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Briefcase, UserCheck, Trash2, PauseCircle, 
-  PlayCircle, Clock, MapPin, Building, User, CalendarDays, Loader2, Activity
+  PlayCircle, Clock, MapPin, Building, User, CalendarDays, Activity
 } from 'lucide-react';
 import { db } from '../../firebase';
 import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy } from 'firebase/firestore';
 import { tituloPuesto, estaVigente, aMilisegundos, provinciaCorta } from '../../utils/bolsa';
 import { BotonImagenOferta } from '../../components/bolsa/ElementosBolsa';
 
+import CirculoCarga from '../../components/CirculoCarga';
 export default function GestionBolsa() {
   const navigate = useNavigate();
   const [tabActiva, setTabActiva] = useState('metricas'); // abre primero en Métricas
@@ -194,7 +195,7 @@ export default function GestionBolsa() {
 
       {isLoading ? (
         <div className="flex justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-[#2D6A6A]" />
+          <CirculoCarga className="w-8 h-8" marca />
         </div>
       ) : (
         <div className="space-y-4">

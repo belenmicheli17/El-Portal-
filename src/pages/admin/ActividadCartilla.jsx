@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { collection, query, where, orderBy, limit, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
-import { Loader2, MousePointerClick, Search, UserX, SearchX, RefreshCw } from 'lucide-react';
+import { MousePointerClick, Search, UserX, SearchX, RefreshCw } from 'lucide-react';
 import { db } from '../../firebase';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // Actividad de la Cartilla: quién contacta a los perfiles y qué se busca.
 // Sale de la medición anónima (src/utils/medicion.js). No hay datos personales:
 // "sin sesión" = alguien que no inició sesión, que casi seguro es un tutor/a.
@@ -145,14 +146,14 @@ export default function ActividadCartilla() {
             ))}
           </div>
           <button type="button" onClick={() => setRecarga((n) => n + 1)} aria-label="Actualizar" className="p-3 rounded-xl bg-white border border-gray-100 shadow-sm text-[#1A3D3D] hover:bg-[#F4F7F7]">
-            <RefreshCw className={`w-4 h-4 ${cargando ? 'animate-spin' : ''}`} />
+            {cargando ? <CirculoCarga className="w-4 h-4" /> : <RefreshCw className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
       {cargando && contactos.length === 0 && busquedas.length === 0 ? (
         <div className="flex items-center justify-center py-20 gap-3 text-[#2D6A6A]">
-          <Loader2 className="w-6 h-6 animate-spin" /> <span className="font-medium">Cargando actividad...</span>
+          <CirculoCarga className="w-6 h-6" /> <span className="font-medium">Cargando actividad...</span>
         </div>
       ) : error ? (
         <p className="bg-white rounded-[24px] border border-red-100 p-5 text-[14px] font-medium text-red-600" role="alert">{error}</p>

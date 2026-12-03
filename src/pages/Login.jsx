@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Mail, Lock, Eye, EyeOff, ShieldCheck, ChevronLeft,
   ArrowRight, KeyRound, CheckCircle2, Stethoscope,
-  Hospital, Store, Loader2, AlertCircle, GraduationCap
+  Hospital, Store, AlertCircle, GraduationCap
 } from 'lucide-react';
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { pedirRecuperacionClave } from '../utils/recuperarClave';
@@ -15,6 +15,7 @@ import { traducirErrorFirebase, MENSAJE_FALLA_DATOS, ATRIBUTOS_CAMPO_LOGIN } fro
 import BotonAvisarProblema from '../components/BotonAvisarProblema';
 import { vieneDeBolsa, olvidarVieneDeBolsa, rutaCuestionario, PARAM_DESPUES_BOLSA } from '../utils/bolsa';
 
+import CirculoCarga from '../components/CirculoCarga';
 // Tipos de cuenta que se pueden abrir directo desde la dirección (?registro=profesional).
 // Proveedor queda afuera porque todavía figura como "Próximamente".
 const TIPOS_REGISTRO = ['profesional', 'clinica', 'alumnx'];
@@ -478,7 +479,7 @@ export default function Login() {
                     <button type="submit" disabled={isLoading}
                       className="w-full mt-2 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 md:py-3 flex items-center justify-center gap-2 tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed">
                       {isLoading ? (
-                        <><Loader2 size={16} className="animate-spin" /> Ingresando...</>
+                        <><CirculoCarga className="w-4 h-4" /> Ingresando...</>
                       ) : (
                         <>
                           {view === 'login' && 'Ingresar a mi cuenta'}

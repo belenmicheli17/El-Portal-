@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Users, Building, FileCheck, 
-  Activity, ChevronRight, Clock, AlertCircle, Loader2,
-  Repeat, Stethoscope, Store, UserPlus, ChevronDown, GraduationCap
+  Activity, ChevronRight, Clock, AlertCircle, Repeat, Stethoscope, Store, UserPlus, ChevronDown, GraduationCap
 } from 'lucide-react';
 import { db } from '../../firebase';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { provinciaCorta } from '../../utils/bolsa';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // Traduce la fecha de registro a una fecha común.
 // En Firebase puede venir como Timestamp, como texto (ISO) o como número en milisegundos.
 const aFecha = (valor) => {
@@ -209,7 +209,7 @@ setLugares(contarLugares([
         <h3 className="text-[#666666] text-[12px] font-bold uppercase tracking-widest mb-1">{titulo}</h3>
         <div className="flex items-center gap-3">
           {isLoading ? (
-            <Loader2 className="w-6 h-6 animate-spin text-[#2D6A6A]" />
+            <CirculoCarga className="w-6 h-6" marca />
           ) : (
             <p className="text-[#1A3D3D] text-[32px] font-black font-['Montserrat'] leading-none">{valor}</p>
           )}
@@ -296,7 +296,7 @@ setLugares(contarLugares([
           <ChevronDown className={`w-5 h-5 text-[#2D6A6A] shrink-0 transition-transform duration-300 ${verLugares ? 'rotate-180' : ''}`} />
         </button>
         {!verLugares ? null : isLoading ? (
-          <Loader2 className="w-6 h-6 animate-spin text-[#2D6A6A]" />
+          <CirculoCarga className="w-6 h-6" marca />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
             <div>
@@ -349,7 +349,7 @@ setLugares(contarLugares([
           
           <div className="space-y-4">
             {isLoading ? (
-              <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-[#2D6A6A]" /></div>
+              <div className="flex justify-center py-8"><CirculoCarga className="w-6 h-6" marca /></div>
             ) : pendientes.length > 0 ? pendientes.map(u => (
               <div key={u.uid} onClick={() => navigate('/admin/validaciones')} className="flex items-center justify-between p-4 bg-[#F4F7F7] rounded-2xl border border-gray-100 hover:border-[#2D6A6A]/30 transition-colors cursor-pointer group">
                 <div className="flex items-center gap-4">
@@ -382,7 +382,7 @@ setLugares(contarLugares([
           </button>
           <div className={`space-y-4 relative z-10 ${verLlegada ? '' : 'hidden'}`}>
             {isLoading ? (
-              <Loader2 className="w-6 h-6 animate-spin text-[#4DB6AC]" />
+              <CirculoCarga className="w-6 h-6 text-[#4DB6AC]" />
             ) : llegaronPor.length > 0 ? (
               <>
                 {llegaronPor.map(([nombre, cantidad]) => {

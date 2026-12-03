@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
-import { ChevronLeft, MapPin, Clock, Info, Share2, Check, Loader2, Lock, ExternalLink, ArrowRight } from 'lucide-react';
+import { ChevronLeft, MapPin, Clock, Info, Share2, Check, Lock, ExternalLink, ArrowRight } from 'lucide-react';
 import { db } from '../../firebase';
 import { etiquetaRol, publicadoHace, linkOferta, zonaTexto } from '../../utils/bolsa';
 import VentanaPostulacion from './VentanaPostulacion';
 
+import CirculoCarga from '../CirculoCarga';
 const claseEtiqueta = "bg-[#F4F7F7] text-[#1A3D3D] text-[13px] font-semibold px-3.5 py-1.5 rounded-full";
 
 // Una sección dentro de la hoja de la oferta (separadas por una línea, no como cajas sueltas)
@@ -115,7 +116,7 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
         </>
       );
     }
-    if (cargandoContacto) return <div className="flex justify-center py-4"><Loader2 className="w-6 h-6 text-white animate-spin" /></div>;
+    if (cargandoContacto) return <div className="flex justify-center py-4"><CirculoCarga className="w-6 h-6 text-white" /></div>;
     if (!contacto) return <p className="text-white/70 text-[14px] leading-relaxed">Esta publicación no tiene un contacto cargado.</p>;
     const tipos = contacto.tipoContacto || [];
     const via = tipos.includes('whatsapp') && tipos.includes('email') ? 'WhatsApp o mail' : tipos.includes('whatsapp') ? 'WhatsApp' : 'mail';

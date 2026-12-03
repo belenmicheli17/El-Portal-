@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { BellRing, CheckCircle2, Loader2, Mail } from 'lucide-react';
+import { BellRing, CheckCircle2, Mail } from 'lucide-react';
 import { auth, db } from '../firebase';
 
+import CirculoCarga from './CirculoCarga';
 // Plan B: si no se puede guardar el aviso (justo cuando fallan las reglas o no hay conexión), se manda por mail
 const MAIL_AVISOS = 'portalveterinario.ar@gmail.com';
 const ASUNTO_MAIL = 'Algo no funciona en Portal Veterinario';
@@ -80,7 +81,7 @@ export default function BotonAvisarProblema({ lugar, detalle = '', className = '
         disabled={estado === 'enviando'}
         className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-bold bg-white border border-[#2D6A6A]/40 text-[#2D6A6A] hover:bg-[#F4F7F7] hover:border-[#2D6A6A] transition-colors disabled:opacity-60"
       >
-        {estado === 'enviando' ? <Loader2 className="w-4 h-4 animate-spin" /> : <BellRing className="w-4 h-4" />}
+        {estado === 'enviando' ? <CirculoCarga className="w-4 h-4" /> : <BellRing className="w-4 h-4" />}
         Avisar que no funciona
       </button>
       {estado === 'fallo' && (

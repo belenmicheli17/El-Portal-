@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
   BookOpen, CheckCircle, XCircle, Trash2,
-  Loader2, ChevronDown, ChevronUp, Mail, Clock, User, Edit, X, Save
+  ChevronDown, ChevronUp, Mail, Clock, User, Edit, X, Save
 } from 'lucide-react';
 import { db, pedirMail } from '../../firebase';
 import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 
+import CirculoCarga from '../../components/CirculoCarga';
 const crearNotificacion = async (datos) => {
   try {
     await addDoc(collection(db, 'notificaciones'), {
@@ -294,7 +295,7 @@ const handleAbrirEdicion = (curso) => {
 
       {isLoading ? (
         <div className="flex justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-[#2D6A6A]" />
+          <CirculoCarga className="w-8 h-8" marca />
         </div>
       ) : cursosFiltrados.length === 0 ? (
         <div className="bg-white rounded-[24px] border border-gray-100 p-12 text-center">
@@ -354,7 +355,7 @@ const handleAbrirEdicion = (curso) => {
                         disabled={procesando === curso.id}
                         className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-100 bg-red-50 text-red-500 hover:bg-red-100 text-[12px] font-bold uppercase tracking-widest transition-colors disabled:opacity-50"
                       >
-                        {procesando === curso.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
+                        {procesando === curso.id ? <CirculoCarga className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                         Rechazar
                       </button>
                       <button
@@ -362,7 +363,7 @@ const handleAbrirEdicion = (curso) => {
                         disabled={procesando === curso.id}
                         className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] text-[12px] font-bold uppercase tracking-widest transition-colors disabled:opacity-50"
                       >
-                        {procesando === curso.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+                        {procesando === curso.id ? <CirculoCarga className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
                         Aprobar
                       </button>
                     </>
@@ -374,7 +375,7 @@ const handleAbrirEdicion = (curso) => {
                       disabled={procesando === curso.id}
                       className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-yellow-200 bg-yellow-50 text-yellow-700 hover:bg-yellow-100 text-[12px] font-bold uppercase tracking-widest transition-colors disabled:opacity-50"
                     >
-                      {procesando === curso.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Clock className="w-4 h-4" />}
+                      {procesando === curso.id ? <CirculoCarga className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
                       Volver a pendiente
                     </button>
                   )}
@@ -385,7 +386,7 @@ const handleAbrirEdicion = (curso) => {
                       disabled={procesando === curso.id}
                       className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-100 bg-red-50 text-red-500 hover:bg-red-100 text-[12px] font-bold uppercase tracking-widest transition-colors disabled:opacity-50"
                     >
-                      {procesando === curso.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
+                      {procesando === curso.id ? <CirculoCarga className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                       Dar de baja
                     </button>
                   )}
@@ -605,7 +606,7 @@ const handleAbrirEdicion = (curso) => {
                 Cancelar
               </button>
               <button onClick={handleGuardarEdicion} disabled={guardandoEdicion} className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2D6A6A] text-white font-black text-[12px] uppercase tracking-widest hover:bg-[#1A3D3D] transition-colors disabled:opacity-50">
-                {guardandoEdicion ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {guardandoEdicion ? <CirculoCarga className="w-4 h-4" /> : <Save className="w-4 h-4" />}
                 Guardar cambios
               </button>
             </div>

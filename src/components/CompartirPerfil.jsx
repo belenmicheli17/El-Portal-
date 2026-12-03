@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Download, Check, Share2, MessageCircle, Instagram, ChevronDown, Loader2, AlertTriangle, Link2 } from 'lucide-react';
+import { X, Download, Check, Share2, MessageCircle, Instagram, ChevronDown, AlertTriangle, Link2 } from 'lucide-react';
 
+import CirculoCarga from './CirculoCarga';
 // =====================================================================
 // COMPARTIR PERFIL
 // Todo lo necesario para que profesionales y clínicas difundan su perfil:
@@ -396,7 +397,7 @@ export default function CompartirPerfil({ abierto, onCerrar, tipo = 'profesional
             {/* VISTA PREVIA DE LA IMAGEN */}
             <div className="mx-auto w-full max-w-[220px]">
               <div className="w-full aspect-[9/16] rounded-2xl overflow-hidden bg-[#1A3D3D]/10 border border-gray-100 shadow-md flex items-center justify-center">
-                {generando && <Loader2 className="w-8 h-8 text-[#2D6A6A] animate-spin" />}
+                {generando && <CirculoCarga className="w-8 h-8" marca />}
                 {!generando && imagenUrl && <img src={imagenUrl} alt="Imagen para compartir" className="w-full h-full object-cover" />}
                 {!generando && errorImagen && (
                   <p className="text-sm text-[#666666] text-center px-4">No pudimos armar la imagen. Igual el link ya está listo para pegar.</p>

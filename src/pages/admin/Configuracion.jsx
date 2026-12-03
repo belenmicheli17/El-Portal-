@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Settings, Save, AlertTriangle, Power, 
-  CreditCard, Bell, Globe, Mail, Instagram, Loader2, Check
+  CreditCard, Bell, Globe, Mail, Instagram, Check
 } from 'lucide-react';
 import { db } from '../../firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
+import CirculoCarga from '../../components/CirculoCarga';
 export default function Configuracion() {
   const [config, setConfig] = useState({
     modoMantenimiento: false,
@@ -60,7 +61,7 @@ export default function Configuracion() {
 
   if (isLoading) return (
     <div className="flex justify-center py-20">
-      <Loader2 className="w-8 h-8 animate-spin text-[#2D6A6A]" />
+      <CirculoCarga className="w-8 h-8" marca />
     </div>
   );
 
@@ -177,7 +178,7 @@ export default function Configuracion() {
               saved ? 'bg-[#4DB6AC] text-white' : 'bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] hover:-translate-y-1'
             } disabled:opacity-50`}
           >
-            {isSaving ? <><Loader2 className="w-5 h-5 animate-spin" /> Guardando...</> : 
+            {isSaving ? <><CirculoCarga className="w-5 h-5" /> Guardando...</> : 
              saved ? <><Check className="w-5 h-5" /> ¡Guardado!</> : 
              <><Save className="w-5 h-5" /> Guardar Configuraciones</>}
           </button>

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { collection, query, orderBy, limit, onSnapshot, doc, updateDoc, deleteDoc } from 'firebase/firestore';
-import { BellRing, CheckCircle2, Trash2, Mail, Loader2, RotateCcw, Smartphone } from 'lucide-react';
+import { BellRing, CheckCircle2, Trash2, Mail, RotateCcw, Smartphone } from 'lucide-react';
 import { db } from '../../firebase';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // Avisos de "esto no funciona" que manda la gente desde los mensajes de error (componente BotonAvisarProblema).
 // Se actualiza solo: si llega uno nuevo con el panel abierto, aparece sin recargar.
 
@@ -104,7 +105,7 @@ export default function AvisosProblemas() {
 
       {cargando ? (
         <div className="flex items-center justify-center py-20 gap-3 text-[#2D6A6A]">
-          <Loader2 className="w-6 h-6 animate-spin" />
+          <CirculoCarga className="w-6 h-6" />
           <span className="font-medium">Cargando avisos...</span>
         </div>
       ) : error ? (

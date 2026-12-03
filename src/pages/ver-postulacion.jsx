@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { ref, getDownloadURL } from 'firebase/storage';
-import { Loader2, Lock, ExternalLink, User, FileText, Check, ChevronLeft, MessageCircle, Mail } from 'lucide-react';
+import { Lock, ExternalLink, User, FileText, Check, ChevronLeft, MessageCircle, Mail } from 'lucide-react';
 import { db, storage } from '../firebase';
 import { linkWhatsapp, leerPerfilPostulante, etiquetaAlumnx } from '../utils/bolsa';
 import { useAuth } from '../context/AuthContext';
 
+import CirculoCarga from '../components/CirculoCarga';
 const ESTADOS = [
   { id: 'nueva', label: 'Nueva', activo: 'bg-blue-600 text-white', ayuda: 'Todavía no la revisaste.' },
   { id: 'interesa', label: 'Me interesa', activo: 'bg-green-600 text-white', ayuda: 'La querés contactar o tener de reserva.' },
@@ -96,7 +97,7 @@ export default function VerPostulacion() {
   );
 
   const contenido = () => {
-    if (estado === 'cargando') return <div className="flex justify-center py-24"><Loader2 className="w-8 h-8 text-[#2D6A6A] animate-spin" /></div>;
+    if (estado === 'cargando') return <div className="flex justify-center py-24"><CirculoCarga className="w-8 h-8" marca /></div>;
     if (estado === 'sin-sesion') {
       return mensajeCentrado(
         <div className="w-12 h-12 mx-auto rounded-2xl bg-[#2D6A6A]/10 text-[#2D6A6A] flex items-center justify-center mb-4"><Lock className="w-6 h-6" /></div>,
@@ -178,7 +179,7 @@ export default function VerPostulacion() {
             {cvError ? (
               <p className="text-[14px] text-[#666666] bg-[#F4F7F7] rounded-2xl p-4">No pudimos mostrar el currículum. Puede que la persona lo haya reemplazado por uno nuevo.</p>
             ) : !cvUrl ? (
-              <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-[#2D6A6A] animate-spin" /></div>
+              <div className="flex justify-center py-10"><CirculoCarga className="w-6 h-6" marca /></div>
             ) : esFoto ? (
               <img src={cvUrl} alt="Currículum" className="w-full rounded-2xl border border-gray-100 bg-[#F4F7F7]" />
             ) : (

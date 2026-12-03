@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
-import { ChevronLeft, Loader2, X } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 import { db } from '../../firebase';
 import provincias from '../../data/provincias.js';
 import { TODAS_LAS_AREAS, JORNADAS, HORARIOS, EXPERIENCIAS, FORMAS_CONTACTO_DISPONIBLE, MAX_AREAS_DISPONIBLE } from '../../data/bolsaOpciones';
@@ -10,6 +10,7 @@ import { SelectorPills, SelectorAreas, CampoBolsa, irAlPrimerError } from './Ele
 import { leerContactoProfesional } from '../../utils/contactoPrivado';
 import CajaCV, { useMiCV } from './CajaCV';
 
+import CirculoCarga from '../CirculoCarga';
 const claseCaja = "bg-white p-6 md:p-8 rounded-[24px] border border-gray-100 shadow-sm mb-5";
 const claseInput = "w-full border border-gray-200 focus:border-[#2D6A6A] rounded-2xl px-4 py-3 text-[15px] text-[#333333] focus:outline-none bg-gray-50/50";
 
@@ -191,7 +192,7 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
   };
 
   if (cargando) {
-    return <div className="flex justify-center py-24"><Loader2 className="w-10 h-10 text-[#2D6A6A] animate-spin" /></div>;
+    return <div className="flex justify-center py-24"><CirculoCarga className="w-10 h-10" marca /></div>;
   }
 
   const hayErrores = Object.values(errores).some(Boolean);
@@ -316,7 +317,7 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
         <p className="text-[14px] font-semibold text-red-600 text-center mb-3">{errores.general || `Faltan completar: ${faltan.join(', ')}.`}</p>
       )}
       <button type="button" onClick={guardar} disabled={guardando} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] disabled:opacity-70 text-white py-4 rounded-2xl text-[15px] font-semibold flex items-center justify-center gap-2 transition-colors shadow-md">
-        {guardando && <Loader2 className="w-5 h-5 animate-spin" />}
+        {guardando && <CirculoCarga className="w-5 h-5" />}
         {existe ? 'Guardar cambios' : 'Marcarme como disponible'}
       </button>
     </div>

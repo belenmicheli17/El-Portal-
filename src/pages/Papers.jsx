@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { BookOpen, FileDown, User, Loader2, ChevronDown, ChevronUp, GraduationCap, BookMarked } from 'lucide-react';
+import { BookOpen, FileDown, User, ChevronDown, ChevronUp, GraduationCap, BookMarked } from 'lucide-react';
 import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase'; 
 
 import BarraFiltros from '../components/BarraFiltros'; 
 
+import CirculoCarga from '../components/CirculoCarga';
 export default function Papers() {
   const navigate = useNavigate();
   const [papersGlobales, setPapersGlobales] = useState([]);
@@ -192,7 +193,7 @@ const [currentPage, setCurrentPage] = useState(1);
         
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-32 text-[#2D6A6A]">
-            <Loader2 className="w-12 h-12 animate-spin mb-4" />
+            <CirculoCarga className="w-12 h-12 mb-4" />
             <p className="font-bold uppercase tracking-widest text-[12px]">Buscando documentos...</p>
           </div>
         ) : papersFiltrados.length === 0 ? (

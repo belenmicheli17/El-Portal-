@@ -16,6 +16,7 @@ import { Helmet } from 'react-helmet-async';
 import { db } from '../../firebase'; 
 import { collection, query, where, limit, getDocs } from 'firebase/firestore';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // ==========================================
 // COMPONENTE PRINCIPAL
 // ==========================================
@@ -184,7 +185,7 @@ export default function PerfilProveedor() {
   // PANTALLAS DE ESTADO (CARGA / ERROR)
   // ==========================================
   if (isLoading) {
-    return <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center"><Loader2 className="w-10 h-10 animate-spin text-[#2D6A6A]" /></div>;
+    return <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center"><CirculoCarga className="w-10 h-10" marca /></div>;
   }
 
   if (!proveedor) {
@@ -981,10 +982,3 @@ export default function PerfilProveedor() {
     </div>
   );
 }
-
-// Componente Loader local simple
-const Loader2 = ({ className }) => (
-    <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-    </svg>
-);

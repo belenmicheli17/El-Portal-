@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Search, Edit2, Ban, X, Save, Trash2,
-  User, Building, ShieldAlert, Store, Loader2, Crown, Image as ImageIcon, ExternalLink, GraduationCap, Lock, SpellCheck, ChevronDown
+  User, Building, ShieldAlert, Store, Crown, Image as ImageIcon, ExternalLink, GraduationCap, Lock, SpellCheck, ChevronDown
 } from 'lucide-react';
 import { db } from '../../firebase';
 import PiezaBienvenida, { extraerInstagram } from '../../components/PiezaBienvenida';
@@ -10,6 +10,7 @@ import CuentasSinCompletar from '../../components/admin/CuentasSinCompletar';
 import { contarMudanzaContacto, correrMudanzaContacto } from '../../utils/contactoPrivado';
 import { collection, getDocs, doc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // La fecha puede venir como Timestamp, texto o número: la pasamos a fecha común
 const aFecha = (valor) => {
   if (!valor) return null;
@@ -239,7 +240,7 @@ export default function GestionUsuarios() {
       <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-20 gap-3 text-[#2D6A6A]">
-            <Loader2 className="w-6 h-6 animate-spin" />
+            <CirculoCarga className="w-6 h-6" />
             <span className="font-medium">Cargando usuarios...</span>
           </div>
         ) : (
@@ -505,7 +506,7 @@ export default function GestionUsuarios() {
                   disabled={guardando}
                   className="px-6 py-3 bg-[#2D6A6A] text-white font-bold text-[12px] uppercase tracking-widest hover:bg-[#1A3D3D] rounded-xl transition-all shadow-md flex items-center gap-2 disabled:opacity-60"
                 >
-                  {guardando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  {guardando ? <CirculoCarga className="w-4 h-4" /> : <Save className="w-4 h-4" />}
                   Guardar Cambios
                 </button>
               </div>
@@ -565,7 +566,7 @@ function MudanzaContacto() {
           {estado === 'inicio' && (
             <button type="button" onClick={contar} className={`${claseBoton} mt-4 bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#E8EFEF]`}>Ver cuántos perfiles hay que cambiar</button>
           )}
-          {estado === 'contando' && <p className="mt-4 text-[13px] text-[#666666] flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Contando…</p>}
+          {estado === 'contando' && <p className="mt-4 text-[13px] text-[#666666] flex items-center gap-2"><CirculoCarga className="w-4 h-4" /> Contando…</p>}
 
           {estado === 'listo-para-confirmar' && conteo && (
             <div className="mt-4">
@@ -593,7 +594,7 @@ function MudanzaContacto() {
           )}
 
           {estado === 'moviendo' && (
-            <p className="mt-4 text-[13px] text-[#666666] flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Moviendo… {avance.hechos} de {avance.total}</p>
+            <p className="mt-4 text-[13px] text-[#666666] flex items-center gap-2"><CirculoCarga className="w-4 h-4" /> Moviendo… {avance.hechos} de {avance.total}</p>
           )}
 
           {estado === 'terminado' && resultado && (
@@ -751,7 +752,7 @@ function RevisarTextos() {
         <div className="mt-4">
           {aviso && <p className="mb-3 bg-[#E3F1EF] text-[#1A3D3D] text-[13px] font-semibold rounded-xl px-4 py-3">{aviso}</p>}
           {cargando ? (
-            <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-[#2D6A6A]" /></div>
+            <div className="flex justify-center py-8"><CirculoCarga className="w-6 h-6" marca /></div>
           ) : propuestas.length === 0 ? (
             <p className="text-[14px] text-[#666666] text-center py-6">No hay textos para corregir. Todo prolijo.</p>
           ) : (
@@ -770,7 +771,7 @@ function RevisarTextos() {
               </div>
               <div className="flex justify-end mt-3">
                 <button type="button" onClick={aplicar} disabled={!elegidas.length || guardando} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[13px] font-bold disabled:opacity-40">
-                  {guardando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Aplicar {elegidas.length || ''}
+                  {guardando ? <CirculoCarga className="w-4 h-4" /> : <Save className="w-4 h-4" />} Aplicar {elegidas.length || ''}
                 </button>
               </div>
             </>

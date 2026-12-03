@@ -6,7 +6,7 @@ import { doc, updateDoc, getDoc, collection, query, where, getDocs, limit } from
 import {
   User, BookOpen, Package, Newspaper, ChevronRight,
   Briefcase, Users, LogOut, Eye, Store, PawPrint, Clock,
-  ShieldCheck, AlertCircle, Upload, Loader2, Check, Camera, GraduationCap
+  ShieldCheck, AlertCircle, Upload, Check, Camera, GraduationCap
 } from 'lucide-react';
 import FooterSimple from '../components/FooterSimple';
 import TourGuia from '../components/TourGuia';
@@ -16,6 +16,7 @@ import { calcularProgresoPerfil, calcularProgresoClinica } from '../utils/progre
 import { leerContactoProfesional } from '../utils/contactoPrivado';
 import { BotonCompartirPerfil } from '../components/CompartirPerfil';
 
+import CirculoCarga from '../components/CirculoCarga';
 // ── Tarjeta de una herramienta que ya funciona ─────────────────────────────
 // En celular se ve como renglón (ícono a la izquierda, flecha a la derecha).
 // En PC se ve como tarjeta alta centrada, como antes.
@@ -99,7 +100,7 @@ function TarjetaAvance({ avance, cargando, onEditar, onVerPerfil, onIrA, compart
 
       {cargando ? (
         <div className="flex items-center gap-2 text-[#666666] text-[13px] font-medium mb-4">
-          <Loader2 className="w-4 h-4 animate-spin text-[#2D6A6A]" /> Calculando tu avance...
+          <CirculoCarga className="w-4 h-4" marca /> Calculando tu avance...
         </div>
       ) : avance ? (
         <>
@@ -220,7 +221,7 @@ function FormMatricula({ currentUser, onGuardado }) {
         disabled={guardando}
         className="w-full bg-[#2D6A6A] text-white font-bold py-3 rounded-xl text-sm uppercase tracking-widest hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
       >
-        {guardando ? <><Loader2 className="w-4 h-4 animate-spin" /> Guardando...</> : <><Check className="w-4 h-4" /> Enviar datos</>}
+        {guardando ? <><CirculoCarga className="w-4 h-4" /> Guardando...</> : <><Check className="w-4 h-4" /> Enviar datos</>}
       </button>
     </div>
   );
@@ -302,7 +303,7 @@ function FormDirectorTecnico({ currentUser, onGuardado }) {
         disabled={guardando}
         className="w-full bg-[#2D6A6A] text-white font-bold py-3 rounded-xl text-sm uppercase tracking-widest hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
       >
-        {guardando ? <><Loader2 className="w-4 h-4 animate-spin" /> Guardando...</> : <><Check className="w-4 h-4" /> Enviar datos</>}
+        {guardando ? <><CirculoCarga className="w-4 h-4" /> Guardando...</> : <><Check className="w-4 h-4" /> Enviar datos</>}
       </button>
     </div>
   );
@@ -400,7 +401,7 @@ const PantallaEstado = ({ tipo, currentUser, handleLogout }) => {
                 disabled={reenviando}
                 className="w-full bg-[#F4F7F7] border border-[#2D6A6A]/30 text-[#2D6A6A] font-bold py-3.5 rounded-xl text-sm uppercase tracking-widest hover:bg-[#2D6A6A]/10 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
               >
-                {reenviando ? <><Loader2 className="w-4 h-4 animate-spin" /> Reenviando...</> : '↩ Reenviar solicitud'}
+                {reenviando ? <><CirculoCarga className="w-4 h-4" /> Reenviando...</> : '↩ Reenviar solicitud'}
               </button>
             )}
           </div>
@@ -486,7 +487,7 @@ const FuturosColegas = ({ uidPropio, navigate }) => {
         </div>
       </div>
       {estudiantes === null ? (
-        <p className="flex items-center gap-2 text-[14px] text-[#666666]"><Loader2 className="w-4 h-4 animate-spin" /> Cargando…</p>
+        <p className="flex items-center gap-2 text-[14px] text-[#666666]"><CirculoCarga className="w-4 h-4" /> Cargando…</p>
       ) : (
         <>
           <div ref={fila} className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-0 pb-2 -mx-4 px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -533,7 +534,7 @@ export function PaginaEstudiantes() {
             className="w-full md:max-w-md bg-white border border-gray-200 rounded-2xl px-4 py-3 text-[15px] outline-none focus:border-[#2D6A6A] mb-6"
           />
           {estudiantes === null ? (
-            <p className="flex items-center gap-2 text-[14px] text-[#666666]"><Loader2 className="w-4 h-4 animate-spin" /> Cargando…</p>
+            <p className="flex items-center gap-2 text-[14px] text-[#666666]"><CirculoCarga className="w-4 h-4" /> Cargando…</p>
           ) : filtrados.length === 0 ? (
             <p className="text-[15px] text-[#666666]">{busqueda ? 'No encontramos estudiantes con esa búsqueda.' : 'Todavía no hay otros estudiantes verificados.'}</p>
           ) : (
@@ -608,7 +609,7 @@ function AvisoMeRecibi({ currentUser }) {
             disabled={enviando}
             className="bg-[#2D6A6A] text-white rounded-xl px-5 py-3 text-[12px] font-bold uppercase tracking-[0.12em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] disabled:opacity-50 inline-flex items-center gap-2"
           >
-            {enviando && <Loader2 className="w-4 h-4 animate-spin" />} Ya me recibí
+            {enviando && <CirculoCarga className="w-4 h-4" />} Ya me recibí
           </button>
           {error && <p className="text-sm font-medium text-red-500 mt-2" role="alert">{error}</p>}
         </div>

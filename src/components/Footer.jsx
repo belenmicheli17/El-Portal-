@@ -118,18 +118,19 @@ export default function Footer() {
         {/* BARRA INFERIOR FINAL - REDISEÑADA Y COMPACTADA */}
         <div className="pt-6 border-t border-white/5 flex flex-col items-center gap-y-1.5 text-center md:flex-row md:justify-between md:gap-x-4 md:text-left">
           
-          <p className="text-white font-bold text-[11px] md:text-[11px] uppercase tracking-[0.1em] font-['Montserrat'] md:leading-none">creado por Belén M. Arenas</p>
+          {/* Las tres frases llevan a Quiénes somos */}
+          <button type="button" onClick={() => handleNavClick('/nosotros')} className="text-white font-bold text-[11px] md:text-[11px] uppercase tracking-[0.1em] font-['Montserrat'] md:leading-none hover:opacity-80 transition-opacity">creado por Belén M. Arenas</button>
           
-          <div className="text-white text-[11px] md:text-[11px] uppercase tracking-[0.1em] font-bold flex items-center justify-center md:justify-start gap-1.5 group cursor-default font-['Montserrat']">
+          <button type="button" onClick={() => handleNavClick('/nosotros')} className="text-white text-[11px] md:text-[11px] uppercase tracking-[0.1em] font-bold flex items-center justify-center md:justify-start gap-1.5 group font-['Montserrat'] hover:opacity-80 transition-opacity">
             <span>Hecho con</span>
             <Heart className="w-3 h-3 text-red-400/80 group-hover:text-red-400 group-hover:scale-110 transition-all duration-300 fill-current" aria-hidden="true" />
             <span>en Argentina.</span>
-          </div>
+          </button>
           
-          <div className="flex items-center justify-center md:justify-start gap-2 text-white">
+          <button type="button" onClick={() => handleNavClick('/nosotros')} className="flex items-center justify-center md:justify-start gap-2 text-white hover:opacity-80 transition-opacity">
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="text-[11px] md:text-[11px] font-bold uppercase tracking-[0.1em] leading-tight md:leading-none font-['Montserrat']">Única plataforma veterinaria</span>
-          </div>
+          </button>
           
         </div>
       </div>

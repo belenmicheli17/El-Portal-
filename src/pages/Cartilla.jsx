@@ -14,6 +14,7 @@ import { coincideBusqueda } from '../utils/busquedaTolerante';
 import especialidadesData from '../data/especialidades.json';
 import { marcarVisitaCartilla, registrarBusqueda } from '../utils/medicion';
 
+import CirculoCarga from '../components/CirculoCarga';
 // Íconos de cada grupo de especialidades (para las pastillas de "Explorá por especialidad")
 const ICONOS_GRUPO = {
   consulta_general: Stethoscope,
@@ -966,7 +967,7 @@ const Cartilla = () => {
         <div className="max-w-6xl mx-auto w-full px-4 mt-2 mb-4 relative z-10 font-['Inter'] min-h-[80vh] [overflow-anchor:none]">
           {loading && (
             <div className="flex justify-center items-center py-20">
-              <div className="w-12 h-12 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin"></div>
+              <CirculoCarga className="w-12 h-12" marca />
             </div>
           )}
 

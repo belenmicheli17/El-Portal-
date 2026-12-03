@@ -7,7 +7,7 @@ import { BotonCompartirPerfil, armarClaseBoton } from '../components/CompartirPe
 import { direccionCorta, vieneDeBolsa, olvidarVieneDeBolsa, rutaFormularioBolsa } from '../utils/bolsa';
 import { ref, uploadBytesResumable, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import {
-  Camera, Check, Loader2, X, Clock, Building2, FileCheck, Upload,
+  Camera, Check, X, Clock, Building2, FileCheck, Upload,
   CheckCircle2, AlertCircle, Plus, Trash2, ArrowUp, ArrowDown, AlertTriangle,
   Users, Image as ImageIcon, ChevronDown
 } from 'lucide-react';
@@ -20,6 +20,7 @@ import {
   leerArchivoComoDataURL, comprimirImagen, normalizarWeb, esEmailValido
 } from '../components/editor/EditorComponents';
 
+import CirculoCarga from '../components/CirculoCarga';
 // ==========================================
 // CONSTANTES DEL CUESTIONARIO
 // ==========================================
@@ -400,7 +401,7 @@ function PantallaComoLlegaste({ datos, cambiar, error, guardando, onVolver, onEn
 
       <div className="flex flex-col gap-3 mt-6">
         <button type="button" onClick={onEnviar} disabled={guardando} className={`${CLASE_BTN_PRIMARIO} w-full`}>
-          {guardando && <Loader2 className="w-4 h-4 animate-spin" />}
+          {guardando && <CirculoCarga className="w-4 h-4" />}
           Enviar a verificación
         </button>
         <button type="button" onClick={onVolver} disabled={guardando} className={`${CLASE_BTN_VOLVER} w-full`}>Volver</button>
@@ -1083,7 +1084,7 @@ export default function OnboardingClinica() {
   if (cargando || !currentUser) {
     return (
       <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" />
+        <CirculoCarga className="w-10 h-10" marca />
       </div>
     );
   }
@@ -1104,7 +1105,7 @@ export default function OnboardingClinica() {
             </div>
             <div>
               <label className={`${CLASE_BTN_SECUNDARIO} inline-flex items-center gap-2 cursor-pointer ${subiendoLogo ? 'opacity-60 pointer-events-none' : ''}`}>
-                {subiendoLogo ? <><Loader2 className="w-4 h-4 animate-spin" /> Subiendo…</> : (datos.foto ? 'Cambiar logo' : 'Subir logo')}
+                {subiendoLogo ? <><CirculoCarga className="w-4 h-4" /> Subiendo…</> : (datos.foto ? 'Cambiar logo' : 'Subir logo')}
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => elegirFotoParaRecortar(e, 'logo')} disabled={subiendoLogo} />
               </label>
               <p className={CLASE_AYUDA}>El logo o una foto de la fachada. Lo pueden sumar después.</p>
@@ -1117,7 +1118,7 @@ export default function OnboardingClinica() {
               <img src={datos.portada} alt="Portada" className="w-full h-[140px] object-cover" />
             ) : (
               <span className="flex items-center justify-center gap-2.5 px-4 py-6 text-[#2D6A6A] text-[15px] font-semibold">
-                {subiendoPortada ? <><Loader2 className="w-5 h-5 animate-spin" /> Subiendo…</> : <><ImageIcon className="w-5 h-5" /> Subir foto de portada</>}
+                {subiendoPortada ? <><CirculoCarga className="w-5 h-5" /> Subiendo…</> : <><ImageIcon className="w-5 h-5" /> Subir foto de portada</>}
               </span>
             )}
             <input type="file" accept="image/*" className="hidden" onChange={manejarPortada} disabled={subiendoPortada} />
@@ -1189,7 +1190,7 @@ export default function OnboardingClinica() {
           ) : (
             <label className={`w-full border-2 border-dashed border-[#2D6A6A]/40 rounded-2xl px-4 py-6 text-[#2D6A6A] text-[15px] font-semibold flex items-center justify-center gap-2.5 transition-all duration-300 ${subiendoTitulo ? 'bg-[#2D6A6A]/5 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
               {subiendoTitulo
-                ? <><Loader2 className="w-5 h-5 animate-spin" /> Subiendo… {progresoTitulo}%</>
+                ? <><CirculoCarga className="w-5 h-5" /> Subiendo… {progresoTitulo}%</>
                 : <><Upload className="w-5 h-5" /> Subir foto del título o carnet para validar (obligatorio)</>}
               <input type="file" accept="image/*,application/pdf" className="hidden" onChange={manejarTitulo} disabled={subiendoTitulo} />
             </label>
@@ -1401,7 +1402,7 @@ export default function OnboardingClinica() {
                 <div className="flex items-start gap-3">
                   <label className={`relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-dashed shrink-0 flex flex-col items-center justify-center transition-colors ${m.foto ? 'border-transparent' : 'border-[#2D6A6A]/40 bg-[#2D6A6A]/5'} ${subiendoFoto ? 'cursor-not-allowed' : 'cursor-pointer hover:border-[#2D6A6A]'}`}>
                     {subiendoEste ? (
-                      <Loader2 className="w-6 h-6 text-[#2D6A6A] animate-spin" />
+                      <CirculoCarga className="w-6 h-6" marca />
                     ) : m.foto ? (
                       <img src={m.foto} alt={m.nombre || 'Foto del profesional'} className="w-full h-full object-cover" />
                     ) : (
@@ -1498,7 +1499,7 @@ export default function OnboardingClinica() {
           {datos.galeria.length < LIMITE_GALERIA ? (
             <label className={`mt-4 w-full border-2 border-dashed border-[#2D6A6A]/40 rounded-2xl px-4 py-6 text-[#2D6A6A] text-[15px] font-semibold flex items-center justify-center gap-2.5 transition-all duration-300 ${subiendoGaleria ? 'bg-[#2D6A6A]/5 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
               {subiendoGaleria
-                ? <><Loader2 className="w-5 h-5 animate-spin" /> Subiendo fotos…</>
+                ? <><CirculoCarga className="w-5 h-5" /> Subiendo fotos…</>
                 : <><ImageIcon className="w-5 h-5" /> Agregar fotos ({datos.galeria.length}/{LIMITE_GALERIA})</>}
               <input type="file" accept="image/*" multiple className="hidden" onChange={manejarGaleria} disabled={subiendoGaleria} />
             </label>
@@ -1535,7 +1536,7 @@ export default function OnboardingClinica() {
                   ))}
                   {caso.fotos.length < LIMITE_FOTOS_CASO && (
                     <label className={`w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] bg-white transition-colors ${subiendoFoto ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
-                      {subiendoEste ? <Loader2 className="w-5 h-5 animate-spin" /> : <ImageIcon className="w-5 h-5 mb-0.5" />}
+                      {subiendoEste ? <CirculoCarga className="w-5 h-5" /> : <ImageIcon className="w-5 h-5 mb-0.5" />}
                       {!subiendoEste && <span className="text-[11px] font-black uppercase">Foto</span>}
                       <input type="file" accept="image/*" className="hidden" onChange={(e) => elegirFotoParaRecortar(e, 'caso', caso.id)} disabled={!!subiendoFoto} />
                     </label>
@@ -1743,7 +1744,7 @@ export default function OnboardingClinica() {
                     <button type="button" onClick={volver} disabled={guardando} className={CLASE_BTN_VOLVER}>Volver</button>
                   )}
                   <button type="button" onClick={irAlSiguiente} disabled={guardando || hayAlgoSubiendo} className={CLASE_BTN_PRIMARIO}>
-                    {guardando && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {guardando && <CirculoCarga className="w-4 h-4" />}
                     Siguiente
                   </button>
                 </div>

@@ -16,6 +16,7 @@ import FormularioDisponible from '../components/bolsa/FormularioDisponible';
 import MisPublicaciones from '../components/bolsa/MisPublicaciones';
 import { CartelRegistro, CartelVerificacion, CartelTerminarPerfil, VentanaBolsa } from '../components/bolsa/ElementosBolsa';
 
+import CirculoCarga from '../components/CirculoCarga';
 const PESTANAS = [
   { id: 'todo', label: 'Todo', icon: Layers },
   { id: 'ofertas', label: 'Ofertas', icon: Hospital }, // ofertas = las publican las clínicas
@@ -328,7 +329,7 @@ export default function BolsaTrabajo() {
               <button type="button" onClick={() => irA('lista')} className="bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3 rounded-2xl font-semibold">Ver todas las ofertas</button>
             </>
           ) : (
-            <div className="w-12 h-12 mx-auto border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" />
+            <CirculoCarga className="w-12 h-12 mx-auto" marca />
           )}
         </div>
       );
@@ -541,7 +542,7 @@ export default function BolsaTrabajo() {
       {/* RESULTADOS */}
       <div className="max-w-6xl mx-auto w-full px-4 mt-2 min-h-[50vh]">
         {cargando ? (
-          <div className="flex justify-center items-center py-20"><div className="w-12 h-12 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" /></div>
+          <div className="flex justify-center items-center py-20"><CirculoCarga className="w-12 h-12" marca /></div>
         ) : errorCarga && ofertas.length === 0 && disponibles.length === 0 ? (
           <ErrorCarga
             codigo={errorCarga}

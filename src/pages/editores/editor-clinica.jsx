@@ -25,10 +25,11 @@ import {
   Camera, Info, AlertCircle, Save, X, Plus, Trash2, Crown,
   ArrowUp, ArrowDown, MapPin, ShieldCheck, Check, ArrowLeft, ArrowRight,
   Lock, Zap, Clock, User, Users, Building2, AlertTriangle, Activity, Microscope,
-  Stethoscope, Sparkles, Loader2, CreditCard, ArrowUpRight, MessageSquare,
+  Stethoscope, Sparkles, CreditCard, ArrowUpRight, MessageSquare,
   Image as ImageIcon, FileCheck, FileText, Heart, Brain, RefreshCw, ChevronDown
 } from 'lucide-react';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // Ícono propio de bisturí (Lucide no lo tiene)
 const IconoBisturi = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -869,7 +870,7 @@ export default function EditorClinico() {
   if (isLoadingData) {
     return (
       <div className="min-h-screen bg-[#F4F7F7] flex flex-col items-center justify-center gap-4">
-        <div className="w-12 h-12 border-4 border-[#2D6A6A]/30 border-t-[#2D6A6A] rounded-full animate-spin"></div>
+        <CirculoCarga className="w-12 h-12" marca />
         <p className="text-[#1A3D3D] font-bold text-sm">Cargando tu panel...</p>
       </div>
     );
@@ -910,7 +911,7 @@ export default function EditorClinico() {
           saveStatus === 'saved' ? 'bg-[#4DB6AC] text-white cursor-default' :
           'bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] hover:-translate-y-0.5'}`}
     >
-      {saveStatus === 'saving' && <Loader2 className="w-4 h-4 animate-spin" />}
+      {saveStatus === 'saving' && <CirculoCarga className="w-4 h-4" />}
       {saveStatus === 'saved' && <Check className="w-4 h-4" />}
       {saveStatus === 'idle' && <Save className="w-4 h-4" />}
       {saveStatus === 'error' && <AlertCircle className="w-4 h-4 text-red-400" />}

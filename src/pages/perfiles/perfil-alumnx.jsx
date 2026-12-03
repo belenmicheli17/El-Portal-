@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { BotonCompartirLink, armarLinkPerfil } from '../../components/CompartirPerfil';
 import { GraduationCap, MapPin, Instagram, Linkedin, Pencil, Clock, Briefcase, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // Perfil público de alumno/a. Se abre solo con el link: no está en la Cartilla, ni en el sitemap, ni en Google.
 export default function PerfilAlumnx() {
   const { slug } = useParams();
@@ -67,7 +68,7 @@ export default function PerfilAlumnx() {
   if (cargando) {
     return (
       <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" />
+        <CirculoCarga className="w-10 h-10" marca />
       </div>
     );
   }

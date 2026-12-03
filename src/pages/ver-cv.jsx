@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { ref, getDownloadURL } from 'firebase/storage';
-import { FileText, Loader2, ExternalLink, Lock } from 'lucide-react';
+import { FileText, ExternalLink, Lock } from 'lucide-react';
 import { db, storage } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 
+import CirculoCarga from '../components/CirculoCarga';
 // Página que abre el currículum de un postulante. Solo la ven cuentas con sesión;
 // las reglas de Storage dejan pasar únicamente a clínicas verificadas, a la dueña y a la admin.
 export default function VerCV() {
@@ -59,7 +60,7 @@ export default function VerCV() {
 
   const contenido = () => {
     if (estado === 'cargando') {
-      return <div className="flex justify-center py-6"><Loader2 className="w-8 h-8 text-[#2D6A6A] animate-spin" /></div>;
+      return <div className="flex justify-center py-6"><CirculoCarga className="w-8 h-8" marca /></div>;
     }
     if (estado === 'sin-sesion') {
       return (

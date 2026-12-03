@@ -10,8 +10,9 @@ import imageCompression from 'browser-image-compression';
 import { 
   Star, Clock, ChevronLeft, Filter, Search, ShieldCheck,
   FileText, PlayCircle, Plus, MessageCircle, ChevronRight, Monitor, Check,
-  Award, BookOpen, Heart, UploadCloud, Activity, Save, Loader2, Trash2, Download, AlertCircle, X, CheckCircle, Mail
+  Award, BookOpen, Heart, UploadCloud, Activity, Save, Trash2, Download, AlertCircle, X, CheckCircle, Mail
 } from 'lucide-react';
+import CirculoCarga from '../components/CirculoCarga';
 const CATEGORIAS = ["Cirugía General", "Diagnóstico por Imágenes", "Gestión Veterinaria", "Clínica de Pequeños", "Dermatología", "Anestesiología"];
 const COMISION_DEFAULT = 10;
 const MODALIDADES = ["Online", "Presencial", "Híbrido"];
@@ -851,7 +852,7 @@ const handleAbrirInscripcion = () => {
 
           {isLoading ? (
             <div className="flex items-center justify-center py-24">
-              <div className="w-10 h-10 border-4 border-[#2D6A6A]/20 border-t-[#2D6A6A] rounded-full animate-spin" />
+              <CirculoCarga className="w-10 h-10" marca />
             </div>
           ) : cursosMostrados.length > 0 ? (
             <>
@@ -1226,7 +1227,7 @@ const handleAbrirInscripcion = () => {
           disabled={isGeneratingPDF}
           className="flex items-center gap-2 bg-[#2D6A6A] text-white px-5 py-2.5 font-bold text-[11px] md:text-[11px] uppercase tracking-widest rounded-xl transition-all duration-300 hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-lg disabled:opacity-50 disabled:cursor-wait"
         >
-          {isGeneratingPDF ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+          {isGeneratingPDF ? <CirculoCarga className="w-4 h-4" /> : <Download className="w-4 h-4" />}
           {isGeneratingPDF ? 'Generando...' : 'Guardar como PDF'}
         </button>
         
@@ -1498,7 +1499,7 @@ const handleAbrirInscripcion = () => {
                     <label className={`w-full h-40 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${isUploadingImagen ? 'border-[#2D6A6A] bg-[#2D6A6A]/5' : 'border-gray-300 hover:border-[#2D6A6A] hover:bg-[#2D6A6A]/5'}`}>
                       {isUploadingImagen ? (
                         <>
-                          <Loader2 className="w-6 h-6 text-[#2D6A6A] animate-spin" />
+                          <CirculoCarga className="w-6 h-6" marca />
                           <span className="text-sm font-bold text-[#2D6A6A]">{imagenUploadProgress}% subiendo...</span>
                         </>
                       ) : (
@@ -1866,7 +1867,7 @@ const handleAbrirInscripcion = () => {
             </button>
           ) : (
             <button onClick={submitWizard} disabled={isSubmitting} className="px-8 py-3.5 bg-[#2D6A6A] text-white font-black text-xs md:text-[11px] uppercase tracking-widest hover:bg-[#1A3D3D] rounded-xl transition-all shadow-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-              {isSubmitting ? (<><Loader2 className="w-4 h-4 animate-spin" /> Enviando...</>) : (<><ShieldCheck className="w-4 h-4" /> Enviar para revisión</>)}
+              {isSubmitting ? (<><CirculoCarga className="w-4 h-4" /> Enviando...</>) : (<><ShieldCheck className="w-4 h-4" /> Enviar para revisión</>)}
             </button>
           )}
         </div>
@@ -2094,7 +2095,7 @@ const handleAbrirInscripcion = () => {
         <div className="px-8 py-6 border-t border-gray-100 flex gap-3">
           <button onClick={() => setInscripcionModal(false)} className="flex-1 px-6 py-3 rounded-xl border border-gray-200 text-[#666666] font-bold text-[12px] uppercase tracking-widest hover:bg-gray-50 transition-colors">Cancelar</button>
           <button onClick={handleConfirmarInscripcion} disabled={inscripcionEnviando} className="flex-1 px-6 py-3 rounded-xl bg-[#2D6A6A] text-white font-black text-[12px] uppercase tracking-widest hover:bg-[#1A3D3D] transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
-            {inscripcionEnviando ? <><Loader2 className="w-4 h-4 animate-spin" /> Procesando...</> : 'Confirmar inscripción'}
+            {inscripcionEnviando ? <><CirculoCarga className="w-4 h-4" /> Procesando...</> : 'Confirmar inscripción'}
           </button>
         </div>
       </div>

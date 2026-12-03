@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Download, Share2, Loader2, AlertTriangle, Check } from 'lucide-react';
+import { X, Download, Share2, AlertTriangle, Check } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { iniciales, cargarImagen, rectRedondeado, ajustarTexto, armarClaseBoton, copiarAlPortapapeles } from './CompartirPerfil';
 import { usuarioDeInstagram } from './editor/EditorComponents';
 
+import CirculoCarga from './CirculoCarga';
 // =====================================================================
 // PIEZA DE BIENVENIDA PARA REDES
 // La arma el panel admin cuando se aprueba a un profesional o a una clínica
@@ -588,7 +589,7 @@ export default function PiezaBienvenida({ abierto, onCerrar, uid, tipo = 'profes
             {/* VISTA PREVIA */}
             <div className="mx-auto w-full max-w-[260px]">
               <div className="w-full aspect-[9/16] rounded-2xl overflow-hidden bg-[#1A3D3D]/10 border border-gray-100 shadow-md flex items-center justify-center">
-                {generando && <Loader2 className="w-8 h-8 text-[#2D6A6A] animate-spin" />}
+                {generando && <CirculoCarga className="w-8 h-8" marca />}
                 {!generando && imagenUrl && <img src={imagenUrl} alt="Pieza de bienvenida" className="w-full h-full object-cover" />}
                 {!generando && error && <p className="text-sm text-[#666666] text-center px-4">{error}</p>}
               </div>

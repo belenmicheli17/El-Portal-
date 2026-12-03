@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { RefreshCw, Copy, Check, Loader2, AlertTriangle, CheckCircle2, MailCheck } from 'lucide-react';
+import { RefreshCw, Copy, Check, AlertTriangle, CheckCircle2, MailCheck } from 'lucide-react';
 import { auth } from '../../firebase';
 
+import CirculoCarga from '../CirculoCarga';
 // Lista de cuentas que existen en Authentication pero no tienen documento en "usuarios"
 // (se registraron mientras las reglas de Firestore estaban incompletas y no pudieron terminar el alta).
 // La arma la función /api/cuentas-sin-completar, que solo responde a la admin.
@@ -121,7 +122,7 @@ export default function CuentasSinCompletar() {
               disabled={marcando}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors disabled:opacity-60"
             >
-              {marcando ? <Loader2 className="w-4 h-4 animate-spin" /> : <MailCheck className="w-4 h-4" />}
+              {marcando ? <CirculoCarga className="w-4 h-4" /> : <MailCheck className="w-4 h-4" />}
               Marcar como avisadas
             </button>
           )}
@@ -142,7 +143,7 @@ export default function CuentasSinCompletar() {
             aria-label="Actualizar la lista"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#E8EFEF] transition-colors disabled:opacity-60"
           >
-            <RefreshCw className={`w-4 h-4 ${cargando ? 'animate-spin' : ''}`} />
+            {cargando ? <CirculoCarga className="w-4 h-4" /> : <RefreshCw className="w-4 h-4" />}
             Actualizar
           </button>
         </div>
@@ -150,7 +151,7 @@ export default function CuentasSinCompletar() {
 
       {cargando && cuentas.length === 0 && !error && (
         <div className="flex items-center gap-3 py-6 text-[#2D6A6A]">
-          <Loader2 className="w-5 h-5 animate-spin" />
+          <CirculoCarga className="w-5 h-5" />
           <span className="text-[14px] font-medium">Buscando cuentas…</span>
         </div>
       )}

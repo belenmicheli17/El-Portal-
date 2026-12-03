@@ -12,6 +12,7 @@ import {
   Plus, Building2, Wrench, Clock, UploadCloud, X
 } from 'lucide-react';
 
+import CirculoCarga from '../components/CirculoCarga';
 const CATEGORIAS_PROVEEDORES = [
   "Equipamiento Quirúrgico", 
   "Insumos Descartables", 
@@ -295,7 +296,7 @@ const PROVINCIAS_ARG = [
 
 {isLoading ? (
   <div className="bg-white rounded-[32px] border border-gray-100 p-12 text-center flex flex-col items-center justify-center w-full h-64">
-    <div className="w-8 h-8 border-4 border-[#2D6A6A] border-t-transparent rounded-full animate-spin mb-4"></div>
+    <CirculoCarga className="w-8 h-8 mb-4" marca />
     <p className="text-[#666666] font-medium text-sm">Cargando proveedores...</p>
   </div>
 ) : proveedoresMostrados.length > 0 ? (

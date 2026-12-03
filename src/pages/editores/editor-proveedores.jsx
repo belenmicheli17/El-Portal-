@@ -5,7 +5,7 @@ import {
   Smartphone, Home, Mail, Award, ChevronDown, ChevronRight,
   ExternalLink, Heart, Undo2, Redo2, FileCheck, 
   Building2, AlertTriangle, Building, PackageSearch, ImagePlus, Phone,
-  Globe, Truck, FileText, CreditCard, Wrench, Crop, Briefcase, User, Lock, Eye, EyeOff, Box, ArrowLeft, ArrowRight, Tag, DollarSign, List, Clock, Loader2, ArrowUpRight
+  Globe, Truck, FileText, CreditCard, Wrench, Crop, Briefcase, User, Lock, Eye, EyeOff, Box, ArrowLeft, ArrowRight, Tag, DollarSign, List, Clock, ArrowUpRight
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import FooterSimple from '../../components/FooterSimple';
@@ -16,6 +16,7 @@ import { db } from '../../firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
 
+import CirculoCarga from '../../components/CirculoCarga';
 // ==========================================
 // CONSTANTES Y DICCIONARIOS DE CONVERSIÓN
 // ==========================================
@@ -1003,7 +1004,7 @@ const location = useLocation();
                         saveStatus === 'saved' ? 'bg-[#4DB6AC] text-white cursor-default' : 
                         'bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] hover:-translate-y-0.5'}`}
                  >
-                   {saveStatus === 'saving' && <Loader2 className="w-4 h-4 animate-spin" />}
+                   {saveStatus === 'saving' && <CirculoCarga className="w-4 h-4" />}
                    {saveStatus === 'saved' && <Check className="w-4 h-4" />}
                    {saveStatus === 'idle' && <Save className="w-4 h-4" />}
                    {saveStatus === 'error' && <AlertCircle className="w-4 h-4 text-red-400" />}

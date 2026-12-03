@@ -15,6 +15,7 @@ import animalesData from '../data/animales.json';
 import { coincideBusqueda } from '../utils/busquedaTolerante';
 import provincias from '../data/provincias.js';
 
+import CirculoCarga from './CirculoCarga';
 // Compara textos sin tildes ni mayúsculas ("Córdoba" = "cordoba")
 const normZona = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); 
 // Mapeo de íconos para "Atención por Especie" (por nombre exacto de la opción real)
@@ -906,10 +907,7 @@ const BarraFiltros = ({
           >
             {buscandoUbicacion ? (
               <>
-                <svg className="animate-spin w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                </svg>
+                <CirculoCarga className="w-4 h-4" />
                 <span>Buscando guardia cerca tuyo...</span>
               </>
             ) : (
