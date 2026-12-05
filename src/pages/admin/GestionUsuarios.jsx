@@ -546,7 +546,7 @@ export default function GestionUsuarios() {
                     disabled={cambiandoMail || !nuevoMailAcceso.trim()}
                     className="px-5 py-3 bg-white border border-[#2D6A6A] text-[#2D6A6A] font-bold text-[12px] uppercase tracking-widest hover:bg-[#2D6A6A] hover:text-white rounded-2xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {cambiandoMail && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {cambiandoMail && <CirculoCarga className="w-4 h-4" />}
                     Cambiar mail
                   </button>
                 </div>
