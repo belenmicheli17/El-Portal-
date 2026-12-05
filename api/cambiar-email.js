@@ -28,6 +28,17 @@ const MINUTOS_SESION_RECIENTE = 5;
 const SEGUNDOS_ENTRE_PEDIDOS = 60;
 const ultimosPedidos = new Map();
 
+// Dominio del sitio publicado (el que se usa si el pedido viene de un lugar no permitido)
+const DOMINIO_PRINCIPAL = 'https://www.portalveterinario.ar';
+// Dominios desde los que se puede pedir el cambio: el sitio y las vistas previas de este proyecto en Vercel
+const DOMINIO_PERMITIDO = /^(www\.)?portalveterinario\.ar$|^[a-z0-9-]+-belenmicheli02-3808s-projects\.vercel\.app$/;
+
+// Arma el link base con el dominio desde donde se pidió el cambio (se lee del encabezado, nunca del cuerpo del pedido)
+function dominioDelPedido(req) {
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
+  return DOMINIO_PERMITIDO.test(host) ? `https://${host}` : DOMINIO_PRINCIPAL;
+}
+
 const esMail = (texto) => /^\S+@\S+\.\S+$/.test(texto);
 
 function iniciarFirebaseAdmin() {
@@ -181,7 +192,7 @@ export default async function handler(req, res) {
         nuevo,
         vence: ahora + HORAS_VALIDEZ_LINK * 60 * 60 * 1000
       });
-      const link = `https://www.portalveterinario.ar/confirmar-email?token=${encodeURIComponent(token)}`;
+      const link = `${dominioDelPedido(req)}/confirmar-email?token=${encodeURIComponent(token)}`;
       const usuario = await getFirestore().collection('usuarios').doc(sesion.uid).get();
 
       try {
