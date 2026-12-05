@@ -35,6 +35,7 @@ const Ecosistema = lazy(() => import('./pages/Ecosistema'));
 const PaginaEstudiantes = lazy(() => import('./pages/Ecosistema').then((m) => ({ default: m.PaginaEstudiantes })));
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const RestablecerClave = lazy(() => import('./pages/restablecer-clave'));
+const ConfirmarEmail = lazy(() => import('./pages/ConfirmarEmail'));
 const OnboardingClinica = lazy(() => import('./pages/OnboardingClinica'));
 const VerCV = lazy(() => import('./pages/ver-cv'));
 const VerPostulacion = lazy(() => import('./pages/ver-postulacion'));
@@ -311,6 +312,7 @@ export default function App() {
           {/* ================================================ */}
           <Route path="/Login" element={<Login />} />
           <Route path="/restablecer-clave" element={<RestablecerClave />} />
+          <Route path="/confirmar-email" element={<ConfirmarEmail />} />
           <Route path="/completar-cuenta" element={<CompletarCuenta />} />
           <Route element={<RutaProtegida useLayout />}>
   <Route path="/ecosistema" element={<Ecosistema />} />

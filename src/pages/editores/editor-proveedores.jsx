@@ -15,6 +15,7 @@ import FooterSimple from '../../components/FooterSimple';
 import { db } from '../../firebase'; 
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
+import CambiarMailCuenta from '../../components/CambiarMailCuenta';
 
 import CirculoCarga from '../../components/CirculoCarga';
 // ==========================================
@@ -1056,11 +1057,11 @@ const location = useLocation();
                        )}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 items-start">
-                       <InputGroup label="Email de Acceso" id="cuentaEmail" type="email" value={formData.cuentaEmail} readOnly tooltip="Este email está vinculado a tu cuenta." />
-                       <div className="md:col-span-2">
-                         <InputGroup label="Teléfono de Recuperación" id="cuentaTelefono" type="tel" value={formData.cuentaTelefono} readOnly />
-                       </div>
+                    {/* Mail con el que entra a su cuenta (lo puede cambiar ella/él) */}
+                    <CambiarMailCuenta sinSeparador />
+
+                    <div className="mt-8">
+                       <InputGroup label="Teléfono de Recuperación" id="cuentaTelefono" type="tel" value={formData.cuentaTelefono} readOnly />
                     </div>
                   </div>
                 </div>

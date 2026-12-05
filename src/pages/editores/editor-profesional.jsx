@@ -15,6 +15,7 @@ import especialidadesData from '../../data/especialidades.json';
 import animalesData from '../../data/animales.json';
 import provincias from '../../data/provincias.js';
 import { calcularProgresoPerfil } from '../../utils/progresoPerfil';
+import CambiarMailCuenta from '../../components/CambiarMailCuenta';
 import { guardarContactoProfesional, leerContactoProfesional, visibilidadEmail } from '../../utils/contactoPrivado';
 import { 
   Camera, Info, AlertCircle, Save, X, Plus, Trash2, Crown,
@@ -1634,7 +1635,9 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                   )}
                   </div>
 
-                
+                  {/* Mail con el que entra a su cuenta (lo puede cambiar ella/él) */}
+                  <CambiarMailCuenta />
+
                 </div>
               </div>
             )}

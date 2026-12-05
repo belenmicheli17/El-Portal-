@@ -4,7 +4,7 @@ import {
   Search, Edit2, Ban, X, Save, Trash2,
   User, Building, ShieldAlert, Store, Crown, Image as ImageIcon, ExternalLink, GraduationCap, Lock, SpellCheck, ChevronDown
 } from 'lucide-react';
-import { db } from '../../firebase';
+import { db, auth } from '../../firebase';
 import PiezaBienvenida, { extraerInstagram } from '../../components/PiezaBienvenida';
 import CuentasSinCompletar from '../../components/admin/CuentasSinCompletar';
 import { contarMudanzaContacto, correrMudanzaContacto } from '../../utils/contactoPrivado';
@@ -32,6 +32,10 @@ export default function GestionUsuarios() {
   );
   const [usuarioEditando, setUsuarioEditando] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  // Cambio del mail de acceso desde la ventana de edición
+  const [nuevoMailAcceso, setNuevoMailAcceso] = useState('');
+  const [cambiandoMail, setCambiandoMail] = useState(false);
+  const [avisoMail, setAvisoMail] = useState(null); // { tipo: 'ok' | 'error', texto }
   // Usuario del que se está armando la pieza de bienvenida para redes
   const [piezaUsuario, setPiezaUsuario] = useState(null);
   // Quiénes cargaron su Instagram (la pieza es solo para etiquetarlos ahí)
@@ -100,6 +104,37 @@ export default function GestionUsuarios() {
   }, [searchTerm, filtroRol]);
 
   const usuariosVisibles = usuariosFiltrados.slice(0, cantidadVisible);
+
+  // Cambia el mail con el que la persona entra (sistema de acceso + documento). Lo hace nuestra función en el servidor.
+  const handleCambiarMailAcceso = async () => {
+    const nuevo = nuevoMailAcceso.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(nuevo)) { setAvisoMail({ tipo: 'error', texto: 'Revisá el mail: parece que falta algo.' }); return; }
+    if (!window.confirm(`¿Cambiar el mail de acceso de ${usuarioEditando.nombre} a ${nuevo}? Se le cierra la sesión y desde ahora entra con ese mail (misma contraseña).`)) return;
+    setCambiandoMail(true);
+    setAvisoMail(null);
+    try {
+      const idToken = await auth.currentUser.getIdToken(true);
+      const respuesta = await fetch('/api/cambiar-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ accion: 'admin', uid: usuarioEditando.uid, nuevoEmail: nuevo })
+      });
+      const datos = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) {
+        setAvisoMail({ tipo: 'error', texto: datos.error === 'mail_en_uso' ? 'Ese mail ya lo usa otra cuenta.' : 'No se pudo cambiar el mail. Probá de nuevo.' });
+        return;
+      }
+      setUsuarios(prev => prev.map(u => u.uid === usuarioEditando.uid ? { ...u, email: nuevo } : u));
+      setUsuarioEditando(prev => ({ ...prev, email: nuevo }));
+      setNuevoMailAcceso('');
+      setAvisoMail({ tipo: 'ok', texto: 'Listo: ya entra con el mail nuevo.' });
+    } catch (error) {
+      console.error('Error cambiando el mail de acceso:', error);
+      setAvisoMail({ tipo: 'error', texto: 'No se pudo cambiar el mail. Probá de nuevo.' });
+    } finally {
+      setCambiandoMail(false);
+    }
+  };
 
   const handleGuardarEdicion = async (e) => {
     e.preventDefault();
@@ -332,7 +367,7 @@ export default function GestionUsuarios() {
                         </button>
                         {/* Botón editar */}
                         <button
-                          onClick={() => setUsuarioEditando({...user})}
+                          onClick={() => { setUsuarioEditando({...user}); setNuevoMailAcceso(''); setAvisoMail(null); }}
                           className="p-2 text-[#666666] hover:text-[#2D6A6A] hover:bg-[#2D6A6A]/10 rounded-xl transition-all"
                           title="Editar usuario"
                         >
@@ -492,6 +527,34 @@ export default function GestionUsuarios() {
                   />
                 </div>
               )}
+
+              {/* Mail de acceso: lo cambia la admin directo (por ejemplo si se equivocó al registrarse) */}
+              <div className="pt-6 border-t border-gray-100">
+                <label className="block text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-2">Mail de acceso</label>
+                <p className="text-[13px] text-[#1A3D3D] font-semibold mb-3 break-all">{usuarioEditando.email || '—'}</p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="email"
+                    value={nuevoMailAcceso}
+                    onChange={e => { setNuevoMailAcceso(e.target.value); setAvisoMail(null); }}
+                    className="flex-1 min-w-0 bg-[#F4F7F7] border border-gray-200 rounded-2xl px-5 py-3.5 text-[15px] focus:outline-none focus:border-[#2D6A6A]"
+                    placeholder="Mail nuevo"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCambiarMailAcceso}
+                    disabled={cambiandoMail || !nuevoMailAcceso.trim()}
+                    className="px-5 py-3 bg-white border border-[#2D6A6A] text-[#2D6A6A] font-bold text-[12px] uppercase tracking-widest hover:bg-[#2D6A6A] hover:text-white rounded-2xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {cambiandoMail && <Loader2 className="w-4 h-4 animate-spin" />}
+                    Cambiar mail
+                  </button>
+                </div>
+                {avisoMail && (
+                  <p className={`text-[12px] font-semibold mt-2 ${avisoMail.tipo === 'ok' ? 'text-green-600' : 'text-red-500'}`}>{avisoMail.texto}</p>
+                )}
+                <p className="text-[11px] text-[#666666] mt-2 font-medium">Se cambia en el acceso y en su ficha. A la persona se le cierra la sesión y entra con el mail nuevo y la misma contraseña.</p>
+              </div>
 
               <div className="pt-6 border-t border-gray-100 flex justify-end gap-3">
                 <button 

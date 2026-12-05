@@ -15,6 +15,7 @@ import equipamientoData from '../../data/equipamientoClinicas.json';
 import provincias from '../../data/provincias.js';
 import { ZONAS_BA } from '../../data/bolsaOpciones';
 import { analizarPerfilClinica, horaValida } from '../../utils/progresoPerfil';
+import CambiarMailCuenta from '../../components/CambiarMailCuenta';
 import {
   Tooltip, InputGroup, ToggleSwitch, Accordion, PuntoAlerta, CampoWhatsapp, RecortadorImagen,
   BuscadorDireccionGoogle, SelectorServicios, normalizarServicios, contarServicios,
@@ -1307,6 +1308,9 @@ export default function EditorClinico() {
                       </div>
                     </div>
                   )}
+
+                  {/* Mail con el que entra a su cuenta (lo puede cambiar ella/él) */}
+                  <CambiarMailCuenta />
                 </div>
               </div>
             )}
