@@ -109,7 +109,7 @@ export default function GestionUsuarios() {
   const handleCambiarMailAcceso = async () => {
     const nuevo = nuevoMailAcceso.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(nuevo)) { setAvisoMail({ tipo: 'error', texto: 'Revisá el mail: parece que falta algo.' }); return; }
-    if (!window.confirm(`¿Cambiar el mail de acceso de ${usuarioEditando.nombre} a ${nuevo}? Se le cierra la sesión y desde ahora entra con ese mail (misma contraseña).`)) return;
+    if (!window.confirm(`¿Cambiar el mail de acceso de ${usuarioEditando.nombre || usuarioEditando.email} a ${nuevo}? Se le cierra la sesión y desde ahora entra con ese mail (misma contraseña).`)) return;
     setCambiandoMail(true);
     setAvisoMail(null);
     try {
