@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
-import { Mail, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Mail, CheckCircle2, AlertCircle } from 'lucide-react';
 import { auth } from '../firebase';
 import { InputGroup } from './editor/EditorComponents';
 import { anunciar } from '../utils/anunciar';
+import CirculoCarga from './CirculoCarga';
 
 // Traduce los errores a mensajes simples
 const traducirError = (codigo) => {
@@ -147,7 +148,7 @@ export default function CambiarMailCuenta({ sinSeparador = false }) {
                 aria-busy={enviando}
                 className="px-6 py-3 rounded-xl text-sm font-bold bg-[#2D6A6A] text-white shadow-sm hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                {enviando ? <><Loader2 className="w-4 h-4 animate-spin" /> Enviando...</> : 'Enviar mail de confirmación'}
+                {enviando ? <><CirculoCarga className="w-4 h-4" /> Enviando...</> : 'Enviar mail de confirmación'}
               </button>
               <button
                 type="button"

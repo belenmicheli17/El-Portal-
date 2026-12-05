@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
-import { Mail, CheckCircle2, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
+import { Mail, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import { auth } from '../firebase';
 import { anunciar } from '../utils/anunciar';
+import CirculoCarga from '../components/CirculoCarga';
 
 // Página a la que llega la persona desde el mail de "Confirmá tu nuevo mail".
 // Al abrirla le pedimos a nuestra función (api/cambiar-email.js) que haga el cambio.
@@ -103,7 +104,7 @@ export default function ConfirmarEmail() {
 
             {paso === 'confirmando' && (
               <div className="flex flex-col items-center text-center gap-3 py-6">
-                <Loader2 className="w-8 h-8 text-[#2D6A6A] animate-spin" />
+                <CirculoCarga className="w-8 h-8" marca />
                 <p className="text-[#666666] text-[13px]">Confirmando tu nuevo mail...</p>
               </div>
             )}
