@@ -252,21 +252,7 @@ export default function Validaciones() {
       }]);
     }
 
-    // Aviso por WhatsApp de alumnos/as: solo si dejó un número
-    try {
-      if (esAlumnx) {
-        // El WhatsApp del alumno/a está en su documento privado de usuarios
-        const snapUsuario = await getDoc(doc(db, 'usuarios', req.uid));
-        const numero = snapUsuario.exists() ? snapUsuario.data().whatsapp : '';
-        if (numero && req.slug) {
-          const primerNombre = (req.nombrePila || req.nombre || '').split(' ')[0];
-          const texto = `Hola ${primerNombre}! Soy Belén, del Portal Veterinario 🐾 Ya revisé tu comprobante y tu cuenta de estudiante está verificada. Desde ahora podés postularte a las búsquedas de asistente en la Bolsa de Trabajo y mostrarte disponible. Tu perfil: ${armarLinkPerfil('alumnx', req.slug)}. Gracias por sumarte!`;
-          setAvisosWp((prev) => [...prev, { uid: req.uid, nombre: req.nombre, url: armarLinkWhatsapp(numero, texto) }]);
-        }
-      }
-    } catch (error) {
-      console.error('No se pudo armar el aviso de WhatsApp:', error);
-    }
+    // A los alumnos/as no se les ofrece aviso por WhatsApp (les llega el mail)
 
     // Aviso por WhatsApp de profesionales y clínicas
     if (!esAlumnx) try {
