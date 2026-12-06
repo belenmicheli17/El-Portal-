@@ -140,7 +140,7 @@ async function mandarAviso(uid, titulo, cuerpo, link) {
   };
 }
 
-const mandarAvisoALaAdmin = (titulo, cuerpo) => mandarAviso(UID_ADMIN, titulo, cuerpo, URL_VALIDACIONES);
+const mandarAvisoALaAdmin = (titulo, cuerpo, link = URL_VALIDACIONES) => mandarAviso(UID_ADMIN, titulo, cuerpo, link);
 
 // Se dispara sola cuando una solicitud pasa a "pendiente" (alguien termina el onboarding
 // o reenvía sus datos después de un rechazo)
@@ -196,6 +196,31 @@ exports.avisarCuentaVerificada = onDocumentWritten(
       await mandarAviso(event.params.uid, aviso.titulo, aviso.cuerpo, aviso.link);
     } catch (error) {
       console.error("No se pudo mandar el aviso de cuenta verificada:", error);
+    }
+  }
+);
+
+// Se dispara sola cuando una búsqueda de la Bolsa queda publicada (nueva, o al aprobar a quien la cargó):
+// le avisa a la admin para que la comparta en redes
+exports.avisarNuevaOferta = onDocumentWritten(
+  { document: "ofertasEmpleo/{id}", region: "us-central1" },
+  async (event) => {
+    try {
+      const antes = event.data && event.data.before ? event.data.before.data() : null;
+      const despues = event.data && event.data.after ? event.data.after.data() : null;
+      if (!despues || despues.estado !== "activo") return;
+      if (antes && antes.estado !== "esperando") return; // solo recién publicadas (no ediciones ni renovaciones)
+
+      const areas = Array.isArray(despues.areas) ? despues.areas : [];
+      const puesto = String(despues.puestoTexto || "").trim() || (areas.length ? areas.join(" · ") : "Nueva búsqueda");
+      const lugar = [despues.clinicaNombre, despues.localidad].filter(Boolean).join(" · ");
+      await mandarAvisoALaAdmin(
+        "Nueva búsqueda en la Bolsa 📣",
+        `${puesto}${lugar ? ` — ${lugar}` : ""}. Tocá para verla y compartirla en redes.`.slice(0, 180),
+        `https://www.portalveterinario.ar/bolsa-de-trabajo/oferta/${event.params.id}`
+      );
+    } catch (error) {
+      console.error("No se pudo avisar de la nueva oferta:", error);
     }
   }
 );

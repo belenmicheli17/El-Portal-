@@ -13,6 +13,7 @@ import { leerContactoProfesional } from '../../utils/contactoPrivado';
 import urlTrabajadorPdf from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 import CirculoCarga from '../../components/CirculoCarga';
+import { tituloPuesto, linkOferta } from '../../utils/bolsa';
 // Visor de PDF dentro de la página: dibuja cada hoja como imagen.
 // Hace falta porque el navegador del celu no muestra PDFs adentro de la página (los manda a abrir aparte).
 // pdf.js se carga recién cuando se abre un PDF, así no pesa en el resto del panel.
@@ -90,6 +91,8 @@ export default function Validaciones() {
   const [reenviando, setReenviando] = useState(null);
   // Avisos de WhatsApp pendientes de enviar (uno por cada persona recién aprobada con número)
   const [avisosWp, setAvisosWp] = useState([]);
+  // Ofertas que se publicaron al aprobar a quien las cargó (para verlas y compartirlas en redes)
+  const [ofertasPublicadas, setOfertasPublicadas] = useState([]);
   // Piezas de bienvenida para redes de quienes recién aprobaste, y la que está abierta ahora
   const [piezasBienvenida, setPiezasBienvenida] = useState([]);
   const [piezaAbierta, setPiezaAbierta] = useState(null);
@@ -215,6 +218,9 @@ export default function Validaciones() {
       const disponibleEnEspera = disponible.exists() && disponible.data().estado === 'esperando';
       if (disponibleEnEspera) loteBolsa.update(disponible.ref, activar);
       if (ofertasEnEspera.size || disponibleEnEspera) await loteBolsa.commit();
+      if (ofertasEnEspera.size) {
+        setOfertasPublicadas((prev) => [...prev, ...ofertasEnEspera.docs.map((d) => ({ id: d.id, nombre: req.nombre, puesto: tituloPuesto(d.data()) }))]);
+      }
 
       if (ofertasEnEspera.size) {
         const tokenBolsa = await auth.currentUser.getIdToken();
@@ -506,6 +512,36 @@ export default function Validaciones() {
                   className="px-3 py-2 rounded-xl text-[13px] font-bold text-[#666666] hover:bg-white transition-colors"
                 >
                   Ahora no
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Ofertas que quedaron publicadas al aprobar: para verlas y compartirlas en redes */}
+      {ofertasPublicadas.length > 0 && (
+        <div className="mb-6 flex flex-col gap-3">
+          {ofertasPublicadas.map((o) => (
+            <div key={o.id} className="bg-[#2D6A6A]/10 border border-[#2D6A6A]/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-[14px] font-medium text-[#1A3D3D] leading-snug">
+                <span className="font-bold">{o.nombre}</span> publicó una búsqueda en la Bolsa: <span className="font-bold">{o.puesto}</span>. ¿La compartís en redes?
+              </p>
+              <div className="flex items-center gap-2">
+                <a
+                  href={linkOferta(o.id)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-4 py-2 rounded-xl bg-[#2D6A6A] text-white text-[13px] font-bold hover:bg-[#1A3D3D] transition-colors flex items-center gap-2 whitespace-nowrap"
+                >
+                  <ExternalLink className="w-4 h-4" /> Ver publicación
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setOfertasPublicadas((prev) => prev.filter((x) => x.id !== o.id))}
+                  className="px-3 py-2 rounded-xl text-[13px] font-bold text-[#666666] hover:bg-white transition-colors"
+                >
+                  Listo
                 </button>
               </div>
             </div>
