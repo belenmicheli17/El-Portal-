@@ -60,12 +60,24 @@ export function CargaDemorada({ espera = 300 }) {
 }
 
 // Va una sola vez en App.jsx: decide cuándo mostrar la pantalla y cuándo salir
+// Bienvenida: la primera vez del día se ve el portal completo aunque la página cargue rápido.
+// Con "?verCarga" en la dirección se ve siempre (para probarla en cualquier dispositivo).
+let bienvenida = null;
+function hayBienvenida() {
+  if (bienvenida === null) {
+    let forzar = false;
+    try { forzar = new URLSearchParams(window.location.search).has('verCarga'); } catch { /* nada */ }
+    bienvenida = forzar || elegirVersion() === 'completa';
+  }
+  return bienvenida;
+}
+
 export function CapaCarga() {
-  const [fase, setFase] = useState('oculta'); // oculta | entrando | saliendo
+  const [fase, setFase] = useState(() => (hayBienvenida() ? 'entrando' : 'oculta')); // oculta | entrando | saliendo
   const [vuelta, setVuelta] = useState(0); // si vuelve a cargar en plena salida, arranca de nuevo
   const [version, setVersion] = useState('completa');
   const versionRef = useRef('completa');
-  const faseRef = useRef('oculta');
+  const faseRef = useRef(fase);
   const inicio = useRef(0);
   const salida = useRef(null);
 
@@ -90,6 +102,13 @@ export function CapaCarga() {
       }
     };
     central.oyentes.add(oyente);
+
+    // Bienvenida: si arrancó mostrándose, sale apenas termina la entrada (o cuando termine de cargar)
+    if (faseRef.current === 'entrando') {
+      central.visible = true;
+      inicio.current = Date.now();
+      salida.current = setTimeout(() => { if (central.pedidos === 0) cambiar('saliendo'); }, MINIMO.completa);
+    }
     return () => { central.oyentes.delete(oyente); clearTimeout(salida.current); };
   }, []);
 
