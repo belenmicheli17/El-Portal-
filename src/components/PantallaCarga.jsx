@@ -63,11 +63,12 @@ export function CargaDemorada({ espera = 300 }) {
 // Bienvenida: la primera vez del día se ve el portal completo aunque la página cargue rápido.
 // Con "?verCarga" en la dirección se ve siempre (para probarla en cualquier dispositivo).
 let bienvenida = null;
+const conVerCarga = () => {
+  try { return new URLSearchParams(window.location.search).has('verCarga'); } catch { return false; }
+};
 function hayBienvenida() {
   if (bienvenida === null) {
-    let forzar = false;
-    try { forzar = new URLSearchParams(window.location.search).has('verCarga'); } catch { /* nada */ }
-    bienvenida = forzar || elegirVersion() === 'completa';
+    bienvenida = conVerCarga() || elegirVersion() === 'completa';
   }
   return bienvenida;
 }
@@ -143,7 +144,8 @@ export default function PantallaCarga({ saliendo = false, alTerminar, version = 
   // Salida: el arco crece, se engrosa y se funde con el fondo; la página aparece dentro del portal
   useEffect(() => {
     if (!saliendo) return;
-    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Con ?verCarga se ve la animación aunque el dispositivo tenga "reducir movimiento" (solo para probar)
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches && !conVerCarga();
     if (quieto || simple) { const t = setTimeout(() => alTerminar?.(), 350); return () => clearTimeout(t); }
     const { w, h } = medida;
     const kFin = 1.25 * Math.max(w / 2 / (32 * s), Y / (27 * s), (h - Y) / (45 * s));
@@ -199,7 +201,7 @@ export default function PantallaCarga({ saliendo = false, alTerminar, version = 
 
   return (
     <div
-      className={`pc-raiz fixed inset-0 z-[99999] ${saliendo ? 'pc-saliendo' : ''}`}
+      className={`pc-raiz fixed inset-0 z-[99999] ${saliendo ? 'pc-saliendo' : ''} ${conVerCarga() ? 'pc-forzar' : ''}`}
       style={{ pointerEvents: saliendo ? 'none' : 'auto' }}
       role="status"
       aria-busy={!saliendo}
@@ -270,9 +272,9 @@ export default function PantallaCarga({ saliendo = false, alTerminar, version = 
         @keyframes pcLetra { to { transform: none; } }
         @keyframes pcPunto { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: .65; } }
         @media (prefers-reduced-motion: reduce) {
-          .pc-trazo, .pc-letra, .pc-punto, .pc-base { animation: none !important; stroke-dashoffset: 0; transform: none; opacity: 1; }
-          .pc-raiz { transition: opacity .35s ease; }
-          .pc-saliendo.pc-raiz { opacity: 0; }
+          .pc-raiz:not(.pc-forzar) :is(.pc-trazo, .pc-letra, .pc-punto, .pc-base) { animation: none !important; stroke-dashoffset: 0; transform: none; opacity: 1; }
+          .pc-raiz:not(.pc-forzar) { transition: opacity .35s ease; }
+          .pc-saliendo.pc-raiz:not(.pc-forzar) { opacity: 0; }
         }
       `}</style>
     </div>
