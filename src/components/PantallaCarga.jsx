@@ -26,12 +26,22 @@ const BRILLO = 'M 24 85 V 45 A 26 26 0 0 1 76 45 V 85';
 
 // La versión completa va la primera vez del día; el resto del día, la simple
 const CLAVE_DIA = 'pv-carga-dia';
+// Respaldo en memoria por si el navegador bloquea localStorage y sessionStorage
+let diaEnMemoria = null;
 function elegirVersion() {
-  try {
-    const hoy = new Date().toLocaleDateString('sv');
-    if (localStorage.getItem(CLAVE_DIA) === hoy) return 'simple';
-    localStorage.setItem(CLAVE_DIA, hoy);
-  } catch { /* sin localStorage: va la completa */ }
+  let hoy = '';
+  try { hoy = new Date().toLocaleDateString('sv'); } catch { hoy = String(new Date().toDateString()); }
+  // Probamos guardar el día en este orden: localStorage, sessionStorage y, si ninguno anda, en memoria
+  for (const lugar of ['localStorage', 'sessionStorage']) {
+    try {
+      const almacen = window[lugar];
+      if (almacen.getItem(CLAVE_DIA) === hoy) return 'simple';
+      almacen.setItem(CLAVE_DIA, hoy);
+      return 'completa';
+    } catch { /* este lugar está bloqueado: probamos el siguiente */ }
+  }
+  if (diaEnMemoria === hoy) return 'simple';
+  diaEnMemoria = hoy;
   return 'completa';
 }
 
