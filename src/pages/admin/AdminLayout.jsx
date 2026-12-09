@@ -82,8 +82,8 @@ export default function AdminLayout() {
         />
       )}
 
-      {/* Menú Lateral */}
-      <aside className={`fixed inset-y-0 right-0 lg:right-auto lg:left-0 z-50 w-72 bg-[#1A3D3D] text-white flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shadow-2xl ${
+      {/* Menú Lateral (solo celu; en PC las opciones van en la barra de arriba) */}
+      <aside className={`fixed inset-y-0 right-0 z-50 w-72 bg-[#1A3D3D] text-white flex flex-col transition-transform duration-300 ease-in-out lg:hidden shadow-2xl ${
         isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
       }`}>
         
@@ -166,6 +166,11 @@ export default function AdminLayout() {
         {/* Header Superior */}
         <header className="h-20 bg-white border-b border-gray-200 px-6 flex items-center justify-between shrink-0 shadow-sm z-10">
           <div className="flex items-center gap-4">
+            {/* En PC el nombre va acá (antes estaba en el menú lateral) */}
+            <Link to="/" aria-label="Ir al inicio" className="hidden lg:block hover:opacity-80 transition-opacity">
+              <span className="font-['Montserrat'] font-black text-[20px] tracking-tight leading-none text-[#1A3D3D]">Portal Veterinario<span className="text-[#2D6A6A]">.</span></span>
+            </Link>
+            <span className="hidden lg:block w-px h-7 bg-gray-200" aria-hidden="true" />
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[18px] md:text-[22px] hidden sm:block">
               Centro de Control
             </h2>
@@ -193,6 +198,41 @@ export default function AdminLayout() {
             </button>
           </div>
         </header>
+
+        {/* Barra de opciones (solo PC): las mismas del menú lateral, en una fila debajo del encabezado */}
+        <nav aria-label="Opciones del panel" className="hidden lg:flex items-center gap-1 bg-[#1A3D3D] px-6 py-2 shrink-0 overflow-x-auto hide-scrollbar">
+          {menuItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end={item.exact}
+              className={({ isActive }) => `relative flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap transition-all duration-200 ${
+                isActive ? 'bg-[#2D6A6A] text-white shadow-lg' : 'text-white/60 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              {item.icon}
+              {item.label}
+              {item.contador > 0 && (
+                <span className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-black flex items-center justify-center">
+                  {item.contador > 99 ? '99+' : item.contador}
+                </span>
+              )}
+            </NavLink>
+          ))}
+          <span className="w-px h-6 bg-white/10 mx-1 shrink-0" aria-hidden="true" />
+          <Link to="/Cartilla" className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap text-white/60 hover:bg-white/5 hover:text-white transition-all duration-200">
+            <MapPin className="w-5 h-5" /> Cartilla
+          </Link>
+          <Link to="/bolsa-de-trabajo" className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap text-white/60 hover:bg-white/5 hover:text-white transition-all duration-200">
+            <Briefcase className="w-5 h-5" /> Bolsa de trabajo
+          </Link>
+          <button
+            onClick={handleLogout}
+            className="ml-auto flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
+          >
+            <LogOut className="w-5 h-5" /> Cerrar sesión
+          </button>
+        </nav>
 
         {/* Contenedor Dinámico (Acá se renderizan las páginas) */}
         <main className="flex-1 overflow-y-auto p-4 md:p-8 relative">
