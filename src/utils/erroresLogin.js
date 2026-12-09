@@ -16,6 +16,12 @@ export const traducirErrorFirebase = (errorCode) => {
     case 'auth/invalid-credential': return 'El correo o la contraseña son incorrectos.';
     case 'auth/too-many-requests': return 'Demasiados intentos. Por seguridad, intentá de nuevo más tarde.';
     case 'auth/network-request-failed': return 'Error de conexión. Revisá tu internet y volvé a intentar.';
+    // Ingreso con Google
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request': return 'Cerraste la ventana de Google antes de terminar. Probá de nuevo.';
+    case 'auth/unauthorized-domain': return 'El ingreso con Google todavía no está habilitado en esta dirección. Entrá con tu correo y contraseña.';
+    case 'auth/operation-not-allowed': return 'El ingreso con Google todavía no está activado. Entrá con tu correo y contraseña.';
+    case 'auth/account-exists-with-different-credential': return 'Ya tenés una cuenta con este correo. Entrá con tu correo y contraseña.';
     case 'recuperacion/fallo': return 'No pudimos enviar el correo. Intentá de nuevo en unos minutos.';
     default: return `Ocurrió un error inesperado (${errorCode || 'Desconocido'}). Intentá de nuevo.`;
   }

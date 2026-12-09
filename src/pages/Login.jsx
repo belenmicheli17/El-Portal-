@@ -5,7 +5,7 @@ import {
   ArrowRight, KeyRound, CheckCircle2, Stethoscope,
   Hospital, Store, AlertCircle, GraduationCap
 } from 'lucide-react';
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { pedirRecuperacionClave } from '../utils/recuperarClave';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db, registrarEvento } from '../firebase';
@@ -16,6 +16,7 @@ import BotonAvisarProblema from '../components/BotonAvisarProblema';
 import { vieneDeBolsa, olvidarVieneDeBolsa, rutaCuestionario, PARAM_DESPUES_BOLSA } from '../utils/bolsa';
 
 import CirculoCarga from '../components/CirculoCarga';
+import { crearDocumentoUsuario } from '../utils/completarCuenta';
 // Tipos de cuenta que se pueden abrir directo desde la dirección (?registro=profesional).
 // Proveedor queda afuera porque todavía figura como "Próximamente".
 const TIPOS_REGISTRO = ['profesional', 'clinica', 'alumnx'];
@@ -127,6 +128,114 @@ export default function Login() {
     if (errorMsg) setErrorMsg('');
   };
 
+  // Después de entrar (con contraseña o con Google): lleva a cada persona a donde corresponde según su cuenta
+  const seguirSegunCuenta = async (user) => {
+    const userDocRef = doc(db, 'usuarios', user.uid);
+    // A partir de acá la persona ya entró. Si falla la lectura de sus datos,
+    // lo decimos aparte para que no parezca un problema de contraseña.
+    let userDoc;
+    try {
+      userDoc = await getDoc(userDocRef);
+    } catch (errorLectura) {
+      console.error('Ingresó bien pero no se pudo leer usuarios:', errorLectura);
+      setDetalleError(`lectura usuarios: ${errorLectura?.code || errorLectura?.message || 'desconocido'}`);
+      setErrorMsg(MENSAJE_FALLA_DATOS);
+      return;
+    }
+
+    if (userDoc.exists()) {
+      const userData = userDoc.data();
+      const rolesBolsa = ['profesional', 'clinica', 'alumnx'];
+      if (userData.rol !== 'admin' && rolesBolsa.includes(userData.rol) && vieneDeBolsa(location.search)) {
+        if (userData.onboardingCompleto === false) {
+          // Todavía no terminó el cuestionario: lo retoma y, al final, vuelve a la Bolsa
+          navigate(`${rutaCuestionario(userData.rol)}?${PARAM_DESPUES_BOLSA}`);
+        } else {
+          // Ya tenía el perfil hecho: vuelve a la Bolsa en vez de ir al Ecosistema
+          olvidarVieneDeBolsa();
+          navigate('/bolsa-de-trabajo');
+        }
+        return;
+      }
+      navigate(userData.rol === 'admin' ? '/admin' : '/ecosistema');
+    } else {
+      // Cuenta creada en Authentication pero sin documento en "usuarios": elige su tipo de cuenta y lo crea
+      navigate('/completar-cuenta');
+    }
+  };
+
+  // Mail de bienvenida (si falla, no frena el registro)
+  const mandarBienvenida = (user, tipo) => {
+    user.getIdToken()
+      .then((token) => fetch('/api/enviar-mail', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ tipo: 'bienvenida', rol: tipo })
+      }))
+      .catch((errorMail) => console.error('Error enviando el mail de bienvenida:', errorMail));
+  };
+
+  // Una vez que Google dijo quién es: si ya tenía cuenta entra; si se está registrando, se le crea
+  const terminarConGoogle = async (user, tipoRegistro) => {
+    if (tipoRegistro) {
+      const existe = await getDoc(doc(db, 'usuarios', user.uid)).then((d) => d.exists()).catch(() => false);
+      if (!existe) {
+        await crearDocumentoUsuario(user, tipoRegistro);
+        mandarBienvenida(user, tipoRegistro);
+        registrarEvento('registro_completado', { tipo_cuenta: tipoRegistro, metodo: 'google' });
+        borrarBorrador();
+        await refreshUser();
+        navigate(`${rutaCuestionario(tipoRegistro)}${deBolsa ? `?${PARAM_DESPUES_BOLSA}` : ''}`);
+        return;
+      }
+    }
+    await refreshUser();
+    await seguirSegunCuenta(user);
+  };
+
+  // Botón "Continuar con Google"
+  const entrarConGoogle = async () => {
+    const tipoRegistro = view === 'register' ? accountType : null;
+    // Para crear una cuenta nueva también hay que aceptar los términos
+    if (tipoRegistro && !aceptaTerminos) {
+      setErrorMsg('Para crear tu cuenta tenés que aceptar los Términos y Condiciones y la Política de Privacidad.');
+      return;
+    }
+    setErrorMsg('');
+    setIsLoading(true);
+    const proveedor = new GoogleAuthProvider();
+    // Que siempre pregunte con qué cuenta de Google entrar (por si tiene varias)
+    proveedor.setCustomParameters({ prompt: 'select_account' });
+    try {
+      const resultado = await signInWithPopup(getAuth(), proveedor);
+      await terminarConGoogle(resultado.user, tipoRegistro);
+    } catch (error) {
+      if (error.code === 'auth/popup-blocked') {
+        // Algunos celulares bloquean la ventanita: entonces vamos a Google en la misma pestaña y volvemos
+        try { sessionStorage.setItem('googleRegistro', tipoRegistro || ''); } catch { /* sin almacenamiento */ }
+        await signInWithRedirect(getAuth(), proveedor);
+        return;
+      }
+      setErrorMsg(traducirErrorFirebase(error.code));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Si volvió de Google en la misma pestaña (cuando la ventanita estaba bloqueada), terminamos el ingreso
+  useEffect(() => {
+    getRedirectResult(getAuth())
+      .then((resultado) => {
+        if (!resultado) return;
+        let tipo = '';
+        try { tipo = sessionStorage.getItem('googleRegistro') || ''; sessionStorage.removeItem('googleRegistro'); } catch { /* nada */ }
+        return terminarConGoogle(resultado.user, tipo || null);
+      })
+      .catch((error) => setErrorMsg(traducirErrorFirebase(error.code)));
+    // Solo una vez, al abrir la página
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -137,40 +246,7 @@ export default function Login() {
         const auth = getAuth();
         // El teclado del celular a veces deja un espacio al final del mail: lo sacamos
         const userCredential = await signInWithEmailAndPassword(auth, formData.email.trim(), formData.password);
-        const user = userCredential.user;
-        const userDocRef = doc(db, 'usuarios', user.uid);
-
-        // A partir de acá la contraseña ya estaba bien. Si falla la lectura de sus datos,
-        // lo decimos aparte para que no parezca un problema de contraseña.
-        let userDoc;
-        try {
-          userDoc = await getDoc(userDocRef);
-        } catch (errorLectura) {
-          console.error('Ingresó bien pero no se pudo leer usuarios:', errorLectura);
-          setDetalleError(`lectura usuarios: ${errorLectura?.code || errorLectura?.message || 'desconocido'}`);
-          setErrorMsg(MENSAJE_FALLA_DATOS);
-          return;
-        }
-
-        if (userDoc.exists()) {
-          const userData = userDoc.data();
-          const rolesBolsa = ['profesional', 'clinica', 'alumnx'];
-          if (userData.rol !== 'admin' && rolesBolsa.includes(userData.rol) && vieneDeBolsa(location.search)) {
-            if (userData.onboardingCompleto === false) {
-              // Todavía no terminó el cuestionario: lo retoma y, al final, vuelve a la Bolsa
-              navigate(`${rutaCuestionario(userData.rol)}?${PARAM_DESPUES_BOLSA}`);
-            } else {
-              // Ya tenía el perfil hecho: vuelve a la Bolsa en vez de ir al Ecosistema
-              olvidarVieneDeBolsa();
-              navigate('/bolsa-de-trabajo');
-            }
-            return;
-          }
-          navigate(userData.rol === 'admin' ? '/admin' : '/ecosistema');
-        } else {
-          // Cuenta creada en Authentication pero sin documento en "usuarios": elige su tipo de cuenta y lo crea
-          navigate('/completar-cuenta');
-        }
+        await seguirSegunCuenta(userCredential.user);
       } catch (error) {
         setErrorMsg(traducirErrorFirebase(error.code));
       } finally {
@@ -206,14 +282,7 @@ export default function Login() {
           aceptaTerminos: true,
           fechaAceptacionTerminos: new Date().toISOString()
         });
-        // Mail de bienvenida (si falla, no frena el registro)
-        user.getIdToken()
-          .then((token) => fetch('/api/enviar-mail', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({ tipo: 'bienvenida', rol: accountType })
-          }))
-          .catch((errorMail) => console.error('Error enviando el mail de bienvenida:', errorMail));
+        mandarBienvenida(user, accountType);
 
         // Releemos los datos del usuario para que la app sepa que es profesional y debe pasar por el cuestionario
         registrarEvento('registro_completado', { tipo_cuenta: accountType || 'profesional' });
@@ -490,6 +559,27 @@ export default function Login() {
                       )}
                     </button>
                   </form>
+
+                  {(view === 'login' || (view === 'register' && accountType)) && (
+                    <>
+                      <div className="flex items-center gap-3 my-4 md:my-3" aria-hidden="true">
+                        <span className="h-px flex-1 bg-gray-200" />
+                        <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.1em]">o</span>
+                        <span className="h-px flex-1 bg-gray-200" />
+                      </div>
+                      <button type="button" onClick={entrarConGoogle} disabled={isLoading} aria-busy={isLoading}
+                        className="w-full bg-white border border-gray-200 text-[#1A3D3D] font-semibold rounded-xl py-3.5 md:py-3 flex items-center justify-center gap-3 text-[13px] hover:border-[#2D6A6A] hover:bg-[#F4F7F7] transition-all disabled:opacity-70 disabled:cursor-not-allowed">
+                        {/* Logo de Google (los colores oficiales son obligatorios en este botón) */}
+                        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+                          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+                          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+                          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+                        </svg>
+                        {view === 'register' ? 'Registrarme con Google' : 'Entrar con Google'}
+                      </button>
+                    </>
+                  )}
                 </>
               )}
             </div>
