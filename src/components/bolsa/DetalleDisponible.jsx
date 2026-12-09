@@ -4,7 +4,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { MapPin, MessageCircle, Mail, User, FileText, Lock, Stethoscope, Clock, Award } from 'lucide-react';
 import { db } from '../../firebase';
 import { VentanaBolsa } from './ElementosBolsa';
-import { linkWhatsapp, tiempoDesde, mensajeAProfesional, provinciaCorta, etiquetaAlumnx } from '../../utils/bolsa';
+import { linkWhatsapp, tiempoDesde, mensajeAProfesional, provinciaCorta, etiquetaAlumnx, ADMIN_UID } from '../../utils/bolsa';
 
 import CirculoCarga from '../CirculoCarga';
 import VisorCV from './VisorCV';
@@ -32,6 +32,8 @@ export default function DetalleDisponible({ disponible, abierto, onCerrar, conSe
   const esMio = currentUser?.uid === disponible?.creadorId;
   // El contacto solo lo leen las cuentas verificadas y la propia persona
   const puedeVerContacto = conSesion && (verificada || esMio);
+  // El currículum solo lo ve una clínica verificada, la admin o la dueña de la ficha (PV-049)
+  const puedeVerCV = puedeVerContacto && (esMio || currentUser?.uid === ADMIN_UID || (verificada && currentUser?.rol === 'clinica'));
 
   useEffect(() => {
     if (!abierto || !puedeVerContacto || !disponible?.id) return;
@@ -133,19 +135,19 @@ export default function DetalleDisponible({ disponible, abierto, onCerrar, conSe
 
           {esMio && <p className="text-[13px] text-[#666666] bg-[#F4F7F7] rounded-2xl p-3">Es tu publicación. La editás o la extendés desde «Mis publicaciones».</p>}
 
-          {(disponible.slug || (puedeVerContacto && contacto?.cvUrl)) && <div className="h-px bg-gray-100 my-2" />}
+          {(disponible.slug || (puedeVerCV && contacto?.cvUrl)) && <div className="h-px bg-gray-100 my-2" />}
           {disponible.slug && (
             <button type="button" onClick={() => navigate(`/${disponible.puesto === 'asistente' ? 'alumno' : 'profesional'}/${disponible.slug}`)} className={`${claseBoton} bg-white border border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A]`}>
               <User className="w-4 h-4" /> Ver su perfil
             </button>
           )}
-          {puedeVerContacto && !cargando && contacto?.cvUrl && (
+          {puedeVerCV && !cargando && contacto?.cvUrl && (
             <button type="button" aria-expanded={verCV} onClick={() => setVerCV((v) => !v)} className={`${claseBoton} bg-white border border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A]`}>
               <FileText className="w-4 h-4" /> {verCV ? 'Ocultar currículum' : 'Ver su currículum'}
             </button>
           )}
           {/* El currículum se ve acá mismo, sin abrir otra pestaña */}
-          {verCV && puedeVerContacto && contacto?.cvUrl && (
+          {verCV && puedeVerCV && contacto?.cvUrl && (
             <div className="mt-1">
               <VisorCV link={contacto.cvUrl} />
             </div>
