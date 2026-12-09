@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { collection, query, where, orderBy, limit, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
 import { MousePointerClick, Search, UserX, SearchX, RefreshCw } from 'lucide-react';
 import { db } from '../../firebase';
+import ESPECIALIDADES from '../../data/especialidades.json';
 
 import CirculoCarga from '../../components/CirculoCarga';
 // Actividad de la Cartilla: quién contacta a los perfiles y qué se busca.
@@ -11,6 +12,9 @@ import CirculoCarga from '../../components/CirculoCarga';
 const PERIODOS = [{ dias: 7, label: '7 días' }, { dias: 30, label: '30 días' }, { dias: 90, label: '90 días' }];
 const NOMBRES_CANAL = { whatsapp: 'WhatsApp', mail: 'Mail', telefono: 'Teléfono', instagram: 'Instagram', mapa: 'Cómo llegar (mapa)', web: 'Sitio web' };
 const NOMBRES_ORIGEN = { cartilla: 'Desde la Cartilla', directo: 'Link directo', sitio: 'Otra página del Portal', google: 'Google', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', otro: 'Otro sitio' };
+// Nombre lindo de cada grupo de la Cartilla (ej. consulta_general → Consulta y Medicina General)
+const NOMBRE_GRUPO = Object.fromEntries(ESPECIALIDADES.map((g) => [g.id, g.grupo]));
+const MINIMO_CONTACTOS = 4; // los perfiles con menos contactos no se muestran en el ranking
 const MAXIMO = 3000; // tope de registros leídos por período (sobra para el volumen actual)
 
 // Cuenta cuántas veces aparece cada valor y devuelve los más frecuentes
@@ -43,8 +47,8 @@ function Ranking({ titulo, filas, vacio = 'Todavía no hay datos.' }) {
         <p className="text-[14px] text-[#666666]">{vacio}</p>
       ) : (
         <ul className="space-y-3">
-          {filas.map(([etiqueta, n]) => (
-            <li key={etiqueta}>
+          {filas.map(([etiqueta, n], i) => (
+            <li key={`${i}-${etiqueta}`}>
               <div className="flex justify-between gap-3 text-[14px] mb-1">
                 <span className="text-[#1A3D3D] font-medium truncate">{etiqueta}</span>
                 <span className="text-[#666666] font-semibold shrink-0">{n}</span>
@@ -84,7 +88,7 @@ export default function ActividadCartilla() {
         setBusquedas(snapB.docs.map((d) => d.data()));
 
         // Nombres de los perfiles más contactados (son públicos)
-        const ids = ranking(listaC.map((c) => `${c.tipoPerfil}|${c.perfilId}`), 10).map(([clave]) => clave);
+        const ids = ranking(listaC.map((c) => `${c.tipoPerfil}|${c.perfilId}`), 10).filter(([, n]) => n >= MINIMO_CONTACTOS).map(([clave]) => clave);
         const pares = await Promise.all(ids.map(async (clave) => {
           const [tipo, id] = clave.split('|');
           try {
@@ -115,8 +119,9 @@ export default function ActividadCartilla() {
       porCanal: ranking(contactos.map((c) => NOMBRES_CANAL[c.canal] || c.canal)),
       porOrigen: ranking(contactos.map((c) => NOMBRES_ORIGEN[c.desde] || c.desde)),
       topPerfiles: ranking(contactos.map((c) => `${c.tipoPerfil}|${c.perfilId}`), 10)
-        .map(([clave, n]) => [`${nombres[clave] || '…'}${clave.startsWith('clinica') ? ' (clínica)' : ''}`, n]),
-      especialidades: ranking(busquedas.flatMap((b) => (b.especialidades?.length ? b.especialidades : [b.grupo]))),
+        .filter(([, n]) => n >= MINIMO_CONTACTOS)
+        .map(([clave, n]) => [`${nombres[clave] || 'Cargando…'}${clave.startsWith('clinica') ? ' (clínica)' : ''}`, n]),
+      especialidades: ranking(busquedas.flatMap((b) => (b.especialidades?.length ? b.especialidades : [NOMBRE_GRUPO[b.grupo] || b.grupo]))),
       zonas: ranking(busquedas.flatMap((b) => b.zonas || [])),
       textos: ranking(busquedasConTexto),
       extras: ranking(busquedas.flatMap((b) => b.extras || [])),
@@ -125,7 +130,7 @@ export default function ActividadCartilla() {
   }, [contactos, busquedas, nombres]);
 
   // Texto corto de lo que buscó alguien (para la lista de búsquedas sin resultados)
-  const describir = (b) => [b.texto && `"${b.texto}"`, ...(b.especialidades || []), b.grupo, ...(b.zonas || []), ...(b.extras || [])].filter(Boolean).join(' · ') || 'Sin filtros';
+  const describir = (b) => [b.texto && `"${b.texto}"`, ...(b.especialidades || []), NOMBRE_GRUPO[b.grupo] || b.grupo, ...(b.zonas || []), ...(b.extras || [])].filter(Boolean).join(' · ') || 'Sin filtros';
 
   return (
     <div className="animate-in fade-in duration-500 pb-10">
@@ -168,7 +173,7 @@ export default function ActividadCartilla() {
 
           <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-3 mt-8">Contactos a los perfiles</h2>
           <div className="grid lg:grid-cols-3 gap-4">
-            <Ranking titulo="Perfiles más contactados" filas={resumen.topPerfiles} />
+            <Ranking titulo="Perfiles más contactados" filas={resumen.topPerfiles} vacio="Todavía ningún perfil tiene 4 contactos o más en este período." />
             <Ranking titulo="Por canal" filas={resumen.porCanal} />
             <Ranking titulo="De dónde venían" filas={resumen.porOrigen} />
           </div>
