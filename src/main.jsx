@@ -39,9 +39,11 @@ class ErrorGeneral extends Component {
 
   componentDidCatch(error) {
     console.error('Error en la página:', error);
-    registrarError(error?.message || error, 'pantalla "Algo no cargó bien"');
     const mensaje = String(error?.message || '');
-    if (/dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(mensaje)) recargarUnaVez();
+    // Versión nueva publicada mientras la página estaba abierta: recarga sola y no es un error real.
+    // Solo lo avisamos al panel si ya había recargado y sigue fallando.
+    if (/dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(mensaje) && recargarUnaVez()) return;
+    registrarError(error?.message || error, 'pantalla "Algo no cargó bien"');
   }
 
   render() {

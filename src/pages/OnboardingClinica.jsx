@@ -1121,17 +1121,26 @@ export default function OnboardingClinica() {
           <label className={CLASE_LABEL} htmlFor="ob-nombre">Nombre de la clínica<Obligatorio /></label>
           <input id="ob-nombre" value={datos.nombre} maxLength={80} onChange={cambiarNombreCapitalizado('nombre')} placeholder="Clínica Veterinaria del Parque" autoComplete="off" className={CLASE_INPUT} />
 
-          <div className="flex items-center gap-4 mt-6">
-            <div className="w-16 h-16 rounded-2xl bg-[#F4F7F7] text-gray-400 flex items-center justify-center shrink-0 overflow-hidden">
-              {datos.foto ? <img src={datos.foto} alt="Logo" className="w-full h-full object-contain" /> : <Camera className="w-7 h-7" strokeWidth={1.5} />}
-            </div>
-            <div>
-              <label className={`${CLASE_BTN_SECUNDARIO} inline-flex items-center gap-2 cursor-pointer ${subiendoLogo ? 'opacity-60 pointer-events-none' : ''}`}>
-                {subiendoLogo ? <><CirculoCarga className="w-4 h-4" /> Subiendo…</> : (datos.foto ? 'Cambiar logo' : 'Subir logo')}
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => elegirFotoParaRecortar(e, 'logo')} disabled={subiendoLogo} />
-              </label>
-              <p className={CLASE_AYUDA}>El logo o una foto de la fachada. Lo pueden sumar después.</p>
-            </div>
+          <span className={CLASE_LABEL}>Subí tu logo (opcional)</span>
+          <div className="flex items-center gap-4">
+            {/* El cuadradito es el botón: al tocarlo se elige el archivo */}
+            <label
+              aria-label={datos.foto ? 'Cambiar el logo' : 'Subir el logo'}
+              className={`relative w-20 h-20 rounded-2xl shrink-0 overflow-hidden flex items-center justify-center cursor-pointer border-2 border-dashed transition-all duration-300 focus-within:ring-4 focus-within:ring-[#2D6A6A]/20 ${datos.foto ? 'border-transparent bg-white' : 'border-[#2D6A6A]/40 bg-[#F4F7F7] text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'} ${subiendoLogo ? 'opacity-60 pointer-events-none' : ''}`}
+            >
+              {subiendoLogo ? (
+                <CirculoCarga className="w-6 h-6" />
+              ) : datos.foto ? (
+                <>
+                  <img src={datos.foto} alt="Logo" className="w-full h-full object-contain" />
+                  <span className="absolute inset-x-0 bottom-0 bg-[#1A3D3D]/70 text-white text-[10px] font-semibold text-center py-0.5">Cambiar</span>
+                </>
+              ) : (
+                <Camera className="w-7 h-7" strokeWidth={1.5} />
+              )}
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => elegirFotoParaRecortar(e, 'logo')} disabled={subiendoLogo} />
+            </label>
+            <p className={CLASE_AYUDA}>Tocá el cuadradito para elegirlo. Puede ser el logo o una foto de la fachada, y lo pueden sumar después.</p>
           </div>
 
           <span className={CLASE_LABEL}>Foto de portada (opcional)</span>
