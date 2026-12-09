@@ -11,6 +11,7 @@ import CirculoCarga from '../../components/CirculoCarga';
 const NOMBRES_LUGAR = {
   sugerencia: '💡 Sugerencia',
   'lista-espera-proveedores': '🏪 Lista de espera proveedores',
+  'error-js': '⚠️ Error de la página',
   bolsa: 'Bolsa de trabajo',
   ingreso: 'Ingreso (login)',
   'completar-cuenta': 'Completar cuenta'

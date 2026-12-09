@@ -5,6 +5,10 @@ import App from './App.jsx'
 import { HelmetProvider } from 'react-helmet-async';
 
 import './index.css'
+import { escucharErrores, registrarError } from './utils/registrarErrores';
+
+// Errores de JavaScript: van a Avisos del panel y se marcan en Clarity
+escucharErrores();
 
 // Si publicamos una versión nueva mientras alguien tenía la página abierta, los pedazos viejos
 // ya no existen y la pantalla quedaba en blanco: en ese caso recargamos una sola vez.
@@ -35,6 +39,7 @@ class ErrorGeneral extends Component {
 
   componentDidCatch(error) {
     console.error('Error en la página:', error);
+    registrarError(error?.message || error, 'pantalla "Algo no cargó bien"');
     const mensaje = String(error?.message || '');
     if (/dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(mensaje)) recargarUnaVez();
   }
