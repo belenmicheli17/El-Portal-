@@ -78,5 +78,11 @@ service firebase.storage {
         (request.auth.uid == uid || request.auth.uid == 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2');
     }
 
+
+    // Redes: archivos para compartir (los sube la función revisarRedes). Solo la admin los ve.
+    match /redes/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2';
+      allow write: if false;
+    }
   }
 }

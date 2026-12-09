@@ -303,3 +303,155 @@ exports.enviarAvisoPrueba = onCall({ region: "us-central1" }, async (request) =>
   const resultado = await mandarAvisoALaAdmin("Aviso de prueba", "Si ves esto, las notificaciones funcionan 🐾");
   return resultado;
 });
+// ------------------------------------------------------------
+// REDES: fotos y videos para compartir a mano (historias, estados)
+// Cada 5 minutos: trae lo nuevo de la carpeta de Drive, avisa a la admin
+// 10 minutos antes del horario y borra todo 24 horas después del horario.
+// Nombre de cada archivo en Drive:  AAAA-MM-DD HH-MM red nota.jpg
+//   ej: "2026-12-10 20-05 historia-ig Compartir el post de hoy.jpg"
+//   La red es opcional (si no está, es historia de Instagram). Varios archivos con
+//   el mismo día, hora y red forman una sola publicación.
+// ------------------------------------------------------------
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { getStorage } = require("firebase-admin/storage");
+const { FieldValue, Timestamp } = require("firebase-admin/firestore");
+const { GoogleAuth } = require("google-auth-library");
+const crypto = require("crypto");
+
+const CARPETA_REDES = "1ydUOhdR9634djW78_BxI4N2hB6LZJzIH"; // "El Portal · Redes para compartir"
+const URL_REDES = "https://www.portalveterinario.ar/admin/redes";
+const MINUTO = 60 * 1000;
+const DIA = 24 * 60 * MINUTO;
+
+// Palabras que se pueden poner en el nombre para elegir la red
+const REDES = {
+  "historia-ig": "Historia de Instagram",
+  "post-ig": "Post de Instagram",
+  "historia-fb": "Historia de Facebook",
+  "estado-wa": "Estado de WhatsApp"
+};
+
+// "2026-12-10 20-05 historia-ig Nota (2).jpg" → { clave, fechaHora, red, nota }
+function leerNombre(nombre) {
+  const m = String(nombre).match(/^(\d{4})-(\d{2})-(\d{2})[ _T]+(\d{1,2})[-:.h](\d{2})\s*(.*?)(\.[a-z0-9]{2,5})?$/i);
+  if (!m) return null;
+  const [, a, me, d, hRaw, mi, resto] = m;
+  const h = hRaw.padStart(2, "0");
+  // El horario del nombre es hora de Argentina
+  const fechaHora = new Date(`${a}-${me}-${d}T${h}:${mi}:00-03:00`);
+  if (isNaN(fechaHora.getTime())) return null;
+  let texto = resto.replace(/\(\d+\)\s*$/, "").trim();
+  let red = "historia-ig";
+  const primera = texto.split(/\s+/)[0].toLowerCase();
+  if (REDES[primera]) {
+    red = primera;
+    texto = texto.slice(primera.length).trim();
+  }
+  const nota = texto.replace(/^[-·–]\s*/, "").trim();
+  return { clave: `${a}-${me}-${d}_${h}${mi}_${red}`, fechaHora, red, nota };
+}
+
+// Permiso para leer la carpeta de Drive (la carpeta tiene que estar compartida con la cuenta de las funciones)
+async function tokenDrive() {
+  const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/drive.readonly"] });
+  return auth.getAccessToken();
+}
+
+async function listarCarpeta(token) {
+  const archivos = [];
+  let pagina = "";
+  do {
+    const q = encodeURIComponent(`'${CARPETA_REDES}' in parents and trashed = false`);
+    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType)&pageSize=200${pagina ? `&pageToken=${pagina}` : ""}`;
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) throw new Error(`Drive respondió ${r.status}: ${await r.text()}`);
+    const datos = await r.json();
+    archivos.push(...(datos.files || []));
+    pagina = datos.nextPageToken || "";
+  } while (pagina);
+  return archivos;
+}
+
+// Paso 1: trae a El Portal los archivos nuevos de Drive
+async function importarDeDrive(db) {
+  const token = await tokenDrive();
+  const archivos = await listarCarpeta(token);
+  const existentes = await db.collection("redes").get();
+  const yaTraidos = new Set();
+  existentes.docs.forEach((d) => (d.data().archivos || []).forEach((a) => yaTraidos.add(a.driveId)));
+  const bucket = getStorage().bucket();
+  const ahora = Date.now();
+
+  for (const archivo of archivos) {
+    if (yaTraidos.has(archivo.id)) continue;
+    const esMedia = /^(image|video)\//.test(archivo.mimeType || "");
+    const datos = leerNombre(archivo.name);
+    // Sin formato de fecha, que no sea foto/video, o que ya pasaron sus 24 horas: se ignora
+    if (!esMedia || !datos || datos.fechaHora.getTime() + DIA <= ahora) continue;
+
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${archivo.id}?alt=media`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) {
+      console.error("No se pudo bajar de Drive:", archivo.name, r.status);
+      continue;
+    }
+    const contenido = Buffer.from(await r.arrayBuffer());
+    const extension = (archivo.name.match(/\.([a-z0-9]{2,5})$/i) || [, archivo.mimeType.split("/")[1]])[1].toLowerCase();
+    const ruta = `redes/${datos.clave}/${archivo.id}.${extension}`;
+    await bucket.file(ruta).save(contenido, {
+      contentType: archivo.mimeType,
+      metadata: { metadata: { firebaseStorageDownloadTokens: crypto.randomUUID() } }
+    });
+    await db.collection("redes").doc(datos.clave).set({
+      fechaHora: Timestamp.fromDate(datos.fechaHora),
+      red: datos.red,
+      redNombre: REDES[datos.red],
+      ...(datos.nota ? { nota: datos.nota } : {}),
+      archivos: FieldValue.arrayUnion({ driveId: archivo.id, ruta, tipo: archivo.mimeType, nombre: archivo.name }),
+      creadaEn: FieldValue.serverTimestamp()
+    }, { merge: true });
+    yaTraidos.add(archivo.id);
+  }
+}
+
+// Paso 2: aviso 10 minutos antes del horario
+async function avisarPublicaciones(db) {
+  const ahora = Date.now();
+  // Son pocas publicaciones a la vez: las revisamos todas
+  const todas = await db.collection("redes").get();
+  for (const d of todas.docs) {
+    const p = d.data();
+    if (p.avisoEnviado === true) continue;
+    const hora = p.fechaHora.toMillis();
+    if (hora - 10 * MINUTO > ahora || hora + DIA <= ahora) continue;
+    const cantidad = (p.archivos || []).length;
+    const horaTexto = p.fechaHora.toDate().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
+    await mandarAvisoALaAdmin(
+      `📸 ${p.redNombre || "Historia de Instagram"} a las ${horaTexto}`,
+      p.nota || `Tenés ${cantidad} ${cantidad === 1 ? "archivo" : "archivos"} para compartir.`,
+      URL_REDES
+    );
+    await d.ref.update({ avisoEnviado: true });
+  }
+}
+
+// Paso 3: 24 horas después del horario se borra todo (datos y archivos)
+async function borrarVencidas(db) {
+  const limite = Timestamp.fromMillis(Date.now() - DIA);
+  const vencidas = await db.collection("redes").where("fechaHora", "<=", limite).get();
+  const bucket = getStorage().bucket();
+  for (const d of vencidas.docs) {
+    await bucket.deleteFiles({ prefix: `redes/${d.id}/` });
+    await d.ref.delete();
+  }
+}
+
+exports.revisarRedes = onSchedule(
+  { schedule: "every 5 minutes", timeZone: "America/Argentina/Buenos_Aires", region: "us-central1", memory: "512MiB", timeoutSeconds: 240 },
+  async () => {
+    const db = getFirestore();
+    // Cada paso por separado: si Drive falla, igual avisa y borra
+    try { await importarDeDrive(db); } catch (e) { console.error("Redes · importar de Drive:", e); }
+    try { await avisarPublicaciones(db); } catch (e) { console.error("Redes · avisos:", e); }
+    try { await borrarVencidas(db); } catch (e) { console.error("Redes · borrar vencidas:", e); }
+  }
+);

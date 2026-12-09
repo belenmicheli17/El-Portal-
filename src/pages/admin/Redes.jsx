@@ -1,0 +1,210 @@
+// Redes: fotos y videos para compartir a mano (historias de Instagram, estados, etc.).
+// Los trae solos la función revisarRedes desde la carpeta de Drive "El Portal · Redes para compartir".
+// 10 minutos antes del horario llega un aviso al celu; 24 horas después se borran solos.
+import React, { useEffect, useState } from 'react';
+import { collection, onSnapshot, doc, updateDoc } from 'firebase/firestore';
+import { ref, getDownloadURL } from 'firebase/storage';
+import { Share2, Download, Check, Clock, FolderOpen, ChevronDown, ImageOff } from 'lucide-react';
+import { db, storage } from '../../firebase';
+import CirculoCarga from '../../components/CirculoCarga';
+
+const CARPETA_DRIVE = 'https://drive.google.com/drive/folders/1ydUOhdR9634djW78_BxI4N2hB6LZJzIH';
+const DIA = 24 * 60 * 60 * 1000;
+
+const horaCorta = (fecha) => fecha.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+const claveDia = (fecha) => fecha.toLocaleDateString('es-AR');
+const nombreDia = (fecha) => {
+  const hoy = new Date();
+  const manana = new Date(hoy.getTime() + DIA);
+  if (claveDia(fecha) === claveDia(hoy)) return 'Hoy';
+  if (claveDia(fecha) === claveDia(manana)) return 'Mañana';
+  return fecha.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+};
+
+// Una publicación: sus archivos y el botón para compartirlos
+function Publicacion({ pub }) {
+  const [urls, setUrls] = useState({}); // ruta → dirección del archivo
+  const [trabajando, setTrabajando] = useState(false);
+  const [error, setError] = useState('');
+  const fecha = pub.fechaHora.toDate();
+  const yaEsHora = Date.now() >= fecha.getTime() - 10 * 60 * 1000;
+
+  useEffect(() => {
+    let cancelado = false;
+    (pub.archivos || []).forEach((a) => {
+      getDownloadURL(ref(storage, a.ruta))
+        .then((url) => { if (!cancelado) setUrls((prev) => ({ ...prev, [a.ruta]: url })); })
+        .catch(() => { /* si no carga una, se muestra el ícono de imagen rota */ });
+    });
+    return () => { cancelado = true; };
+  }, [pub.archivos]);
+
+  const listos = (pub.archivos || []).every((a) => urls[a.ruta]);
+  // Los archivos se preparan apenas cargan (no al tocar el botón): el iPhone solo abre el menú
+  // de compartir si sale enseguida del toque, sin esperar descargas en el medio.
+  const [archivos, setArchivos] = useState(null);
+  useEffect(() => {
+    if (!listos) return;
+    let cancelado = false;
+    Promise.all((pub.archivos || []).map(async (a) => {
+      const contenido = await (await fetch(urls[a.ruta])).blob();
+      return new File([contenido], a.ruta.split('/').pop(), { type: a.tipo || contenido.type });
+    }))
+      .then((lista) => { if (!cancelado) setArchivos(lista); })
+      .catch(() => { if (!cancelado) setError('No se pudieron preparar los archivos. Recargá la página.'); });
+    return () => { cancelado = true; };
+  }, [listos, urls, pub.archivos]);
+
+  const compartir = async () => {
+    if (!archivos) return;
+    setError('');
+    try {
+      if (navigator.canShare && navigator.canShare({ files: archivos })) {
+        // Abre el menú del celu: ahí se elige Instagram → Historia
+        setTrabajando(true);
+        await navigator.share({ files: archivos });
+      } else {
+        // En la compu no se puede compartir directo: se descargan
+        archivos.forEach((archivo) => {
+          const enlace = document.createElement('a');
+          enlace.href = URL.createObjectURL(archivo);
+          enlace.download = archivo.name;
+          enlace.click();
+          setTimeout(() => URL.revokeObjectURL(enlace.href), 5000);
+        });
+      }
+    } catch (e) {
+      // Si cerró el menú de compartir no es un error
+      if (e?.name !== 'AbortError') setError('No se pudo abrir el menú de compartir. Probá de nuevo.');
+    } finally {
+      setTrabajando(false);
+    }
+  };
+
+  const marcarCompartida = () => updateDoc(doc(db, 'redes', pub.id), { compartida: !pub.compartida }).catch(() => {
+    setError('No se pudo guardar. Probá de nuevo.');
+  });
+
+  return (
+    <div className={`bg-white rounded-[24px] border shadow-sm p-5 ${pub.compartida ? 'border-gray-100 opacity-70' : yaEsHora ? 'border-[#2D6A6A]' : 'border-gray-100'}`}>
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="min-w-0">
+          <p className="text-[12px] font-bold uppercase tracking-widest text-[#2D6A6A]">{pub.redNombre || 'Historia de Instagram'}</p>
+          <p className="flex items-center gap-1.5 text-[#1A3D3D] font-['Montserrat'] font-bold text-[18px] mt-0.5">
+            <Clock className="w-4 h-4" /> {horaCorta(fecha)}
+          </p>
+          {pub.nota && <p className="text-[13px] text-[#666666] mt-1">{pub.nota}</p>}
+        </div>
+        {pub.compartida && (
+          <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-[#2D6A6A] bg-[#F4F7F7] rounded-full px-2.5 py-1">
+            <Check className="w-3.5 h-3.5" /> Compartida
+          </span>
+        )}
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto pb-1 mb-4">
+        {(pub.archivos || []).map((a) => (
+          <div key={a.ruta} className="shrink-0 w-24 aspect-[9/16] rounded-xl overflow-hidden bg-[#F4F7F7] flex items-center justify-center">
+            {!urls[a.ruta] ? (
+              <ImageOff className="w-5 h-5 text-gray-300" />
+            ) : (a.tipo || '').startsWith('video/') ? (
+              <video src={urls[a.ruta]} className="w-full h-full object-cover" muted playsInline />
+            ) : (
+              <img src={urls[a.ruta]} alt={a.nombre || 'Archivo para compartir'} className="w-full h-full object-cover" />
+            )}
+          </div>
+        ))}
+      </div>
+
+      {error && <p className="text-[12px] font-semibold text-red-600 mb-2" role="alert">{error}</p>}
+
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={compartir} disabled={!archivos || trabajando} aria-busy={trabajando}
+          className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 bg-[#2D6A6A] text-white font-bold rounded-xl py-3 text-[13px] hover:bg-[#1A3D3D] transition-colors disabled:opacity-60">
+          {trabajando || !archivos ? <CirculoCarga className="w-4 h-4" /> : typeof navigator !== 'undefined' && navigator.canShare ? <Share2 className="w-4 h-4" /> : <Download className="w-4 h-4" />}
+          {(pub.archivos || []).length > 1 ? `Compartir las ${pub.archivos.length}` : 'Compartir'}
+        </button>
+        <button type="button" onClick={marcarCompartida}
+          className="inline-flex items-center justify-center gap-2 border border-gray-200 text-[#1A3D3D] font-semibold rounded-xl px-4 py-3 text-[13px] hover:border-[#2D6A6A] transition-colors">
+          <Check className="w-4 h-4" /> {pub.compartida ? 'Desmarcar' : 'Ya la compartí'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function Redes() {
+  const [publicaciones, setPublicaciones] = useState(null);
+  const [error, setError] = useState('');
+  const [verAyuda, setVerAyuda] = useState(false);
+
+  // Se actualiza sola cuando la función trae algo nuevo de Drive
+  useEffect(() => onSnapshot(collection(db, 'redes'), (snap) => {
+    const ahora = Date.now();
+    setPublicaciones(snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .filter((p) => p.fechaHora && p.fechaHora.toMillis() + DIA > ahora)
+      .sort((a, b) => a.fechaHora.toMillis() - b.fechaHora.toMillis()));
+  }, (e) => {
+    console.error('Error cargando redes:', e);
+    setError('No se pudieron cargar las publicaciones.');
+  }), []);
+
+  // Agrupadas por día
+  const porDia = [];
+  (publicaciones || []).forEach((p) => {
+    const dia = nombreDia(p.fechaHora.toDate());
+    const grupo = porDia.find((g) => g.dia === dia);
+    if (grupo) grupo.lista.push(p); else porDia.push({ dia, lista: [p] });
+  });
+
+  return (
+    <div className="max-w-3xl">
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+        <div>
+          <h1 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[24px]">Redes</h1>
+          <p className="text-[13px] text-[#666666] mt-1">Lo que tenés que compartir a mano. Te avisamos 10 minutos antes y se borra solo a las 24 horas.</p>
+        </div>
+        <a href={CARPETA_DRIVE} target="_blank" rel="noreferrer"
+          className="inline-flex items-center gap-2 border border-gray-200 bg-white text-[#1A3D3D] font-semibold rounded-xl px-4 py-2.5 text-[13px] hover:border-[#2D6A6A] transition-colors">
+          <FolderOpen className="w-4 h-4" /> Carpeta de Drive
+        </a>
+      </div>
+
+      <div className="bg-[#F4F7F7] rounded-2xl mb-6">
+        <button type="button" onClick={() => setVerAyuda((v) => !v)} aria-expanded={verAyuda}
+          className="w-full flex items-center justify-between gap-2 px-4 py-3 text-[13px] font-semibold text-[#1A3D3D]">
+          Cómo cargar fotos y videos
+          <ChevronDown className={`w-4 h-4 transition-transform ${verAyuda ? 'rotate-180' : ''}`} />
+        </button>
+        {verAyuda && (
+          <div className="px-4 pb-4 text-[13px] text-[#666666] space-y-2">
+            <p>Subí los archivos a la carpeta de Drive con este nombre: <strong className="text-[#1A3D3D]">AAAA-MM-DD HH-MM red nota</strong></p>
+            <p className="font-mono text-[12px] bg-white rounded-lg px-3 py-2 text-[#1A3D3D]">2026-12-10 20-05 historia-ig Compartir el post de hoy.jpg</p>
+            <p>La red es opcional (si no la ponés, es historia de Instagram): <strong>historia-ig</strong>, <strong>post-ig</strong>, <strong>historia-fb</strong> o <strong>estado-wa</strong>. Los archivos con el mismo día, hora y red van juntos.</p>
+            <p>Aparecen acá en 5 minutos como máximo.</p>
+          </div>
+        )}
+      </div>
+
+      {error && <p className="text-[13px] font-semibold text-red-600 mb-4" role="alert">{error}</p>}
+
+      {publicaciones === null ? (
+        <div className="flex justify-center py-16"><CirculoCarga className="w-10 h-10" /></div>
+      ) : porDia.length === 0 ? (
+        <p className="text-[14px] text-[#666666] bg-white rounded-[24px] border border-gray-100 p-6">No hay nada para compartir por ahora.</p>
+      ) : (
+        <div className="space-y-8">
+          {porDia.map((g) => (
+            <section key={g.dia}>
+              <h2 className="text-[12px] font-bold uppercase tracking-widest text-[#666666] mb-3 first-letter:uppercase">{g.dia}</h2>
+              <div className="space-y-4">
+                {g.lista.map((p) => <Publicacion key={p.id} pub={p} />)}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

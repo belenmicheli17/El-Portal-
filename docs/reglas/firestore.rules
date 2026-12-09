@@ -382,6 +382,13 @@ service cloud.firestore {
     }
 
     // ─── Verificación de matrícula: el estado vive acá, fuera del perfil que edita la persona ───
+    // ─── Redes: fotos y videos para compartir a mano. Los carga la función revisarRedes desde Drive ───
+    // Solo la admin las ve y las marca como compartidas; crear y borrar lo hace solo la función.
+    match /redes/{docId} {
+      allow read: if esAdmin();
+      allow update: if esAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['compartida']);
+    }
+
     match /verificaciones/{userId} {
       allow read: if request.auth != null && (request.auth.uid == userId || esAdmin());
 
