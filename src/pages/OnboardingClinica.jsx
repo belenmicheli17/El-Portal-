@@ -50,6 +50,20 @@ const dondeDelError = (mensaje) => (CAMPO_DEL_ERROR.find(([pista]) => String(men
 // ==========================================
 const TOTAL_PASOS = 9;
 
+// Orden en que se muestran las etapas: los datos del director/a técnico/a van al final de los pasos obligatorios (antes de los opcionales).
+// Cada número es una etapa (el índice de TITULOS); la posición en la lista es el paso que ve la persona.
+const ORDEN = [0, 2, 3, 4, 1, 5, 6, 7, 8];
+// Versión del orden: las cuentas que empezaron con el orden viejo retoman en el paso correcto
+const VERSION_ORDEN = 2;
+// Dónde retoma alguien que dejó el cuestionario a medias
+const pasoParaRetomar = (usuario) => {
+  const guardado = Math.min(usuario.onboardingPaso || 0, TOTAL_PASOS - 1);
+  if (usuario.onboardingOrden === VERSION_ORDEN || guardado === 0) return guardado;
+  // Orden viejo: había completado las etapas 0, 1, 2... hasta la anterior a "guardado"
+  const primeraPendiente = ORDEN.findIndex((etapa) => etapa >= guardado);
+  return primeraPendiente === -1 ? guardado : primeraPendiente;
+};
+
 const TITULOS = [
   'Tu clínica', 'Director/a técnico/a', 'Ubicación y contacto', 'Servicios y equipamiento',
   'Sobre la clínica', 'Staff médico', 'Galería de fotos', 'Casos clínicos', 'Preguntas frecuentes'
@@ -191,7 +205,7 @@ const buscarSlugLibre = async (base, uid) => {
 // Barra de pasos. En PC los nombres van alternados arriba y abajo para que entren todos.
 // Si se pasa "onIrAPaso" (al corregir una solicitud rechazada), cada círculo se puede tocar.
 function BarraPasos({ paso, onIrAPaso }) {
-  const nombres = ['Clínica', 'Director/a', 'Ubicación', 'Servicios', 'Sobre la clínica', 'Staff', 'Galería', 'Casos', 'Preguntas'];
+  const nombres = ORDEN.map((etapa) => ['Clínica', 'Director/a', 'Ubicación', 'Servicios', 'Sobre la clínica', 'Staff', 'Galería', 'Casos', 'Preguntas'][etapa]);
 
   return (
     <div className="flex items-start mb-8 md:mb-14 md:pt-7">
@@ -575,7 +589,7 @@ export default function OnboardingClinica() {
         });
 
         // En corrección arranca desde el principio para revisar todo; si no, retoma donde dejó
-        setPaso(esCorreccion ? 0 : Math.min(currentUser.onboardingPaso || 0, TOTAL_PASOS - 1));
+        setPaso(esCorreccion ? 0 : pasoParaRetomar(currentUser));
       } catch (e) {
         console.error('Error cargando el cuestionario:', e);
       } finally {
@@ -838,7 +852,8 @@ export default function OnboardingClinica() {
   };
 
   // ----- Validaciones de cada paso -----
-  const validarPaso = (p) => {
+  const validarPaso = (pos) => {
+    const p = ORDEN[pos]; // etapa que corresponde a esta posición
     if (p === 0) {
       if (datos.nombre.trim().length < 3) return 'Escribí el nombre de la clínica para seguir.';
       if (datos.desc.trim().length < 30) return 'Escribí una descripción corta de la clínica (mínimo 30 caracteres).';
@@ -882,7 +897,8 @@ export default function OnboardingClinica() {
   };
 
   // ----- Qué se guarda en cada paso (mismos campos que usa el editor de clínicas) -----
-  const camposDelPaso = (p, d, slug) => {
+  const camposDelPaso = (pos, d, slug) => {
+    const p = ORDEN[pos]; // etapa que corresponde a esta posición
     if (p === 0) {
       return {
         clinica: {
@@ -990,7 +1006,7 @@ export default function OnboardingClinica() {
       await guardarCampos('clinicas', currentUser.uid, clinica);
       sistema.current = { existe: true, slug: slug || sistema.current.slug };
     }
-    await guardarCampos('usuarios', currentUser.uid, { ...usuario, onboardingPaso: p + 1 });
+    await guardarCampos('usuarios', currentUser.uid, { ...usuario, onboardingPaso: p + 1, onboardingOrden: VERSION_ORDEN });
   };
 
   // Envío final: manda todo a verificación y marca el cuestionario como completo
@@ -1115,7 +1131,8 @@ export default function OnboardingClinica() {
   // CONTENIDO DE CADA PASO
   // ==========================================
   const renderPaso = () => {
-    if (paso === 0) {
+    const etapa = ORDEN[paso]; // qué etapa se muestra en esta posición
+    if (etapa === 0) {
       return (
         <>
           <label className={CLASE_LABEL} htmlFor="ob-nombre">Nombre de la clínica<Obligatorio /></label>
@@ -1187,7 +1204,7 @@ export default function OnboardingClinica() {
       );
     }
 
-    if (paso === 1) {
+    if (etapa === 1) {
       return (
         <>
           <label className={CLASE_LABEL} htmlFor="ob-director">Nombre completo del director/a técnico/a<Obligatorio /></label>
@@ -1232,7 +1249,7 @@ export default function OnboardingClinica() {
       );
     }
 
-    if (paso === 2) {
+    if (etapa === 2) {
       return (
         <>
           <label className={CLASE_LABEL} htmlFor="ob-direccion">Dirección de la clínica<Obligatorio /></label>
@@ -1376,7 +1393,7 @@ export default function OnboardingClinica() {
       );
     }
 
-    if (paso === 3) {
+    if (etapa === 3) {
       return (
         <>
           <span className={CLASE_LABEL}>Servicios y equipamiento<Obligatorio /></span>
@@ -1386,7 +1403,7 @@ export default function OnboardingClinica() {
       );
     }
 
-    if (paso === 4) {
+    if (etapa === 4) {
       return (
         <>
           <label className={CLASE_LABEL} htmlFor="ob-historia">Nuestra historia (opcional)</label>
@@ -1416,7 +1433,7 @@ export default function OnboardingClinica() {
       );
     }
 
-    if (paso === 5) {
+    if (etapa === 5) {
       return (
         <>
           {datos.staff.length === 0 && (
@@ -1477,7 +1494,7 @@ export default function OnboardingClinica() {
       );
     }
 
-    if (paso === 6) {
+    if (etapa === 6) {
       return (
         <>
           <p className={`${CLASE_AYUDA} mt-5`}>Hasta {LIMITE_GALERIA} fotos. Después pueden sumar más desde el editor.</p>
@@ -1543,7 +1560,7 @@ export default function OnboardingClinica() {
       );
     }
 
-    if (paso === 7) {
+    if (etapa === 7) {
       return (
         <>
           <p className={`${CLASE_AYUDA} mt-5`}>Hasta {LIMITE_CASOS} casos por ahora; después suman más desde el editor.</p>
@@ -1609,7 +1626,7 @@ export default function OnboardingClinica() {
       );
     }
 
-    // paso === 8: preguntas frecuentes
+    // etapa === 8: preguntas frecuentes
     return (
       <>
         <p className={`${CLASE_AYUDA} mt-5`}>Tocá una pregunta para responderla. Las preguntas sin respuesta no se muestran en el perfil.</p>
@@ -1763,8 +1780,8 @@ export default function OnboardingClinica() {
           ) : paso < TOTAL_PASOS ? (
             <>
               <p className="text-[13px] font-semibold text-[#2D6A6A] mb-1.5">Paso {paso + 1} de {TOTAL_PASOS}</p>
-              <h1 className="font-['Montserrat'] font-extrabold text-2xl md:text-[28px] leading-tight text-[#1A3D3D] mb-2">{TITULOS[paso]}</h1>
-              <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666]">{SUBTITULOS[paso]}</p>
+              <h1 className="font-['Montserrat'] font-extrabold text-2xl md:text-[28px] leading-tight text-[#1A3D3D] mb-2">{TITULOS[ORDEN[paso]]}</h1>
+              <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666]">{SUBTITULOS[ORDEN[paso]]}</p>
 
               {renderPaso()}
 

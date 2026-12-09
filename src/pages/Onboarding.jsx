@@ -45,6 +45,20 @@ const dondeDelError = (mensaje) => (CAMPO_DEL_ERROR.find(([pista]) => String(men
 // ==========================================
 const TOTAL_PASOS = 9;
 
+// Orden en que se muestran las etapas: la matrícula va al final de los pasos obligatorios (antes de los opcionales).
+// Cada número es una etapa (el índice de TITULOS); la posición en la lista es el paso que ve la persona.
+const ORDEN = [0, 2, 3, 4, 5, 6, 1, 7, 8];
+// Versión del orden: las cuentas que empezaron con el orden viejo retoman en el paso correcto
+const VERSION_ORDEN = 2;
+// Dónde retoma alguien que dejó el cuestionario a medias
+const pasoParaRetomar = (usuario) => {
+  const guardado = Math.min(usuario.onboardingPaso || 0, TOTAL_PASOS - 1);
+  if (usuario.onboardingOrden === VERSION_ORDEN || guardado === 0) return guardado;
+  // Orden viejo: había completado las etapas 0, 1, 2... hasta la anterior a "guardado"
+  const primeraPendiente = ORDEN.findIndex((etapa) => etapa >= guardado);
+  return primeraPendiente === -1 ? guardado : primeraPendiente;
+};
+
 const TITULOS = [
   'Tus datos', 'Tu matrícula', 'Tu especialidad', 'Tu trayectoria', 'Dónde atendés',
   'Cómo te contactan', 'Sobre vos', 'Tu galería de fotos', 'Tus casos clínicos'
@@ -260,7 +274,7 @@ const guardarCampos = (coleccion, uid, datos) =>
 // Barra de pasos: círculos unidos por una línea con flechita. Solo el paso actual muestra su nombre.
 // Si se pasa "onIrAPaso" (al corregir una solicitud rechazada), cada círculo se puede tocar.
 function BarraPasos({ paso, onIrAPaso }) {
-  const nombres = ['Datos', 'Matrícula', 'Especialidad', 'Trayectoria', 'Dónde atendés', 'Contacto', 'Sobre vos', 'Galería', 'Casos'];
+  const nombres = ORDEN.map((etapa) => ['Datos', 'Matrícula', 'Especialidad', 'Trayectoria', 'Dónde atendés', 'Contacto', 'Sobre vos', 'Galería', 'Casos'][etapa]);
 
   return (
     <div className="flex items-start mb-8 md:mb-14 md:pt-7">
@@ -920,7 +934,7 @@ export default function Onboarding() {
         });
 
         // En corrección arranca desde el principio para revisar todo; si no, retoma donde dejó
-        setPaso(esCorreccion ? 0 : Math.min(currentUser.onboardingPaso || 0, TOTAL_PASOS - 1));
+        setPaso(esCorreccion ? 0 : pasoParaRetomar(currentUser));
       } catch (e) {
         console.error('Error cargando el cuestionario:', e);
       } finally {
@@ -1165,7 +1179,8 @@ export default function Onboarding() {
   };
 
   // ----- Validaciones de cada paso (los mismos avisos del mockup) -----
-  const validarPaso = (p) => {
+  const validarPaso = (pos) => {
+    const p = ORDEN[pos]; // etapa que corresponde a esta posición
     if (p === 0 && !(datos.nombre.trim() && datos.apellido.trim())) return 'Escribí tu nombre y apellido para seguir.';
     if (p === 1) {
       if (contarDigitos(datos.mat) < 3) return 'La matrícula debe tener al menos 3 números.';
@@ -1195,7 +1210,8 @@ export default function Onboarding() {
   };
 
   // ----- Qué se guarda en cada paso (mismos campos que usa el editor profesional) -----
-  const camposDelPaso = (p, d) => {
+  const camposDelPaso = (pos, d) => {
+    const p = ORDEN[pos]; // etapa que corresponde a esta posición
     const nombreCompleto = `${d.nombre.trim()} ${d.apellido.trim()}`.trim();
 
     if (p === 0) {
@@ -1286,7 +1302,7 @@ export default function Onboarding() {
       usuario.slug = slugFinal;
     }
     // Paso 5 (contacto, PV-026): lo que no es "Todo público" va a los documentos privados, antes que el perfil
-    if (p === 5) {
+    if (ORDEN[p] === 5) {
       const forzado = d.dom || d.virtual;
       const publico = await guardarContactoProfesional(currentUser.uid, {
         emailContacto: d.email,
@@ -1304,7 +1320,7 @@ export default function Onboarding() {
       }
     }
     await guardarCampos('profesionales', currentUser.uid, perfil);
-    await guardarCampos('usuarios', currentUser.uid, { ...usuario, onboardingPaso: p + 1 });
+    await guardarCampos('usuarios', currentUser.uid, { ...usuario, onboardingPaso: p + 1, onboardingOrden: VERSION_ORDEN });
   };
 
   // Envío final: manda todo a verificación y marca el cuestionario como completo
@@ -1431,7 +1447,8 @@ export default function Onboarding() {
   // CONTENIDO DE CADA PASO
   // ==========================================
   const renderPaso = () => {
-    if (paso === 0) {
+    const etapa = ORDEN[paso]; // qué etapa se muestra en esta posición
+    if (etapa === 0) {
       return (
         <>
           <label className={CLASE_LABEL} htmlFor="ob-nombre">Nombre<Obligatorio /></label>
@@ -1470,7 +1487,7 @@ export default function Onboarding() {
       );
     }
 
-    if (paso === 1) {
+    if (etapa === 1) {
       return (
         <>
           <label className={CLASE_LABEL} htmlFor="ob-mat">Número de matrícula<Obligatorio /></label>
@@ -1528,7 +1545,7 @@ export default function Onboarding() {
       );
     }
 
-    if (paso === 2) {
+    if (etapa === 2) {
       return (
         <>
           <label className={CLASE_LABEL} htmlFor="ob-esp">Especialidad principal<Obligatorio /></label>
@@ -1546,7 +1563,7 @@ export default function Onboarding() {
       );
     }
 
-    if (paso === 3) {
+    if (etapa === 3) {
       return (
         <>
           <p className={`${CLASE_AYUDA} mt-5`}>Sumá al menos un título o logro<Obligatorio />. Por ejemplo: carrera de grado, posgrado, residencia o cargo docente.</p>
@@ -1575,7 +1592,7 @@ export default function Onboarding() {
       );
     }
 
-    if (paso === 4) {
+    if (etapa === 4) {
       return (
         <>
           <p className="text-[16px] font-semibold text-[#1A3D3D]">Cómo y dónde atendés<Obligatorio /></p>
@@ -1722,7 +1739,7 @@ export default function Onboarding() {
       );
     }
 
-    if (paso === 5) {
+    if (etapa === 5) {
       return (
         <>
           <EtiquetaConVisibilidad id="ob-email" texto="Email de contacto" valor={datos.emailV} onCambio={(v) => cambiar('emailV', v)} sinNadie />
@@ -1757,7 +1774,7 @@ export default function Onboarding() {
       );
     }
 
-    if (paso === 6) {
+    if (etapa === 6) {
       return (
         <>
           <label className={CLASE_LABEL} htmlFor="ob-bio">Tu presentación<Obligatorio /></label>
@@ -1775,7 +1792,7 @@ export default function Onboarding() {
       );
     }
 
-    if (paso === 7) {
+    if (etapa === 7) {
       return (
         <>
           <p className={`${CLASE_AYUDA} mt-5`}>Hasta {LIMITE_GALERIA} fotos. Después las podés ordenar y sumar más desde tu perfil.</p>
@@ -1841,7 +1858,7 @@ export default function Onboarding() {
       );
     }
 
-    // paso === 8: casos clínicos
+    // etapa === 8: casos clínicos
     return (
       <>
         <p className={`${CLASE_AYUDA} mt-5`}>Contá casos que hayas resuelto, con fotos si podés. Hasta {LIMITE_CASOS} casos por ahora; después sumás más desde tu perfil.</p>
@@ -1969,8 +1986,8 @@ export default function Onboarding() {
           ) : paso < TOTAL_PASOS ? (
             <>
               <p className="text-[13px] font-semibold text-[#2D6A6A] mb-1.5">Paso {paso + 1} de {TOTAL_PASOS}</p>
-              <h1 className="font-['Montserrat'] font-extrabold text-2xl md:text-[28px] leading-tight text-[#1A3D3D] mb-2">{TITULOS[paso]}</h1>
-              <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666]">{SUBTITULOS[paso]}</p>
+              <h1 className="font-['Montserrat'] font-extrabold text-2xl md:text-[28px] leading-tight text-[#1A3D3D] mb-2">{TITULOS[ORDEN[paso]]}</h1>
+              <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666]">{SUBTITULOS[ORDEN[paso]]}</p>
 
               {renderPaso()}
 
