@@ -287,7 +287,7 @@ export default function Login() {
             >
               <div className="text-white text-3xl" style={{ lineHeight: '1' }}>Portal</div>
               <div className="text-white text-3xl" style={{ lineHeight: '0.9' }}>
-                Veterinario<span className="text-[#4DB6AC]">.</span>
+                Veterinario<span className="text-[#2D6A6A]">.</span>
               </div>
             </div>
           </div>

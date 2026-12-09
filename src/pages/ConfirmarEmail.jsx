@@ -89,7 +89,7 @@ export default function ConfirmarEmail() {
               <Mail className="text-white w-8 h-8" />
             </div>
             <p className="text-white font-['Montserrat'] font-extrabold text-xl tracking-tight">
-              Portal Veterinario<span className="text-[#4DB6AC]">.</span>
+              Portal Veterinario<span className="text-[#2D6A6A]">.</span>
             </p>
           </div>
         </div>

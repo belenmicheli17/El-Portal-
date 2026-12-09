@@ -91,7 +91,7 @@ export default function AdminLayout() {
         <div className="h-20 flex items-center justify-between px-6 border-b border-white/10 shrink-0">
           {/* El nombre lleva al inicio del sitio */}
           <Link to="/" aria-label="Ir al inicio" className="hover:opacity-80 transition-opacity">
-            <h1 className="font-['Montserrat'] font-black text-[20px] tracking-tight leading-none text-white">Portal Veterinario<span className="text-[#4DB6AC]">.</span></h1>
+            <h1 className="font-['Montserrat'] font-black text-[20px] tracking-tight leading-none text-white">Portal Veterinario<span className="text-white/40">.</span></h1>
           </Link>
           <button onClick={() => setIsMobileMenuOpen(false)} className="lg:hidden text-white/50 hover:text-white">
             <X className="w-6 h-6" />
