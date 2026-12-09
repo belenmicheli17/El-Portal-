@@ -1200,6 +1200,7 @@ export default function OnboardingClinica() {
           </select>
 
           <span className={CLASE_LABEL}>Foto del título o carnet del director/a (obligatorio).</span>
+          <p className={`${CLASE_AYUDA} !mt-0 mb-3`}>¿No lo tienen a mano? Pídanlo tranquilos: el formulario se queda en este paso y cuando vuelvan a entrar con la cuenta siguen acá.</p>
           {datos.tituloPath ? (
             <div className="flex items-center gap-3 bg-[#4DB6AC]/10 border border-[#4DB6AC] rounded-2xl px-4 py-3.5">
               <FileCheck className="w-7 h-7 text-[#2D6A6A] shrink-0" strokeWidth={1.5} />

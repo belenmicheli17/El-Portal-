@@ -1505,6 +1505,7 @@ export default function Onboarding() {
           </select>
 
           <span className={CLASE_LABEL}>Foto de tu título o carnet para verificarte (obligatorio).</span>
+          <p className={`${CLASE_AYUDA} !mt-0 mb-3`}>¿No lo tenés a mano? Pedilo tranquilo: el formulario se queda en este paso y cuando vuelvas a entrar con tu cuenta seguís acá.</p>
           {datos.tituloPath ? (
             <div className="flex items-center gap-3 bg-[#4DB6AC]/10 border border-[#4DB6AC] rounded-2xl px-4 py-3.5">
               <FileCheck className="w-7 h-7 text-[#2D6A6A] shrink-0" strokeWidth={1.5} />

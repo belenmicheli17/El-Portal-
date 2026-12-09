@@ -788,6 +788,7 @@ export default function OnboardingAlumnx() {
         <input id="al-linkedin" value={datos.linkedin} maxLength={200} onChange={(e) => cambiar('linkedin', e.target.value)} placeholder="Link a tu perfil (opcional)" autoComplete="off" className={CLASE_INPUT} />
         <span className={`${CLASE_LABEL} mt-8`}>Comprobante de que estás cursando<Obligatorio /></span>
         <p className={`${CLASE_AYUDA} !mt-0 mb-3`}>Cualquiera de estos sirve: certificado de alumno regular, inscripción a materias o condición de cursos vigentes. Puede ser foto, captura de pantalla o PDF.</p>
+        <p className={`${CLASE_AYUDA} !mt-0 mb-3`}>¿No lo tenés a mano? Pedilo tranquilo: el formulario se queda en este paso y cuando vuelvas a entrar con tu cuenta seguís acá.</p>
         {verificado ? (
           <div className="flex items-center gap-3 bg-[#F4F7F7] rounded-2xl px-4 py-3.5 text-[15px] font-medium text-[#1A3D3D]">
             <CheckCircle2 className="w-5 h-5 text-[#2D6A6A] shrink-0" /> Comprobante verificado
