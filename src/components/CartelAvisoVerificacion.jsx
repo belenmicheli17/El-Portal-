@@ -7,17 +7,21 @@ import { anunciar } from '../utils/anunciar';
 // Cartel de la pantalla final del onboarding: ofrece avisar por el navegador
 // cuando la cuenta quede verificada. "plural" es para las clínicas (les / avisamos).
 export default function CartelAvisoVerificacion({ plural = false }) {
-  const [estado, setEstado] = useState('oculto'); // oculto | pregunta | activando | listo | error
+  const [estado, setEstado] = useState('oculto'); // oculto | pregunta | activando | listo | error | rechazado
+  const [bloqueado, setBloqueado] = useState(false); // el navegador ya no deja volver a preguntar
 
   useEffect(() => {
     let vivo = true;
     avisosSoportados().then((si) => {
       if (!vivo || !si) return;
-      // Si ya dio permiso antes, lo registramos sin preguntar; si lo negó, no insistimos
+      // Si ya dio permiso antes, lo registramos sin preguntar
       if (Notification.permission === 'granted') {
         activarAvisosDeVerificacion().then((r) => vivo && setEstado(r.ok ? 'listo' : 'oculto'));
       } else if (Notification.permission === 'default') {
         setEstado('pregunta');
+      } else if (Notification.permission === 'denied') {
+        setBloqueado(true);
+        setEstado('rechazado');
       }
     });
     return () => { vivo = false; };
@@ -26,7 +30,9 @@ export default function CartelAvisoVerificacion({ plural = false }) {
   const activar = async () => {
     setEstado('activando');
     const r = await activarAvisosDeVerificacion();
-    setEstado(r.ok ? 'listo' : r.motivo === 'denegado' ? 'oculto' : 'error');
+    // Si no lo permitió: mostramos el cartel de "no activaste" con la opción de volver a intentar
+    if (r.motivo === 'denegado') setBloqueado(typeof Notification !== 'undefined' && Notification.permission === 'denied');
+    setEstado(r.ok ? 'listo' : r.motivo === 'denegado' ? 'rechazado' : 'error');
   };
 
   // Cuando queda activado, se lo decimos al lector de pantalla
@@ -52,10 +58,16 @@ export default function CartelAvisoVerificacion({ plural = false }) {
         </div>
         <div className="flex-1">
           <p className="text-[15px] font-semibold text-[#1A3D3D] leading-snug">
-            {plural ? '¿Les avisamos también por el navegador?' : '¿Te avisamos también por el navegador?'}
+            {estado === 'rechazado'
+              ? 'No activaste los avisos'
+              : plural ? '¿Les avisamos también por el navegador?' : '¿Te avisamos también por el navegador?'}
           </p>
           <p className="text-[14px] text-[#666666] leading-relaxed mt-0.5">
-            {plural ? 'Les llega una notificación apenas verifiquemos la cuenta.' : 'Te llega una notificación apenas verifiquemos tu cuenta.'}
+            {estado === 'rechazado'
+              ? bloqueado
+                ? 'El navegador los tiene bloqueados. Tocá el candadito al lado de la dirección, en Notificaciones elegí "Permitir" y después tocá Volver a intentar.'
+                : 'Igual te avisamos por mail. Si cambiás de idea, tocá Volver a intentar.'
+              : plural ? 'Les llega una notificación apenas verifiquemos la cuenta.' : 'Te llega una notificación apenas verifiquemos tu cuenta.'}
           </p>
           {estado === 'error' && (
             <p className="text-[13px] text-[#B3261E] mt-1.5" role="alert">No se pudo activar. Probá de nuevo en un rato.</p>
@@ -67,7 +79,7 @@ export default function CartelAvisoVerificacion({ plural = false }) {
               disabled={estado === 'activando'}
               className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[14px] font-semibold px-4 py-2 transition-colors disabled:opacity-70"
             >
-              {estado === 'activando' ? <CirculoCarga className="w-4 h-4" /> : <Bell className="w-4 h-4" />} Activar avisos
+              {estado === 'activando' ? <CirculoCarga className="w-4 h-4" /> : <Bell className="w-4 h-4" />} {estado === 'rechazado' ? 'Volver a intentar' : 'Activar avisos'}
             </button>
             <button type="button" onClick={() => setEstado('oculto')} className="whitespace-nowrap text-[14px] font-semibold text-[#666666] hover:text-[#1A3D3D]">
               Ahora no
