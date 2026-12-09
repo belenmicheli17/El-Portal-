@@ -200,6 +200,73 @@ exports.avisarCuentaVerificada = onDocumentWritten(
   }
 );
 
+// Servicios cargados en un perfil (igual que serviciosDePerfil de src/utils/bolsa.js)
+function serviciosDePerfil(data) {
+  const servicios = data && data.servicios;
+  if (!servicios) return [];
+  if (Array.isArray(servicios)) return servicios.map((s) => (typeof s === "string" ? s : s && s.titulo)).filter(Boolean);
+  return Object.values(servicios)
+    .filter((g) => g && g.activo)
+    .flatMap((g) => [...(g.subOpcionesSeleccionadas || []), ...(g.serviciosPersonalizados || [])]);
+}
+
+// Avisa por el navegador a los profesionales a los que les corresponde una oferta nueva
+async function avisarOfertaALosQueCorresponde(ofertaId, oferta, puesto, lugar) {
+  try {
+    const areas = Array.isArray(oferta.areas) ? oferta.areas : [];
+    if (oferta.rol !== "veterinario" || !areas.length || !oferta.provincia) return;
+    const db = getFirestore();
+    const perfiles = await db.collection("profesionales").where("provincia", "==", oferta.provincia).get();
+    let avisados = 0;
+    for (const perfil of perfiles.docs) {
+      if (avisados >= 300) break;
+      const datos = perfil.data();
+      if (perfil.id === oferta.creadorId || datos.visible === false) continue;
+      const suyos = [...serviciosDePerfil(datos), datos.especialidad].filter(Boolean);
+      if (!areas.some((a) => suyos.includes(a))) continue;
+      // Solo a quien activó los avisos en algún dispositivo
+      const dispositivos = await db.collection(`usuarios/${perfil.id}/dispositivosPush`).limit(1).get();
+      if (dispositivos.empty) continue;
+      const usuario = (await db.doc(`usuarios/${perfil.id}`).get()).data() || {};
+      if (usuario.avisosBolsa === false || usuario.estado !== "activo") continue;
+      await mandarAviso(
+        perfil.id,
+        "Hay una oferta para vos 💼",
+        `${puesto}${lugar ? ` — ${lugar}` : ""}`.slice(0, 180),
+        `https://www.portalveterinario.ar/bolsa-de-trabajo/oferta/${ofertaId}`
+      );
+      avisados++;
+    }
+  } catch (error) {
+    console.error("No se pudo avisar la oferta a los profesionales:", error);
+  }
+}
+
+// Se dispara sola cuando alguien se postula: le avisa a quien publicó la búsqueda
+exports.avisarNuevaPostulacion = onDocumentWritten(
+  { document: "postulaciones/{id}", region: "us-central1" },
+  async (event) => {
+    try {
+      const antes = event.data && event.data.before ? event.data.before.data() : null;
+      const despues = event.data && event.data.after ? event.data.after.data() : null;
+      if (antes || !despues) return; // solo postulaciones nuevas
+      const ofertaId = despues.ofertaId || String(event.params.id).split("_")[0];
+      const oferta = (await getFirestore().doc(`ofertasEmpleo/${ofertaId}`).get()).data();
+      if (!oferta || !oferta.creadorId) return;
+      const areas = Array.isArray(oferta.areas) ? oferta.areas : [];
+      const puesto = String(oferta.puestoTexto || "").trim() || (areas.length ? areas.join(" · ") : "tu búsqueda");
+      await mandarAviso(
+        oferta.creadorId,
+        "Alguien se postuló a tu búsqueda 🙌",
+        `${puesto}. Tocá para ver la postulación.`.slice(0, 180),
+        `https://www.portalveterinario.ar/postulacion/${event.params.id}`
+      );
+    } catch (error) {
+      console.error("No se pudo avisar la postulación:", error);
+    }
+  }
+);
+
 // Se dispara sola cuando una búsqueda de la Bolsa queda publicada (nueva, o al aprobar a quien la cargó):
 // le avisa a la admin para que la comparta en redes
 exports.avisarNuevaOferta = onDocumentWritten(
@@ -214,6 +281,9 @@ exports.avisarNuevaOferta = onDocumentWritten(
       const areas = Array.isArray(despues.areas) ? despues.areas : [];
       const puesto = String(despues.puestoTexto || "").trim() || (areas.length ? areas.join(" · ") : "Nueva búsqueda");
       const lugar = [despues.clinicaNombre, despues.localidad].filter(Boolean).join(" · ");
+      // A los profesionales de esa especialidad y provincia que activaron los avisos (mismo criterio que el mail)
+      await avisarOfertaALosQueCorresponde(event.params.id, despues, puesto, lugar);
+
       await mandarAvisoALaAdmin(
         "Nueva búsqueda en la Bolsa 📣",
         `${puesto}${lugar ? ` — ${lugar}` : ""}. Tocá para verla y compartirla en redes.`.slice(0, 180),

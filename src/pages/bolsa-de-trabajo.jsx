@@ -17,6 +17,7 @@ import MisPublicaciones from '../components/bolsa/MisPublicaciones';
 import { CartelRegistro, CartelVerificacion, CartelTerminarPerfil, VentanaBolsa } from '../components/bolsa/ElementosBolsa';
 
 import CirculoCarga from '../components/CirculoCarga';
+import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
 const PESTANAS = [
   { id: 'todo', label: 'Todo', icon: Layers },
   { id: 'ofertas', label: 'Ofertas', icon: Hospital }, // ofertas = las publican las clínicas
@@ -65,6 +66,7 @@ export default function BolsaTrabajo() {
   const [disponibleAbierto, setDisponibleAbierto] = useState(null);
   const [cartel, setCartel] = useState(null); // 'registro-publicar' | 'registro-contacto' | 'verificacion' | 'terminar-perfil' | 'solo-clinicas' | 'solo-profesionales'
   const [aviso, setAviso] = useState('');
+  const [ofrecerAvisos, setOfrecerAvisos] = useState(''); // 'disponible' | 'oferta': cartel de avisos del navegador después de publicar
   const [miProvincia, setMiProvincia] = useState('');
   // Estudiantes verificados: el contador se muestra recién desde MINIMO_ALUMNOS
   const [cantidadAlumnos, setCantidadAlumnos] = useState(0);
@@ -221,6 +223,8 @@ export default function BolsaTrabajo() {
 
   const alGuardar = async (mensaje) => {
     setAviso(mensaje);
+    if (vista === 'disponible') setOfrecerAvisos('disponible');
+    else if (vista === 'publicar' && !ofertaEditando) setOfrecerAvisos('oferta');
     setCargando(true);
     await recargar();
     irA(vista === 'publicar' || vista === 'disponible' ? 'mis' : 'lista');
@@ -354,6 +358,16 @@ export default function BolsaTrabajo() {
     return fondo(
       <>
         {aviso && <AvisoExito texto={aviso} />}
+        {/* Avisos del navegador: ofertas nuevas para quien está disponible, postulaciones para quien publicó */}
+        {ofrecerAvisos && (
+          <CartelAvisoVerificacion
+            key={ofrecerAvisos}
+            className="mb-5"
+            textos={ofrecerAvisos === 'disponible'
+              ? { pregunta: '¿Querés que te avisemos cuando se publique una oferta para vos?', explicacion: 'Te llega una notificación cuando sale una búsqueda de tu especialidad en tu provincia.', listo: 'Listo: te avisamos acá cuando salga una oferta para vos.' }
+              : { pregunta: '¿Querés que te avisemos cuando alguien se postule?', explicacion: 'Te llega una notificación cada vez que alguien se postula a tu búsqueda.', listo: 'Listo: te avisamos acá cuando alguien se postule.' }}
+          />
+        )}
         <MisPublicaciones
           currentUser={currentUser}
           misOfertas={misOfertas}
