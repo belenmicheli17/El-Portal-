@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import CajaPendientes from '../../components/admin/CajaPendientes';
 import { 
   Users, Building, FileCheck, 
   Activity, ChevronRight, Clock, AlertCircle, Repeat, Stethoscope, Store, UserPlus, ChevronDown, GraduationCap
@@ -244,6 +245,9 @@ setLugares(contarLugares([
         </div>
 
       </div>
+
+      {/* Lo pendiente va primero de todo */}
+      {!isLoading && <CajaPendientes validaciones={metricas.pendientesValidacion} />}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
         <StatCard titulo="Profesionales" onClick={() => navigate('/admin/usuarios?rol=profesional')} valor={metricas.profesionalesActivos} nuevosHoy={metricas.nuevosHoy.profesionales} subtitulo={`de ${metricas.profesionales} registrados`} icono={<Users className="w-6 h-6 text-[#2D6A6A]" />} color="bg-[#2D6A6A]/10 border border-[#2D6A6A]/20" />

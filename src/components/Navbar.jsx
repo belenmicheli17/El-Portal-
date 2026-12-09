@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useDeslizarMenu } from '../utils/deslizarMenu';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -72,6 +73,8 @@ export default function Navbar() {
   const { currentUser, logout } = useAuth();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // En el celu: deslizar desde el borde abre el menú, y deslizar de costado lo cierra
+  useDeslizarMenu(isMenuOpen, () => setIsMenuOpen(true), () => setIsMenuOpen(false));
   const [isNavbarScrolled, setIsNavbarScrolled] = useState(false);
   const [banner, setBanner] = useState({ mostrar: false, texto: '' });
   const menuRef = useRef(null);
@@ -264,7 +267,7 @@ export default function Navbar() {
                   <div className={`fixed inset-0 z-[300] ${isMenuOpen ? '' : 'pointer-events-none'}`} aria-hidden={!isMenuOpen}>
                     {/* Fondo oscuro suave: tocarlo cierra el menú */}
                     <button type="button" tabIndex={-1} aria-label="Cerrar menú" onClick={() => setIsMenuOpen(false)} className={`absolute inset-0 w-full h-full bg-[#1A3D3D]/25 cursor-default transition-opacity duration-500 ease-out ${isMenuOpen ? 'opacity-100' : 'opacity-0'}`} />
-                    <aside ref={panelRef} className={`absolute top-0 right-0 h-full w-[82%] max-w-[340px] bg-white rounded-l-[28px] shadow-[-20px_0_50px_rgba(26,61,61,0.12)] flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+                    <aside ref={panelRef} className={`absolute top-0 right-0 h-full w-full md:w-[82%] md:max-w-[340px] bg-white md:rounded-l-[28px] shadow-[-20px_0_50px_rgba(26,61,61,0.12)] flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
                       <div className="flex items-center justify-between pl-7 pr-5 h-[72px] shrink-0">
                         <span className="font-['Montserrat'] font-extrabold text-xl text-[#1A3D3D]">Menú</span>
                         <button type="button" aria-label="Cerrar menú" onClick={() => setIsMenuOpen(false)} className="w-10 h-10 rounded-full flex items-center justify-center text-[#666666] hover:bg-[#F4F7F7] hover:text-[#1A3D3D] transition-colors">

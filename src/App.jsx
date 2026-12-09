@@ -6,6 +6,7 @@ import { db } from './firebase';
 
 // Componentes Globales
 import Navbar from './components/Navbar'; 
+import AbrirApp, { ManifestSegunCuenta } from './components/AbrirApp';
 import Footer from './components/Footer'; 
 import FooterSimple from './components/FooterSimple';
 import AccessibilityWidget from './components/AccessibilityWidget';
@@ -262,6 +263,7 @@ export default function App() {
         <BarraScroll />
         <CanonicalAutomatico />
         <BannerModoPrueba />
+        <ManifestSegunCuenta />
         <OcultarEnAdmin><Cookies /></OcultarEnAdmin>
         <OcultarEnAdmin><AccessibilityWidget /></OcultarEnAdmin> 
 
@@ -271,6 +273,9 @@ export default function App() {
           {/* ================================================ */}
           {/* RUTAS PÚBLICAS — con Navbar y Footer completo    */}
           {/* ================================================ */}
+          {/* Entrada del ícono instalado: la admin va al panel */}
+          <Route path="/app" element={<AbrirApp />} />
+
           <Route element={<MainLayout />}>
             <Route path="/" element={<Inicio />} />
             <Route path="/landing" element={<LandingPage />} />

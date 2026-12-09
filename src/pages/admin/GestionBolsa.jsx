@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Briefcase, UserCheck, Trash2, PauseCircle, 
-  PlayCircle, Clock, MapPin, Building, User, CalendarDays, Activity
+  PlayCircle, Clock, MapPin, Building, User, CalendarDays, Activity, Check
 } from 'lucide-react';
 import { db } from '../../firebase';
 import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy } from 'firebase/firestore';
@@ -46,6 +46,20 @@ export default function GestionBolsa() {
     if (!vencimientoMillis) return null;
     const diff = vencimientoMillis - Date.now();
     return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+  };
+
+  // Marca (o desmarca) que ya se compartió en redes: sirve para el cartel de pendientes del inicio del panel
+  const marcarCompartida = async (tipo, item) => {
+    const coleccion = tipo === 'oferta' ? 'ofertasEmpleo' : 'profesionalesDisponibles';
+    const valor = !item.compartidaEnRedes;
+    try {
+      await updateDoc(doc(db, coleccion, item.id), { compartidaEnRedes: valor });
+      const cambiar = (lista) => lista.map((x) => (x.id === item.id ? { ...x, compartidaEnRedes: valor } : x));
+      if (tipo === 'oferta') setOfertas(cambiar); else setProfesionales(cambiar);
+    } catch (error) {
+      console.error('Error marcando como compartida:', error);
+      alert('No se pudo guardar. Probá de nuevo.');
+    }
   };
 
   const handleToggleEstado = async (coleccion, id, estadoActual) => {
@@ -265,7 +279,13 @@ export default function GestionBolsa() {
                           </div>
                           {/* Los botones de acá no llevan a la Bolsa: frenamos el toque para que no llegue a la caja */}
                           <div className="shrink-0" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-                            {tipo === 'oferta' ? <BotonImagenOferta oferta={item} mostrarArroba /> : <BotonImagenOferta disponible={item} mostrarArroba />}
+                            <div className="flex flex-wrap items-center gap-2">
+                              {tipo === 'oferta' ? <BotonImagenOferta oferta={item} mostrarArroba /> : <BotonImagenOferta disponible={item} mostrarArroba />}
+                              <button type="button" onClick={() => marcarCompartida(tipo, item)}
+                                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold border transition-colors ${item.compartidaEnRedes ? 'border-[#2D6A6A]/30 bg-[#2D6A6A]/10 text-[#2D6A6A]' : 'border-gray-200 bg-white text-[#666666] hover:border-[#2D6A6A] hover:text-[#1A3D3D]'}`}>
+                                <Check className="w-3.5 h-3.5" /> {item.compartidaEnRedes ? 'Compartida' : 'Ya la compartí'}
+                              </button>
+                            </div>
                           </div>
                         </div>
                       ))}

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useDeslizarMenu } from '../../utils/deslizarMenu';
 import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getAuth, signOut } from 'firebase/auth';
@@ -12,19 +13,8 @@ import {
 
 export default function AdminLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  // Barra de opciones en PC: la ruedita del mouse la mueve de costado
-  const barraOpciones = useRef(null);
-  useEffect(() => {
-    const barra = barraOpciones.current;
-    if (!barra) return undefined;
-    const conRuedita = (e) => {
-      if (barra.scrollWidth <= barra.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      e.preventDefault();
-      barra.scrollLeft += e.deltaY;
-    };
-    barra.addEventListener('wheel', conRuedita, { passive: false });
-    return () => barra.removeEventListener('wheel', conRuedita);
-  }, []);
+  // En el celu: deslizar desde el borde abre el menú, y deslizar de costado lo cierra
+  useDeslizarMenu(isMobileMenuOpen, () => setIsMobileMenuOpen(true), () => setIsMobileMenuOpen(false));
   const [portalAbierto, setPortalAbierto] = useState(false); // desplegable "Ir al portal"
   const navigate = useNavigate();
   const { currentUser } = useAuth();
@@ -98,7 +88,7 @@ export default function AdminLayout() {
       )}
 
       {/* Menú Lateral (solo celu; en PC las opciones van en la barra de arriba) */}
-      <aside className={`fixed inset-y-0 right-0 z-50 w-72 bg-[#1A3D3D] text-white flex flex-col transition-transform duration-300 ease-in-out lg:hidden shadow-2xl ${
+      <aside className={`fixed inset-y-0 right-0 z-50 w-full bg-[#1A3D3D] text-white flex flex-col transition-transform duration-300 ease-in-out lg:hidden shadow-2xl ${
         isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
       }`}>
         
@@ -214,8 +204,8 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        {/* Barra de opciones (solo PC): las mismas del menú lateral, en una fila debajo del encabezado */}
-        <nav ref={barraOpciones} aria-label="Opciones del panel" className="hidden lg:flex items-center gap-2.5 bg-[#1A3D3D] px-6 py-2.5 shrink-0 overflow-x-auto hide-scrollbar">
+        {/* Barra de opciones (solo PC): las mismas del menú lateral, en dos filas debajo del encabezado */}
+        <nav aria-label="Opciones del panel" className="hidden lg:flex flex-wrap items-center gap-x-2 gap-y-1.5 bg-[#1A3D3D] px-6 py-2.5 shrink-0">
           {menuItems.map((item) => (
             <NavLink
               key={item.path}
