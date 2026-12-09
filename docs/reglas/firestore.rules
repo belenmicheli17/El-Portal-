@@ -389,6 +389,11 @@ service cloud.firestore {
       allow update: if esAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['compartida']);
     }
 
+    // ─── Clarity: resumen diario de uso del sitio (lo guarda la función resumenClarity). Solo la admin lo lee ───
+    match /clarity/{dia} {
+      allow read: if esAdmin();
+    }
+
     match /verificaciones/{userId} {
       allow read: if request.auth != null && (request.auth.uid == userId || esAdmin());
 

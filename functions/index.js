@@ -455,3 +455,116 @@ exports.revisarRedes = onSchedule(
     try { await borrarVencidas(db); } catch (e) { console.error("Redes · borrar vencidas:", e); }
   }
 );
+
+// ------------------------------------------------------------
+// CLARITY: resumen diario de cómo se usa el sitio (para el panel "Uso del sitio")
+// Clarity deja pedir sus números 10 veces por día y solo de los últimos 1 a 3 días,
+// así que lo pedimos una vez por día y lo guardamos (se guardan los últimos 30 días).
+// La llave de Clarity se guarda como secreto: firebase functions:secrets:set CLARITY_TOKEN
+// ------------------------------------------------------------
+const { defineSecret } = require("firebase-functions/params");
+const CLARITY_TOKEN = defineSecret("CLARITY_TOKEN");
+
+// Nombre que usa Clarity → nombre corto que usamos nosotros
+const METRICAS_CLARITY = {
+  "Traffic": "trafico",
+  "Popular Pages": "paginas",
+  "Dead Click Count": "clicsMuertos",
+  "Rage Click Count": "clicsBronca",
+  "Quickback Click": "vueltaRapida",
+  "Error Click Count": "clicsError",
+  "Script Error Count": "erroresPagina",
+  "Excessive Scroll": "scrollExcesivo",
+  "Engagement Time": "tiempo",
+  "Scroll Depth": "scroll"
+};
+
+// "https://www.portalveterinario.ar/Cartilla?x=1" → "/Cartilla"
+const rutaDe = (url) => {
+  try { return new URL(url).pathname || "/"; } catch { return String(url || "").split("?")[0] || "(sin dirección)"; }
+};
+const numero = (v) => {
+  const n = Number(String(v ?? "").replace(",", "."));
+  return isNaN(n) ? 0 : n;
+};
+
+// Ordena lo que mandó Clarity en listas simples por página
+function ordenarClarity(respuesta) {
+  const resumen = {};
+  (Array.isArray(respuesta) ? respuesta : []).forEach((m) => {
+    const clave = METRICAS_CLARITY[m.metricName];
+    if (!clave) return;
+    const filas = (m.information || []).map((f) => {
+      const url = f.URL || f.Url || f.url || "";
+      // Cada métrica trae el número con un nombre distinto: tomamos el primero que exista
+      const valor = numero(f.subTotal ?? f.sessionsCount ?? f.visitsCount ?? f.totalSessionCount ?? f.averageScrollDepth ?? f.totalTime ?? 0);
+      const fila = { pagina: url ? rutaDe(url) : "(todo el sitio)", valor };
+      if (f.sessionsWithMetricPercentage !== undefined) fila.porcentaje = numero(f.sessionsWithMetricPercentage);
+      if (f.totalBotSessionCount !== undefined) fila.bots = numero(f.totalBotSessionCount);
+      return fila;
+    });
+    // Juntamos la misma página aunque venga con distintas direcciones (con y sin "www", con parámetros)
+    const juntas = new Map();
+    filas.forEach((f) => {
+      const previa = juntas.get(f.pagina);
+      if (!previa) juntas.set(f.pagina, { ...f });
+      else { previa.valor += f.valor; if (f.bots) previa.bots = (previa.bots || 0) + f.bots; }
+    });
+    resumen[clave] = [...juntas.values()].sort((a, b) => b.valor - a.valor).slice(0, 25);
+  });
+  return resumen;
+}
+
+async function pedirAClarity(dimension) {
+  const r = await fetch(`https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=1${dimension ? `&dimension1=${dimension}` : ""}`, {
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${CLARITY_TOKEN.value()}` }
+  });
+  if (!r.ok) throw new Error(`Clarity respondió ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  return r.json();
+}
+
+// Usa 2 de los 10 pedidos diarios: uno por página y otro con el total del sitio
+async function guardarResumenClarity() {
+  const datos = await pedirAClarity("URL");
+  const general = await pedirAClarity("");
+  const trafico = (Array.isArray(general) ? general : []).find((m) => m.metricName === "Traffic");
+  const fila = (trafico && trafico.information && trafico.information[0]) || {};
+  const total = {
+    sesiones: numero(fila.totalSessionCount),
+    bots: numero(fila.totalBotSessionCount),
+    usuarios: numero(fila.distantUserCount),
+    paginasPorVisita: numero(fila.PagesPerSessionPercentage)
+  };
+  const db = getFirestore();
+  // Se guarda con la fecha del día en que se pidió (Clarity devuelve las 24 horas anteriores)
+  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+  await db.collection("clarity").doc(hoy).set({
+    ...ordenarClarity(datos),
+    total,
+    actualizado: FieldValue.serverTimestamp()
+  });
+  // Se guardan los últimos 30 días
+  const limite = new Date(Date.now() - 30 * DIA).toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+  const viejos = await db.collection("clarity").where("__name__", "<", limite).get();
+  await Promise.all(viejos.docs.map((d) => d.ref.delete()));
+  return hoy;
+}
+
+// Todos los días a las 6 de la mañana
+exports.resumenClarity = onSchedule(
+  { schedule: "0 6 * * *", timeZone: "America/Argentina/Buenos_Aires", region: "us-central1", secrets: [CLARITY_TOKEN] },
+  async () => {
+    try { await guardarResumenClarity(); } catch (e) { console.error("Clarity:", e); }
+  }
+);
+
+// Botón "Actualizar ahora" del panel (solo la admin). Cada uso gasta 2 de los 10 pedidos diarios de Clarity.
+exports.actualizarClarity = onCall({ region: "us-central1", secrets: [CLARITY_TOKEN] }, async (request) => {
+  if (!request.auth || request.auth.uid !== UID_ADMIN) throw new HttpsError("permission-denied", "Solo la admin.");
+  try {
+    return { dia: await guardarResumenClarity() };
+  } catch (e) {
+    console.error("Clarity:", e);
+    throw new HttpsError("unavailable", String(e.message || e).slice(0, 200));
+  }
+});
