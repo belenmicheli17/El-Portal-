@@ -8,6 +8,7 @@ import { linkWhatsapp, leerPerfilPostulante, etiquetaAlumnx } from '../utils/bol
 import { useAuth } from '../context/AuthContext';
 
 import CirculoCarga from '../components/CirculoCarga';
+import VisorPdf from '../components/VisorPdf';
 const ESTADOS = [
   { id: 'nueva', label: 'Nueva', activo: 'bg-blue-600 text-white', ayuda: 'Todavía no la revisaste.' },
   { id: 'interesa', label: 'Me interesa', activo: 'bg-green-600 text-white', ayuda: 'La querés contactar o tener de reserva.' },
@@ -183,7 +184,7 @@ export default function VerPostulacion() {
             ) : esFoto ? (
               <img src={cvUrl} alt="Currículum" className="w-full rounded-2xl border border-gray-100 bg-[#F4F7F7]" />
             ) : (
-              <iframe src={cvUrl} title="Currículum" className="w-full h-[70vh] rounded-2xl border border-gray-100 bg-[#F4F7F7]" />
+              <VisorPdf url={cvUrl} textoError="No pudimos mostrar el currículum acá. Probá de nuevo en un ratito." />
             )}
           </div>
         )}

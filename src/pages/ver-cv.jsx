@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { ref, getDownloadURL } from 'firebase/storage';
-import { FileText, ExternalLink, Lock } from 'lucide-react';
+import { FileText, Lock } from 'lucide-react';
 import { db, storage } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 
 import CirculoCarga from '../components/CirculoCarga';
+import VisorPdf from '../components/VisorPdf';
 // Página que abre el currículum de un postulante. Solo la ven cuentas con sesión;
 // las reglas de Storage dejan pasar únicamente a clínicas verificadas, a la dueña y a la admin.
 export default function VerCV() {
@@ -43,8 +44,6 @@ export default function VerCV() {
         if (cancelado) return;
         setUrl(link);
         setEstado('listo');
-        // Abre el archivo directo, sin pedir otro toque (el botón queda de respaldo por si no se abre)
-        window.location.replace(link);
       })
       .catch((e) => {
         if (cancelado) return;
@@ -101,16 +100,19 @@ export default function VerCV() {
         <div className="w-14 h-14 mx-auto rounded-2xl bg-[#2D6A6A]/10 text-[#2D6A6A] flex items-center justify-center mb-4"><FileText className="w-7 h-7" /></div>
         <p className="text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Currículum</p>
         <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] md:text-[26px] leading-tight mb-6">{nombre || 'Postulante'}</h1>
-        <a href={url} target="_blank" rel="noopener noreferrer" className={claseBoton}>
-          <ExternalLink className="w-4 h-4" /> {esFoto ? 'Ver currículum (foto)' : 'Ver currículum (PDF)'}
-        </a>
+        {/* El currículum se ve acá mismo, sin abrir el visor del navegador */}
+        <div className="text-left">
+          {esFoto
+            ? <img src={url} alt="Currículum" className="w-full rounded-2xl border border-gray-100 bg-[#F4F7F7]" />
+            : <VisorPdf url={url} textoError="No pudimos mostrar el currículum acá. Probá recargar la página." />}
+        </div>
       </>
     );
   };
 
   return (
     <main className="min-h-screen bg-[#F4F7F7] px-4 pt-24 pb-24 font-['Inter']">
-      <div className="max-w-md mx-auto bg-white rounded-[28px] border border-gray-100 shadow-[0_8px_30px_rgba(26,61,61,0.06)] p-8 text-center">
+      <div className={`${estado === 'listo' ? 'max-w-3xl p-5 md:p-8' : 'max-w-md p-8'} mx-auto bg-white rounded-[28px] border border-gray-100 shadow-[0_8px_30px_rgba(26,61,61,0.06)] text-center`}>
         {contenido()}
       </div>
     </main>

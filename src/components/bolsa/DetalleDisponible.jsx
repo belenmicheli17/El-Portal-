@@ -7,6 +7,7 @@ import { VentanaBolsa } from './ElementosBolsa';
 import { linkWhatsapp, tiempoDesde, mensajeAProfesional, provinciaCorta, etiquetaAlumnx } from '../../utils/bolsa';
 
 import CirculoCarga from '../CirculoCarga';
+import VisorCV from './VisorCV';
 const claseBoton = "w-full py-3.5 rounded-2xl text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors";
 
 // Una fila de información con ícono y título
@@ -27,6 +28,7 @@ export default function DetalleDisponible({ disponible, abierto, onCerrar, conSe
   const navigate = useNavigate();
   const [contacto, setContacto] = useState(null);
   const [cargando, setCargando] = useState(false);
+  const [verCV, setVerCV] = useState(false); // el currículum abierto adentro de la ficha
   const esMio = currentUser?.uid === disponible?.creadorId;
   // El contacto solo lo leen las cuentas verificadas y la propia persona
   const puedeVerContacto = conSesion && (verificada || esMio);
@@ -138,9 +140,15 @@ export default function DetalleDisponible({ disponible, abierto, onCerrar, conSe
             </button>
           )}
           {puedeVerContacto && !cargando && contacto?.cvUrl && (
-            <a href={contacto.cvUrl} target="_blank" rel="noopener noreferrer" className={`${claseBoton} bg-white border border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A]`}>
-              <FileText className="w-4 h-4" /> Ver su currículum
-            </a>
+            <button type="button" aria-expanded={verCV} onClick={() => setVerCV((v) => !v)} className={`${claseBoton} bg-white border border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A]`}>
+              <FileText className="w-4 h-4" /> {verCV ? 'Ocultar currículum' : 'Ver su currículum'}
+            </button>
+          )}
+          {/* El currículum se ve acá mismo, sin abrir otra pestaña */}
+          {verCV && puedeVerContacto && contacto?.cvUrl && (
+            <div className="mt-1">
+              <VisorCV link={contacto.cvUrl} />
+            </div>
           )}
         </div>
       </div>
