@@ -356,7 +356,7 @@ export default function Inicio() {
       {/* DOS CAMINOS: siguen sobre el mismo fondo del hero, sin corte */}
       <section className="relative">
         <div className="max-w-6xl mx-auto px-6 pb-12 lg:pb-16 grid md:grid-cols-2 gap-3 lg:gap-5">
-          <div className="relative overflow-hidden rounded-[22px] bg-[#E3F1EF] p-4 lg:p-7 flex flex-col">
+          <div className="relative overflow-hidden rounded-[22px] bg-[#E3F1EF] p-4 lg:p-7 flex flex-col transition-shadow hover:shadow-[0_12px_30px_rgba(26,61,61,0.10)]">
             {/* Burbujas muy suaves adentro de la caja */}
             <div className="absolute -top-10 -right-8 w-36 h-36 rounded-full bg-[#4DB6AC]/25 blur-[40px] pointer-events-none" />
             <div className="absolute -bottom-12 -left-10 w-32 h-32 rounded-full bg-white/60 blur-[40px] pointer-events-none" />
@@ -366,14 +366,15 @@ export default function Inicio() {
             </div>
             <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Buscá veterinarios y clínicas en nuestra Cartilla, por especialidad, zona o tipo de animal.</p>
             <ChecksCortos items={['Búsqueda por especialidad, zona y animal', 'Guardias y atención a domicilio', 'Gratis y sin registrarte']} tilde="bg-[#4DB6AC]" />
-            <div className="relative flex justify-end mt-auto pt-3 md:pt-5">
-              <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
+            <div className="flex justify-end mt-auto pt-3 md:pt-5">
+              {/* El "after" estira el link por toda la caja: se puede tocar en cualquier parte */}
+              <Link to="/Cartilla" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Buscar un profesional <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-[22px] bg-[#FFF1DC] p-4 lg:p-7 flex flex-col">
+          <div className="relative overflow-hidden rounded-[22px] bg-[#FFF1DC] p-4 lg:p-7 flex flex-col transition-shadow hover:shadow-[0_12px_30px_rgba(26,61,61,0.10)]">
             <div className="absolute -top-10 -right-8 w-36 h-36 rounded-full bg-[#FF9800]/25 blur-[40px] pointer-events-none" />
             <div className="absolute -bottom-12 -left-10 w-32 h-32 rounded-full bg-white/60 blur-[40px] pointer-events-none" />
             <div className="relative flex items-center gap-3">
@@ -385,8 +386,8 @@ export default function Inicio() {
             <div className="relative mt-4 empty:hidden">
               <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
             </div>
-            <div className="relative flex justify-end mt-auto pt-3 md:pt-5">
-              <Link to="/nosotros?seccion=profesionales" className="inline-flex items-center gap-2 bg-[#FF9800] hover:bg-[#E08600] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
+            <div className="flex justify-end mt-auto pt-3 md:pt-5">
+              <Link to="/nosotros?seccion=profesionales" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#FF9800] hover:bg-[#E08600] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Quiero sumarme <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

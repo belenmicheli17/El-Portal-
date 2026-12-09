@@ -49,7 +49,9 @@ export default function DetalleDisponible({ disponible, abierto, onCerrar, conSe
   if (!disponible) return null;
 
   const tipos = contacto?.tipoContacto || [];
-  const zonas = (disponible.zonas || []).map((z) => z.localidad || z.barrio).filter(Boolean);
+  // Zonas: el barrio si lo tiene (en CABA la localidad es siempre la misma), sin repetir ni repetir la provincia
+  const zonas = [...new Set((disponible.zonas || []).map((z) => z.barrio || z.localidad).filter(Boolean))]
+    .filter((z) => z !== disponible.provincia && z !== provinciaCorta(disponible.provincia));
   const lugar = [zonas.join(', '), provinciaCorta(disponible.provincia)].filter(Boolean).join(' · ') || 'Zona a convenir';
   const tiempos = [...(disponible.jornada || []), ...(disponible.horario || [])];
   // Mensaje ya escrito: si escribe una clínica, se presenta con su nombre
@@ -59,7 +61,7 @@ export default function DetalleDisponible({ disponible, abierto, onCerrar, conSe
   const linkMail = tieneMail ? `mailto:${contacto.email}?subject=${encodeURIComponent('Propuesta de trabajo — Portal Veterinario')}&body=${encodeURIComponent(mensaje)}` : '';
 
   return (
-    <VentanaBolsa abierta={abierto} onCerrar={onCerrar} ancho="max-w-2xl">
+    <VentanaBolsa abierta={abierto} onCerrar={onCerrar} ancho="max-w-3xl">
       {/* Encabezado */}
       <div className="flex items-center gap-4 pr-10">
         {disponible.foto ? (
@@ -76,7 +78,7 @@ export default function DetalleDisponible({ disponible, abierto, onCerrar, conSe
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_240px] gap-6 mt-6">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_260px] gap-6 md:gap-8 mt-6 md:items-start">
         {/* Información */}
         <div className="min-w-0">
           {disponible.buscando && (
@@ -94,8 +96,8 @@ export default function DetalleDisponible({ disponible, abierto, onCerrar, conSe
           <p className="text-[12px] text-[#666666] mt-2">Disponible desde: {tiempoDesde(disponible.publicadaEn).toLowerCase()}</p>
         </div>
 
-        {/* Acciones */}
-        <div className="flex flex-col gap-2">
+        {/* Acciones: en PC quedan fijas a la vista mientras se baja por la información */}
+        <div className="flex flex-col gap-2 md:sticky md:top-0">
           {!conSesion && (
             <div className="bg-[#F4F7F7] rounded-2xl p-4">
               <p className="text-[14px] font-bold text-[#1A3D3D] flex items-center gap-1.5 mb-1"><Lock className="w-4 h-4 text-[#2D6A6A]" /> Contacto solo para registrados</p>

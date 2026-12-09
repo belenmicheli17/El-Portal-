@@ -138,8 +138,8 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
   const validar = () => {
     const e = {};
     if (!form.rol) e.rol = 'Elegí el puesto.';
-    // Si escribieron el nombre del puesto (ej: director técnico), la especialidad pasa a ser opcional
-    if (!sinAreas && form.areas.length === 0 && !form.puestoTexto.trim()) e.areas = 'Marcá al menos una especialidad.';
+    // La especialidad es obligatoria (aunque escriban el nombre del puesto): con ella se avisa a los profesionales que coinciden
+    if (!sinAreas && form.areas.length === 0) e.areas = 'Marcá al menos una especialidad.';
     if (form.jornada.length === 0) e.jornada = 'Elegí al menos una jornada.';
     if (!form.experiencia) e.experiencia = 'Elegí la experiencia que buscás.';
     if (!form.descripcion.trim()) e.descripcion = 'Contá brevemente de qué se trata el puesto.';
@@ -269,7 +269,7 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
           />
         </CampoBolsa>
 
-        <CampoBolsa titulo="Especialidad" requerido={!sinAreas && !form.puestoTexto.trim()} campo="areas" ayuda={sinAreas ? '' : form.puestoTexto.trim() ? 'Opcional si escribiste el nombre del puesto. Podés elegir más de una.' : 'Marcá la especialidad del profesional que estás buscando. Podés elegir más de una.'} error={errores.areas}>
+        <CampoBolsa titulo="Especialidad" requerido={!sinAreas} campo="areas" ayuda={sinAreas ? '' : 'Marcá la especialidad del profesional que estás buscando. Podés elegir más de una.'} error={errores.areas}>
           <SelectorAreas
             seleccion={form.areas}
             onCambio={(v) => cambiar('areas', v)}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getAuth, signOut } from 'firebase/auth';
@@ -12,6 +12,19 @@ import {
 
 export default function AdminLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // Barra de opciones en PC: la ruedita del mouse la mueve de costado
+  const barraOpciones = useRef(null);
+  useEffect(() => {
+    const barra = barraOpciones.current;
+    if (!barra) return undefined;
+    const conRuedita = (e) => {
+      if (barra.scrollWidth <= barra.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      barra.scrollLeft += e.deltaY;
+    };
+    barra.addEventListener('wheel', conRuedita, { passive: false });
+    return () => barra.removeEventListener('wheel', conRuedita);
+  }, []);
   const [portalAbierto, setPortalAbierto] = useState(false); // desplegable "Ir al portal"
   const navigate = useNavigate();
   const { currentUser } = useAuth();
@@ -200,13 +213,13 @@ export default function AdminLayout() {
         </header>
 
         {/* Barra de opciones (solo PC): las mismas del menú lateral, en una fila debajo del encabezado */}
-        <nav aria-label="Opciones del panel" className="hidden lg:flex items-center gap-1 bg-[#1A3D3D] px-6 py-2 shrink-0 overflow-x-auto hide-scrollbar">
+        <nav ref={barraOpciones} aria-label="Opciones del panel" className="hidden lg:flex items-center gap-2.5 bg-[#1A3D3D] px-6 py-2.5 shrink-0 overflow-x-auto hide-scrollbar">
           {menuItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
               end={item.exact}
-              className={({ isActive }) => `relative flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap transition-all duration-200 ${
+              className={({ isActive }) => `relative flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap shrink-0 transition-all duration-200 ${
                 isActive ? 'bg-[#2D6A6A] text-white shadow-lg' : 'text-white/60 hover:bg-white/5 hover:text-white'
               }`}
             >
@@ -219,16 +232,16 @@ export default function AdminLayout() {
               )}
             </NavLink>
           ))}
-          <span className="w-px h-6 bg-white/10 mx-1 shrink-0" aria-hidden="true" />
-          <Link to="/Cartilla" className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap text-white/60 hover:bg-white/5 hover:text-white transition-all duration-200">
+          <span className="w-px h-6 bg-white/15 mx-2 shrink-0" aria-hidden="true" />
+          <Link to="/Cartilla" className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap shrink-0 text-white/60 hover:bg-white/5 hover:text-white transition-all duration-200">
             <MapPin className="w-5 h-5" /> Cartilla
           </Link>
-          <Link to="/bolsa-de-trabajo" className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap text-white/60 hover:bg-white/5 hover:text-white transition-all duration-200">
+          <Link to="/bolsa-de-trabajo" className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap shrink-0 text-white/60 hover:bg-white/5 hover:text-white transition-all duration-200">
             <Briefcase className="w-5 h-5" /> Bolsa de trabajo
           </Link>
           <button
             onClick={handleLogout}
-            className="ml-auto flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
+            className="ml-auto flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap shrink-0 text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
           >
             <LogOut className="w-5 h-5" /> Cerrar sesión
           </button>
