@@ -53,3 +53,8 @@ html, body {
 @keyframes pvCirculo { 0% { stroke-dashoffset: 1; } 50% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
 @keyframes pvTono { 0%, 100% { stroke: #1A3D3D; } 50% { stroke: #2D6A6A; } }
 @media (prefers-reduced-motion: reduce) { .pv-circulo-giro, .pv-circulo-trazo, .pv-circulo-marca { animation-duration: 6s; } }
+
+/* Campo que falta completar: se marca un momento al llevarte hasta él (utils/irAlCampo.js) */
+.pv-campo-falta { animation: pvCampoFalta 1.3s ease 2; border-radius: 14px; }
+@keyframes pvCampoFalta { 0%, 100% { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0); } 35% { box-shadow: 0 0 0 4px rgba(179, 38, 30, .28); } }
+@media (prefers-reduced-motion: reduce) { .pv-campo-falta { animation: none; box-shadow: 0 0 0 3px rgba(179, 38, 30, .28); } }

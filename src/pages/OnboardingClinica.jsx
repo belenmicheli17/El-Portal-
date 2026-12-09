@@ -22,6 +22,29 @@ import {
 
 import CirculoCarga from '../components/CirculoCarga';
 import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
+import AvisoCampo from '../components/AvisoCampo';
+import { irAlCampo } from '../utils/irAlCampo';
+
+// Para cada mensaje de error, a qué campo llevar la pantalla (selector o texto de la etiqueta)
+const CAMPO_DEL_ERROR = [
+  ['nombre de la clínica', '#ob-nombre'],
+  ['descripción corta', 'Descripción corta'],
+  ['director o directora', 'Nombre completo del director'],
+  ['matrícula', 'Número de matrícula'],
+  ['título o carnet', 'Foto del título o carnet'],
+  ['otra sede', '¿Tienen otra sede?'],
+  ['dirección de la lista', 'Dirección de la clínica'],
+  ['whatsapp', 'WhatsApp de la clínica'],
+  ['email', 'Email'],
+  ['horario de la tarde', 'Horario de la tarde'],
+  ['tarde', 'Horario de la tarde'],
+  ['sábados', 'Sábados'],
+  ['lunes a viernes', 'Horario de lunes a viernes'],
+  ['servicio', 'Servicios y equipamiento'],
+  ['profesional cargado', '']
+];
+const dondeDelError = (mensaje) => (CAMPO_DEL_ERROR.find(([pista]) => String(mensaje).toLowerCase().includes(pista)) || [])[1] || '';
+
 // ==========================================
 // CONSTANTES DEL CUESTIONARIO
 // ==========================================
@@ -398,7 +421,7 @@ function PantallaComoLlegaste({ datos, cambiar, error, guardando, onVolver, onEn
         />
       )}
 
-      <p className="min-h-[20px] text-sm font-medium text-red-500 mt-4" role="alert">{error}</p>
+      <AvisoCampo mensaje={error} />
 
       <div className="flex flex-col gap-3 mt-6">
         <button aria-busy={guardando} type="button" onClick={onEnviar} disabled={guardando} className={`${CLASE_BTN_PRIMARIO} w-full`}>
@@ -1027,9 +1050,7 @@ export default function OnboardingClinica() {
     if (mensaje) {
       setError(mensaje);
       // Llevamos la pantalla hasta el aviso para que no pase desapercibido
-      requestAnimationFrame(() => {
-        document.querySelector('[role="alert"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
+      requestAnimationFrame(() => irAlCampo(dondeDelError(mensaje)));
       return;
     }
     avanzar();
@@ -1048,7 +1069,7 @@ export default function OnboardingClinica() {
     if (esCorreccion) {
       for (let p = 0; p < TOTAL_PASOS; p++) {
         const mensaje = validarPaso(p);
-        if (mensaje) { setEnEncuesta(false); setPaso(p); setError(mensaje); return; }
+        if (mensaje) { setEnEncuesta(false); setPaso(p); setError(mensaje); setTimeout(() => irAlCampo(dondeDelError(mensaje)), 150); return; }
       }
     }
     if (!datos.comoLlego) { setError('Elegí una opción para contarnos cómo llegaron.'); return; }
@@ -1737,7 +1758,7 @@ export default function OnboardingClinica() {
 
               {renderPaso()}
 
-              <p className="min-h-[20px] text-sm font-medium text-red-500 mt-4" role="alert">{error}</p>
+              <AvisoCampo mensaje={error} />
 
               <div className="flex flex-col gap-3 mt-6">
                 <div className={`grid gap-3 ${paso > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>

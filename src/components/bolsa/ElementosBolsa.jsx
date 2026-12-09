@@ -11,6 +11,8 @@ import { usuarioDeInstagram } from '../editor/EditorComponents';
 
 
 import CirculoCarga from '../CirculoCarga';
+import AvisoCampo from '../AvisoCampo';
+import { irAlCampo } from '../../utils/irAlCampo';
 // Pills para elegir una o varias opciones
 export function SelectorPills({ opciones, seleccion, onCambio, multiple = true, maximo = null, deshabilitado = false }) {
   const lista = opciones.map((o) => (typeof o === 'string' ? { id: o, label: o } : o));
@@ -63,7 +65,7 @@ export function CampoBolsa({ titulo, requerido, ayuda, error, campo, children })
       {ayuda && <p className="text-[14px] text-[#666666] mb-3 leading-relaxed">{ayuda}</p>}
       {!ayuda && <div className="mb-3" />}
       {children}
-      {error && <p className="text-[13px] font-semibold text-red-600 mt-2">{error}</p>}
+      <AvisoCampo mensaje={error} className="mt-3" />
     </div>
   );
 }
@@ -71,9 +73,8 @@ export function CampoBolsa({ titulo, requerido, ayuda, error, campo, children })
 // Baja la página hasta el primer campo con error (los campos se marcan con "campo" en CampoBolsa)
 export const irAlPrimerError = (orden, errores) => {
   const primero = orden.find((c) => errores[c]);
-  const el = primero && document.querySelector(`[data-campo="${primero}"]`);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  else window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Mismo comportamiento que en los onboardings: desliza, marca el campo y le pone el foco
+  requestAnimationFrame(() => irAlCampo(primero ? `[data-campo="${primero}"]` : ''));
 };
 
 // Fondo oscuro con la ventana encima. Se dibuja directo en <body> para que nada (menú, footer) le pase por arriba,

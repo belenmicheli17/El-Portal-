@@ -14,6 +14,21 @@ import { RecortadorImagen, generarSlug, usuarioDeInstagram, instagramAURL, leerA
 
 import CirculoCarga from '../components/CirculoCarga';
 import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
+import AvisoCampo from '../components/AvisoCampo';
+import { irAlCampo } from '../utils/irAlCampo';
+
+// Para cada mensaje de error, a qué campo llevar la pantalla (selector o texto de la etiqueta)
+const CAMPO_DEL_ERROR = [
+  ['nombre y apellido', 'Nombre'],
+  ['facultad', '#al-universidad'],
+  ['provincia', 'Provincia donde vivís'],
+  ['presentación', 'Presentación'],
+  ['experiencia', ''],
+  ['whatsapp', 'WhatsApp'],
+  ['comprobante', 'Comprobante de que estás cursando']
+];
+const dondeDelError = (mensaje) => (CAMPO_DEL_ERROR.find(([pista]) => String(mensaje).toLowerCase().includes(pista)) || [])[1] || '';
+
 // Cuestionario de alta de estudiantes. El mismo archivo sirve después para editar el perfil.
 
 const TOTAL_PASOS = 4;
@@ -529,7 +544,7 @@ export default function OnboardingAlumnx() {
     if (modo === 'correccion') {
       for (let p = 0; p < TOTAL_PASOS; p++) {
         const mensaje = validarPaso(p);
-        if (mensaje) { setEnEncuesta(false); setPaso(p); setError(mensaje); return; }
+        if (mensaje) { setEnEncuesta(false); setPaso(p); setError(mensaje); setTimeout(() => irAlCampo(dondeDelError(mensaje)), 150); return; }
       }
     }
     if (!datos.comoLlego) { setError('Elegí una opción para contarnos cómo llegaste.'); return; }
@@ -573,7 +588,7 @@ export default function OnboardingAlumnx() {
   // ----- Botones -----
   const mostrarError = (mensaje) => {
     setError(mensaje);
-    requestAnimationFrame(() => document.querySelector('[role="alert"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    requestAnimationFrame(() => irAlCampo(dondeDelError(mensaje)));
   };
 
   // Alta y corrección: guarda y pasa al siguiente (el último abre la pregunta final)
@@ -872,7 +887,7 @@ export default function OnboardingAlumnx() {
               {datos.comoLlego === 'Otro' && (
                 <input value={datos.comoLlegoOtro} maxLength={100} onChange={(e) => cambiar('comoLlegoOtro', e.target.value)} placeholder="Contanos cómo" autoComplete="off" className={`${CLASE_INPUT} mt-3`} />
               )}
-              <p className="min-h-[20px] text-sm font-medium text-red-500 mt-4" role="alert">{error}</p>
+              <AvisoCampo mensaje={error} />
               <div className="flex flex-col gap-3 mt-6">
                 <button aria-busy={guardando} type="button" onClick={enviar} disabled={guardando} className={`${CLASE_BTN_PRIMARIO} w-full`}>
                   {guardando && <CirculoCarga className="w-4 h-4" />} Enviar a verificación
@@ -890,7 +905,7 @@ export default function OnboardingAlumnx() {
 
               {renderPaso()}
 
-              <p className="min-h-[20px] text-sm font-medium text-red-500 mt-4" role="alert">{error}</p>
+              <AvisoCampo mensaje={error} />
               {aviso && <p className="text-sm font-semibold text-[#2D6A6A] flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> {aviso}</p>}
 
               <div className={`grid gap-3 mt-6 ${(paso > 0 && modo !== 'edicion') || (modo === 'edicion' && slugGuardado.current) ? 'grid-cols-2' : 'grid-cols-1'}`}>

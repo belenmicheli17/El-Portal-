@@ -20,6 +20,26 @@ import { generarSlugUnico } from '../utils/slugUnico';
 import { SelectorServicios, normalizarServicios } from '../components/editor/EditorComponents';
 import CirculoCarga from '../components/CirculoCarga';
 import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
+import AvisoCampo from '../components/AvisoCampo';
+import { irAlCampo } from '../utils/irAlCampo';
+
+// Para cada mensaje de error, a qué campo llevar la pantalla (selector o texto de la etiqueta)
+const CAMPO_DEL_ERROR = [
+  ['nombre y apellido', 'Nombre'],
+  ['segunda matrícula', 'Número de matrícula'],
+  ['matrícula', '#ob-mat'],
+  ['foto de tu título', 'Foto de tu título'],
+  ['especialidad principal', '#ob-esp'],
+  ['al menos un servicio', 'Servicios que ofrecés'],
+  ['logro', ''],
+  ['whatsapp', 'Tu WhatsApp'],
+  ['forma de atención', 'Cómo y dónde atendés'],
+  ['lista de google', 'Atiendo en consultorio'],
+  ['email', '#ob-email'],
+  ['presentación', '#ob-bio']
+];
+const dondeDelError = (mensaje) => (CAMPO_DEL_ERROR.find(([pista]) => String(mensaje).toLowerCase().includes(pista)) || [])[1] || '';
+
 // ==========================================
 // CONSTANTES DEL CUESTIONARIO
 // ==========================================
@@ -767,7 +787,7 @@ function PantallaComoLlegaste({ datos, cambiar, error, guardando, onVolver, onEn
         />
       )}
 
-      <p className="min-h-[20px] text-sm font-medium text-red-500 mt-4" role="alert">{error}</p>
+      <AvisoCampo mensaje={error} />
 
       <div className="flex flex-col gap-3 mt-6">
         <button aria-busy={guardando} type="button" onClick={onEnviar} disabled={guardando} className={`${CLASE_BTN_PRIMARIO} w-full`}>
@@ -1342,9 +1362,7 @@ export default function Onboarding() {
     if (mensaje) {
       setError(mensaje);
       // Llevamos la pantalla hasta el aviso para que no pase desapercibido
-      requestAnimationFrame(() => {
-        document.querySelector('[role="alert"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
+      requestAnimationFrame(() => irAlCampo(dondeDelError(mensaje)));
       return;
     }
     avanzar();
@@ -1360,7 +1378,7 @@ export default function Onboarding() {
     if (esCorreccion) {
       for (let p = 0; p < TOTAL_PASOS; p++) {
         const mensaje = validarPaso(p);
-        if (mensaje) { setEnEncuesta(false); setPaso(p); setError(mensaje); return; }
+        if (mensaje) { setEnEncuesta(false); setPaso(p); setError(mensaje); setTimeout(() => irAlCampo(dondeDelError(mensaje)), 150); return; }
       }
     }
     if (!datos.comoLlego) { setError('Elegí una opción para contarnos cómo llegaste.'); return; }
@@ -1955,7 +1973,7 @@ export default function Onboarding() {
 
               {renderPaso()}
 
-              <p className="min-h-[20px] text-sm font-medium text-red-500 mt-4" role="alert">{error}</p>
+              <AvisoCampo mensaje={error} />
 
               <div className="flex flex-col gap-3 mt-6">
                 <div className={`grid gap-3 ${paso > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>

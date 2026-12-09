@@ -11,6 +11,7 @@ import { leerContactoProfesional } from '../../utils/contactoPrivado';
 import CajaCV, { useMiCV } from './CajaCV';
 
 import CirculoCarga from '../CirculoCarga';
+import AvisoCampo from '../AvisoCampo';
 const claseCaja = "bg-white p-6 md:p-8 rounded-[24px] border border-gray-100 shadow-sm mb-5";
 const claseInput = "w-full border border-gray-200 focus:border-[#2D6A6A] rounded-2xl px-4 py-3 text-[15px] text-[#333333] focus:outline-none bg-gray-50/50";
 
@@ -215,9 +216,7 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
         </div>
       )}
       {hayErrores && (
-        <div className="bg-red-50 border border-red-100 text-red-700 rounded-2xl p-4 text-[14px] font-semibold mb-5">
-          {errores.general || `Faltan completar: ${faltan.join(', ')}.`}
-        </div>
+        <AvisoCampo mensaje={errores.general || `Faltan completar: ${faltan.join(', ')}.`} className="mb-5" />
       )}
 
       {esAlumnx ? (
@@ -285,14 +284,14 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
         {form.tipoContacto.includes('whatsapp') && (
           <div className="mb-5 scroll-mt-28" data-campo="whatsapp">
             <CampoWhatsapp id="whatsappDisponible" label="WhatsApp" requerido valor={form.whatsapp} onCambio={(v) => cambiar('whatsapp', v)} />
-            {errores.whatsapp && <p className="text-[12px] font-semibold text-red-600 mt-2">{errores.whatsapp}</p>}
+            <AvisoCampo mensaje={errores.whatsapp} className="mt-2" />
           </div>
         )}
         {form.tipoContacto.includes('email') && (
           <div className="mb-5 scroll-mt-28" data-campo="email">
             <p className="text-[14px] font-bold text-[#1A3D3D] mb-2">Mail <span className="text-red-500">*</span></p>
             <input type="email" value={form.email} onChange={(e) => cambiar('email', e.target.value)} placeholder="tu@mail.com" className={claseInput} />
-            {errores.email && <p className="text-[12px] font-semibold text-red-600 mt-2">{errores.email}</p>}
+            <AvisoCampo mensaje={errores.email} className="mt-2" />
           </div>
         )}
 
@@ -314,7 +313,7 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
       </section>
 
       {hayErrores && (
-        <p className="text-[14px] font-semibold text-red-600 text-center mb-3">{errores.general || `Faltan completar: ${faltan.join(', ')}.`}</p>
+        <AvisoCampo mensaje={errores.general || `Faltan completar: ${faltan.join(', ')}.`} className="mb-3" />
       )}
       <button aria-busy={guardando} type="button" onClick={guardar} disabled={guardando} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] disabled:opacity-70 text-white py-4 rounded-2xl text-[15px] font-semibold flex items-center justify-center gap-2 transition-colors shadow-md">
         {guardando && <CirculoCarga className="w-5 h-5" />}
