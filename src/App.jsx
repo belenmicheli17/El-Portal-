@@ -163,15 +163,17 @@ function BarraScroll() {
     if (!esPC) return;
     // Busca dónde termina la barra de arriba (navbar) para que la pastilla arranque debajo.
     // Primero la navbar general ([data-navbar]); si la página tiene una propia (editores, login),
-    // se usa cualquier <nav> fija que esté pegada arriba y sea ancha y bajita (no un menú lateral).
+    // se usa una <nav> fija (fixed/absolute) que arranque arriba de todo y sea ancha y bajita.
+    // Los submenús "sticky" (como las pestañas de Quiénes somos) NO cuentan: si no, la barra se achica al bajar.
     const finDeLaNavbar = () => {
       let fin = 0;
       document.querySelectorAll('[data-navbar], nav').forEach((el) => {
         const r = el.getBoundingClientRect();
-        const pegadaArriba = r.top < 160 && r.bottom > 0 && r.height > 0 && r.height < 160;
+        if (el.hasAttribute('data-navbar')) { fin = Math.max(fin, r.bottom); return; }
+        // Arriba de todo = empieza a menos de 100px (deja lugar a los banners que la corren)
+        const pegadaArriba = r.top >= 0 && r.top < 100 && r.bottom > 0 && r.height > 0 && r.height < 160;
         const ancha = r.width > window.innerWidth / 2;
-        // Solo barras que quedan fijas arriba (no un menú dentro del contenido de la página)
-        const fija = el.hasAttribute('data-navbar') || ['fixed', 'sticky', 'absolute'].includes(getComputedStyle(el).position);
+        const fija = ['fixed', 'absolute'].includes(getComputedStyle(el).position);
         if (pegadaArriba && ancha && fija) fin = Math.max(fin, r.bottom);
       });
       return fin;
@@ -202,8 +204,23 @@ function BarraScroll() {
       if (pedido) return;
       pedido = requestAnimationFrame(() => { pedido = 0; calcular(); });
     };
+    // 1) El estilo de <html> (ahí vive --pv-alto-aviso)
     const cambios = new MutationObserver(recalcularPronto);
-    cambios.observe(document.documentElement, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true });
+    cambios.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+    // 2) El estilo de la navbar (se corre cuando aparece su banner). Solo ella, no toda la página.
+    let navMirada = null;
+    const cambiosNav = new MutationObserver(recalcularPronto);
+    const mirarNavbar = () => {
+      const nav = document.querySelector('[data-navbar]');
+      if (nav === navMirada) return;
+      cambiosNav.disconnect();
+      navMirada = nav;
+      if (nav) cambiosNav.observe(nav, { attributes: true, attributeFilter: ['style'] });
+    };
+    mirarNavbar();
+    // 3) Cuando se agregan o sacan cosas (la navbar se monta tarde o cambia de página): volvemos a buscarla
+    const cambiosPagina = new MutationObserver(() => { mirarNavbar(); recalcularPronto(); });
+    cambiosPagina.observe(document.body, { childList: true, subtree: true });
     // Cuando la navbar termina de deslizarse a su lugar nuevo, una medida final
     window.addEventListener('transitionend', recalcularPronto);
     return () => {
@@ -212,6 +229,8 @@ function BarraScroll() {
       window.removeEventListener('transitionend', recalcularPronto);
       obs.disconnect();
       cambios.disconnect();
+      cambiosNav.disconnect();
+      cambiosPagina.disconnect();
       if (pedido) cancelAnimationFrame(pedido);
     };
   }, [esPC]);
