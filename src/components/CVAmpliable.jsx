@@ -26,16 +26,20 @@ function PantallaCompleta({ url, esFoto, textoError, alCerrar }) {
     document.body.style.overflow = 'hidden';
     botonCerrar.current?.focus();
     const alTeclear = (e) => {
-      if (e.key === 'Escape') alCerrar();
+      if (e.key === 'Escape') {
+        // Se escucha en la fase de captura y se frena acá: así la ficha que está debajo no se cierra también
+        e.stopPropagation();
+        alCerrar();
+      }
       if (e.key === '+' || e.key === '=') setZoom((z) => limitar(z + 0.25));
       if (e.key === '-') setZoom((z) => limitar(z - 0.25));
     };
     const alCambiarTamano = () => setAnchoBase(Math.min(window.innerWidth - 24, 900));
-    window.addEventListener('keydown', alTeclear);
+    window.addEventListener('keydown', alTeclear, true);
     window.addEventListener('resize', alCambiarTamano);
     return () => {
       document.body.style.overflow = scrollPrevio;
-      window.removeEventListener('keydown', alTeclear);
+      window.removeEventListener('keydown', alTeclear, true);
       window.removeEventListener('resize', alCambiarTamano);
     };
   }, [alCerrar]);
@@ -67,7 +71,7 @@ function PantallaCompleta({ url, esFoto, textoError, alCerrar }) {
   const botonRedondo = 'w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white hover:bg-white/20 transition-colors disabled:opacity-40';
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Currículum en pantalla completa" className="fixed inset-0 z-[200] bg-black/90 flex flex-col">
+    <div role="dialog" aria-modal="true" aria-label="Currículum en pantalla completa" className="fixed inset-0 z-[20000] bg-[#0A0A0A] flex flex-col">
       <div className="flex items-center justify-between gap-3 px-3 py-3 shrink-0">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setZoom((z) => limitar(z - 0.25))} disabled={zoom <= ZOOM_MIN} className={botonRedondo} aria-label="Achicar">

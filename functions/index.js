@@ -583,7 +583,8 @@ exports.revisarMailGoogle = onCall({ region: "us-central1" }, async (request) =>
   const auth = getAuth();
   const db = getFirestore();
   const yo = await auth.getUser(uid);
-  const mail = String(yo.email || "").trim().toLowerCase();
+  // Cuando Firebase crea la cuenta de Google aparte, yo.email puede venir vacío: el mail está en el proveedor
+  const mail = String(yo.email || (yo.providerData.find((p) => p.email) || {}).email || "").trim().toLowerCase();
   if (!mail) return { yaRegistrado: false };
 
   // ¿Hay OTRA cuenta con este mail? (con contraseña en Authentication, o con datos en "usuarios")
@@ -600,7 +601,7 @@ exports.revisarMailGoogle = onCall({ region: "us-central1" }, async (request) =>
 
   let otraConDatos = false;
   if (!otraConContrasena) {
-    const mismos = await db.collection("usuarios").where("email", "in", [...new Set([mail, yo.email])]).get();
+    const mismos = await db.collection("usuarios").where("email", "in", [...new Set([mail, yo.email].filter(Boolean))]).get();
     otraConDatos = mismos.docs.some((d) => d.id !== uid);
   }
   if (!otraConContrasena && !otraConDatos) return { yaRegistrado: false };
