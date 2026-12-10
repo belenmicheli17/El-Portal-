@@ -145,13 +145,19 @@ export default async function handler(req, res) {
     let enviados = 0;
     let errores = 0;
     let avisosPush = 0;
-    const mensajeria = getMessaging();
+    // Si la mensajería no arranca, seguimos igual con los mails
+    let mensajeria = null;
+    try {
+      mensajeria = getMessaging();
+    } catch (error) {
+      console.error('No se pudo iniciar la mensajería para los avisos de 4 días:', error);
+    }
 
     for (const documento of snap.docs) {
       const usuario = documento.data();
 
       // Aviso push de los 4 días (va aparte del mail: si falla, el mail sigue igual)
-      if (correspondeAviso(usuario, ahora)) {
+      if (mensajeria && correspondeAviso(usuario, ahora)) {
         try {
           if ((await mandarAvisoOnboarding(db, mensajeria, documento)) === 'enviado') avisosPush++;
         } catch (error) {

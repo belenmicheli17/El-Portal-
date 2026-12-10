@@ -908,7 +908,7 @@ export default function OnboardingAlumnx() {
               <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666]">{SUBTITULOS[paso]}</p>
 
               {/* Al arrancar el alta: tarjeta para activar los avisos (en iPhone, primero instalar el acceso directo) */}
-              {modo === 'alta' && (paso === 0 || estaInstalada()) && <TarjetaAvisosAlta className="mt-5" />}
+              {modo === 'alta' && !location.state?.vistaPrueba && !currentUser?.esPrueba && (paso === 0 || estaInstalada()) && <TarjetaAvisosAlta className="mt-5" />}
 
               {renderPaso()}
 

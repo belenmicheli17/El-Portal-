@@ -173,7 +173,7 @@ export default function Navbar() {
     <>
       {/* ── Banner superior ─────────────────────────────────────────────────── */}
       {bannerVisible && (
-        <div className="fixed top-0 left-0 w-full z-[110] bg-[#1A3D3D] text-white text-center py-2 px-4 text-[12px] font-bold tracking-wide">
+        <div style={{ top: 'var(--pv-alto-aviso, 0px)' }} className="fixed left-0 w-full z-[110] bg-[#1A3D3D] text-white text-center py-2 px-4 text-[12px] font-bold tracking-wide">
           {banner.texto}
         </div>
       )}
@@ -181,7 +181,9 @@ export default function Navbar() {
       {/* ── Navbar ──────────────────────────────────────────────────────────── */}
       <nav
         data-navbar
-        className={`fixed ${bannerVisible ? 'top-[36px]' : 'top-0'} left-0 w-full z-[100] h-[72px] flex items-center px-8 md:px-10 transition-all duration-300 print:hidden ${
+        // Se corre hacia abajo si hay banner propio (36 px) y/o el banner de «Desactivar avisos» (--pv-alto-aviso)
+        style={{ top: `calc(${bannerVisible ? '36px' : '0px'} + var(--pv-alto-aviso, 0px))` }}
+        className={`fixed left-0 w-full z-[100] h-[72px] flex items-center px-8 md:px-10 transition-all duration-300 print:hidden ${
           isNavbarScrolled
             ? 'bg-white/85 backdrop-blur-md shadow-md border-b border-gray-200'
             : 'bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm'

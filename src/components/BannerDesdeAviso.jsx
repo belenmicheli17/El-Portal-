@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { X, Check } from 'lucide-react';
-import { desactivarAvisos } from '../utils/avisosPush';
+import { desactivarAvisos, avisosSoportados } from '../utils/avisosPush';
+import { useAuth } from '../context/AuthContext';
 import CirculoCarga from './CirculoCarga';
 import { anunciar } from '../utils/anunciar';
 
@@ -9,20 +10,63 @@ import { anunciar } from '../utils/anunciar';
 // Banner chiquito arriba cuando alguien entra tocando un aviso (notificación).
 // Los avisos a usuarios llevan "?desde=aviso" en el link: si está, ofrecemos apagarlos.
 // «Desactivar» borra este dispositivo y marca la cuenta para no mandarle más avisos.
+// - Va arriba de todo y EMPUJA el menú y la página hacia abajo (no tapa nada).
+// - Se ve solo en la página a la que se llegó desde el aviso: al ir a otra página, se va.
 // Va en: src/components/BannerDesdeAviso.jsx
 // ============================================================
+const ALTO = 36; // alto del banner en píxeles (el mismo que usa el banner propio del menú)
+
+const tieneMarca = (search) => new URLSearchParams(search).get('desde') === 'aviso';
+
 export default function BannerDesdeAviso() {
   const location = useLocation();
+  const tipoNavegacion = useNavigationType(); // PUSH (fue a otra página), REPLACE (redirección), POP (atrás)
+  const { currentUser } = useAuth();
   const [estado, setEstado] = useState('pregunta'); // pregunta | desactivando | listo | error | fin
-  const [cerrado, setCerrado] = useState(false);
-  // Al tocar el aviso se abre el sitio con "?desde=aviso". Lo miramos al cargar (algunas páginas
-  // redirigen enseguida y el link pierde la marca) y también en la dirección actual.
-  const [vinoDeAviso] = useState(() => {
-    try { return new URLSearchParams(window.location.search).get('desde') === 'aviso'; } catch { return false; }
+  // ¿Sigue en la página a la que llegó desde el aviso? (lo miramos en la dirección con la que se abrió el sitio,
+  // porque algunas páginas redirigen enseguida y la dirección pierde la marca)
+  const [enPaginaDelAviso, setEnPaginaDelAviso] = useState(() => {
+    try { return tieneMarca(window.location.search); } catch { return false; }
   });
-  const vieneDeAviso = vinoDeAviso || new URLSearchParams(location.search).get('desde') === 'aviso';
-  // En el panel admin no se muestra
-  const visible = !location.pathname.startsWith('/admin') && estado !== 'fin' && !cerrado && (estado === 'listo' || vieneDeAviso);
+  const [ultimaLlave, setUltimaLlave] = useState(location.key);
+  // Sin sesión, solo tiene sentido si este navegador maneja avisos (null = todavía no sabemos)
+  const [soportado, setSoportado] = useState(null);
+
+  // Cambió la página: si llegó con la marca, se muestra; si fue a otra página por su cuenta, se va.
+  // (las redirecciones automáticas, tipo REPLACE, no cuentan como «irse»)
+  if (location.key !== ultimaLlave) {
+    setUltimaLlave(location.key);
+    if (tieneMarca(location.search)) {
+      setEnPaginaDelAviso(true);
+      if (estado === 'fin') setEstado('pregunta');
+    } else if (tipoNavegacion !== 'REPLACE') {
+      setEnPaginaDelAviso(false);
+    }
+  }
+
+  useEffect(() => {
+    let vivo = true;
+    avisosSoportados().then((si) => { if (vivo) setSoportado(si); });
+    return () => { vivo = false; };
+  }, []);
+
+  const visible = !location.pathname.startsWith('/admin')
+    && estado !== 'fin'
+    && (estado === 'listo' || enPaginaDelAviso)
+    && (Boolean(currentUser) || soportado === true);
+
+  // Mientras se ve, corre el menú (y la página) hacia abajo el alto del banner
+  useEffect(() => {
+    if (!visible) return undefined;
+    const raiz = document.documentElement;
+    raiz.style.setProperty('--pv-alto-aviso', `${ALTO}px`);
+    const paddingAnterior = document.body.style.paddingTop;
+    document.body.style.paddingTop = `${ALTO}px`;
+    return () => {
+      raiz.style.removeProperty('--pv-alto-aviso');
+      document.body.style.paddingTop = paddingAnterior;
+    };
+  }, [visible]);
 
   // Después de desactivar, el cartel de «listo» se va solo (y no vuelve a aparecer)
   useEffect(() => {
@@ -40,10 +84,10 @@ export default function BannerDesdeAviso() {
     if (r.ok) anunciar('Listo, no te mandamos más avisos.');
   };
 
-  // Va fijo arriba de todo (por encima del menú), finito, y se cierra con la X
+  // Fijo arriba de todo, finito (36 px); el menú y la página se corren hacia abajo. Se cierra con la X
   return (
-    <div className="fixed top-0 left-0 w-full z-[120] bg-[#F4F7F7] border-b border-[#2D6A6A]/15 shadow-sm text-[13px] text-[#1A3D3D] print:hidden" role="region" aria-label="Avisos">
-      <div className="relative max-w-5xl mx-auto flex items-center justify-center gap-3 px-10 py-2 text-center">
+    <div className="fixed top-0 left-0 w-full h-9 z-[105] bg-[#F4F7F7] border-b border-[#2D6A6A]/15 text-[12px] text-[#1A3D3D] print:hidden" role="region" aria-label="Avisos">
+      <div className="relative h-full max-w-5xl mx-auto flex items-center justify-center gap-3 px-10 text-center whitespace-nowrap overflow-hidden">
         {estado === 'listo' ? (
           <span className="inline-flex items-center gap-1.5 font-semibold text-[#2D6A6A]">
             <Check className="w-4 h-4" /> Listo, no te mandamos más avisos.
@@ -65,7 +109,7 @@ export default function BannerDesdeAviso() {
         )}
         <button
           type="button"
-          onClick={() => setCerrado(true)}
+          onClick={() => { setEnPaginaDelAviso(false); if (estado === 'listo') setEstado('fin'); }}
           aria-label="Cerrar"
           className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#666666] hover:text-[#1A3D3D] hover:bg-white transition-colors"
         >

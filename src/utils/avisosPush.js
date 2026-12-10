@@ -43,6 +43,18 @@ export const escucharAvisosEnPrimerPlano = () => {
   }
 };
 
+// Marca en este navegador de «no quiero más avisos» (sirve aunque se haya desactivado sin sesión)
+const CLAVE_DESACTIVADOS = 'pv-avisos-desactivados';
+const leerMarcaLocal = () => {
+  try { return localStorage.getItem(CLAVE_DESACTIVADOS) === '1'; } catch { return false; }
+};
+const guardarMarcaLocal = (desactivados) => {
+  try {
+    if (desactivados) localStorage.setItem(CLAVE_DESACTIVADOS, '1');
+    else localStorage.removeItem(CLAVE_DESACTIVADOS);
+  } catch { /* sin localStorage: no pasa nada */ }
+};
+
 // Registra este dispositivo para la persona con sesión (pide permiso si hace falta)
 // Con { silencioso: true } es la renovación automática (sin que la persona toque nada):
 // si la persona apagó los avisos con «Desactivar», NO se vuelve a registrar sola.
@@ -54,6 +66,7 @@ const registrarDispositivo = async ({ silencioso = false } = {}) => {
     if (!(await avisosSoportados())) return { ok: false, motivo: 'no-soportado' };
 
     if (silencioso) {
+      if (leerMarcaLocal()) return { ok: false, motivo: 'desactivados' };
       const usuario = (await getDoc(doc(db, 'usuarios', uid))).data() || {};
       if (usuario.avisosDesactivados === true) return { ok: false, motivo: 'desactivados' };
     }
@@ -76,11 +89,17 @@ const registrarDispositivo = async ({ silencioso = false } = {}) => {
     });
     // Marca en la cuenta (la ve la admin en «Registros a medias»). Si la persona tocó «Activar avisos»,
     // vuelve a recibirlos aunque antes los haya desactivado.
+    if (!silencioso) guardarMarcaLocal(false);
+    // Si esta marca falla, igual cuenta como activado (el dispositivo ya quedó guardado)
     if (uid !== ADMIN_UID) {
-      await setDoc(doc(db, 'usuarios', uid), {
-        avisosPush: true,
-        ...(silencioso ? {} : { avisosDesactivados: false })
-      }, { merge: true });
+      try {
+        await setDoc(doc(db, 'usuarios', uid), {
+          avisosPush: true,
+          ...(silencioso ? {} : { avisosDesactivados: false })
+        }, { merge: true });
+      } catch (error) {
+        console.error('No se pudo guardar la marca de avisos en la cuenta:', error);
+      }
     }
     return { ok: true };
   } catch (error) {
@@ -107,11 +126,20 @@ export const activarAvisosDelAlta = (opciones) => registrarDispositivo(opciones)
 // y, si hay sesión, borra todos sus dispositivos guardados y marca avisosDesactivados.
 // Las funciones que mandan avisos miran esa marca y no le mandan nada más.
 export const desactivarAvisos = async () => {
-  let algoSalio = false;
-  // 1) Este dispositivo deja de existir para Google (aunque no haya sesión iniciada)
+  // 0) Marca en este navegador: la renovación automática no lo vuelve a registrar
+  guardarMarcaLocal(true);
+  let algoSalio = leerMarcaLocal();
+  // 1) Este dispositivo deja de existir para Google (aunque no haya sesión iniciada).
+  //    Usamos el ayudante (service worker) que ya está registrado, para no crear otro.
   try {
-    if (await avisosSoportados()) {
-      await deleteToken(getMessaging(getApp()));
+    const registro = (await avisosSoportados()) && Notification.permission === 'granted'
+      ? await navigator.serviceWorker.getRegistration('/firebase-messaging-sw.js')
+      : null;
+    if (registro) {
+      const messaging = getMessaging(getApp());
+      // getToken con el registro existente le dice a Firebase cuál usar (devuelve el token que ya había)
+      await getToken(messaging, { vapidKey: CLAVE_VAPID, serviceWorkerRegistration: registro });
+      await deleteToken(messaging);
       algoSalio = true;
     }
   } catch (error) {

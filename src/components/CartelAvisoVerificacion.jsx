@@ -17,7 +17,8 @@ export default function CartelAvisoVerificacion({ plural = false, textos = null,
       if (!vivo || !si) return;
       // Si ya dio permiso antes, lo registramos sin preguntar
       if (Notification.permission === 'granted') {
-        activarAvisosDeVerificacion({ silencioso: true }).then((r) => vivo && setEstado(r.ok ? 'listo' : 'oculto'));
+        // Si la persona los había desactivado, le volvemos a ofrecer activarlos (no se reactivan solos)
+        activarAvisosDeVerificacion({ silencioso: true }).then((r) => vivo && setEstado(r.ok ? 'listo' : r.motivo === 'desactivados' ? 'pregunta' : 'oculto'));
       } else if (Notification.permission === 'default') {
         setEstado('pregunta');
       } else if (Notification.permission === 'denied') {

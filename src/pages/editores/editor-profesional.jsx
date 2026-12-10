@@ -1412,7 +1412,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
 
 
       {/* NAVBAR DE APLICACIÓN (h: 64px) */}
-      <nav className="fixed top-0 w-full z-[80] h-[64px] bg-white/90 backdrop-blur-md border-b border-gray-100 flex items-center px-6 md:px-10 shadow-sm">
+      <nav style={{ top: 'var(--pv-alto-aviso, 0px)' }} className="fixed top-0 w-full z-[80] h-[64px] bg-white/90 backdrop-blur-md border-b border-gray-100 flex items-center px-6 md:px-10 shadow-sm">
         <div className="max-w-[1100px] w-full mx-auto flex justify-between items-center">
           
           <div className="flex items-center gap-6">
