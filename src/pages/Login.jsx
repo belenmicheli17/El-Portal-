@@ -5,10 +5,11 @@ import {
   ArrowRight, KeyRound, CheckCircle2, Stethoscope,
   Hospital, Store, AlertCircle, GraduationCap
 } from 'lucide-react';
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from 'firebase/auth';
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from 'firebase/auth';
+import { httpsCallable } from 'firebase/functions';
 import { pedirRecuperacionClave } from '../utils/recuperarClave';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { db, registrarEvento } from '../firebase';
+import { db, functions, registrarEvento } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import BarraCupos from '../components/BarraCupos';
 import { traducirErrorFirebase, MENSAJE_FALLA_DATOS, ATRIBUTOS_CAMPO_LOGIN } from '../utils/erroresLogin';
@@ -177,9 +178,25 @@ export default function Login() {
 
   // Una vez que Google dijo quién es: si ya tenía cuenta entra; si se está registrando, se le crea
   const terminarConGoogle = async (user, tipoRegistro) => {
-    if (tipoRegistro) {
-      const existe = await getDoc(doc(db, 'usuarios', user.uid)).then((d) => d.exists()).catch(() => false);
-      if (!existe) {
+    const tieneDatos = await getDoc(doc(db, 'usuarios', user.uid)).then((d) => d.exists()).catch(() => false);
+    if (!tieneDatos) {
+      // Cuenta de Google sin datos en el Portal: antes de seguir, el servidor revisa si ese mail
+      // ya tiene una cuenta con contraseña. Si la tiene, borra solo esta cuenta de Google nueva.
+      let revision;
+      try {
+        revision = (await httpsCallable(functions, 'revisarMailGoogle')()).data;
+      } catch (errorRevision) {
+        console.error('No se pudo revisar el mail de Google:', errorRevision);
+        await signOut(getAuth()).catch(() => {});
+        setErrorMsg('No pudimos completar el ingreso con Google. Probá de nuevo o entrá con tu correo y contraseña.');
+        return;
+      }
+      if (revision?.yaRegistrado) {
+        await signOut(getAuth()).catch(() => {});
+        setErrorMsg('Ya estás registrado con este mail. Entrá con tu correo y contraseña.');
+        return;
+      }
+      if (tipoRegistro) {
         await crearDocumentoUsuario(user, tipoRegistro);
         mandarBienvenida(user, tipoRegistro);
         registrarEvento('registro_completado', { tipo_cuenta: tipoRegistro, metodo: 'google' });

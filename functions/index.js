@@ -568,3 +568,51 @@ exports.actualizarClarity = onCall({ region: "us-central1", secrets: [CLARITY_TO
     throw new HttpsError("unavailable", String(e.message || e).slice(0, 200));
   }
 });
+
+// ------------------------------------------------------------
+// GOOGLE: ¿este mail ya tiene cuenta con contraseña?
+// Firebase está en "varias cuentas por proveedor": si alguien entra con Google usando un mail
+// que ya tiene cuenta con contraseña, se crea una cuenta de Google APARTE (la vieja no se toca).
+// Esta función se fija si pasó eso y, si pasó, borra SOLO la cuenta de Google recién creada.
+// Nunca toca otra cuenta: solo puede borrar a quien la llama, y solo si es una cuenta de Google
+// nueva (menos de 10 minutos), sin contraseña y sin datos en el Portal.
+// ------------------------------------------------------------
+exports.revisarMailGoogle = onCall({ region: "us-central1" }, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Tenés que iniciar sesión.");
+  const uid = request.auth.uid;
+  const auth = getAuth();
+  const db = getFirestore();
+  const yo = await auth.getUser(uid);
+  const mail = String(yo.email || "").trim().toLowerCase();
+  if (!mail) return { yaRegistrado: false };
+
+  // ¿Hay OTRA cuenta con este mail? (con contraseña en Authentication, o con datos en "usuarios")
+  let otraConContrasena = false;
+  let pagina;
+  do {
+    const lote = await auth.listUsers(1000, pagina);
+    otraConContrasena = lote.users.some((u) =>
+      u.uid !== uid &&
+      String(u.email || "").toLowerCase() === mail &&
+      u.providerData.some((p) => p.providerId === "password"));
+    pagina = lote.pageToken;
+  } while (pagina && !otraConContrasena);
+
+  let otraConDatos = false;
+  if (!otraConContrasena) {
+    const mismos = await db.collection("usuarios").where("email", "in", [...new Set([mail, yo.email])]).get();
+    otraConDatos = mismos.docs.some((d) => d.id !== uid);
+  }
+  if (!otraConContrasena && !otraConDatos) return { yaRegistrado: false };
+
+  // Ya estaba registrada con este mail: borramos la cuenta de Google nueva, con todos los cuidados
+  const soloGoogle = yo.providerData.length > 0 && yo.providerData.every((p) => p.providerId === "google.com");
+  const esNueva = Date.now() - new Date(yo.metadata.creationTime).getTime() < 10 * 60 * 1000;
+  const tieneDatos = (await db.collection("usuarios").doc(uid).get()).exists;
+  if (soloGoogle && esNueva && !tieneDatos && uid !== UID_ADMIN) {
+    await auth.deleteUser(uid);
+    return { yaRegistrado: true, borrada: true };
+  }
+  // Si no cumple todo, no se borra nada (solo avisamos)
+  return { yaRegistrado: true, borrada: false };
+});
