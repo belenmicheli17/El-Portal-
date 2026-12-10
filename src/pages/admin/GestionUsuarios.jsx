@@ -36,9 +36,6 @@ const ESTILO_ROL = {
 };
 const estiloRol = (rol) => ESTILO_ROL[rol] || { texto: rol || 'Sin rol', clase: 'bg-gray-100 text-[#666666]' };
 
-// Cuentas que tienen cuestionario de alta: si la admin les cambia el rol, lo completan de nuevo
-const ROLES_CON_CUESTIONARIO = ['profesional', 'clinica', 'alumnx'];
-
 export default function GestionUsuarios() {
   const [usuarios, setUsuarios] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -129,8 +126,7 @@ export default function GestionUsuarios() {
   const abrirEditor = async (user) => {
     setNuevoMailAcceso('');
     setAvisoMail(null);
-    // rolOriginal sirve para saber si la admin cambió el rol al guardar
-    setUsuarioEditando({ ...user, rolOriginal: user.rol, matriculaPerfil: null });
+    setUsuarioEditando({ ...user, matriculaPerfil: null });
     try {
       const [snapPerfil, snapVerif] = await Promise.all([
         getDoc(doc(db, 'profesionales', user.uid)),
@@ -203,32 +199,13 @@ export default function GestionUsuarios() {
 
   const handleGuardarEdicion = async (e) => {
     e.preventDefault();
-    const { rolOriginal, matriculaPerfil, ...editado } = usuarioEditando;
-    const cambioDeRol = editado.rol !== rolOriginal;
-    // Si cambia el rol, la persona tiene que completar el cuestionario de su nueva cuenta
-    // (si no, entraría sin perfil del tipo nuevo). Lo avisamos antes de guardar.
-    if (cambioDeRol && !window.confirm(
-      ROLES_CON_CUESTIONARIO.includes(editado.rol)
-        ? `¿Cambiar a ${editado.nombre || editado.email} de ${estiloRol(rolOriginal).texto} a ${estiloRol(editado.rol).texto}? La próxima vez que entre va a tener que completar el cuestionario de ${estiloRol(editado.rol).texto.toLowerCase()} y vas a tener que verificarla de nuevo. Su perfil anterior no se borra.`
-        : `¿Cambiar a ${editado.nombre || editado.email} de ${estiloRol(rolOriginal).texto} a ${estiloRol(editado.rol).texto}? Su perfil anterior no se borra.`
-    )) return;
+    const { matriculaPerfil, ...editado } = usuarioEditando;
     setGuardando(true);
     try {
       const docRef = doc(db, 'usuarios', editado.uid);
-      // Solo mandamos campos con valor (si falta el nombre o el rol, no se tocan)
+      // El rol no se cambia desde acá: solo se guardan los datos con valor (nunca rol, estado, verificación ni alta)
       const datosAGuardar = {};
       if (editado.nombre !== undefined && editado.nombre !== null) datosAGuardar.nombre = editado.nombre;
-      if (editado.rol) datosAGuardar.rol = editado.rol;
-      const reiniciaAlta = cambioDeRol && ROLES_CON_CUESTIONARIO.includes(editado.rol);
-      if (reiniciaAlta) {
-        // Igual que «Pasar a profesional»: vuelve a pendiente y hace el cuestionario de su cuenta nueva
-        datosAGuardar.onboardingCompleto = false;
-        datosAGuardar.onboardingPaso = 0;
-        datosAGuardar.estado = 'pendiente';
-        // Marcas que ya respetan los recordatorios: así no le llega «no terminaste tu alta» por el cambio de rol
-        datosAGuardar.recordatorioEnviado = true;
-        datosAGuardar.avisoRecordatorioEnviado = true;
-      }
       const matricula = (editado.matricula || '').trim();
       if (editado.rol === 'profesional' && matricula) datosAGuardar.matricula = matricula;
       if (editado.rol === 'clinica' && editado.direccion) datosAGuardar.direccion = editado.direccion;
@@ -237,9 +214,6 @@ export default function GestionUsuarios() {
       // Ficha de usuario y, si la matrícula cambió, también el perfil profesional (es la que se ve en el sitio)
       const lote = writeBatch(db);
       lote.update(docRef, datosAGuardar);
-      // La verificación vieja se borra para que arranque una nueva al terminar el cuestionario
-      // (si quedaba "verificado", las reglas no dejan pasarla a pendiente y la cuenta se trababa)
-      if (reiniciaAlta) lote.delete(doc(db, 'verificaciones', editado.uid));
       if (editado.rol === 'profesional' && matricula && matriculaPerfil !== null && matricula !== matriculaPerfil) {
         lote.update(doc(db, 'profesionales', editado.uid), { matricula });
       }
@@ -565,19 +539,10 @@ export default function GestionUsuarios() {
 
               <div>
                 <label className="block text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-2">Rol</label>
-                <select 
-                  value={usuarioEditando.rol || 'profesional'} 
-                  onChange={e => setUsuarioEditando({...usuarioEditando, rol: e.target.value})}
-                  className="w-full bg-[#F4F7F7] border border-gray-200 rounded-2xl px-5 py-3.5 text-[15px] focus:outline-none focus:border-[#2D6A6A]"
-                >
-                  <option value="profesional">Profesional</option>
-                  <option value="clinica">Clínica</option>
-                  <option value="proveedor">Proveedor</option>
-                  <option value="alumnx">Estudiante</option>
-                  {/* La cuenta admin solo aparece si ya era admin (para que no se muestre mal ni se pierda al guardar) */}
-                  {usuarioEditando.rolOriginal === 'admin' && <option value="admin">Admin</option>}
-                </select>
-                <p className="text-[11px] text-[#666666] mt-2 font-medium">⚠️ Cambiar el rol afecta qué secciones ve el usuario al loguearse.</p>
+{/* El rol solo se muestra: no se cambia desde acá */}
+                <span className={`inline-flex items-center px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-widest whitespace-nowrap ${estiloRol(usuarioEditando.rol).clase}`}>
+                  {estiloRol(usuarioEditando.rol).texto}
+                </span>
               </div>
 
               {/* Campos extra según rol */}

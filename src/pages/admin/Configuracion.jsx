@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Settings, Save, AlertTriangle, Power, 
+  Settings, Save, AlertTriangle, 
   CreditCard, Bell, Globe, Mail, Instagram, Check
 } from 'lucide-react';
 import { db } from '../../firebase';
@@ -9,7 +9,6 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import CirculoCarga from '../../components/CirculoCarga';
 export default function Configuracion() {
   const [config, setConfig] = useState({
-    modoMantenimiento: false,
     mostrarBanner: false,
     textoBanner: '',
     comisionCapacitaciones: '10',
@@ -86,25 +85,7 @@ export default function Configuracion() {
           </div>
           
           <div className="p-8 space-y-8">
-            <div className="flex items-center justify-between p-5 rounded-2xl border border-red-100 bg-red-50/50">
-              <div className="flex items-start gap-4">
-                <div className={`p-3 rounded-full shrink-0 ${config.modoMantenimiento ? 'bg-red-500 text-white' : 'bg-red-100 text-red-500'}`}>
-                  <Power className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-[#1A3D3D] font-bold text-[15px] mb-1">Modo Mantenimiento</h3>
-                  <p className="text-[#666666] text-[13px] font-medium max-w-md">
-                    Si activás esto, los usuarios verán una pantalla de "Volvemos pronto". Solo vos podés acceder.
-                  </p>
-                </div>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input type="checkbox" name="modoMantenimiento" checked={config.modoMantenimiento} onChange={handleChange} className="sr-only peer" />
-                <div className="w-14 h-7 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-red-500"></div>
-              </label>
-            </div>
-
-            <div className="border-t border-gray-50 pt-8">
+            <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-[#1A3D3D] font-bold text-[15px] flex items-center gap-2">
                   <Bell className="w-4 h-4 text-[#4DB6AC]" /> Banner de Anuncios
