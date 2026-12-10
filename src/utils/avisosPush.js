@@ -6,8 +6,8 @@
 // Va en: src/utils/avisosPush.js
 // ============================================================
 import { getApp } from 'firebase/app';
-import { getMessaging, getToken, isSupported, onMessage } from 'firebase/messaging';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { getMessaging, getToken, deleteToken, isSupported, onMessage } from 'firebase/messaging';
+import { doc, setDoc, getDoc, getDocs, deleteDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 
 // Uid de la admin (el mismo de las reglas de Firestore)
@@ -44,12 +44,19 @@ export const escucharAvisosEnPrimerPlano = () => {
 };
 
 // Registra este dispositivo para la persona con sesión (pide permiso si hace falta)
-// Devuelve { ok: true } o { ok: false, motivo: 'no-soportado' | 'denegado' | 'sin-sesion' | 'sin-token' | 'error' }
-const registrarDispositivo = async () => {
+// Con { silencioso: true } es la renovación automática (sin que la persona toque nada):
+// si la persona apagó los avisos con «Desactivar», NO se vuelve a registrar sola.
+// Devuelve { ok: true } o { ok: false, motivo: 'no-soportado' | 'denegado' | 'sin-sesion' | 'sin-token' | 'desactivados' | 'error' }
+const registrarDispositivo = async ({ silencioso = false } = {}) => {
   try {
     const uid = auth.currentUser?.uid;
     if (!uid) return { ok: false, motivo: 'sin-sesion' };
     if (!(await avisosSoportados())) return { ok: false, motivo: 'no-soportado' };
+
+    if (silencioso) {
+      const usuario = (await getDoc(doc(db, 'usuarios', uid))).data() || {};
+      if (usuario.avisosDesactivados === true) return { ok: false, motivo: 'desactivados' };
+    }
 
     const permiso = await Notification.requestPermission();
     if (permiso !== 'granted') return { ok: false, motivo: 'denegado' };
@@ -67,6 +74,14 @@ const registrarDispositivo = async () => {
       dispositivo: String(navigator.userAgent || '').slice(0, 160),
       actualizadoEn: serverTimestamp()
     });
+    // Marca en la cuenta (la ve la admin en «Registros a medias»). Si la persona tocó «Activar avisos»,
+    // vuelve a recibirlos aunque antes los haya desactivado.
+    if (uid !== ADMIN_UID) {
+      await setDoc(doc(db, 'usuarios', uid), {
+        avisosPush: true,
+        ...(silencioso ? {} : { avisosDesactivados: false })
+      }, { merge: true });
+    }
     return { ok: true };
   } catch (error) {
     console.error('No se pudieron activar los avisos:', error);
@@ -81,4 +96,42 @@ export const activarAvisos = async () => {
 };
 
 // Quien envía su perfil a verificación: para avisarle cuando quede verificado
-export const activarAvisosDeVerificacion = () => registrarDispositivo();
+// ({ silencioso: true } cuando el permiso ya estaba dado y se renueva solo)
+export const activarAvisosDeVerificacion = (opciones) => registrarDispositivo(opciones);
+
+// Quien arranca el alta: para avisarle si le falta algo para terminar y novedades importantes
+export const activarAvisosDelAlta = (opciones) => registrarDispositivo(opciones);
+
+// Banner «¿No querés recibir más avisos? Desactivar» (aparece al abrir un aviso).
+// Apaga los avisos de esta persona: borra este dispositivo de Google (sirve aunque no haya sesión)
+// y, si hay sesión, borra todos sus dispositivos guardados y marca avisosDesactivados.
+// Las funciones que mandan avisos miran esa marca y no le mandan nada más.
+export const desactivarAvisos = async () => {
+  let algoSalio = false;
+  // 1) Este dispositivo deja de existir para Google (aunque no haya sesión iniciada)
+  try {
+    if (await avisosSoportados()) {
+      await deleteToken(getMessaging(getApp()));
+      algoSalio = true;
+    }
+  } catch (error) {
+    console.error('No se pudo borrar el aviso de este dispositivo:', error);
+  }
+  // 2) Con sesión: borramos todos sus dispositivos y dejamos la marca en la cuenta
+  const uid = auth.currentUser?.uid;
+  if (uid && uid !== ADMIN_UID) {
+    try {
+      const dispositivos = await getDocs(collection(db, 'usuarios', uid, 'dispositivosPush'));
+      await Promise.all(dispositivos.docs.map((d) => deleteDoc(d.ref)));
+      await setDoc(doc(db, 'usuarios', uid), {
+        avisosDesactivados: true,
+        avisosDesactivadosFecha: new Date().toISOString(),
+        avisosPush: false
+      }, { merge: true });
+      algoSalio = true;
+    } catch (error) {
+      console.error('No se pudieron desactivar los avisos de la cuenta:', error);
+    }
+  }
+  return { ok: algoSalio };
+};

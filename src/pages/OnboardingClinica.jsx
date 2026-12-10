@@ -22,8 +22,11 @@ import {
 
 import CirculoCarga from '../components/CirculoCarga';
 import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
+import TarjetaAvisosAlta from '../components/TarjetaAvisosAlta';
+import { estaInstalada } from '../utils/instalarApp';
 import AvisoCampo from '../components/AvisoCampo';
 import { irAlCampo } from '../utils/irAlCampo';
+import { CLINICA, pasoParaRetomarCon } from '../data/pasosOnboarding';
 
 // Para cada mensaje de error, a qué campo llevar la pantalla (selector o texto de la etiqueta)
 const CAMPO_DEL_ERROR = [
@@ -48,26 +51,12 @@ const dondeDelError = (mensaje) => (CAMPO_DEL_ERROR.find(([pista]) => String(men
 // ==========================================
 // CONSTANTES DEL CUESTIONARIO
 // ==========================================
-const TOTAL_PASOS = 9;
-
-// Orden en que se muestran las etapas: los datos del director/a técnico/a van al final de los pasos obligatorios (antes de los opcionales).
-// Cada número es una etapa (el índice de TITULOS); la posición en la lista es el paso que ve la persona.
-const ORDEN = [0, 2, 3, 4, 1, 5, 6, 7, 8];
-// Versión del orden: las cuentas que empezaron con el orden viejo retoman en el paso correcto
-const VERSION_ORDEN = 2;
+// El orden, la versión y los nombres de los pasos viven en src/data/pasosOnboarding.js
+// (así el panel admin usa los mismos nombres para «Registros a medias»)
+const { TOTAL_PASOS, ORDEN, TITULOS } = CLINICA;
+const VERSION_ORDEN = CLINICA.VERSION_ORDEN;
 // Dónde retoma alguien que dejó el cuestionario a medias
-const pasoParaRetomar = (usuario) => {
-  const guardado = Math.min(usuario.onboardingPaso || 0, TOTAL_PASOS - 1);
-  if (usuario.onboardingOrden === VERSION_ORDEN || guardado === 0) return guardado;
-  // Orden viejo: había completado las etapas 0, 1, 2... hasta la anterior a "guardado"
-  const primeraPendiente = ORDEN.findIndex((etapa) => etapa >= guardado);
-  return primeraPendiente === -1 ? guardado : primeraPendiente;
-};
-
-const TITULOS = [
-  'Tu clínica', 'Director/a técnico/a', 'Ubicación y contacto', 'Servicios y equipamiento',
-  'Sobre la clínica', 'Staff médico', 'Galería de fotos', 'Casos clínicos', 'Preguntas frecuentes'
-];
+const pasoParaRetomar = (usuario) => pasoParaRetomarCon(CLINICA, usuario);
 
 const SUBTITULOS = [
   'Empecemos por lo básico. Así los van a ver los tutores.',
@@ -1782,6 +1771,9 @@ export default function OnboardingClinica() {
               <p className="text-[13px] font-semibold text-[#2D6A6A] mb-1.5">Paso {paso + 1} de {TOTAL_PASOS}</p>
               <h1 className="font-['Montserrat'] font-extrabold text-2xl md:text-[28px] leading-tight text-[#1A3D3D] mb-2">{TITULOS[ORDEN[paso]]}</h1>
               <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666]">{SUBTITULOS[ORDEN[paso]]}</p>
+
+              {/* Al arrancar el alta: tarjeta para activar los avisos (en iPhone, primero instalar el acceso directo) */}
+              {!esCorreccion && !esVistaPrueba && (paso === 0 || estaInstalada()) && <TarjetaAvisosAlta plural className="mt-5" />}
 
               {renderPaso()}
 

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 
 import CirculoCarga from '../../components/CirculoCarga';
+import BotonInstalarApp from '../../components/BotonInstalarApp';
 // ==========================================
 // COMPONENTES DE UI REUTILIZABLES 
 // ==========================================
@@ -3096,6 +3097,8 @@ ref={(el) => {
             {/* ========================================================================= */}
             {/* CAJA TU PÁGINA EN EL PORTAL — solo móvil */}
             <CajaTuPagina tipo="profesional" slug={currentUser.slug} urlEjemplo="/profesional/mercedes-arenas" className="md:hidden mt-6" datosCompartir={{ nombre: `${formData.nombre || ''} ${formData.apellido || ''}`.trim(), subtitulo: formData.especialidad || '', foto: formData.foto || '', sinGuardar: haycambiosSinGuardar }} />
+            {/* Instalar el Portal como acceso directo: solo se ve desde el celu y si no está instalado */}
+            <BotonInstalarApp className="md:hidden mt-4" />
 
             
 

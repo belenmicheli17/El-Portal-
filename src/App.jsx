@@ -59,6 +59,9 @@ function IrAOferta() {
 }
 import RutaProtegida from './components/admin/RutaProtegida';
 import BannerModoPrueba from './components/admin/BannerModoPrueba';
+import BannerDesdeAviso from './components/BannerDesdeAviso';
+// Se carga al abrir el sitio para no perderse el aviso de Chrome que permite instalar el acceso directo
+import './utils/instalarApp';
 import Cookies from './components/Cookies';
 import { CargaDemorada, CapaCarga } from './components/PantallaCarga';
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
@@ -263,6 +266,8 @@ export default function App() {
         <BarraScroll />
         <CanonicalAutomatico />
         <BannerModoPrueba />
+        {/* Si se entró tocando un aviso: banner chiquito para desactivarlos */}
+        <BannerDesdeAviso />
         <ManifestSegunCuenta />
         <OcultarEnAdmin><Cookies /></OcultarEnAdmin>
         <OcultarEnAdmin><AccessibilityWidget /></OcultarEnAdmin> 

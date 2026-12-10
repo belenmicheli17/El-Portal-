@@ -33,7 +33,7 @@ test("1. Oferta nueva: avisa al que coincide en área y provincia, y a la admin"
   await funciones.avisarNuevaOferta.run(f.cambio(null, OFERTA, { id: "of1" }));
 
   assert.equal(avisosDe("coincide").length, 1);
-  assert.match(avisosDe("coincide")[0].link, /\/bolsa-de-trabajo\/oferta\/of1$/);
+  assert.match(avisosDe("coincide")[0].link, /\/bolsa-de-trabajo\/oferta\/of1\?desde=aviso$/);
   assert.equal(avisosDe("otraArea").length, 0);
   assert.equal(avisosDe("otraProvincia").length, 0);
   assert.equal(avisosDe("apagado").length, 0);
@@ -53,7 +53,7 @@ test("2. Postulación nueva: avisa a quien publicó la búsqueda", async () => {
   f.guardar("ofertasEmpleo/of1", OFERTA);
   await funciones.avisarNuevaPostulacion.run(f.cambio(null, { ofertaId: "of1", postulanteId: "vet1", estado: "nueva" }, { id: "of1_vet1" }));
   assert.equal(avisosDe("clinica1").length, 1);
-  assert.match(avisosDe("clinica1")[0].link, /\/postulacion\/of1_vet1$/);
+  assert.match(avisosDe("clinica1")[0].link, /\/postulacion\/of1_vet1\?desde=aviso$/);
 });
 
 // ---------- 3. Vieron tu postulación ----------
@@ -109,7 +109,7 @@ test("3. Borrar la búsqueda: avisa a todos los que se postularon (y a nadie má
   assert.equal(avisosDe("vet2").length, 1);
   assert.equal(avisosDe("vet3").length, 0);
   assert.equal(avisosDe("deOtraOferta").length, 0);
-  assert.match(avisosDe("vet1")[0].link, /\/bolsa-de-trabajo$/);
+  assert.match(avisosDe("vet1")[0].link, /\/bolsa-de-trabajo\?desde=aviso$/);
 });
 
 test("3. Borrar una búsqueda sin postulantes no rompe nada", async () => {
@@ -129,6 +129,40 @@ test("4. Otros avisos del panel (sugerencias, errores) no mandan el aviso de pro
   await funciones.avisarListaEsperaProveedores.run(f.unDoc({ lugar: "sugerencia", detalle: "Hola" }, { id: "r2" }));
   await funciones.avisarListaEsperaProveedores.run(f.unDoc({ lugar: "login", detalle: "error" }, { id: "r3" }));
   assert.equal(f.avisos.length, 0);
+});
+
+// ---------- 5. Banner «Desactivar avisos» ----------
+test("5. Los avisos a usuarios llevan ?desde=aviso (para mostrar el banner); los de la admin no", async () => {
+  f.personaConAvisos("coincide");
+  f.guardar("profesionales/coincide", { provincia: "Neuquén", especialidad: "Cirugía" });
+  await funciones.avisarNuevaOferta.run(f.cambio(null, OFERTA, { id: "of1" }));
+  assert.match(avisosDe("coincide")[0].link, /\?desde=aviso$/);
+  assert.doesNotMatch(avisosDe(ADMIN)[0].link, /desde=aviso/);
+});
+
+test("5. Quien tocó «Desactivar» (avisosDesactivados) no recibe más avisos", async () => {
+  f.personaConAvisos("coincide", { avisosDesactivados: true });
+  f.guardar("profesionales/coincide", { provincia: "Neuquén", especialidad: "Cirugía" });
+  f.personaConAvisos("clinica1", { avisosDesactivados: true });
+  f.guardar("ofertasEmpleo/of1", OFERTA);
+  f.personaConAvisos("vet1", { avisosDesactivados: true });
+
+  await funciones.avisarNuevaOferta.run(f.cambio(null, OFERTA, { id: "of1" }));
+  await funciones.avisarNuevaPostulacion.run(f.cambio(null, { ofertaId: "of1", postulanteId: "vet1", estado: "nueva" }, { id: "of1_vet1" }));
+  await funciones.avisarPostulacionVista.run(f.cambio(POST, { ...POST, estado: "interesa" }, { id: "of1_vet1" }));
+  await funciones.avisarCuentaVerificada.run(f.cambio({ estado: "pendiente" }, { estado: "verificado" }, { uid: "vet1" }));
+
+  assert.equal(avisosDe("coincide").length, 0);
+  assert.equal(avisosDe("clinica1").length, 0);
+  assert.equal(avisosDe("vet1").length, 0);
+  // A la admin le sigue llegando el suyo
+  assert.equal(avisosDe(ADMIN).length, 1);
+});
+
+test("5. Cuenta verificada: el aviso lleva ?desde=aviso", async () => {
+  f.personaConAvisos("vet1", { rol: "profesional" });
+  await funciones.avisarCuentaVerificada.run(f.cambio({ estado: "pendiente" }, { estado: "verificado" }, { uid: "vet1" }));
+  assert.match(avisosDe("vet1")[0].link, /\/editor-profesional\?desde=aviso$/);
 });
 
 // ---------- Ingreso con Google (revisarMailGoogle) ----------

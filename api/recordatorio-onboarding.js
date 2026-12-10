@@ -8,12 +8,16 @@
 //  2) Busca en Firestore las cuentas con el cuestionario sin terminar.
 //  3) A las que cumplen las condiciones les manda la plantilla de Brevo.
 //  4) Les marca recordatorioEnviado: true para que el mail salga una sola vez.
+//  Además (aparte del mail): a los 4 días manda UN aviso push «Te falta poco»
+//  a quien activó los avisos (ver api/_avisoOnboarding.js).
 //
 // Seguridad: solo responde si viene con la clave CRON_SECRET
 // (Vercel la manda sola cuando suena la alarma).
 // ============================================================
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getMessaging } from 'firebase-admin/messaging';
+import { correspondeAviso, mandarAvisoOnboarding } from './_avisoOnboarding.js';
 
 // Número de la plantilla "termina tu perfil" en Brevo
 const ID_PLANTILLA_RECORDATORIO = 6;
@@ -140,9 +144,20 @@ export default async function handler(req, res) {
 
     let enviados = 0;
     let errores = 0;
+    let avisosPush = 0;
+    const mensajeria = getMessaging();
 
     for (const documento of snap.docs) {
       const usuario = documento.data();
+
+      // Aviso push de los 4 días (va aparte del mail: si falla, el mail sigue igual)
+      if (correspondeAviso(usuario, ahora)) {
+        try {
+          if ((await mandarAvisoOnboarding(db, mensajeria, documento)) === 'enviado') avisosPush++;
+        } catch (error) {
+          console.error('No se pudo mandar el aviso de 4 días a', documento.id, error);
+        }
+      }
 
       if (usuario.recordatorioEnviado === true) continue; // ya se le mandó
       if (!usuario.email || !usuario.fechaRegistro) continue;
@@ -168,7 +183,7 @@ export default async function handler(req, res) {
       }
     }
 
-    return res.status(200).json({ ok: true, revisadas: snap.size, enviados, errores });
+    return res.status(200).json({ ok: true, revisadas: snap.size, enviados, errores, avisosPush });
   } catch (error) {
     console.error('Error en el recordatorio de onboarding:', error);
     return res.status(500).json({ error: 'Error inesperado' });

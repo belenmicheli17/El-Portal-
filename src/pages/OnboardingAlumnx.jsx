@@ -14,8 +14,11 @@ import { RecortadorImagen, generarSlug, usuarioDeInstagram, instagramAURL, leerA
 
 import CirculoCarga from '../components/CirculoCarga';
 import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
+import TarjetaAvisosAlta from '../components/TarjetaAvisosAlta';
+import { estaInstalada } from '../utils/instalarApp';
 import AvisoCampo from '../components/AvisoCampo';
 import { irAlCampo } from '../utils/irAlCampo';
+import { ALUMNX } from '../data/pasosOnboarding';
 
 // Para cada mensaje de error, a qué campo llevar la pantalla (selector o texto de la etiqueta)
 const CAMPO_DEL_ERROR = [
@@ -31,10 +34,10 @@ const dondeDelError = (mensaje) => (CAMPO_DEL_ERROR.find(([pista]) => String(men
 
 // Cuestionario de alta de estudiantes. El mismo archivo sirve después para editar el perfil.
 
-const TOTAL_PASOS = 4;
+// La cantidad y los nombres de los pasos viven en src/data/pasosOnboarding.js (los usa también el panel admin)
+const { TOTAL_PASOS, NOMBRES_PASOS } = ALUMNX;
 const MAX_FOTOS = 4; // fotos de galería por estudiante
 const MAX_LUGARES = 5; // lugares donde trabajó o trabaja
-const NOMBRES_PASOS = ['Tus datos', 'Tu facultad', 'Sobre vos', 'Comprobante'];
 const TITULOS = ['Contanos quién sos', 'Tu facultad', 'Sobre vos', 'Último paso'];
 const SUBTITULOS = [
   'Con tu perfil de estudiante te podés postular a las búsquedas de asistente de la Bolsa de Trabajo y mostrarte disponible para las clínicas.',
@@ -903,6 +906,9 @@ export default function OnboardingAlumnx() {
               </p>
               <h1 className="font-['Montserrat'] font-extrabold text-2xl md:text-[28px] leading-tight text-[#1A3D3D] mb-2">{TITULOS[paso]}</h1>
               <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666]">{SUBTITULOS[paso]}</p>
+
+              {/* Al arrancar el alta: tarjeta para activar los avisos (en iPhone, primero instalar el acceso directo) */}
+              {modo === 'alta' && (paso === 0 || estaInstalada()) && <TarjetaAvisosAlta className="mt-5" />}
 
               {renderPaso()}
 

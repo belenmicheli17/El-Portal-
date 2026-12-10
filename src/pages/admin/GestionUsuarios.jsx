@@ -7,6 +7,7 @@ import {
 import { db, auth } from '../../firebase';
 import PiezaBienvenida, { extraerInstagram } from '../../components/PiezaBienvenida';
 import CuentasSinCompletar from '../../components/admin/CuentasSinCompletar';
+import RegistrosAMedias from '../../components/admin/RegistrosAMedias';
 import { contarMudanzaContacto, correrMudanzaContacto } from '../../utils/contactoPrivado';
 import { collection, getDocs, doc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 
@@ -241,6 +242,9 @@ export default function GestionUsuarios() {
 
       {/* Cuentas de Authentication que quedaron sin documento en "usuarios" (para escribirles) */}
       <CuentasSinCompletar />
+
+      {/* Quienes empezaron el alta y no la terminaron (en qué paso quedaron) */}
+      <RegistrosAMedias usuarios={usuarios} cargando={isLoading} />
 
       {/* Corrección de textos de los perfiles (tildes, repetidos), todo junto */}
       <RevisarTextos />

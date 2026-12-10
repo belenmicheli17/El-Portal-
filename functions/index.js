@@ -99,9 +99,24 @@ exports.volverDeCuentaPrueba = onCall({ region: "us-central1" }, async (request)
 // ------------------------------------------------------------
 const URL_VALIDACIONES = "https://www.portalveterinario.ar/admin/validaciones";
 
+// Marca el link de los avisos a usuarios con "?desde=aviso": al abrirlo, el sitio muestra
+// el banner «¿No querés recibir más avisos? Desactivar» (los de la admin no llevan marca)
+function marcarLinkDeAviso(link) {
+  const texto = String(link || "");
+  if (!texto || /[?&]desde=aviso\b/.test(texto)) return texto;
+  const [base, ancla] = texto.split("#");
+  return `${base}${base.includes("?") ? "&" : "?"}desde=aviso${ancla !== undefined ? `#${ancla}` : ""}`;
+}
+
 // Manda un aviso a todos los dispositivos que activó esa persona
+// (si la persona tocó «Desactivar» en el banner, tiene avisosDesactivados y no le mandamos nada)
 async function mandarAviso(uid, titulo, cuerpo, link) {
   const db = getFirestore();
+  if (uid !== UID_ADMIN) {
+    const usuario = (await db.doc(`usuarios/${uid}`).get()).data() || {};
+    if (usuario.avisosDesactivados === true) return { enviados: 0, desactivados: true };
+    link = marcarLinkDeAviso(link);
+  }
   const dispositivos = await db.collection(`usuarios/${uid}/dispositivosPush`).get();
   const tokens = dispositivos.docs.map((d) => d.data().token).filter(Boolean);
   if (tokens.length === 0) return { enviados: 0 };

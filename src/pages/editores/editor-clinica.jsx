@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 
 import CirculoCarga from '../../components/CirculoCarga';
+import BotonInstalarApp from '../../components/BotonInstalarApp';
 // Ícono propio de bisturí (Lucide no lo tiene)
 const IconoBisturi = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -2152,6 +2153,8 @@ export default function EditorClinico() {
 
             {/* CAJA VER PERFIL DE EJEMPLO — solo celular */}
             <CajaTuPagina tipo="clinica" slug={docSistema.slug} className="md:hidden mt-6" datosCompartir={{ nombre: formData.nombre || '', subtitulo: [formData.localidad, formData.provincia].filter(Boolean).join(', '), foto: formData.foto || '', sinGuardar: haycambiosSinGuardar }} />
+            {/* Instalar el Portal como acceso directo: solo se ve desde el celu y si no está instalado */}
+            <BotonInstalarApp className="md:hidden mt-4" />
 
             {/* BOTONES INFERIORES */}
             <div className="flex flex-col md:flex-row items-center justify-center gap-3 mt-8 pb-4">
