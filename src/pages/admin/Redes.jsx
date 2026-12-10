@@ -162,7 +162,7 @@ function AvisoDrive({ estado, ahora }) {
         <div className={titulo ? 'mt-2' : ''}>
           <p className="font-semibold">Archivos de la carpeta que no se pudieron traer:</p>
           <ul className="mt-1 space-y-0.5">
-            {ignorados.map((a) => <li key={a.nombre}><span className="font-mono text-[12px]">{a.nombre}</span> — {a.motivo}</li>)}
+            {ignorados.map((a, i) => <li key={`${a.nombre}-${i}`}><span className="font-mono text-[12px]">{a.nombre}</span> — {a.motivo}</li>)}
           </ul>
         </div>
       )}

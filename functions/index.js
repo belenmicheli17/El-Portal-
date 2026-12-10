@@ -432,7 +432,7 @@ async function listarCarpeta(token) {
   do {
     const q = encodeURIComponent(`'${CARPETA_REDES}' in parents and trashed = false`);
     // supportsAllDrives: por si algún día la carpeta pasa a una unidad compartida
-    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true${pagina ? `&pageToken=${pagina}` : ""}`;
+    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,modifiedTime)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true${pagina ? `&pageToken=${pagina}` : ""}`;
     const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
     if (!r.ok) {
       const texto = await r.text();
@@ -458,21 +458,26 @@ async function importarDeDrive(db) {
   const ahora = Date.now();
   // Lo que pasó en esta vuelta, para mostrarlo en el panel
   const resumen = { enCarpeta: archivos.length, nuevos: 0, ignorados: [] };
-  const ignorar = (nombre, motivo) => { if (resumen.ignorados.length < 20) resumen.ignorados.push({ nombre, motivo }); };
+  // Los archivos viejos (modificados hace más de 7 días en Drive) no se listan: ya no importan
+  const ignorar = (archivo, motivo) => {
+    const modificado = Date.parse(archivo.modifiedTime || "");
+    if (!isNaN(modificado) && modificado < ahora - 7 * DIA) return;
+    if (resumen.ignorados.length < 20) resumen.ignorados.push({ nombre: archivo.name, motivo });
+  };
 
   for (const archivo of archivos) {
     if (yaTraidos.has(archivo.id)) continue;
     const esMedia = /^(image|video)\//.test(archivo.mimeType || "");
     const datos = leerNombre(archivo.name);
     // Sin formato de fecha, que no sea foto/video, o que ya pasaron sus 24 horas: se ignora
-    if (!esMedia) { ignorar(archivo.name, "No es foto ni video."); continue; }
-    if (!datos) { ignorar(archivo.name, "El nombre no tiene el formato AAAA-MM-DD HH-MM."); continue; }
+    if (!esMedia) { ignorar(archivo, "No es foto ni video."); continue; }
+    if (!datos) { ignorar(archivo, "El nombre no tiene el formato AAAA-MM-DD HH-MM."); continue; }
     if (datos.fechaHora.getTime() + DIA <= ahora) continue; // ya vencida: no hace falta avisar
 
     const r = await fetch(`https://www.googleapis.com/drive/v3/files/${archivo.id}?alt=media&supportsAllDrives=true`, { headers: { Authorization: `Bearer ${token}` } });
     if (!r.ok) {
       console.error("No se pudo bajar de Drive:", archivo.name, r.status);
-      ignorar(archivo.name, `No se pudo bajar de Drive (${r.status}).`);
+      ignorar(archivo, `No se pudo bajar de Drive (${r.status}).`);
       continue;
     }
     const contenido = Buffer.from(await r.arrayBuffer());

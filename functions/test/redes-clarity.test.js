@@ -61,11 +61,13 @@ test("Redes: si Drive anda, guarda qué archivos no pudo traer y por qué", asyn
   global.fetch = async () => respuesta(200, { files: [
     { id: "a1", name: "foto sin fecha.jpg", mimeType: "image/jpeg" },
     { id: "a2", name: "2026-12-10 12-00 notas.pdf", mimeType: "application/pdf" },
+    // Mal nombrado pero viejo (más de 7 días): no se lista
+    { id: "a3", name: "foto vieja.jpg", mimeType: "image/jpeg", modifiedTime: new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString() },
   ] });
   await funciones.revisarRedes.run({});
   const estado = f.datos.get("redes/_estado");
   assert.equal(estado.ok, true);
-  assert.equal(estado.enCarpeta, 2);
+  assert.equal(estado.enCarpeta, 3);
   assert.deepEqual(estado.ignorados.map((i) => i.nombre), ["foto sin fecha.jpg", "2026-12-10 12-00 notas.pdf"]);
 });
 
