@@ -19,7 +19,7 @@ import { vieneDeBolsa, olvidarVieneDeBolsa, rutaCuestionario, PARAM_DESPUES_BOLS
 import CirculoCarga from '../components/CirculoCarga';
 import { crearDocumentoUsuario } from '../utils/completarCuenta';
 // Tipos de cuenta que se pueden abrir directo desde la dirección (?registro=profesional).
-// Proveedor queda afuera porque todavía figura como "Próximamente".
+// Proveedor queda afuera porque todavía figura como "Próximamente" (lleva a la lista de espera).
 const TIPOS_REGISTRO = ['profesional', 'clinica', 'alumnx'];
 // Lo que la persona ya escribió en el registro, para no perderlo si sale a leer los Términos y vuelve.
 // La contraseña NO se guarda (por seguridad): solo el mail.
@@ -353,8 +353,8 @@ export default function Login() {
         @media (min-width: 768px) and (max-height: 560px) { .login-tarjeta { zoom: 0.78; } }
       `}</style>
 
-      {/* NAVBAR */}
-      <nav className="absolute top-0 left-0 w-full z-[100] h-[72px] flex items-center px-8 md:px-10 pointer-events-none">
+      {/* NAVBAR — mismo fondo blanco que la navbar del resto del sitio */}
+      <nav className="absolute top-0 left-0 w-full z-[100] h-[72px] flex items-center px-8 md:px-10 pointer-events-none bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
         <div className="max-w-[1100px] mx-auto w-full flex justify-between items-center pointer-events-auto">
           <div
             onClick={() => navigate('/')}
@@ -371,8 +371,9 @@ export default function Login() {
               className="hidden md:block font-['Montserrat'] font-extrabold tracking-tighter"
               style={{ lineHeight: 0.75 }}
             >
-              <div className="text-white text-3xl" style={{ lineHeight: '1' }}>Portal</div>
-              <div className="text-white text-3xl" style={{ lineHeight: '0.9' }}>
+              {/* Sobre fondo blanco el logo va en verde oscuro, como en la navbar general */}
+              <div className="text-[#1A3D3D] text-3xl" style={{ lineHeight: '1' }}>Portal</div>
+              <div className="text-[#1A3D3D] text-3xl" style={{ lineHeight: '0.9' }}>
                 Veterinario<span className="text-[#2D6A6A]">.</span>
               </div>
             </div>
@@ -400,9 +401,10 @@ export default function Login() {
       </div>
 
       {/* FORMULARIO — con transición de entrada */}
-      <div className="w-full md:w-[55%] lg:w-[50%] flex justify-center items-center md:p-3 relative pt-20 md:pt-3">
+      {/* En PC deja libre el alto de la navbar (72px) para que la tarjeta no quede debajo */}
+      <div className="w-full md:w-[55%] lg:w-[50%] flex justify-center items-center md:p-3 relative pt-20 md:pt-[84px]">
         <div
-          className={`w-full max-w-[412px] md:max-w-[540px] bg-[#F4F7F7] min-h-[calc(100vh-80px)] md:min-h-[auto] md:h-auto relative shadow-2xl flex flex-col md:rounded-[40px] overflow-hidden md:max-h-[calc(100vh-24px)] md:overflow-y-auto login-tarjeta
+          className={`w-full max-w-[412px] md:max-w-[540px] bg-[#F4F7F7] min-h-[calc(100vh-80px)] md:min-h-[auto] md:h-auto relative shadow-2xl flex flex-col md:rounded-[40px] overflow-hidden md:max-h-[calc(100vh-96px)] md:overflow-y-auto login-tarjeta
            transition-none`}>
 
           <div className="bg-[#1A3D3D] pt-8 pb-14 px-8 md:pt-3 md:pb-7 rounded-b-[40px] md:rounded-t-[40px] relative overflow-hidden shrink-0 shadow-lg">
@@ -464,8 +466,9 @@ export default function Login() {
                     { valor: 'profesional', label: 'Soy Profesional', sub: 'Veterinario/a que busca conectar y crecer.', Icono: Stethoscope, acento: 'bg-blue-50 text-blue-600', proximamente: false },
                     { valor: 'clinica', label: 'Soy una Clínica', sub: 'Institución que busca talento y visibilidad.', Icono: Hospital, acento: 'bg-violet-50 text-violet-600', proximamente: false },
                     { valor: 'alumnx', label: 'Soy Estudiante', sub: 'Estudiante de veterinaria que busca sus primeras experiencias.', Icono: GraduationCap, acento: 'bg-rose-50 text-rose-500', proximamente: false },
-                    { valor: 'proveedor', label: 'Proveedor o empresa', sub: 'Insumos, equipamiento o servicios para el sector.', Icono: Store, acento: 'bg-emerald-50 text-emerald-600', proximamente: true },
-                  ].map(({ valor, label, sub, Icono, acento, proximamente }) => (
+                    // Proveedor: todavía no se crea cuenta; lleva a la lista de espera de la cartilla de proveedores
+                    { valor: 'proveedor', label: 'Proveedor o empresa', sub: 'Insumos, equipamiento o servicios. Anotate en la lista de espera.', Icono: Store, acento: 'bg-emerald-50 text-emerald-600', proximamente: true, listaEspera: true },
+                  ].map(({ valor, label, sub, Icono, acento, proximamente, listaEspera }) => (
                     <div key={valor} className="relative mt-4 md:mt-2.5 first:mt-0">
                       {proximamente && (
                         <div className="absolute -top-2.5 right-2 flex items-center gap-1.5 bg-gray-400 text-white text-[11px] font-bold uppercase tracking-[0.15em] px-2.5 py-1 rounded-full z-10">
@@ -475,19 +478,24 @@ export default function Login() {
                       )}
                       <button
                         type="button"
-                        disabled={proximamente}
-                        onClick={() => { if (proximamente) return; setAccountType(valor); setErrorMsg(''); }}
+                        // "Bloqueada" = próximamente sin lista de espera (no se puede tocar)
+                        disabled={proximamente && !listaEspera}
+                        onClick={() => {
+                          if (listaEspera) { navigate('/cartilla-proveedores#lista-espera'); return; }
+                          if (proximamente) return;
+                          setAccountType(valor); setErrorMsg('');
+                        }}
                         className={`w-full text-left p-4 md:p-3 rounded-2xl border-2 transition-all flex items-center gap-4 ${
-                          proximamente
+                          proximamente && !listaEspera
                             ? 'border-gray-100 bg-gray-50 cursor-not-allowed opacity-60'
                             : 'border-[#2D6A6A]/40 hover:border-[#2D6A6A] hover:bg-[#F4F7F7] group active:scale-[0.98]'
                         }`}
                       >
-                        <div className={`p-2.5 rounded-full transition-transform ${proximamente ? 'bg-gray-100 text-gray-400' : `${acento} group-hover:scale-110`}`}>
+                        <div className={`p-2.5 rounded-full transition-transform ${proximamente && !listaEspera ? 'bg-gray-100 text-gray-400' : `${acento} group-hover:scale-110`}`}>
                           <Icono size={18} />
                         </div>
                         <div>
-                          <h4 className={`font-bold text-[14px] ${proximamente ? 'text-gray-400' : 'text-[#1A3D3D]'}`}>{label}</h4>
+                          <h4 className={`font-bold text-[14px] ${proximamente && !listaEspera ? 'text-gray-400' : 'text-[#1A3D3D]'}`}>{label}</h4>
                           <p className="text-gray-400 text-[13px] leading-tight mt-0.5">{sub}</p>
                         </div>
                       </button>

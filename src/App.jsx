@@ -161,16 +161,32 @@ function BarraScroll() {
 
   useEffect(() => {
     if (!esPC) return;
+    // Busca dónde termina la barra de arriba (navbar) para que la pastilla arranque debajo.
+    // Primero la navbar general ([data-navbar]); si la página tiene una propia (editores, login),
+    // se usa cualquier <nav> fija que esté pegada arriba y sea ancha y bajita (no un menú lateral).
+    const finDeLaNavbar = () => {
+      let fin = 0;
+      document.querySelectorAll('[data-navbar], nav').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const pegadaArriba = r.top < 160 && r.bottom > 0 && r.height > 0 && r.height < 160;
+        const ancha = r.width > window.innerWidth / 2;
+        // Solo barras que quedan fijas arriba (no un menú dentro del contenido de la página)
+        const fija = el.hasAttribute('data-navbar') || ['fixed', 'sticky', 'absolute'].includes(getComputedStyle(el).position);
+        if (pegadaArriba && ancha && fija) fin = Math.max(fin, r.bottom);
+      });
+      return fin;
+    };
     const calcular = () => {
-      const nav = document.querySelector('[data-navbar]');
-      const tope = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 8;
+      const tope = finDeLaNavbar() + 8;
       const vista = window.innerHeight;
       const total = document.documentElement.scrollHeight;
       if (total <= vista + 2) { setBarra(null); return; }
       const riel = vista - tope - 8;
       const alto = Math.max(48, (riel * vista) / total);
       const avance = window.scrollY / (total - vista);
-      setBarra({ alto, arriba: tope + (riel - alto) * avance, riel, tope });
+      const nueva = { alto, arriba: tope + (riel - alto) * avance, riel, tope };
+      // Si nada cambió, no redibujamos (evita vueltas de más)
+      setBarra((previa) => (previa && previa.alto === nueva.alto && previa.arriba === nueva.arriba && previa.riel === nueva.riel && previa.tope === nueva.tope ? previa : nueva));
     };
     calcular();
     window.addEventListener('scroll', calcular, { passive: true });
@@ -178,7 +194,26 @@ function BarraScroll() {
     // Si la página crece (carga contenido), se recalcula
     const obs = new ResizeObserver(calcular);
     obs.observe(document.body);
-    return () => { window.removeEventListener('scroll', calcular); window.removeEventListener('resize', calcular); obs.disconnect(); };
+    // La navbar puede bajar después de cargar: aparece el banner de arriba, el de «Desactivar avisos»
+    // (--pv-alto-aviso) o la navbar se monta más tarde. Ahí no hay scroll ni cambio de tamaño,
+    // así que miramos esos cambios y recalculamos (como mucho una vez por cuadro de animación).
+    let pedido = 0;
+    const recalcularPronto = () => {
+      if (pedido) return;
+      pedido = requestAnimationFrame(() => { pedido = 0; calcular(); });
+    };
+    const cambios = new MutationObserver(recalcularPronto);
+    cambios.observe(document.documentElement, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true });
+    // Cuando la navbar termina de deslizarse a su lugar nuevo, una medida final
+    window.addEventListener('transitionend', recalcularPronto);
+    return () => {
+      window.removeEventListener('scroll', calcular);
+      window.removeEventListener('resize', calcular);
+      window.removeEventListener('transitionend', recalcularPronto);
+      obs.disconnect();
+      cambios.disconnect();
+      if (pedido) cancelAnimationFrame(pedido);
+    };
   }, [esPC]);
 
   // Guardamos la última medida en una "cajita" (ref) para usarla mientras se arrastra
@@ -220,12 +255,13 @@ function BarraScroll() {
 
   if (!esPC || !barra) return null;
   return (
-    // Franja invisible de 22px a la derecha: es la "zona sensible"; adentro, la pastilla
+    // Franja invisible de 22px a la derecha: es la "zona sensible"; adentro, la pastilla.
+    // Va por debajo de la navbar (z-[99] < z-[100]): aunque la navbar se mueva, nunca la tapa.
     <div
       onPointerDown={empezar}
       onDragStart={(e) => e.preventDefault()}
       aria-hidden="true"
-      className="group fixed right-0 bottom-0 w-[22px] z-[105] select-none touch-none print:hidden"
+      className="group fixed right-0 bottom-0 w-[22px] z-[99] select-none touch-none print:hidden"
       style={{ top: barra.tope }}
     >
       <div

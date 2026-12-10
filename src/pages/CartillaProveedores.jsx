@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 // IMPORTS DE FIREBASE (Siempre arriba de todo)
 import { db, auth } from '../firebase.js'; 
@@ -67,6 +67,17 @@ function SeccionProximamente() {
   const [datos, setDatos] = useState({ nombre: '', rubro: '', rubroOtro: '', via: 'whatsapp', contacto: '', referencia: '' });
   const [estado, setEstado] = useState('listo'); // listo | enviando | enviado | error
   const tituloListo = useRef(null);
+  const location = useLocation();
+
+  // Si se llega con #lista-espera (botón «Avisame cuando abra» o el registro de proveedor),
+  // bajamos directo al formulario. Esperamos un toque para no chocar con el "volver arriba" al cambiar de página.
+  useEffect(() => {
+    if (location.hash !== '#lista-espera') return;
+    const espera = setTimeout(() => {
+      document.getElementById('lista-espera')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+    return () => clearTimeout(espera);
+  }, [location.hash]);
 
   // Al anotarse: se lo decimos al lector de pantalla y llevamos el foco al título
   useEffect(() => {
@@ -137,7 +148,8 @@ function SeccionProximamente() {
           </p>
         </div>
 
-        <div className="rounded-3xl bg-white border border-[#1A3D3D]/10 p-6 md:p-7">
+        {/* id="lista-espera": ancla para llegar directo al formulario (scroll-mt deja lugar a la navbar) */}
+        <div id="lista-espera" className="rounded-3xl bg-white border border-[#1A3D3D]/10 p-6 md:p-7 scroll-mt-28">
           {estado === 'enviado' ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-6" role="status">
               <CheckCircle2 className="w-10 h-10 text-[#2D6A6A] mb-3" />

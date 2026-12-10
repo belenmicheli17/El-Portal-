@@ -217,9 +217,10 @@ function QuienesSomos() {
         <p className="text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-4">En qué estamos trabajando</p>
         <div className="grid sm:grid-cols-2 gap-4">
           {[
-            { Icono: Store, titulo: 'Cartilla de proveedores', texto: 'Laboratorios, distribuidoras y servicios para veterinarias.', fondo: 'bg-[#E3F1EF]', circulo: 'bg-[#4DB6AC]' },
+            // "boton": lleva a la lista de espera de proveedores (directo al formulario)
+            { Icono: Store, titulo: 'Cartilla de proveedores', texto: 'Laboratorios, distribuidoras y servicios para veterinarias.', fondo: 'bg-[#E3F1EF]', circulo: 'bg-[#4DB6AC]', boton: { texto: 'Avisame cuando abra', a: '/cartilla-proveedores#lista-espera' } },
             { Icono: BookOpen, titulo: 'Cursos y capacitaciones', texto: 'Para que asociaciones y colegas difundan sus cursos y congresos, y quienes quieran se anoten ahí mismo.', fondo: 'bg-[#FFF1DC]', circulo: 'bg-[#FF9800]' }
-          ].map(({ Icono, titulo, texto, fondo, circulo }) => (
+          ].map(({ Icono, titulo, texto, fondo, circulo, boton }) => (
             <div key={titulo} className={`relative overflow-hidden rounded-[24px] p-6 ${fondo}`}>
               <div className={`absolute -right-8 -top-10 w-40 h-40 rounded-full opacity-30 blur-[40px] ${circulo}`} />
               <span className="inline-block text-[13px] font-bold uppercase tracking-wider bg-white/80 text-[#1A3D3D] px-2.5 py-1 rounded-full">Próximamente</span>
@@ -228,6 +229,11 @@ function QuienesSomos() {
                 <div>
                   <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px]">{titulo}</h3>
                   <p className="text-[14px] text-[#666666] leading-relaxed mt-1">{texto}</p>
+                  {boton && (
+                    <Link to={boton.a} className="relative inline-flex items-center gap-2 mt-4 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-5 py-2.5 rounded-2xl text-[14px] font-bold transition-colors">
+                      {boton.texto} <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
