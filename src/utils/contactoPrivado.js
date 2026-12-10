@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc, getDocs, collection, updateDoc, deleteField } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 
 // Contacto de los profesionales (PV-026).
@@ -85,63 +85,5 @@ export async function leerContactoProfesional(perfilId, data, usuario) {
     if (d.emailContacto) resultado.emailContacto = d.emailContacto;
     if (d.whatsappNum) resultado.whatsappNum = d.whatsappNum;
   });
-  return resultado;
-}
-
-// ─── Mudanza de los perfiles existentes (la corre la admin desde el panel) ───
-
-// Qué hay que cambiar en un perfil (null = nada)
-function cambiosDeMudanza(data) {
-  const { publico, colegas, oculto } = repartirContacto(data);
-  const emailAMover = !!colegas.emailContacto && !!data.emailContacto;
-  const waAMover = !!(colegas.whatsappNum || oculto.whatsappNum) && !!data.whatsappNum;
-  const emailNadie = data.emailVisibilidad === 'nadie';
-  if (!emailAMover && !waAMover && !emailNadie) return null;
-  return { emailAMover, waAMover, emailNadie, colegas, oculto, publico };
-}
-
-// Cuenta cuántos perfiles hay que mudar (no cambia nada)
-export async function contarMudanzaContacto() {
-  const snap = await getDocs(collection(db, 'profesionales'));
-  const pendientes = snap.docs
-    .map((d) => ({ id: d.id, nombre: `${d.data().nombre || ''} ${d.data().apellido || ''}`.trim(), cambios: cambiosDeMudanza(d.data()) }))
-    .filter((p) => p.cambios);
-  return { total: snap.size, pendientes };
-}
-
-// Muda los perfiles uno por uno. Se puede correr varias veces: lo ya mudado no aparece como pendiente.
-export async function correrMudanzaContacto(alAvanzar) {
-  const { pendientes } = await contarMudanzaContacto();
-  const resultado = { movidos: 0, errores: [] };
-  for (const p of pendientes) {
-    const { colegas, oculto, publico, emailAMover, waAMover, emailNadie } = p.cambios;
-    try {
-      // 1) Guardar lo privado, sumando a lo que ya hubiera (merge)
-      const refColegas = doc(db, 'profesionales', p.id, 'privado', 'colegas');
-      const refOculto = doc(db, 'profesionales', p.id, 'privado', 'oculto');
-      if (Object.keys(colegas).length) await setDoc(refColegas, colegas, { merge: true });
-      if (Object.keys(oculto).length) await setDoc(refOculto, oculto, { merge: true });
-
-      // 2) Comprobar que quedó bien guardado antes de tocar lo público
-      const [sc, so] = await Promise.all([getDoc(refColegas), getDoc(refOculto)]);
-      const c = sc.exists() ? sc.data() : {};
-      const o = so.exists() ? so.data() : {};
-      const okEmail = !emailAMover || c.emailContacto === colegas.emailContacto;
-      const okWa = !waAMover
-        || (colegas.whatsappNum ? c.whatsappNum === colegas.whatsappNum : o.whatsappNum === oculto.whatsappNum);
-      if (!okEmail || !okWa) throw new Error('El dato privado no quedó guardado; no se borró el público');
-
-      // 3) Recién ahí, sacar del perfil público lo que no es "Todo público"
-      const cambiosPublicos = {};
-      if (emailAMover) cambiosPublicos.emailContacto = deleteField();
-      if (waAMover) cambiosPublicos.whatsappNum = deleteField();
-      if (emailNadie) cambiosPublicos.emailVisibilidad = publico.emailVisibilidad; // "nadie" pasa a "registrados"
-      await updateDoc(doc(db, 'profesionales', p.id), cambiosPublicos);
-      resultado.movidos += 1;
-    } catch (error) {
-      resultado.errores.push({ id: p.id, nombre: p.nombre, mensaje: error?.message || String(error) });
-    }
-    alAvanzar?.(resultado.movidos + resultado.errores.length, pendientes.length);
-  }
   return resultado;
 }

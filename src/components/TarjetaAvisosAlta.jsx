@@ -13,22 +13,39 @@ import { anunciar } from '../utils/anunciar';
 //   así que primero invita a instalar el acceso directo; abierta desde el ícono, ofrece los avisos.
 // - Android: después de activar los avisos ofrece instalar el acceso directo.
 // Si dice «Ahora no», no vuelve a aparecer en esa visita.
+// Se ofrece UNA sola vez por visita: si ya se mostró (en cualquier paso), no vuelve a aparecer
+// al cambiar de paso. Cada cuestionario la pone solo en el primer paso
+// (o, en iPhone abierto desde el ícono, en el paso en que esté).
 // "plural" es para las clínicas (les / avisamos).
 // Va en: src/components/TarjetaAvisosAlta.jsx
 // ============================================================
 const CLAVE_AHORA_NO = 'pv-avisos-alta-ahora-no';
+// Marca de "ya se ofreció en esta visita" (se borra sola al cerrar la pestaña o la app)
+const CLAVE_YA_OFRECIDA = 'pv-avisos-alta-ofrecida';
+
+const leerMarca = (clave) => {
+  try { return !!sessionStorage.getItem(clave); } catch { return false; }
+};
 
 export default function TarjetaAvisosAlta({ plural = false, className = 'mb-6' }) {
   // oculto | instalar (iPhone sin instalar) | pregunta | activando | listo | error
+  // ¿Ya se ofreció antes en esta visita? Se mira una sola vez, al aparecer
+  const [yaOfrecida] = useState(() => leerMarca(CLAVE_YA_OFRECIDA));
   const [estado, setEstado] = useState(() => {
-    try { if (sessionStorage.getItem(CLAVE_AHORA_NO)) return 'oculto'; } catch { /* sin sessionStorage: seguimos */ }
+    if (leerMarca(CLAVE_AHORA_NO) || leerMarca(CLAVE_YA_OFRECIDA)) return 'oculto';
     // iPhone/iPad desde el navegador: primero hay que instalar
     return esIOS() && !estaInstalada() ? 'instalar' : 'oculto';
   });
 
+  // Apenas se ve la tarjeta, dejamos anotado que ya se ofreció en esta visita
+  useEffect(() => {
+    if (estado !== 'instalar' && estado !== 'pregunta') return;
+    try { sessionStorage.setItem(CLAVE_YA_OFRECIDA, '1'); } catch { /* nada */ }
+  }, [estado]);
+
   useEffect(() => {
     if (estado !== 'oculto') return undefined;
-    try { if (sessionStorage.getItem(CLAVE_AHORA_NO)) return undefined; } catch { /* sin sessionStorage: seguimos */ }
+    if (leerMarca(CLAVE_AHORA_NO)) return undefined;
     let vivo = true;
     avisosSoportados().then((si) => {
       if (!vivo || !si) return;
@@ -37,8 +54,8 @@ export default function TarjetaAvisosAlta({ plural = false, className = 'mb-6' }
         activarAvisosDelAlta({ silencioso: true });
         return;
       }
-      // Si el navegador ya los tiene bloqueados, no insistimos
-      if (Notification.permission === 'default') setEstado('pregunta');
+      // Si el navegador ya los tiene bloqueados, o ya se ofreció en esta visita, no insistimos
+      if (Notification.permission === 'default' && !yaOfrecida) setEstado('pregunta');
     });
     return () => { vivo = false; };
     // Solo al aparecer la tarjeta

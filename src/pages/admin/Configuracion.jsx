@@ -156,15 +156,16 @@ export default function Configuracion() {
             <Mail className="w-5 h-5 text-[#2D6A6A]" />
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[16px]">Datos de Contacto Públicos</h2>
           </div>
+          {/* Estos dos datos se muestran en el pie de página del sitio. Vacíos = quedan los de siempre. */}
           <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-2">Email de Soporte</label>
-              <input type="email" name="emailSoporte" value={config.emailSoporte} onChange={handleChange}
+              <input type="email" name="emailSoporte" value={config.emailSoporte} onChange={handleChange} placeholder="portalveterinario.ar@gmail.com"
                 className="w-full bg-[#F4F7F7] border border-gray-200 rounded-2xl px-5 py-4 text-[14px] font-medium focus:outline-none focus:border-[#2D6A6A] focus:bg-white text-[#333333] transition-all" />
             </div>
             <div>
               <label className="block text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-2">Instagram</label>
-              <input type="url" name="instagramUrl" value={config.instagramUrl} onChange={handleChange}
+              <input type="url" name="instagramUrl" value={config.instagramUrl} onChange={handleChange} placeholder="https://www.instagram.com/portalveterinario.ar/"
                 className="w-full bg-[#F4F7F7] border border-gray-200 rounded-2xl px-5 py-4 text-[14px] font-medium focus:outline-none focus:border-[#2D6A6A] focus:bg-white text-[#333333] transition-all" />
             </div>
           </div>

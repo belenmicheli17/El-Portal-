@@ -2,14 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Search, Edit2, Ban, X, Save, Trash2,
-  User, Building, ShieldAlert, Store, Crown, Image as ImageIcon, ExternalLink, GraduationCap, Lock, SpellCheck, ChevronDown
+  User, Building, ShieldAlert, Store, Crown, Image as ImageIcon, ExternalLink, GraduationCap, SpellCheck, ChevronDown
 } from 'lucide-react';
 import { db, auth } from '../../firebase';
 import PiezaBienvenida, { extraerInstagram } from '../../components/PiezaBienvenida';
-import CuentasSinCompletar from '../../components/admin/CuentasSinCompletar';
 import RegistrosAMedias from '../../components/admin/RegistrosAMedias';
-import { contarMudanzaContacto, correrMudanzaContacto } from '../../utils/contactoPrivado';
-import { collection, getDocs, doc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, getDoc, doc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 
 import CirculoCarga from '../../components/CirculoCarga';
 // La fecha puede venir como Timestamp, texto o número: la pasamos a fecha común
@@ -20,6 +18,26 @@ const aFecha = (valor) => {
   const fecha = new Date(valor);
   return isNaN(fecha.getTime()) ? null : fecha;
 };
+
+// Fecha de registro en formato dd/mm/aaaa (o una raya si no hay)
+const fechaCorta = (valor) => {
+  const fecha = aFecha(valor);
+  if (!fecha) return '—';
+  return fecha.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+};
+
+// Etiqueta del rol: cada tipo de cuenta con su color suave
+const ESTILO_ROL = {
+  profesional: { texto: 'Profesional', clase: 'bg-[#2D6A6A]/10 text-[#2D6A6A]' },
+  clinica: { texto: 'Clínica', clase: 'bg-[#4DB6AC]/15 text-[#1F7A70]' },
+  alumnx: { texto: 'Estudiante', clase: 'bg-rose-50 text-rose-500' },
+  proveedor: { texto: 'Proveedor', clase: 'bg-purple-50 text-purple-500' },
+  admin: { texto: 'Admin', clase: 'bg-[#FF9800]/10 text-[#C77700]' }
+};
+const estiloRol = (rol) => ESTILO_ROL[rol] || { texto: rol || 'Sin rol', clase: 'bg-gray-100 text-[#666666]' };
+
+// Cuentas que tienen cuestionario de alta: si la admin les cambia el rol, lo completan de nuevo
+const ROLES_CON_CUESTIONARIO = ['profesional', 'clinica', 'alumnx'];
 
 export default function GestionUsuarios() {
   const [usuarios, setUsuarios] = useState([]);
@@ -106,6 +124,52 @@ export default function GestionUsuarios() {
 
   const usuariosVisibles = usuariosFiltrados.slice(0, cantidadVisible);
 
+  // Abre la caja "Editar usuario". La matrícula se busca donde la cargó la persona:
+  // 1) su perfil profesional, 2) su ficha de usuario, 3) lo que mandó a verificar.
+  const abrirEditor = async (user) => {
+    setNuevoMailAcceso('');
+    setAvisoMail(null);
+    // rolOriginal sirve para saber si la admin cambió el rol al guardar
+    setUsuarioEditando({ ...user, rolOriginal: user.rol, matriculaPerfil: null });
+    try {
+      const [snapPerfil, snapVerif] = await Promise.all([
+        getDoc(doc(db, 'profesionales', user.uid)),
+        getDoc(doc(db, 'verificaciones', user.uid)).catch(() => null)
+      ]);
+      const dePerfil = snapPerfil.exists() ? (snapPerfil.data().matricula || '') : null;
+      const deVerificacion = snapVerif?.exists() ? (snapVerif.data().datosEnviados?.matricula || '') : '';
+      const matricula = dePerfil || user.matricula || deVerificacion || '';
+      // Solo completamos si la caja sigue abierta con la misma persona y la admin no escribió nada todavía
+      setUsuarioEditando((prev) => (prev && prev.uid === user.uid
+        ? { ...prev, matricula: prev.matricula || matricula, matriculaPerfil: dePerfil }
+        : prev));
+    } catch (error) {
+      console.error('Error buscando la matrícula:', error);
+    }
+  };
+
+  // Cierra la caja "Editar usuario" (no mientras se está guardando)
+  const cerrarEditor = () => {
+    if (guardando || cambiandoMail) return;
+    setUsuarioEditando(null);
+  };
+
+  // Con la caja abierta: se cierra con Escape y la página de atrás no se mueve
+  const editorAbierto = !!usuarioEditando;
+  useEffect(() => {
+    if (!editorAbierto) return undefined;
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const conEscape = (e) => { if (e.key === 'Escape') cerrarEditor(); };
+    window.addEventListener('keydown', conEscape);
+    return () => {
+      document.body.style.overflow = antes;
+      window.removeEventListener('keydown', conEscape);
+    };
+    // cerrarEditor cambia en cada render; alcanza con mirar si la caja está abierta y si se está guardando
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editorAbierto, guardando, cambiandoMail]);
+
   // Cambia el mail con el que la persona entra (sistema de acceso + documento). Lo hace nuestra función en el servidor.
   const handleCambiarMailAcceso = async () => {
     const nuevo = nuevoMailAcceso.trim().toLowerCase();
@@ -139,19 +203,39 @@ export default function GestionUsuarios() {
 
   const handleGuardarEdicion = async (e) => {
     e.preventDefault();
+    const { rolOriginal, matriculaPerfil, ...editado } = usuarioEditando;
+    const cambioDeRol = editado.rol !== rolOriginal;
+    // Si cambia el rol, la persona tiene que completar el cuestionario de su nueva cuenta
+    // (si no, entraría sin perfil del tipo nuevo). Lo avisamos antes de guardar.
+    if (cambioDeRol && !window.confirm(
+      ROLES_CON_CUESTIONARIO.includes(editado.rol)
+        ? `¿Cambiar a ${editado.nombre || editado.email} de ${estiloRol(rolOriginal).texto} a ${estiloRol(editado.rol).texto}? La próxima vez que entre va a tener que completar el cuestionario de ${estiloRol(editado.rol).texto.toLowerCase()}. Su perfil anterior no se borra.`
+        : `¿Cambiar a ${editado.nombre || editado.email} de ${estiloRol(rolOriginal).texto} a ${estiloRol(editado.rol).texto}? Su perfil anterior no se borra.`
+    )) return;
     setGuardando(true);
     try {
-      const docRef = doc(db, 'usuarios', usuarioEditando.uid);
+      const docRef = doc(db, 'usuarios', editado.uid);
       const datosAGuardar = {
-        nombre: usuarioEditando.nombre,
-        rol: usuarioEditando.rol,
+        nombre: editado.nombre,
+        rol: editado.rol,
       };
-      if (usuarioEditando.rol === 'profesional' && usuarioEditando.matricula) datosAGuardar.matricula = usuarioEditando.matricula;
-      if (usuarioEditando.rol === 'clinica' && usuarioEditando.direccion) datosAGuardar.direccion = usuarioEditando.direccion;
-      if (usuarioEditando.rol === 'proveedor' && usuarioEditando.cuit) datosAGuardar.cuit = usuarioEditando.cuit;
-      if (usuarioEditando.rol === 'alumnx' && usuarioEditando.universidad) datosAGuardar.universidad = usuarioEditando.universidad;
-      await updateDoc(docRef, datosAGuardar);
-      setUsuarios(prev => prev.map(u => u.uid === usuarioEditando.uid ? { ...u, ...usuarioEditando } : u));
+      if (cambioDeRol && ROLES_CON_CUESTIONARIO.includes(editado.rol)) {
+        datosAGuardar.onboardingCompleto = false;
+        datosAGuardar.onboardingPaso = 0;
+      }
+      const matricula = (editado.matricula || '').trim();
+      if (editado.rol === 'profesional' && matricula) datosAGuardar.matricula = matricula;
+      if (editado.rol === 'clinica' && editado.direccion) datosAGuardar.direccion = editado.direccion;
+      if (editado.rol === 'proveedor' && editado.cuit) datosAGuardar.cuit = editado.cuit;
+      if (editado.rol === 'alumnx' && editado.universidad) datosAGuardar.universidad = editado.universidad;
+      // Ficha de usuario y, si la matrícula cambió, también el perfil profesional (es la que se ve en el sitio)
+      const lote = writeBatch(db);
+      lote.update(docRef, datosAGuardar);
+      if (editado.rol === 'profesional' && matricula && matriculaPerfil !== null && matricula !== matriculaPerfil) {
+        lote.update(doc(db, 'profesionales', editado.uid), { matricula });
+      }
+      await lote.commit();
+      setUsuarios(prev => prev.map(u => u.uid === editado.uid ? { ...u, ...editado, ...datosAGuardar } : u));
       setUsuarioEditando(null);
     } catch (error) {
       console.error("Error guardando:", error);
@@ -240,17 +324,11 @@ export default function GestionUsuarios() {
         </p>
       </div>
 
-      {/* Cuentas de Authentication que quedaron sin documento en "usuarios" (para escribirles) */}
-      <CuentasSinCompletar />
-
       {/* Quienes empezaron el alta y no la terminaron (en qué paso quedaron) */}
       <RegistrosAMedias usuarios={usuarios} cargando={isLoading} />
 
       {/* Corrección de textos de los perfiles (tildes, repetidos), todo junto */}
       <RevisarTextos />
-
-      {/* Mudanza del contacto privado de los profesionales (PV-026). La corre la admin a mano. */}
-      <MudanzaContacto />
 
       <div className="bg-white rounded-[24px] p-4 border border-gray-100 shadow-sm flex flex-col md:flex-row gap-4 mb-8">
         <div className="flex-1 relative flex items-center bg-[#F4F7F7] rounded-2xl px-4 py-3">
@@ -289,7 +367,9 @@ export default function GestionUsuarios() {
                 <tr className="bg-[#F4F7F7] border-b border-gray-100">
                   <th className="px-6 py-5 text-[11px] font-bold text-[#666666] uppercase tracking-widest">Usuario</th>
                   <th className="px-6 py-5 text-[11px] font-bold text-[#666666] uppercase tracking-widest">Rol</th>
-                  <th className="px-6 py-5 text-[11px] font-bold text-[#666666] uppercase tracking-widest">Slug</th>
+                  <th className="px-6 py-5 text-[11px] font-bold text-[#666666] uppercase tracking-widest whitespace-nowrap">Fecha de registro</th>
+                  {/* El slug solo se ve en pantallas grandes, donde hay lugar */}
+                  <th className="hidden xl:table-cell px-6 py-5 text-[11px] font-bold text-[#666666] uppercase tracking-widest">Slug</th>
                   <th className="px-6 py-5 text-[11px] font-bold text-[#666666] uppercase tracking-widest text-right">Acciones</th>
                 </tr>
               </thead>
@@ -308,11 +388,14 @@ export default function GestionUsuarios() {
                       </div>
                     </td>
                     <td className="px-6 py-5">
-                      <span className="inline-flex items-center px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-widest bg-[#2D6A6A]/10 text-[#2D6A6A]">
-                        {user.rol === 'alumnx' ? 'Estudiante' : user.rol}
+                      <span className={`inline-flex items-center px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-widest whitespace-nowrap ${estiloRol(user.rol).clase}`}>
+                        {estiloRol(user.rol).texto}
                       </span>
                     </td>
                     <td className="px-6 py-5">
+                      <p className="text-[#666666] text-[13px] font-medium whitespace-nowrap">{fechaCorta(user.fechaRegistro)}</p>
+                    </td>
+                    <td className="hidden xl:table-cell px-6 py-5">
                       <p className="text-[#666666] text-[13px] font-medium">{user.slug || '—'}</p>
                     </td>
                     <td className="px-6 py-5 text-right">
@@ -371,7 +454,7 @@ export default function GestionUsuarios() {
                         </button>
                         {/* Botón editar */}
                         <button
-                          onClick={() => { setUsuarioEditando({...user}); setNuevoMailAcceso(''); setAvisoMail(null); }}
+                          onClick={() => abrirEditor(user)}
                           className="p-2 text-[#666666] hover:text-[#2D6A6A] hover:bg-[#2D6A6A]/10 rounded-xl transition-all"
                           title="Editar usuario"
                         >
@@ -408,7 +491,7 @@ export default function GestionUsuarios() {
                   </tr>
                 )) : (
                   <tr>
-                    <td colSpan="4" className="px-6 py-12 text-center text-[#666666]">
+                    <td colSpan="6" className="px-6 py-12 text-center text-[#666666]">
                       <Search className="w-8 h-8 mx-auto text-gray-300 mb-3" />
                       <p className="text-[15px] font-medium">No se encontraron usuarios.</p>
                     </td>
@@ -444,18 +527,23 @@ export default function GestionUsuarios() {
 
       {/* MODAL DE EDICIÓN */}
       {usuarioEditando && (
-        <div className="fixed inset-0 bg-[#1A3D3D]/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="bg-[#F4F7F7] px-8 py-6 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[18px] flex items-center gap-2">
+        // Tocar afuera de la caja la cierra (igual que las otras ventanas del sitio)
+        <div
+          className="fixed inset-0 bg-[#1A3D3D]/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) cerrarEditor(); }}
+        >
+          {/* Alto máximo: si no entra en la pantalla, se scrollea por dentro y el título queda fijo arriba */}
+          <div role="dialog" aria-modal="true" aria-labelledby="titulo-editar-usuario" className="bg-white rounded-[32px] shadow-2xl w-full max-w-lg max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="bg-[#F4F7F7] px-8 py-6 border-b border-gray-100 flex items-center justify-between shrink-0">
+              <h3 id="titulo-editar-usuario" className="font-['Montserrat'] font-black text-[#1A3D3D] text-[18px] flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-[#2D6A6A]" /> Editar Usuario
               </h3>
-              <button onClick={() => setUsuarioEditando(null)} className="text-[#666666] hover:text-[#1A3D3D] p-1">
+              <button type="button" onClick={cerrarEditor} aria-label="Cerrar" className="text-[#666666] hover:text-[#1A3D3D] p-1">
                 <X className="w-6 h-6" />
               </button>
             </div>
             
-            <form onSubmit={handleGuardarEdicion} className="p-8 space-y-6">
+            <form onSubmit={handleGuardarEdicion} className="p-8 space-y-6 overflow-y-auto overscroll-contain flex-1 min-h-0">
               <div>
                 <label className="block text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-2">Nombre</label>
                 <input 
@@ -477,7 +565,8 @@ export default function GestionUsuarios() {
                   <option value="clinica">Clínica</option>
                   <option value="proveedor">Proveedor</option>
                   <option value="alumnx">Estudiante</option>
-                 
+                  {/* La cuenta admin solo aparece si ya era admin (para que no se muestre mal ni se pierda al guardar) */}
+                  {usuarioEditando.rolOriginal === 'admin' && <option value="admin">Admin</option>}
                 </select>
                 <p className="text-[11px] text-[#666666] mt-2 font-medium">⚠️ Cambiar el rol afecta qué secciones ve el usuario al loguearse.</p>
               </div>
@@ -563,7 +652,7 @@ export default function GestionUsuarios() {
               <div className="pt-6 border-t border-gray-100 flex justify-end gap-3">
                 <button 
                   type="button" 
-                  onClick={() => setUsuarioEditando(null)}
+                  onClick={cerrarEditor}
                   className="px-6 py-3 text-[#666666] font-bold text-[12px] uppercase tracking-widest hover:bg-gray-100 rounded-xl transition-all"
                 >
                   Cancelar
@@ -581,110 +670,6 @@ export default function GestionUsuarios() {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-// ─── Mudanza del contacto privado (PV-026) ───
-// Pasa el mail y el WhatsApp que no son "Todo público" del perfil público a sus documentos privados.
-// Nunca corre sola: primero cuenta, después pide confirmación. Se puede correr varias veces sin romper nada.
-function MudanzaContacto() {
-  const [estado, setEstado] = useState('inicio'); // inicio | contando | listo-para-confirmar | moviendo | terminado | error
-  const [conteo, setConteo] = useState(null);
-  const [avance, setAvance] = useState({ hechos: 0, total: 0 });
-  const [resultado, setResultado] = useState(null);
-  const [mensajeError, setMensajeError] = useState('');
-
-  const contar = async () => {
-    setEstado('contando');
-    setMensajeError('');
-    try {
-      setConteo(await contarMudanzaContacto());
-      setEstado('listo-para-confirmar');
-    } catch (e) {
-      setMensajeError(e?.message || String(e));
-      setEstado('error');
-    }
-  };
-
-  const mover = async () => {
-    setEstado('moviendo');
-    try {
-      const r = await correrMudanzaContacto((hechos, total) => setAvance({ hechos, total }));
-      setResultado(r);
-      setEstado('terminado');
-    } catch (e) {
-      setMensajeError(e?.message || String(e));
-      setEstado('error');
-    }
-  };
-
-  const claseBoton = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-bold transition-colors';
-  return (
-    <div className="bg-white rounded-[24px] p-5 border border-gray-100 shadow-sm mb-6">
-      <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-[#2D6A6A]/10 flex items-center justify-center shrink-0"><Lock className="w-5 h-5 text-[#2D6A6A]" /></div>
-        <div className="flex-1 min-w-0">
-          <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px]">Pasar el contacto privado a su lugar</h3>
-          <p className="text-[13px] text-[#666666] mt-1 leading-relaxed">
-            Mueve el mail y el WhatsApp en «Solo colegas» o «Nadie» del perfil público a sus documentos privados. Primero guarda lo privado y recién después lo borra del perfil. Un mail en «Nadie» pasa a «Solo colegas».
-          </p>
-
-          {estado === 'inicio' && (
-            <button type="button" onClick={contar} className={`${claseBoton} mt-4 bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#E8EFEF]`}>Ver cuántos perfiles hay que cambiar</button>
-          )}
-          {estado === 'contando' && <p className="mt-4 text-[13px] text-[#666666] flex items-center gap-2"><CirculoCarga className="w-4 h-4" /> Contando…</p>}
-
-          {estado === 'listo-para-confirmar' && conteo && (
-            <div className="mt-4">
-              {conteo.pendientes.length === 0 ? (
-                <p className="text-[13px] font-semibold text-[#2D6A6A]">No hay nada para mover: los {conteo.total} perfiles ya están en orden.</p>
-              ) : (
-                <>
-                  <p className="text-[13px] text-[#1A3D3D]">
-                    Se van a cambiar <strong>{conteo.pendientes.length}</strong> de {conteo.total} perfiles:
-                  </p>
-                  <ul className="mt-2 max-h-40 overflow-y-auto text-[13px] text-[#666666] space-y-1">
-                    {conteo.pendientes.map((p) => (
-                      <li key={p.id}>
-                        {p.nombre || p.id}: {[p.cambios.emailAMover && 'mail', p.cambios.waAMover && 'WhatsApp', p.cambios.emailNadie && 'mail «Nadie» → «Solo colegas»'].filter(Boolean).join(', ')}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    <button type="button" onClick={mover} className={`${claseBoton} bg-[#2D6A6A] text-white hover:bg-[#1A3D3D]`}>Sí, mover {conteo.pendientes.length} perfiles</button>
-                    <button type="button" onClick={() => setEstado('inicio')} className={`${claseBoton} bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#E8EFEF]`}>Cancelar</button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {estado === 'moviendo' && (
-            <p className="mt-4 text-[13px] text-[#666666] flex items-center gap-2"><CirculoCarga className="w-4 h-4" /> Moviendo… {avance.hechos} de {avance.total}</p>
-          )}
-
-          {estado === 'terminado' && resultado && (
-            <div className="mt-4 text-[13px]">
-              <p className="font-semibold text-[#2D6A6A]">Listo: {resultado.movidos} perfiles movidos.</p>
-              {resultado.errores.length > 0 && (
-                <div className="mt-2 text-red-600">
-                  <p className="font-semibold">No se pudieron mover {resultado.errores.length} (su dato público quedó como estaba):</p>
-                  <ul className="mt-1 space-y-1">{resultado.errores.map((e) => <li key={e.id}>{e.nombre || e.id}: {e.mensaje}</li>)}</ul>
-                </div>
-              )}
-              <button type="button" onClick={contar} className={`${claseBoton} mt-3 bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#E8EFEF]`}>Volver a contar</button>
-            </div>
-          )}
-
-          {estado === 'error' && (
-            <div className="mt-4 text-[13px] text-red-600">
-              <p>No se pudo completar: {mensajeError}</p>
-              <button type="button" onClick={() => setEstado('inicio')} className={`${claseBoton} mt-2 bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#E8EFEF]`}>Volver</button>
-            </div>
-          )}
-        </div>
-      </div>
     </div>
   );
 }
@@ -805,14 +790,12 @@ function RevisarTextos() {
   };
 
   return (
-    <div className="bg-white rounded-[24px] p-5 border border-gray-100 shadow-sm mb-6">
-      <button type="button" onClick={abrir} className="w-full flex items-start gap-3 text-left">
-        <div className="w-10 h-10 rounded-xl bg-[#2D6A6A]/10 flex items-center justify-center shrink-0"><SpellCheck className="w-5 h-5 text-[#2D6A6A]" /></div>
-        <div className="flex-1 min-w-0">
-          <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px]">Revisar textos de perfiles</h3>
-          <p className="text-[13px] text-[#666666] mt-1 leading-relaxed">Tildes que faltan, mayúsculas, palabras repetidas y puntos sueltos en la especialidad, el nombre y el apellido. Podés editar cada propuesta o destildarla.</p>
-        </div>
-        <ChevronDown className={`w-5 h-5 text-[#2D6A6A] shrink-0 mt-2 transition-transform ${abierto ? 'rotate-180' : ''}`} />
+    // Versión compacta: solo el título; al tocarla se despliega la lista de correcciones
+    <div className="bg-white rounded-[20px] px-4 py-3 border border-gray-100 shadow-sm mb-6">
+      <button type="button" onClick={abrir} aria-expanded={abierto} className="w-full flex items-center gap-3 text-left">
+        <div className="w-8 h-8 rounded-lg bg-[#2D6A6A]/10 flex items-center justify-center shrink-0"><SpellCheck className="w-4 h-4 text-[#2D6A6A]" /></div>
+        <h3 className="flex-1 min-w-0 font-['Montserrat'] font-bold text-[#1A3D3D] text-[14px]">Revisar textos de perfiles</h3>
+        <ChevronDown className={`w-4 h-4 text-[#2D6A6A] shrink-0 transition-transform ${abierto ? 'rotate-180' : ''}`} />
       </button>
 
       {abierto && (

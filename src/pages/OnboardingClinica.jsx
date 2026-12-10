@@ -23,7 +23,7 @@ import {
 import CirculoCarga from '../components/CirculoCarga';
 import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
 import TarjetaAvisosAlta from '../components/TarjetaAvisosAlta';
-import { estaInstalada } from '../utils/instalarApp';
+import { esIOS, estaInstalada } from '../utils/instalarApp';
 import AvisoCampo from '../components/AvisoCampo';
 import { irAlCampo } from '../utils/irAlCampo';
 import { CLINICA, pasoParaRetomarCon } from '../data/pasosOnboarding';
@@ -1772,8 +1772,9 @@ export default function OnboardingClinica() {
               <h1 className="font-['Montserrat'] font-extrabold text-2xl md:text-[28px] leading-tight text-[#1A3D3D] mb-2">{TITULOS[ORDEN[paso]]}</h1>
               <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666]">{SUBTITULOS[ORDEN[paso]]}</p>
 
-              {/* Al arrancar el alta: tarjeta para activar los avisos (en iPhone, primero instalar el acceso directo) */}
-              {!esCorreccion && !esVistaPrueba && (paso === 0 || estaInstalada()) && <TarjetaAvisosAlta plural className="mt-5" />}
+              {/* Al arrancar el alta: tarjeta para activar los avisos (en iPhone, primero instalar el acceso directo).
+                  Solo en el primer paso; en iPhone abierto desde el ícono, en el paso en que esté (una vez por visita). */}
+              {!esCorreccion && !esVistaPrueba && (paso === 0 || (esIOS() && estaInstalada())) && <TarjetaAvisosAlta key={paso} plural className="mt-5" />}
 
               {renderPaso()}
 

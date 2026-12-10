@@ -1,11 +1,45 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../firebase';
 import { LinkSugerencias } from './BuzonSugerencias';
 import { Mail, Facebook, Instagram, Linkedin, Heart, ShieldCheck } from 'lucide-react';
+
+// Datos de contacto por defecto (si en el panel, Configuración, no se cargó otro)
+const EMAIL_SOPORTE_DEFAULT = 'portalveterinario.ar@gmail.com';
+const INSTAGRAM_DEFAULT = 'https://www.instagram.com/portalveterinario.ar/';
+
+// Se lee una sola vez por visita, aunque el pie se dibuje varias veces
+let contactoGuardado = null;
+const leerContacto = () => {
+  if (!contactoGuardado) {
+    contactoGuardado = getDoc(doc(db, 'settings', 'globales'))
+      .then((snap) => (snap.exists() ? snap.data() : {}))
+      .catch(() => ({}));
+  }
+  return contactoGuardado;
+};
 
 export default function Footer() {
   const navigate = useNavigate();
   const location = useLocation();
+  // Mail de soporte e Instagram: los carga la admin en Configuración
+  const [contacto, setContacto] = useState({ email: EMAIL_SOPORTE_DEFAULT, instagram: INSTAGRAM_DEFAULT });
+
+  useEffect(() => {
+    let vivo = true;
+    leerContacto().then((datos) => {
+      if (!vivo) return;
+      const email = String(datos.emailSoporte || '').trim();
+      const instagram = String(datos.instagramUrl || '').trim();
+      setContacto({
+        email: email || EMAIL_SOPORTE_DEFAULT,
+        // Solo direcciones web completas; si no, queda la de siempre
+        instagram: /^https?:\/\//i.test(instagram) ? instagram : INSTAGRAM_DEFAULT
+      });
+    });
+    return () => { vivo = false; };
+  }, []);
 
   // Función auxiliar para unificar la navegación y subir el scroll
   const handleNavClick = (path) => {
@@ -64,9 +98,9 @@ export default function Footer() {
             <h4 className="text-white font-bold text-[11px] md:text-[11px] uppercase tracking-[0.3em] mb-4 font-['Montserrat']">Soporte</h4>
             <ul className="space-y-3 text-white/40 text-sm leading-none">
               <li>
-                <a href="mailto:portalveterinario.ar@gmail.com" className="flex items-start gap-3 hover:text-white transition-colors">
+                <a href={`mailto:${contacto.email}`} className="flex items-start gap-3 hover:text-white transition-colors">
                   <Mail className="w-4 h-4 shrink-0 mt-0.5" /> 
-                  <span className="break-all leading-snug text-[13px]">portalveterinario.ar@gmail.com</span>
+                  <span className="break-all leading-snug text-[13px]">{contacto.email}</span>
                 </a>
               </li>
               <li>
@@ -82,7 +116,7 @@ export default function Footer() {
           {/* Iconos Redes compactados */}
           <div className="flex gap-2.5">
             <a 
-              href="https://www.instagram.com/portalveterinario.ar/" 
+              href={contacto.instagram}
               target="_blank" 
               rel="noopener noreferrer" 
               aria-label="Instagram" 

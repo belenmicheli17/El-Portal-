@@ -51,8 +51,9 @@ export default function AdminLayout() {
     { path: '/admin/uso', icon: <Eye className="w-5 h-5" />, label: 'Uso del sitio' },
     { path: '/admin/redes', icon: <Share2 className="w-5 h-5" />, label: 'Redes' },
     { path: '/admin/bolsa', icon: <Briefcase className="w-5 h-5" />, label: 'Gestión Bolsa' },
-
-    { path: '/admin/capacitaciones', icon: <BookOpen className="w-5 h-5" />, label: 'Capacitaciones' },
+    // Capacitaciones oculto del menú por ahora (la página sigue en /admin/capacitaciones).
+    // Para volver a mostrarlo, sacale las dos barras a la línea de abajo.
+    // { path: '/admin/capacitaciones', icon: <BookOpen className="w-5 h-5" />, label: 'Capacitaciones' },
       { path: '/admin/configuracion', icon: <Settings className="w-5 h-5" />, label: 'Configuración' },
   ];
 
