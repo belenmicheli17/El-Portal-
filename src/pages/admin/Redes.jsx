@@ -133,21 +133,67 @@ function Publicacion({ pub }) {
   );
 }
 
+// Cómo salió la última revisión de Drive (lo guarda la función revisarRedes en redes/_estado).
+// Si no puede leer la carpeta, o hace rato que no revisa, lo decimos claro en vez de quedar vacío.
+// "ahora" viene de afuera (la hora en que llegaron los datos), para no leer el reloj mientras se dibuja
+function AvisoDrive({ estado, ahora }) {
+  const revisado = estado?.revisadoEn?.toDate ? estado.revisadoEn.toDate() : null;
+  const minutos = revisado ? Math.round((ahora - revisado.getTime()) / 60000) : null;
+  let titulo = '';
+  let texto = '';
+  if (!estado) {
+    titulo = 'Todavía no se pudo revisar la carpeta de Drive.';
+    texto = 'La revisión automática (función «revisarRedes») nunca dejó registro: puede que no esté subida o que todavía no haya corrido. Corre cada 5 minutos.';
+  } else if (estado.ok === false) {
+    titulo = 'No se pudo leer la carpeta de Drive.';
+    texto = estado.error || 'Error desconocido.';
+  } else if (minutos !== null && minutos > 20) {
+    titulo = 'Hace rato que no se revisa la carpeta de Drive.';
+    texto = `La última revisión fue hace ${minutos >= 120 ? `${Math.round(minutos / 60)} horas` : `${minutos} minutos`}. Debería ser cada 5 minutos: puede que la función «revisarRedes» se haya frenado.`;
+  }
+  const ignorados = estado?.ok ? (estado.ignorados || []) : [];
+  if (!titulo && ignorados.length === 0) return null;
+  return (
+    <div className={`rounded-2xl px-4 py-3 mb-6 text-[13px] ${titulo ? 'bg-red-50 text-red-700' : 'bg-[#F4F7F7] text-[#1A3D3D]'}`} role={titulo ? 'alert' : 'status'}>
+      {titulo && <p className="font-bold">{titulo}</p>}
+      {texto && <p className="mt-1">{texto}</p>}
+      {estado?.ok === false && estado.detalle && <p className="mt-1 font-mono text-[11px] break-all opacity-80">{estado.detalle}</p>}
+      {ignorados.length > 0 && (
+        <div className={titulo ? 'mt-2' : ''}>
+          <p className="font-semibold">Archivos de la carpeta que no se pudieron traer:</p>
+          <ul className="mt-1 space-y-0.5">
+            {ignorados.map((a) => <li key={a.nombre}><span className="font-mono text-[12px]">{a.nombre}</span> — {a.motivo}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Redes() {
   const [publicaciones, setPublicaciones] = useState(null);
+  const [estadoDrive, setEstadoDrive] = useState(undefined); // undefined = cargando, null = nunca revisó
+  const [leidoEn, setLeidoEn] = useState(0); // cuándo llegaron los datos (para calcular "hace cuánto")
   const [error, setError] = useState('');
   const [verAyuda, setVerAyuda] = useState(false);
 
   // Se actualiza sola cuando la función trae algo nuevo de Drive
   useEffect(() => onSnapshot(collection(db, 'redes'), (snap) => {
     const ahora = Date.now();
+    const estado = snap.docs.find((d) => d.id === '_estado');
+    setEstadoDrive(estado ? estado.data() : null);
+    setLeidoEn(ahora);
     setPublicaciones(snap.docs
       .map((d) => ({ id: d.id, ...d.data() }))
       .filter((p) => p.fechaHora && p.fechaHora.toMillis() + DIA > ahora)
       .sort((a, b) => a.fechaHora.toMillis() - b.fechaHora.toMillis()));
   }, (e) => {
     console.error('Error cargando redes:', e);
-    setError('No se pudieron cargar las publicaciones.');
+    // Si falla acá, casi siempre es que las reglas de Firestore de "redes" no están publicadas
+    setError(e?.code === 'permission-denied'
+      ? 'No se pudieron cargar las publicaciones: Firebase no da permiso para leer «redes». Revisá que las reglas de Firestore estén publicadas.'
+      : 'No se pudieron cargar las publicaciones.');
+    setPublicaciones([]);
   }), []);
 
   // Agrupadas por día
@@ -188,6 +234,7 @@ export default function Redes() {
       </div>
 
       {error && <p className="text-[13px] font-semibold text-red-600 mb-4" role="alert">{error}</p>}
+      {!error && estadoDrive !== undefined && <AvisoDrive estado={estadoDrive} ahora={leidoEn} />}
 
       {publicaciones === null ? (
         <div className="flex justify-center py-16"><CirculoCarga className="w-10 h-10" /></div>

@@ -67,9 +67,22 @@ export default function UsoDelSitio() {
       setMensaje('Listo, ya está actualizado.');
     } catch (e) {
       const texto = String(e?.message || '');
-      setMensaje(/429/.test(texto)
-        ? 'Clarity ya no deja pedir más números por hoy (deja 10 pedidos por día y cada actualización usa 2). Mañana a las 6 se actualiza solo.'
-        : 'No se pudo actualizar. Probá más tarde.');
+      const codigo = String(e?.code || '');
+      console.error('Error actualizando Clarity:', e);
+      if (/429/.test(texto)) {
+        setMensaje('Clarity ya no deja pedir más números por hoy (deja 10 pedidos por día y cada actualización usa 2). Mañana a las 6 se actualiza solo.');
+      } else if (/40[13]/.test(texto) && codigo.endsWith('unavailable')) {
+        // Clarity rechazó la llave: el token guardado está vencido o mal copiado
+        setMensaje('Clarity no aceptó la llave (CLARITY_TOKEN). Hay que generar una nueva en Clarity y volver a guardarla.');
+      } else if (codigo.endsWith('permission-denied') || codigo.endsWith('unauthenticated')) {
+        setMensaje('Solo la admin puede actualizar. Volvé a iniciar sesión con tu cuenta.');
+      } else if (codigo.endsWith('internal') || codigo.endsWith('not-found')) {
+        // Así se ve cuando el pedido ni llega a la función (por ejemplo, el error de CORS):
+        // la función no está subida o no está abierta para que el sitio la llame
+        setMensaje('No se pudo llegar a la función «actualizarClarity». Puede que no esté subida o que no esté abierta al sitio.');
+      } else {
+        setMensaje(`No se pudo actualizar: ${texto || 'probá más tarde.'}`);
+      }
     } finally {
       setActualizando(false);
     }

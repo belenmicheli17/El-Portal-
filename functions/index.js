@@ -417,33 +417,8 @@ const URL_REDES = "https://www.portalveterinario.ar/admin/redes";
 const MINUTO = 60 * 1000;
 const DIA = 24 * 60 * MINUTO;
 
-// Palabras que se pueden poner en el nombre para elegir la red
-const REDES = {
-  "historia-ig": "Historia de Instagram",
-  "post-ig": "Post de Instagram",
-  "historia-fb": "Historia de Facebook",
-  "estado-wa": "Estado de WhatsApp"
-};
-
-// "2026-12-10 20-05 historia-ig Nota (2).jpg" → { clave, fechaHora, red, nota }
-function leerNombre(nombre) {
-  const m = String(nombre).match(/^(\d{4})-(\d{2})-(\d{2})[ _T]+(\d{1,2})[-:.h](\d{2})\s*(.*?)(\.[a-z0-9]{2,5})?$/i);
-  if (!m) return null;
-  const [, a, me, d, hRaw, mi, resto] = m;
-  const h = hRaw.padStart(2, "0");
-  // El horario del nombre es hora de Argentina
-  const fechaHora = new Date(`${a}-${me}-${d}T${h}:${mi}:00-03:00`);
-  if (isNaN(fechaHora.getTime())) return null;
-  let texto = resto.replace(/\(\d+\)\s*$/, "").trim();
-  let red = "historia-ig";
-  const primera = texto.split(/\s+/)[0].toLowerCase();
-  if (REDES[primera]) {
-    red = primera;
-    texto = texto.slice(primera.length).trim();
-  }
-  const nota = texto.replace(/^[-·–]\s*/, "").trim();
-  return { clave: `${a}-${me}-${d}_${h}${mi}_${red}`, fechaHora, red, nota };
-}
+// Las palabras de cada red, cómo se lee el nombre y cómo se explican los errores están en redes-ayudas.js
+const { REDES, leerNombre, explicarErrorDrive } = require("./redes-ayudas");
 
 // Permiso para leer la carpeta de Drive (la carpeta tiene que estar compartida con la cuenta de las funciones)
 async function tokenDrive() {
@@ -456,9 +431,15 @@ async function listarCarpeta(token) {
   let pagina = "";
   do {
     const q = encodeURIComponent(`'${CARPETA_REDES}' in parents and trashed = false`);
-    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType)&pageSize=200${pagina ? `&pageToken=${pagina}` : ""}`;
+    // supportsAllDrives: por si algún día la carpeta pasa a una unidad compartida
+    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true${pagina ? `&pageToken=${pagina}` : ""}`;
     const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-    if (!r.ok) throw new Error(`Drive respondió ${r.status}: ${await r.text()}`);
+    if (!r.ok) {
+      const texto = await r.text();
+      const error = new Error(`Drive respondió ${r.status}: ${texto.slice(0, 500)}`);
+      error.explicacion = explicarErrorDrive(r.status, texto);
+      throw error;
+    }
     const datos = await r.json();
     archivos.push(...(datos.files || []));
     pagina = datos.nextPageToken || "";
@@ -475,17 +456,23 @@ async function importarDeDrive(db) {
   existentes.docs.forEach((d) => (d.data().archivos || []).forEach((a) => yaTraidos.add(a.driveId)));
   const bucket = getStorage().bucket();
   const ahora = Date.now();
+  // Lo que pasó en esta vuelta, para mostrarlo en el panel
+  const resumen = { enCarpeta: archivos.length, nuevos: 0, ignorados: [] };
+  const ignorar = (nombre, motivo) => { if (resumen.ignorados.length < 20) resumen.ignorados.push({ nombre, motivo }); };
 
   for (const archivo of archivos) {
     if (yaTraidos.has(archivo.id)) continue;
     const esMedia = /^(image|video)\//.test(archivo.mimeType || "");
     const datos = leerNombre(archivo.name);
     // Sin formato de fecha, que no sea foto/video, o que ya pasaron sus 24 horas: se ignora
-    if (!esMedia || !datos || datos.fechaHora.getTime() + DIA <= ahora) continue;
+    if (!esMedia) { ignorar(archivo.name, "No es foto ni video."); continue; }
+    if (!datos) { ignorar(archivo.name, "El nombre no tiene el formato AAAA-MM-DD HH-MM."); continue; }
+    if (datos.fechaHora.getTime() + DIA <= ahora) continue; // ya vencida: no hace falta avisar
 
-    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${archivo.id}?alt=media`, { headers: { Authorization: `Bearer ${token}` } });
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${archivo.id}?alt=media&supportsAllDrives=true`, { headers: { Authorization: `Bearer ${token}` } });
     if (!r.ok) {
       console.error("No se pudo bajar de Drive:", archivo.name, r.status);
+      ignorar(archivo.name, `No se pudo bajar de Drive (${r.status}).`);
       continue;
     }
     const contenido = Buffer.from(await r.arrayBuffer());
@@ -504,7 +491,9 @@ async function importarDeDrive(db) {
       creadaEn: FieldValue.serverTimestamp()
     }, { merge: true });
     yaTraidos.add(archivo.id);
+    resumen.nuevos += 1;
   }
+  return resumen;
 }
 
 // Paso 2: aviso 10 minutos antes del horario
@@ -514,7 +503,8 @@ async function avisarPublicaciones(db) {
   const todas = await db.collection("redes").get();
   for (const d of todas.docs) {
     const p = d.data();
-    if (p.avisoEnviado === true) continue;
+    // El documento "_estado" (cómo salió la última revisión) no es una publicación
+    if (!p.fechaHora || p.avisoEnviado === true) continue;
     const hora = p.fechaHora.toMillis();
     if (hora - 10 * MINUTO > ahora || hora + DIA <= ahora) continue;
     const cantidad = (p.archivos || []).length;
@@ -539,12 +529,28 @@ async function borrarVencidas(db) {
   }
 }
 
+// Guarda cómo salió la última revisión de Drive en redes/_estado, para que el panel
+// muestre un error claro en vez de quedar vacío (las reglas de "redes" ya dejan leerlo a la admin)
+async function guardarEstadoRedes(db, estado) {
+  await db.collection("redes").doc("_estado").set({ ...estado, revisadoEn: FieldValue.serverTimestamp() });
+}
+
 exports.revisarRedes = onSchedule(
   { schedule: "every 5 minutes", timeZone: "America/Argentina/Buenos_Aires", region: "us-central1", memory: "512MiB", timeoutSeconds: 240 },
   async () => {
     const db = getFirestore();
     // Cada paso por separado: si Drive falla, igual avisa y borra
-    try { await importarDeDrive(db); } catch (e) { console.error("Redes · importar de Drive:", e); }
+    try {
+      const resumen = await importarDeDrive(db);
+      await guardarEstadoRedes(db, { ok: true, ...resumen });
+    } catch (e) {
+      console.error("Redes · importar de Drive:", e);
+      await guardarEstadoRedes(db, {
+        ok: false,
+        error: e.explicacion || "No se pudo leer la carpeta de Drive.",
+        detalle: String(e.message || e).slice(0, 300)
+      }).catch((e2) => console.error("Redes · guardar estado:", e2));
+    }
     try { await avisarPublicaciones(db); } catch (e) { console.error("Redes · avisos:", e); }
     try { await borrarVencidas(db); } catch (e) { console.error("Redes · borrar vencidas:", e); }
   }
@@ -653,7 +659,9 @@ exports.resumenClarity = onSchedule(
 );
 
 // Botón "Actualizar ahora" del panel (solo la admin). Cada uso gasta 2 de los 10 pedidos diarios de Clarity.
-exports.actualizarClarity = onCall({ region: "us-central1", secrets: [CLARITY_TOKEN] }, async (request) => {
+// invoker "public": deja que el sitio llame a la función (si no, Google la corta antes y el navegador
+// lo muestra como error de CORS). Igual adentro se revisa que sea la admin.
+exports.actualizarClarity = onCall({ region: "us-central1", secrets: [CLARITY_TOKEN], invoker: "public" }, async (request) => {
   if (!request.auth || request.auth.uid !== UID_ADMIN) throw new HttpsError("permission-denied", "Solo la admin.");
   try {
     return { dia: await guardarResumenClarity() };
