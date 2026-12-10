@@ -8,7 +8,7 @@ import { linkWhatsapp, leerPerfilPostulante, etiquetaAlumnx } from '../utils/bol
 import { useAuth } from '../context/AuthContext';
 
 import CirculoCarga from '../components/CirculoCarga';
-import VisorPdf from '../components/VisorPdf';
+import CVAmpliable from '../components/CVAmpliable';
 const ESTADOS = [
   { id: 'nueva', label: 'Nueva', activo: 'bg-blue-600 text-white', ayuda: 'Todavía no la revisaste.' },
   { id: 'interesa', label: 'Me interesa', activo: 'bg-green-600 text-white', ayuda: 'La querés contactar o tener de reserva.' },
@@ -181,10 +181,8 @@ export default function VerPostulacion() {
               <p className="text-[14px] text-[#666666] bg-[#F4F7F7] rounded-2xl p-4">No pudimos mostrar el currículum. Puede que la persona lo haya reemplazado por uno nuevo.</p>
             ) : !cvUrl ? (
               <div className="flex justify-center py-10"><CirculoCarga className="w-6 h-6" marca /></div>
-            ) : esFoto ? (
-              <img src={cvUrl} alt="Currículum" className="w-full rounded-2xl border border-gray-100 bg-[#F4F7F7]" />
             ) : (
-              <VisorPdf url={cvUrl} textoError="No pudimos mostrar el currículum acá. Probá de nuevo en un ratito." />
+              <CVAmpliable url={cvUrl} esFoto={esFoto} textoError="No pudimos mostrar el currículum acá. Probá de nuevo en un ratito." />
             )}
           </div>
         )}

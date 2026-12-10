@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ref, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../firebase';
-import VisorPdf from '../VisorPdf';
+import CVAmpliable from '../CVAmpliable';
 import CirculoCarga from '../CirculoCarga';
 
 // Muestra el currículum adentro de la página (PDF dibujado hoja por hoja, o la foto),
@@ -39,7 +39,5 @@ export default function VisorCV({ link }) {
   if (estado === 'sin-permiso') return aviso('Este currículum lo ven solo las clínicas con la cuenta verificada.');
   if (estado === 'no-existe') return aviso('Este currículum ya no está disponible: puede que la persona lo haya reemplazado por uno nuevo.');
   if (estado === 'error') return aviso('No pudimos abrir el currículum. Probá de nuevo en un ratito.');
-  return esFoto
-    ? <img src={url} alt="Currículum" className="w-full rounded-2xl border border-gray-100 bg-[#F4F7F7]" />
-    : <VisorPdf url={url} textoError="No pudimos mostrar el currículum acá. Probá de nuevo en un ratito." />;
+  return <CVAmpliable url={url} esFoto={esFoto} textoError="No pudimos mostrar el currículum acá. Probá de nuevo en un ratito." />;
 }

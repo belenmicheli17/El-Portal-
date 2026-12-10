@@ -28,7 +28,8 @@ export function useDeslizarMenu(abierto, abrir, cerrar) {
 
   useEffect(() => {
     const alTocar = (e) => {
-      if (window.innerWidth >= SOLO_CELU || e.touches.length !== 1) { inicio.current = null; return; }
+      // En el celu solamente, con un dedo, y nunca encima de una ventana abierta (por ejemplo, el CV en grande)
+      if (window.innerWidth >= SOLO_CELU || e.touches.length !== 1 || e.target.closest?.('[aria-modal="true"]')) { inicio.current = null; return; }
       const t = e.touches[0];
       const ancho = window.innerWidth;
       const desdeBorde = t.clientX <= BORDE ? 'izquierda' : t.clientX >= ancho - BORDE ? 'derecha' : null;

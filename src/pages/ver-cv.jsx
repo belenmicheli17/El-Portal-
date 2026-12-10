@@ -7,7 +7,7 @@ import { db, storage } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 
 import CirculoCarga from '../components/CirculoCarga';
-import VisorPdf from '../components/VisorPdf';
+import CVAmpliable from '../components/CVAmpliable';
 // Página que abre el currículum de un postulante. Solo la ven cuentas con sesión;
 // las reglas de Storage dejan pasar únicamente a clínicas verificadas, a la dueña y a la admin.
 export default function VerCV() {
@@ -102,9 +102,7 @@ export default function VerCV() {
         <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] md:text-[26px] leading-tight mb-6">{nombre || 'Postulante'}</h1>
         {/* El currículum se ve acá mismo, sin abrir el visor del navegador */}
         <div className="text-left">
-          {esFoto
-            ? <img src={url} alt="Currículum" className="w-full rounded-2xl border border-gray-100 bg-[#F4F7F7]" />
-            : <VisorPdf url={url} textoError="No pudimos mostrar el currículum acá. Probá recargar la página." />}
+          <CVAmpliable url={url} esFoto={esFoto} textoError="No pudimos mostrar el currículum acá. Probá recargar la página." />
         </div>
       </>
     );
