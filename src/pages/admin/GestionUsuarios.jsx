@@ -209,19 +209,25 @@ export default function GestionUsuarios() {
     // (si no, entraría sin perfil del tipo nuevo). Lo avisamos antes de guardar.
     if (cambioDeRol && !window.confirm(
       ROLES_CON_CUESTIONARIO.includes(editado.rol)
-        ? `¿Cambiar a ${editado.nombre || editado.email} de ${estiloRol(rolOriginal).texto} a ${estiloRol(editado.rol).texto}? La próxima vez que entre va a tener que completar el cuestionario de ${estiloRol(editado.rol).texto.toLowerCase()}. Su perfil anterior no se borra.`
+        ? `¿Cambiar a ${editado.nombre || editado.email} de ${estiloRol(rolOriginal).texto} a ${estiloRol(editado.rol).texto}? La próxima vez que entre va a tener que completar el cuestionario de ${estiloRol(editado.rol).texto.toLowerCase()} y vas a tener que verificarla de nuevo. Su perfil anterior no se borra.`
         : `¿Cambiar a ${editado.nombre || editado.email} de ${estiloRol(rolOriginal).texto} a ${estiloRol(editado.rol).texto}? Su perfil anterior no se borra.`
     )) return;
     setGuardando(true);
     try {
       const docRef = doc(db, 'usuarios', editado.uid);
-      const datosAGuardar = {
-        nombre: editado.nombre,
-        rol: editado.rol,
-      };
-      if (cambioDeRol && ROLES_CON_CUESTIONARIO.includes(editado.rol)) {
+      // Solo mandamos campos con valor (si falta el nombre o el rol, no se tocan)
+      const datosAGuardar = {};
+      if (editado.nombre !== undefined && editado.nombre !== null) datosAGuardar.nombre = editado.nombre;
+      if (editado.rol) datosAGuardar.rol = editado.rol;
+      const reiniciaAlta = cambioDeRol && ROLES_CON_CUESTIONARIO.includes(editado.rol);
+      if (reiniciaAlta) {
+        // Igual que «Pasar a profesional»: vuelve a pendiente y hace el cuestionario de su cuenta nueva
         datosAGuardar.onboardingCompleto = false;
         datosAGuardar.onboardingPaso = 0;
+        datosAGuardar.estado = 'pendiente';
+        // Marcas que ya respetan los recordatorios: así no le llega «no terminaste tu alta» por el cambio de rol
+        datosAGuardar.recordatorioEnviado = true;
+        datosAGuardar.avisoRecordatorioEnviado = true;
       }
       const matricula = (editado.matricula || '').trim();
       if (editado.rol === 'profesional' && matricula) datosAGuardar.matricula = matricula;
@@ -231,6 +237,9 @@ export default function GestionUsuarios() {
       // Ficha de usuario y, si la matrícula cambió, también el perfil profesional (es la que se ve en el sitio)
       const lote = writeBatch(db);
       lote.update(docRef, datosAGuardar);
+      // La verificación vieja se borra para que arranque una nueva al terminar el cuestionario
+      // (si quedaba "verificado", las reglas no dejan pasarla a pendiente y la cuenta se trababa)
+      if (reiniciaAlta) lote.delete(doc(db, 'verificaciones', editado.uid));
       if (editado.rol === 'profesional' && matricula && matriculaPerfil !== null && matricula !== matriculaPerfil) {
         lote.update(doc(db, 'profesionales', editado.uid), { matricula });
       }
@@ -491,7 +500,7 @@ export default function GestionUsuarios() {
                   </tr>
                 )) : (
                   <tr>
-                    <td colSpan="6" className="px-6 py-12 text-center text-[#666666]">
+                    <td colSpan="5" className="px-6 py-12 text-center text-[#666666]">
                       <Search className="w-8 h-8 mx-auto text-gray-300 mb-3" />
                       <p className="text-[15px] font-medium">No se encontraron usuarios.</p>
                     </td>
