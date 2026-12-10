@@ -6,7 +6,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
-const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { onDocumentWritten, onDocumentCreated, onDocumentDeleted } = require("firebase-functions/v2/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
 
 initializeApp();
@@ -263,6 +263,85 @@ exports.avisarNuevaPostulacion = onDocumentWritten(
       );
     } catch (error) {
       console.error("No se pudo avisar la postulación:", error);
+    }
+  }
+);
+
+// ¿Esta persona quiere avisos de la Bolsa? (si los apagó, no le mandamos)
+async function quiereAvisosBolsa(uid) {
+  const usuario = (await getFirestore().doc(`usuarios/${uid}`).get()).data() || {};
+  return usuario.avisosBolsa !== false;
+}
+
+// Se dispara sola cuando quien publicó la búsqueda revisa una postulación por primera vez
+// (pasa de «Nueva» a «Me interesa» o «Descartada»): le avisa a quien se postuló, sin decirle cuál eligió
+exports.avisarPostulacionVista = onDocumentWritten(
+  { document: "postulaciones/{id}", region: "us-central1" },
+  async (event) => {
+    try {
+      const antes = event.data && event.data.before ? event.data.before.data() : null;
+      const despues = event.data && event.data.after ? event.data.after.data() : null;
+      if (!antes || !despues || !despues.postulanteId) return; // solo cambios en una que ya existía
+      if ((antes.estado || "nueva") !== "nueva" || (despues.estado || "nueva") === "nueva") return; // solo la primera vez
+      if (!(await quiereAvisosBolsa(despues.postulanteId))) return;
+      const lugar = despues.clinicaNombre ? ` en ${despues.clinicaNombre}` : "";
+      await mandarAviso(
+        despues.postulanteId,
+        "Vieron tu postulación 👀",
+        `Revisaron tu postulación para ${despues.puesto || "la búsqueda"}${lugar}.`.slice(0, 180),
+        `https://www.portalveterinario.ar/bolsa-de-trabajo/oferta/${despues.ofertaId || String(event.params.id).split("_")[0]}`
+      );
+    } catch (error) {
+      console.error("No se pudo avisar que vieron la postulación:", error);
+    }
+  }
+);
+
+// Se dispara sola cuando se borra una búsqueda de la Bolsa (la borra quien la publicó o la admin):
+// les avisa a todos los que se habían postulado que la búsqueda se cerró
+exports.avisarOfertaCerrada = onDocumentDeleted(
+  { document: "ofertasEmpleo/{id}", region: "us-central1" },
+  async (event) => {
+    try {
+      const oferta = (event.data && event.data.data()) || {};
+      const areas = Array.isArray(oferta.areas) ? oferta.areas : [];
+      const puesto = String(oferta.puestoTexto || "").trim() || (areas.length ? areas.join(" · ") : "la búsqueda");
+      const lugar = oferta.clinicaNombre ? ` en ${oferta.clinicaNombre}` : "";
+      const postulaciones = await getFirestore().collection("postulaciones").where("ofertaId", "==", event.params.id).get();
+      const avisados = new Set();
+      for (const p of postulaciones.docs) {
+        const uid = p.data().postulanteId;
+        if (!uid || avisados.has(uid)) continue;
+        avisados.add(uid);
+        if (!(await quiereAvisosBolsa(uid))) continue;
+        await mandarAviso(
+          uid,
+          "Se cerró una búsqueda a la que te postulaste",
+          `${puesto}${lugar} ya no recibe postulaciones. ¡Mirá las otras búsquedas de la Bolsa!`.slice(0, 180),
+          "https://www.portalveterinario.ar/bolsa-de-trabajo"
+        );
+      }
+    } catch (error) {
+      console.error("No se pudo avisar que se cerró la búsqueda:", error);
+    }
+  }
+);
+
+// Se dispara sola cuando alguien se anota en la lista de espera de proveedores: le avisa a la admin
+exports.avisarListaEsperaProveedores = onDocumentCreated(
+  { document: "reportes/{id}", region: "us-central1" },
+  async (event) => {
+    try {
+      const datos = (event.data && event.data.data()) || {};
+      if (datos.lugar !== "lista-espera-proveedores") return;
+      const nombre = String(datos.detalle || "").split(" · ")[0] || "Alguien";
+      await mandarAvisoALaAdmin(
+        "Nuevo proveedor en la lista de espera 🏪",
+        `${nombre} se anotó. Tocá para ver sus datos.`.slice(0, 180),
+        "https://www.portalveterinario.ar/admin/avisos"
+      );
+    } catch (error) {
+      console.error("No se pudo avisar de la lista de espera:", error);
     }
   }
 );
