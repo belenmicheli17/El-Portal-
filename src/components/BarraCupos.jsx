@@ -14,6 +14,7 @@ export default function BarraCupos({
   color = '#4DB6AC', // color de la barra y del número (cada tipo de cuenta tiene el suyo)
   etiqueta = '', // título chico arriba de la barra (ej: "Profesionales")
   claro = false, // true = textos oscuros, para usarla sobre un fondo claro
+  legible = false, // true = letra más grande en el celu (16px; 14px en PC), como en el login
 }) {
   const [total, setTotal] = useState(null);
 
@@ -42,10 +43,10 @@ export default function BarraCupos({
   return (
     <div className={integrada ? 'mb-4 md:mb-2.5' : `mb-5 bg-[#1A3D3D] rounded-2xl border border-[#1A3D3D] ${ancha ? 'p-6 md:p-7' : 'p-5'}`}>
       {etiqueta && (
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] mb-1.5 md:mb-0.5" style={{ color }}>{etiqueta}</p>
+        <p className={`${legible ? 'text-[14px] md:text-[12px]' : 'text-[11px]'} font-bold uppercase tracking-[0.2em] mb-1.5 md:mb-0.5`} style={{ color }}>{etiqueta}</p>
       )}
       <div className="flex items-center justify-between mb-3 md:mb-1.5">
-        <p className={`${ancha ? 'text-[18px]' : 'text-[13px] md:text-[12px]'} font-black ${claro ? 'text-[#1A3D3D]' : 'text-white'} leading-snug font-['Montserrat']`}>
+        <p className={`${ancha ? 'text-[18px]' : legible ? 'text-[16px] md:text-[14px]' : 'text-[13px] md:text-[12px]'} font-black ${claro ? 'text-[#1A3D3D]' : 'text-white'} leading-snug font-['Montserrat']`}>
           {quedan > 0
             ? <>Quedan <span style={{ color }}>{quedan} lugares</span> de {limite} {textoQuedan}</>
             : <>Los {limite} {textoAgotado}</>

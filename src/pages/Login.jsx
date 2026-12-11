@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Eye, EyeOff, ArrowRight, CheckCircle2, Stethoscope,
+  Eye, EyeOff, ArrowRight, CheckCircle2, Stethoscope, ChevronDown,
   Hospital, Store, AlertCircle, GraduationCap
 } from 'lucide-react';
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from 'firebase/auth';
@@ -118,12 +118,10 @@ export default function Login() {
   }, []);
 
   // Al cambiar de pantalla (ej. tocar «Registrate»), volvemos arriba para que se vea el comienzo de la caja.
-  // En PC el lado derecho tiene su propio scroll; en el celu scrollea la página.
-  const ladoDerecho = useRef(null);
+  // (Si la caja no entra en la pantalla, scrollea la página entera)
   const primeraVez = useRef(true);
   useEffect(() => {
     if (primeraVez.current) { primeraVez.current = false; return; }
-    ladoDerecho.current?.scrollTo?.({ top: 0 });
     window.scrollTo({ top: 0 });
   }, [view, accountType]);
 
@@ -348,7 +346,7 @@ export default function Login() {
   };
 
   // ── Estilos compartidos de la caja (rediseño aprobado) ─────────────────────
-  const claseEtiqueta = 'flex flex-col gap-1.5 text-[15px] md:text-[14px] font-semibold text-[#1A3D3D]';
+  const claseEtiqueta = 'flex flex-col gap-1.5 text-[16px] md:text-[14px] font-semibold text-[#1A3D3D]';
   const claseCampo = 'w-full h-[52px] md:h-[50px] px-4 bg-[#F7FAFA] border border-[#D5E0E0] rounded-[14px] text-[16px] font-normal text-[#1A3D3D] placeholder-[#9AA8A8] focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 transition-all outline-none';
   const claseBotonPrincipal = 'w-full h-[54px] md:h-[52px] bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white font-[\'Montserrat\'] font-bold text-[16px] rounded-[14px] flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed';
   const claseLinkTexto = 'font-medium text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors';
@@ -366,7 +364,7 @@ export default function Login() {
   const irALogin = () => { setView('login'); setAccountType(null); setErrorMsg(''); };
 
   return (
-    <div className={`min-h-screen md:h-screen md:overflow-hidden bg-[#F4F7F7] flex font-['Inter'] antialiased relative transition-opacity duration-500 ease-out ${visible ? 'opacity-100' : 'opacity-0'}`}>
+    <div className={`min-h-screen bg-[#F4F7F7] flex font-['Inter'] antialiased relative transition-opacity duration-500 ease-out ${visible ? 'opacity-100' : 'opacity-0'}`}>
 
       {/* NAVBAR — blanca, con el logo en una sola línea */}
       <nav className="absolute top-0 left-0 w-full z-[100] h-[60px] md:h-[64px] flex items-center px-5 md:px-12 bg-white border-b border-[#E6ECEC]">
@@ -400,24 +398,31 @@ export default function Login() {
       </div>
 
       {/* LADO DERECHO (y todo el celu): fondo claro con burbujas difuminadas y una sola caja blanca.
-          En PC, si la caja es más alta que la ventana (registro), este lado tiene su propio scroll. */}
-      <div ref={ladoDerecho} className="relative w-full md:w-[55%] lg:w-[50%] md:h-full md:overflow-y-auto flex flex-col items-center pt-[60px] md:pt-[64px] px-4 md:px-8 pb-10 md:pb-8 overflow-x-hidden">
+          La caja queda centrada en la altura (con margen debajo de la barra y abajo). Sin scroll propio:
+          si en una ventana muy baja no entra, empieza arriba y scrollea la página entera.
+          En PC con ventanas bajas la caja se achica un poco (zoom) para entrar sin scroll. */}
+      <style>{`
+        @media (min-width: 768px) and (max-height: 860px) { .login-caja { zoom: 0.92; } }
+        @media (min-width: 768px) and (max-height: 760px) { .login-caja { zoom: 0.84; } }
+        @media (min-width: 768px) and (max-height: 660px) { .login-caja { zoom: 0.76; } }
+      `}</style>
+      <div className="relative w-full md:w-[55%] lg:w-[50%] min-h-screen flex flex-col items-center justify-center pt-[84px] pb-6 md:pt-[88px] md:pb-6 px-4 md:px-8 overflow-x-hidden">
         {/* Burbujas: turquesa arriba a la derecha y naranja abajo a la izquierda */}
         <div className="fixed md:absolute top-[60px] md:top-[90px] -right-[90px] md:-right-[60px] w-[260px] h-[260px] md:w-[320px] md:h-[320px] rounded-full bg-[#4DB6AC]/30 md:bg-[#4DB6AC]/[0.28] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
         <div className="fixed md:absolute bottom-[40px] md:-bottom-[80px] -left-[100px] md:left-[40px] w-[240px] h-[240px] md:w-[280px] md:h-[280px] rounded-full bg-[#FF9800]/[0.16] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
 
         {/* LA CAJA: se ajusta al contenido (sin hueco abajo); en PC queda centrada en la altura */}
-        <div className={`relative w-full max-w-[420px] md:my-auto ${view === 'register' ? 'mt-5' : 'mt-7'} bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 md:py-9 flex flex-col gap-3.5 md:gap-4`}>
+        <div className={`login-caja relative w-full max-w-[420px] bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 md:py-8 flex flex-col gap-3.5 md:gap-3.5`}>
 
           {/* ── ENCABEZADO ── */}
           {view === 'login' ? (
             <div>
-              <p className="text-[15px] text-[#4A5757] mb-1">Bienvenido/a a tu espacio exclusivo</p>
+              <p className="text-[16px] md:text-[15px] text-[#4A5757] mb-1">Bienvenido/a a tu espacio exclusivo</p>
               <h1 className="font-['Montserrat'] font-extrabold text-[26px] md:text-[28px] text-[#1A3D3D] leading-tight">Iniciar sesión</h1>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              <button type="button" onClick={handleBack} className={`self-start text-[15px] ${claseLinkTexto}`}>
+              <button type="button" onClick={handleBack} className={`self-start text-[16px] md:text-[15px] ${claseLinkTexto}`}>
                 ← Volver
               </button>
               <h1 className="font-['Montserrat'] font-extrabold text-[24px] md:text-[26px] text-[#1A3D3D] leading-tight">
@@ -426,10 +431,10 @@ export default function Login() {
                 {(view === 'forgot_password' || view === 'recovery_sent') && 'Recuperar contraseña'}
               </h1>
               {view === 'register' && !accountType && (
-                <p className="text-[15px] text-[#4A5757] -mt-1">Elegí tu tipo de cuenta.</p>
+                <p className="text-[16px] md:text-[15px] text-[#4A5757] -mt-1">Elegí tu tipo de cuenta.</p>
               )}
               {view === 'forgot_password' && (
-                <p className="text-[15px] text-[#4A5757] leading-relaxed -mt-1">Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
+                <p className="text-[16px] md:text-[15px] text-[#4A5757] leading-relaxed -mt-1">Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
               )}
             </div>
           )}
@@ -457,7 +462,7 @@ export default function Login() {
                         <span className="font-['Inter'] font-semibold text-[14px] text-[#4A5757] bg-[#EEF2F2] rounded-lg px-2 py-0.5">Próximamente</span>
                       )}
                     </span>
-                    <span className="block text-[14px] text-[#4A5757] leading-snug mt-0.5">{sub}</span>
+                    <span className="block text-[16px] md:text-[14px] text-[#4A5757] leading-snug mt-0.5">{sub}</span>
                   </span>
                 </button>
               ))}
@@ -469,7 +474,7 @@ export default function Login() {
                 <CheckCircle2 className="w-8 h-8 text-green-500" />
               </div>
               <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px]">¡Revisá tu bandeja!</h2>
-              <p className="text-[#4A5757] text-[15px] leading-relaxed">Te enviamos un enlace de recuperación a <br /><strong className="text-[#1A3D3D] break-all">{formData.email}</strong></p>
+              <p className="text-[#4A5757] text-[16px] md:text-[15px] leading-relaxed">Te enviamos un enlace de recuperación a <br /><strong className="text-[#1A3D3D] break-all">{formData.email}</strong></p>
               <button type="button" onClick={() => setView('login')} className={`${claseBotonPrincipal} mt-3`}>Volver a iniciar sesión</button>
             </div>
           ) : (
@@ -478,7 +483,7 @@ export default function Login() {
               {errorMsg && (
                 <div className="p-3 bg-red-50 border border-red-100 rounded-xl flex items-start gap-2 animate-in fade-in" role="alert">
                   <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-px" />
-                  <p className="text-red-700 text-[14px] font-semibold leading-snug">{errorMsg}</p>
+                  <p className="text-red-700 text-[16px] md:text-[14px] font-semibold leading-snug">{errorMsg}</p>
                 </div>
               )}
               {/* Si la contraseña estaba bien pero no cargaron sus datos, puede avisarnos con un toque */}
@@ -507,7 +512,7 @@ export default function Login() {
                 )}
 
                 {view === 'login' && (
-                  <button type="button" onClick={() => setView('forgot_password')} className={`self-end -mt-1.5 text-[15px] md:text-[14px] ${claseLinkTexto}`}>
+                  <button type="button" onClick={() => setView('forgot_password')} className={`self-end -mt-1.5 text-[16px] md:text-[14px] ${claseLinkTexto}`}>
                     ¿Olvidaste tu contraseña?
                   </button>
                 )}
@@ -520,7 +525,7 @@ export default function Login() {
                       onChange={(e) => { setAceptaTerminos(e.target.checked); if (errorMsg) setErrorMsg(''); }}
                       className="mt-0.5 w-5 h-5 shrink-0 accent-[#2D6A6A] cursor-pointer"
                     />
-                    <span className="text-[14px] text-[#4A5757] leading-relaxed">
+                    <span className="text-[16px] md:text-[14px] text-[#4A5757] leading-relaxed">
                       Acepto los{' '}
                       <a href="/terminos-y-condiciones" target="_blank" rel="noreferrer" className="font-bold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D]">Términos y Condiciones</a>
                       {' '}y la{' '}
@@ -559,12 +564,13 @@ export default function Login() {
             </>
           )}
 
-          {/* Barra de cupos de socios vitalicios (solo en el registro) */}
-          {view === 'register' && (
-            <div className="bg-[#1A3D3D] rounded-2xl p-4 md:px-5 md:py-4 mt-1">
-              <BarraCupos integrada etiqueta="Profesionales" color="#60A5FA" pie={null} />
+          {/* Barra de cupos de socios vitalicios: solo en la pantalla de elegir tipo de cuenta */}
+          {view === 'register' && !accountType && (
+            <div className="bg-[#1A3D3D] rounded-2xl p-4 md:px-5 md:py-3.5 mt-1">
+              <BarraCupos integrada legible etiqueta="Profesionales" color="#60A5FA" pie={null} />
               <BarraCupos
                 integrada
+                legible
                 etiqueta="Clínicas"
                 endpoint="/api/cupos-clinicas"
                 limite={30}
@@ -573,9 +579,19 @@ export default function Login() {
                 textoAgotado="lugares vitalicios para clínicas ya fueron ocupados."
                 pie={null}
               />
-              <p className="text-[14px] text-white/70 leading-snug">
+              <p className="text-[16px] md:text-[14px] text-white/70 leading-snug">
                 Después del límite, el acceso será por suscripción. <strong className="text-white font-black">¡Registrate ahora!</strong>
               </p>
+              {/* Desplegable: qué es ser socio fundador (texto armado solo con lo que el sitio ya dice) */}
+              <details className="group mt-2.5 md:mt-2">
+                <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden inline-flex items-center gap-1.5 text-[16px] md:text-[14px] font-semibold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
+                  ¿Qué es ser socio fundador?
+                  <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <p className="mt-2 text-[16px] md:text-[14px] text-white/80 leading-relaxed">
+                  Los primeros 75 profesionales y las primeras 30 clínicas que se suman al Portal quedan como socios fundadores (vitalicios): su cuenta incluye todos los beneficios de la plataforma sin costo mensual, y en su perfil aparece el sello «Socio fundador» (o «Clínica fundadora») con su número. No es un grado ni una especialidad.
+                </p>
+              </details>
             </div>
           )}
 
@@ -584,7 +600,7 @@ export default function Login() {
             <>
               <div className="h-px bg-[#E6ECEC] my-1" aria-hidden="true" />
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3.5 md:gap-3">
-                <p className="text-[15px] text-[#4A5757] text-center md:text-left">¿Todavía no sos parte de la red?</p>
+                <p className="text-[16px] md:text-[15px] text-[#4A5757] text-center md:text-left">¿Todavía no sos parte de la red?</p>
                 <button
                   type="button"
                   onClick={irARegistro}
@@ -600,11 +616,11 @@ export default function Login() {
             <>
               {!accountType && (
                 /* Para quien duda antes de registrarse */
-                <a href="/nosotros?seccion=como-funciona" target="_blank" rel="noopener noreferrer" className="text-center text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">
+                <a href="/nosotros?seccion=como-funciona" target="_blank" rel="noopener noreferrer" className="text-center text-[16px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">
                   ¿Cómo verificamos las cuentas?
                 </a>
               )}
-              <p className="mt-1 text-center text-[15px] text-[#4A5757]">
+              <p className="mt-1 text-center text-[16px] md:text-[15px] text-[#4A5757]">
                 ¿Ya tenés cuenta?{' '}
                 <button type="button" onClick={irALogin} className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Iniciá sesión</button>
               </p>
