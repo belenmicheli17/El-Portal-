@@ -64,15 +64,19 @@ const limpiarMail = (texto) => {
 };
 
 function SeccionProximamente() {
-  const [datos, setDatos] = useState({ nombre: '', rubro: '', rubroOtro: '', via: 'whatsapp', contacto: '', referencia: '' });
+  const [datos, setDatos] = useState({ nombre: '', rubro: '', rubroOtro: '', via: 'whatsapp', contacto: '' });
   const [estado, setEstado] = useState('listo'); // listo | enviando | enviado | error
   const tituloListo = useRef(null);
   const location = useLocation();
 
-  // Si se llega con #lista-espera (botón «Avisame cuando abra» o el registro de proveedor),
-  // bajamos directo al formulario. Esperamos un toque para no chocar con el "volver arriba" al cambiar de página.
+  // Solo si se llega con #lista-espera (botón «Avisame cuando abra» de Quiénes somos) bajamos al formulario.
+  // Si no (por ejemplo, desde el login), la página abre arriba de todo.
+  // Esperamos un toque para no chocar con el "volver arriba" al cambiar de página.
   useEffect(() => {
-    if (location.hash !== '#lista-espera') return;
+    if (location.hash !== '#lista-espera') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
     const espera = setTimeout(() => {
       document.getElementById('lista-espera')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 150);
@@ -93,7 +97,7 @@ function SeccionProximamente() {
     if (!datos.nombre.trim()) { setError('Contanos tu nombre y el de la empresa o marca.'); return; }
     const contacto = datos.via === 'whatsapp' ? limpiarWhatsapp(datos.contacto) : limpiarMail(datos.contacto);
     if (!contacto) {
-      setError(datos.via === 'whatsapp' ? 'Revisá el WhatsApp: código de área y número, sin el 0 ni el 15.' : 'Revisá el mail, parece que le falta algo.');
+      setError(datos.via === 'whatsapp' ? 'Revisá el WhatsApp: tiene que ser el código de área y el número (por ejemplo, 11 2345 6789).' : 'Revisá el mail, parece que le falta algo.');
       return;
     }
     setError('');
@@ -102,7 +106,7 @@ function SeccionProximamente() {
       const usuario = auth.currentUser;
       // Se guarda como aviso del panel (aparece en Avisos, con su etiqueta)
       const rubro = datos.rubro === 'Otro' ? `Otro: ${datos.rubroOtro.trim()}` : datos.rubro;
-      const detalle = [datos.nombre, rubro, contacto, datos.referencia]
+      const detalle = [datos.nombre, rubro, contacto]
         .map((t) => t.trim()).filter(Boolean).join(' · ').slice(0, 300);
       await addDoc(collection(db, 'reportes'), {
         lugar: 'lista-espera-proveedores',
@@ -121,28 +125,31 @@ function SeccionProximamente() {
     }
   };
 
-  const claseCampo = 'w-full rounded-xl border border-[#1A3D3D]/15 bg-white px-4 py-3 text-[15px] text-[#1A3D3D] placeholder:text-[#999] focus:outline-none focus:border-[#2D6A6A] focus:ring-2 focus:ring-[#2D6A6A]/15';
+  // Textos de 16px como mínimo en los campos: se leen mejor y el iPhone no hace zoom al tocarlos
+  const claseCampo = 'w-full rounded-xl border border-[#1A3D3D]/20 bg-white px-4 py-3.5 text-[16px] text-[#1A3D3D] placeholder:text-[#6B6B6B] focus:outline-none focus:border-[#2D6A6A] focus:ring-2 focus:ring-[#2D6A6A]/15';
+  // Botón redondo tocable (rubro y forma de contacto): grande y con buen contraste
+  const claseChip = (elegido) => `rounded-full px-4 py-2.5 text-[16px] font-semibold text-left transition-colors border ${elegido ? 'bg-[#2D6A6A] border-[#2D6A6A] text-white' : 'bg-white border-[#1A3D3D]/20 text-[#1A3D3D] hover:border-[#2D6A6A] hover:bg-[#2D6A6A]/5'}`;
 
   return (
     <section className="max-w-[880px] mx-auto">
       <div className="text-center mb-8">
-        <span className="inline-block rounded-full bg-[#2D6A6A]/10 text-[#2D6A6A] text-[13px] font-bold uppercase tracking-[0.15em] px-3 py-1 mb-4">Próximamente</span>
+        <span className="inline-block rounded-full bg-[#2D6A6A]/10 text-[#2D6A6A] text-[14px] font-bold uppercase tracking-[0.15em] px-3 py-1 mb-4">Próximamente</span>
         <h1 className="font-['Montserrat'] font-extrabold text-[28px] md:text-[38px] leading-tight text-[#1A3D3D] mb-3">Cartilla de proveedores</h1>
-        <p className="text-[16px] md:text-[17px] text-[#666666] leading-relaxed max-w-[620px] mx-auto">
+        <p className="text-[17px] md:text-[18px] text-[#4D4D4D] leading-relaxed max-w-[620px] mx-auto">
           Estamos armando un espacio para que las empresas que trabajan con veterinarias lleguen directo a los profesionales y clínicas verificados del Portal.
         </p>
       </div>
 
       <div className="grid md:grid-cols-2 gap-5">
         <div className="rounded-3xl bg-white border border-[#1A3D3D]/10 p-6 md:p-7">
-          <h2 className="font-['Montserrat'] font-extrabold text-[18px] text-[#1A3D3D] mb-4">Lo que se viene</h2>
-          <ul className="space-y-3 text-[15px] text-[#1A3D3D] leading-relaxed">
+          <h2 className="font-['Montserrat'] font-extrabold text-[20px] text-[#1A3D3D] mb-4">Lo que se viene</h2>
+          <ul className="space-y-3 text-[16px] md:text-[17px] text-[#1A3D3D] leading-relaxed">
             <li className="flex gap-2.5"><CheckCircle2 className="w-5 h-5 text-[#2D6A6A] shrink-0 mt-0.5" /> Un perfil de tu empresa con tus productos destacados.</li>
             <li className="flex gap-2.5"><CheckCircle2 className="w-5 h-5 text-[#2D6A6A] shrink-0 mt-0.5" /> Que veterinarios y clínicas te encuentren por rubro y por zona de entrega.</li>
             <li className="flex gap-2.5"><CheckCircle2 className="w-5 h-5 text-[#2D6A6A] shrink-0 mt-0.5" /> Contacto directo con cada profesional, sin intermediarios.</li>
           </ul>
-          <h3 className="font-['Montserrat'] font-bold text-[15px] text-[#1A3D3D] mt-6 mb-2">¿Quiénes pueden anotarse?</h3>
-          <p className="text-[14px] text-[#666666] leading-relaxed">
+          <h3 className="font-['Montserrat'] font-bold text-[18px] text-[#1A3D3D] mt-6 mb-2">¿Quiénes pueden anotarse?</h3>
+          <p className="text-[16px] md:text-[17px] text-[#333333] leading-relaxed">
             Empresas que le venden productos a veterinarias de forma mayorista (laboratorios, distribuidoras de insumos, equipamiento, alimento clínico, software) y servicios que las veterinarias contratan: bancos de sangre, crematorios, residuos patogénicos, traslados y service de equipos. Cada empresa se revisa antes de aparecer.
             Si sos veterinario/a o tenés una clínica, tu lugar es la Cartilla veterinaria.
           </p>
@@ -154,53 +161,70 @@ function SeccionProximamente() {
             <div className="h-full flex flex-col items-center justify-center text-center py-6" role="status">
               <CheckCircle2 className="w-10 h-10 text-[#2D6A6A] mb-3" />
               <h2 ref={tituloListo} tabIndex={-1} className="font-['Montserrat'] font-extrabold text-[20px] text-[#1A3D3D] mb-2 outline-none">¡Ya estás en la lista!</h2>
-              <p className="text-[15px] text-[#666666] leading-relaxed">Te escribimos apenas abramos la cartilla de proveedores.</p>
+              <p className="text-[16px] text-[#4D4D4D] leading-relaxed">Te escribimos apenas abramos la cartilla de proveedores.</p>
             </div>
           ) : (
             <form onSubmit={enviar} noValidate>
-              <h2 className="font-['Montserrat'] font-extrabold text-[18px] text-[#1A3D3D] mb-1">Anotate en la lista de espera</h2>
-              <p className="text-[14px] text-[#666666] mb-5">Te avisamos primero cuando abramos.</p>
-              <div className="space-y-3">
+              <h2 className="font-['Montserrat'] font-extrabold text-[20px] text-[#1A3D3D] mb-1">Anotate en la lista de espera</h2>
+              <p className="text-[16px] text-[#4D4D4D] mb-5">Te avisamos primero cuando abramos.</p>
+              <div className="space-y-4">
                 <input className={claseCampo} placeholder="Tu nombre y empresa o marca *" value={datos.nombre} onChange={cambiar('nombre')} maxLength={80} aria-label="Tu nombre y empresa o marca" />
-                <select className={`${claseCampo} ${datos.rubro ? '' : 'text-[#999]'}`} value={datos.rubro} onChange={cambiar('rubro')} aria-label="Rubro">
-                  <option value="">Rubro</option>
-                  {RUBROS_GRUPOS.map(([grupo, rubros]) => (
-                    <optgroup key={grupo} label={grupo}>
-                      {rubros.map((r) => <option key={r} value={r}>{r}</option>)}
-                    </optgroup>
-                  ))}
-                  <option value="Otro">Otro</option>
-                </select>
+                {/* Rubro: botones grandes tocables (en vez del desplegable del celu), agrupados */}
+                <fieldset>
+                  <legend className="text-[16px] font-semibold text-[#1A3D3D] mb-2">Rubro</legend>
+                  <div className="space-y-3">
+                    {RUBROS_GRUPOS.map(([grupo, rubros]) => (
+                      <div key={grupo}>
+                        <p className="text-[14px] font-semibold text-[#4D4D4D] mb-1.5">{grupo}</p>
+                        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={grupo}>
+                          {rubros.map((r) => (
+                            <button key={r} type="button" role="radio" aria-checked={datos.rubro === r}
+                              onClick={() => setDatos((d) => ({ ...d, rubro: r }))} className={claseChip(datos.rubro === r)}>
+                              {r}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Otro rubro">
+                      <button type="button" role="radio" aria-checked={datos.rubro === 'Otro'}
+                        onClick={() => setDatos((d) => ({ ...d, rubro: 'Otro' }))} className={claseChip(datos.rubro === 'Otro')}>
+                        Otro
+                      </button>
+                    </div>
+                  </div>
+                </fieldset>
                 {datos.rubro === 'Otro' && (
                   <input className={claseCampo} placeholder="¿Cuál es tu rubro?" value={datos.rubroOtro} onChange={cambiar('rubroOtro')} maxLength={40} aria-label="Otro rubro" autoFocus />
                 )}
                 {/* Contacto: WhatsApp (preferido) o mail, siempre con el mismo formato */}
                 <div>
+                  <p className="text-[16px] font-semibold text-[#1A3D3D] mb-2">¿Cómo te contactamos?</p>
                   <div className="flex gap-2 mb-2" role="radiogroup" aria-label="Cómo te contactamos">
                     {[['whatsapp', 'WhatsApp'], ['mail', 'Mail']].map(([v, t]) => (
                       <button key={v} type="button" role="radio" aria-checked={datos.via === v}
                         onClick={() => setDatos((d) => ({ ...d, via: v, contacto: '' }))}
-                        className={`rounded-full px-4 py-1.5 text-[14px] font-semibold transition-colors ${datos.via === v ? 'bg-[#2D6A6A] text-white' : 'bg-[#F4F7F7] text-[#1A3D3D] hover:bg-[#2D6A6A]/10'}`}>
+                        className={claseChip(datos.via === v)}>
                         {t}
                       </button>
                     ))}
                   </div>
                   {datos.via === 'whatsapp' ? (
                     <div className="flex">
-                      <span className="inline-flex items-center whitespace-nowrap rounded-l-xl border border-r-0 border-[#1A3D3D]/15 bg-[#F4F7F7] px-3 text-[15px] font-semibold text-[#1A3D3D]">+54 9</span>
-                      <input className={`${claseCampo} rounded-l-none`} type="tel" inputMode="numeric" placeholder="Código de área y número *" value={datos.contacto} onChange={cambiar('contacto')} maxLength={20} aria-label="WhatsApp" />
+                      <span className="inline-flex items-center whitespace-nowrap rounded-l-xl border border-r-0 border-[#1A3D3D]/15 bg-[#F4F7F7] px-3 text-[16px] font-semibold text-[#1A3D3D]">+54 9</span>
+                      <input className={`${claseCampo} rounded-l-none`} type="tel" inputMode="numeric" placeholder="Código de área + número *" value={datos.contacto} onChange={cambiar('contacto')} maxLength={20} aria-label="WhatsApp" />
                     </div>
                   ) : (
                     <input className={claseCampo} type="email" placeholder="tu@mail.com *" value={datos.contacto} onChange={cambiar('contacto')} maxLength={60} aria-label="Mail" />
                   )}
-                  {datos.via === 'whatsapp' && <p className="text-[13px] text-[#666666] mt-1.5">Ej: 11 2345 6789 o 299 412 3456 (sin el 0 ni el 15).</p>}
+                  {/* Si igual lo escriben con 0, 15, espacios o guiones, limpiarWhatsapp lo acomoda al guardar */}
+                  {datos.via === 'whatsapp' && <p className="text-[14px] text-[#4D4D4D] mt-1.5">Código de área + número, sin el 0. Ej: 11 2345 6789</p>}
                 </div>
-                <input className={claseCampo} placeholder="Instagram o web (opcional)" value={datos.referencia} onChange={cambiar('referencia')} maxLength={60} aria-label="Instagram o web" />
               </div>
               {(error || estado === 'error') && (
-                <p className="text-[14px] text-[#B3261E] mt-3" role="alert">{error || 'No se pudo enviar. Revisá tu conexión y probá de nuevo.'}</p>
+                <p className="text-[15px] font-semibold text-[#B3261E] mt-3" role="alert">{error || 'No se pudo enviar. Revisá tu conexión y probá de nuevo.'}</p>
               )}
-              <button aria-busy={estado === 'enviando'} type="submit" disabled={estado === 'enviando'} className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white font-semibold text-[15px] py-3.5 transition-colors disabled:opacity-70">
+              <button aria-busy={estado === 'enviando'} type="submit" disabled={estado === 'enviando'} className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white font-semibold text-[16px] py-4 transition-colors disabled:opacity-70">
                 {estado === 'enviando' && <CirculoCarga className="w-4 h-4" />} Anotarme
               </button>
             </form>

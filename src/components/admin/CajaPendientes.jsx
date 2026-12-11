@@ -38,7 +38,7 @@ export default function CajaPendientes({ validaciones = 0 }) {
         const hora = r.fechaHora?.toMillis?.() || 0;
         return !r.compartida && hora <= finDeHoy.getTime() && hora + DIA > ahora;
       }).length;
-      if (!cancelado) setDatos({ avisos: avisos.length, sinCompartir, cursos: cursos.length, redesHoy });
+      if (!cancelado) setDatos({ avisos: avisos.filter((a) => a.lugar !== 'lista-espera-proveedores').length, sinCompartir, cursos: cursos.length, redesHoy });
     })();
     return () => { cancelado = true; };
   }, []);

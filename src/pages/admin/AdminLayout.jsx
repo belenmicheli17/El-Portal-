@@ -25,7 +25,8 @@ export default function AdminLayout() {
     const consulta = query(collection(db, 'reportes'), where('estado', '==', 'nuevo'));
     const dejarDeEscuchar = onSnapshot(
       consulta,
-      (snap) => setAvisosNuevos(snap.size),
+      // La lista de espera de proveedores no es un problema: se ve en Gestión de usuarios
+      (snap) => setAvisosNuevos(snap.docs.filter((d) => d.data().lugar !== 'lista-espera-proveedores').length),
       // Si las reglas nuevas todavía no están pegadas, no se puede leer: el contador queda en 0 sin romper el panel
       (e) => console.error('No se pudieron contar los avisos:', e)
     );

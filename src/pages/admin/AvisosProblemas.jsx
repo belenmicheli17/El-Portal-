@@ -10,7 +10,6 @@ import CirculoCarga from '../../components/CirculoCarga';
 // Nombre legible de cada lugar desde donde se puede avisar
 const NOMBRES_LUGAR = {
   sugerencia: '💡 Sugerencia',
-  'lista-espera-proveedores': '🏪 Lista de espera proveedores',
   'error-js': '⚠️ Error de la página',
   bolsa: 'Bolsa de trabajo',
   ingreso: 'Ingreso (login)',
@@ -45,7 +44,8 @@ export default function AvisosProblemas() {
     const dejarDeEscuchar = onSnapshot(
       consulta,
       (snap) => {
-        setAvisos(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        // La lista de espera de proveedores no va acá: se ve en Gestión de usuarios
+        setAvisos(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a.lugar !== 'lista-espera-proveedores'));
         setError('');
         setCargando(false);
       },
@@ -135,7 +135,7 @@ export default function AvisosProblemas() {
                   <span className="text-[12px] text-[#666666] font-medium">{formatearFechaHora(a.fecha)}</span>
                 </div>
                 <p className="text-[14px] text-[#1A3D3D] font-semibold break-all">
-                  {a.lugar === 'sugerencia' ? 'Mensaje:' : a.lugar === 'lista-espera-proveedores' ? 'Datos:' : 'Error:'} <span className="font-mono font-medium">{a.detalle || 'sin código'}</span>
+                  {a.lugar === 'sugerencia' ? 'Mensaje:' : 'Error:'} <span className="font-mono font-medium">{a.detalle || 'sin código'}</span>
                 </p>
                 <p className="text-[13px] text-[#666666] break-all mt-0.5">Página: {a.ruta || '—'}</p>
                 <p className="text-[13px] text-[#666666] mt-0.5 flex items-center gap-1.5">

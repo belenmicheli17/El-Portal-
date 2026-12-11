@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Search, Edit2, Ban, X, Save, Trash2,
-  User, Building, ShieldAlert, Store, Crown, Image as ImageIcon, ExternalLink, GraduationCap, SpellCheck, ChevronDown
+  User, Building, ShieldAlert, Store, Crown, Image as ImageIcon, ExternalLink, GraduationCap, SpellCheck, ChevronDown,
+  Mail, MessageCircle, Copy, Check
 } from 'lucide-react';
 import { db, auth } from '../../firebase';
 import PiezaBienvenida, { extraerInstagram } from '../../components/PiezaBienvenida';
 import RegistrosAMedias from '../../components/admin/RegistrosAMedias';
-import { collection, getDocs, getDoc, doc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, getDoc, doc, updateDoc, deleteDoc, writeBatch, query, where } from 'firebase/firestore';
 
 import CirculoCarga from '../../components/CirculoCarga';
 import { estiloRol } from '../../utils/estiloRol';
@@ -303,6 +304,9 @@ export default function GestionUsuarios() {
 
       {/* Corrección de textos de los perfiles (tildes, repetidos), todo junto */}
       <RevisarTextos />
+
+      {/* Empresas anotadas en la lista de espera de la cartilla de proveedores */}
+      <ListaEsperaProveedores />
 
       <div className="bg-white rounded-[24px] p-4 border border-gray-100 shadow-sm flex flex-col md:flex-row gap-4 mb-8">
         <div className="flex-1 relative flex items-center bg-[#F4F7F7] rounded-2xl px-4 py-3">
@@ -789,6 +793,166 @@ function RevisarTextos() {
                   {guardando ? <CirculoCarga className="w-4 h-4" /> : <Save className="w-4 h-4" />} Aplicar {elegidas.length || ''}
                 </button>
               </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------
+// LISTA DE ESPERA DE PROVEEDORES
+// Las anotaciones se guardan en "reportes" con lugar 'lista-espera-proveedores' y en "detalle"
+// el texto «nombre · rubro · contacto» (las viejas pueden traer al final Instagram o web).
+// ------------------------------------------------------------
+
+// Separa el texto guardado en nombre, rubro y contacto (WhatsApp +549… o mail)
+function leerAnotacion(detalle = '') {
+  const partes = String(detalle).split(' · ').map((t) => t.trim()).filter(Boolean);
+  const posContacto = partes.findIndex((t) => /^\+549\d{10}$/.test(t) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t));
+  if (posContacto === -1) return { nombre: partes[0] || '', rubro: partes.slice(1).join(' · '), contacto: '', via: '' };
+  const contacto = partes[posContacto];
+  return {
+    nombre: posContacto > 0 ? partes[0] : '',
+    rubro: posContacto > 1 ? partes.slice(1, posContacto).join(' · ') : '',
+    contacto,
+    via: contacto.includes('@') ? 'mail' : 'whatsapp'
+  };
+}
+
+// +5492994123456 → "+54 9 299 412-3456" (más fácil de leer)
+const mostrarWhatsapp = (n) => {
+  const d = n.replace(/^\+549/, '');
+  return `+54 9 ${d.slice(0, d.length - 7)} ${d.slice(-7, -4)}-${d.slice(-4)}`;
+};
+
+const fechaAnotacion = (marca) => (marca?.toDate ? marca.toDate().toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+
+// Una empresa anotada: nombre, rubro, fecha y su contacto (WhatsApp con link wa.me, o mail)
+function Fila({ f }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
+      <div className="flex-1 min-w-[200px]">
+        <p className="text-[14px] font-bold text-[#1A3D3D] break-words">{f.nombre || 'Sin nombre'}</p>
+        <p className="text-[13px] text-[#666666]">{f.rubro || 'Sin rubro'} · {fechaAnotacion(f.fecha)}</p>
+      </div>
+      {f.via === 'whatsapp' ? (
+        <a href={`https://wa.me/${f.contacto.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2D6A6A] hover:underline">
+          <MessageCircle className="w-4 h-4" /> {mostrarWhatsapp(f.contacto)}
+        </a>
+      ) : f.via === 'mail' ? (
+        <a href={`mailto:${f.contacto}`} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2D6A6A] hover:underline break-all">
+          <Mail className="w-4 h-4 shrink-0" /> {f.contacto}
+        </a>
+      ) : null}
+    </li>
+  );
+}
+
+function ListaEsperaProveedores() {
+  const [abierto, setAbierto] = useState(false);
+  const [lista, setLista] = useState(null); // null = todavía no se cargó
+  const [error, setError] = useState('');
+  const [copiado, setCopiado] = useState(false);
+
+  const cargar = async () => {
+    setError('');
+    try {
+      const snap = await getDocs(query(collection(db, 'reportes'), where('lugar', '==', 'lista-espera-proveedores')));
+      const filas = snap.docs
+        .map((d) => ({ id: d.id, fecha: d.data().fecha, ...leerAnotacion(d.data().detalle) }))
+        // Ordenadas por nombre (y las sin nombre al final)
+        .sort((a, b) => (a.nombre || '~').localeCompare(b.nombre || '~', 'es'));
+      setLista(filas);
+    } catch (e) {
+      console.error('Error cargando la lista de espera:', e);
+      setError('No se pudo cargar la lista de espera. Probá de nuevo.');
+      setLista([]);
+    }
+  };
+
+  const abrir = () => {
+    setAbierto(!abierto);
+    if (!abierto) cargar();
+  };
+
+  const porWhatsapp = (lista || []).filter((f) => f.via === 'whatsapp');
+  const porMail = (lista || []).filter((f) => f.via === 'mail');
+  const sinContacto = (lista || []).filter((f) => !f.via);
+
+  // Todos los mails en copia oculta (CCO), para que no se vean entre ellos
+  const mailATodos = `mailto:?bcc=${porMail.map((f) => encodeURIComponent(f.contacto)).join(',')}`;
+
+  const copiarNumeros = async () => {
+    try {
+      await navigator.clipboard.writeText(porWhatsapp.map((f) => f.contacto).join('\n'));
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2500);
+    } catch {
+      setError('No se pudieron copiar los números. Probá de nuevo.');
+    }
+  };
+
+
+  const claseBoton = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[13px] font-bold transition-colors';
+
+  return (
+    // Cerrado por defecto: solo el título; al tocarlo se despliega la lista
+    <div className="bg-white rounded-[20px] px-4 py-3 border border-gray-100 shadow-sm mb-6">
+      <button type="button" onClick={abrir} aria-expanded={abierto} className="w-full flex items-center gap-3 text-left">
+        <div className="w-8 h-8 rounded-lg bg-[#2D6A6A]/10 flex items-center justify-center shrink-0"><Store className="w-4 h-4 text-[#2D6A6A]" /></div>
+        <h3 className="flex-1 min-w-0 font-['Montserrat'] font-bold text-[#1A3D3D] text-[14px]">
+          Lista de espera de proveedores{lista ? ` · ${lista.length}` : ''}
+        </h3>
+        <ChevronDown className={`w-4 h-4 text-[#2D6A6A] shrink-0 transition-transform ${abierto ? 'rotate-180' : ''}`} />
+      </button>
+
+      {abierto && (
+        <div className="mt-4 space-y-5">
+          {error && <p className="bg-red-50 text-red-700 text-[13px] font-semibold rounded-xl px-4 py-3" role="alert">{error}</p>}
+          {lista === null ? (
+            <div className="flex justify-center py-8"><CirculoCarga className="w-6 h-6" marca /></div>
+          ) : lista.length === 0 ? (
+            !error && <p className="text-[14px] text-[#666666] text-center py-6">Todavía no se anotó nadie.</p>
+          ) : (
+            <>
+              {/* Grupo WhatsApp */}
+              <section>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <h4 className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-widest text-[#666666]"><MessageCircle className="w-4 h-4" /> WhatsApp · {porWhatsapp.length}</h4>
+                  {porWhatsapp.length > 0 && (
+                    <button type="button" onClick={copiarNumeros} className={claseBoton}>
+                      {copiado ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copiado ? 'Copiados' : 'Copiar todos los números'}
+                    </button>
+                  )}
+                </div>
+                {porWhatsapp.length === 0 ? <p className="text-[13px] text-[#666666]">Nadie eligió WhatsApp.</p> : (
+                  <ul className="border border-gray-100 rounded-2xl divide-y divide-gray-100">{porWhatsapp.map((f) => <Fila key={f.id} f={f} />)}</ul>
+                )}
+              </section>
+
+              {/* Grupo Mail */}
+              <section>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <h4 className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-widest text-[#666666]"><Mail className="w-4 h-4" /> Mail · {porMail.length}</h4>
+                  {porMail.length > 0 && (
+                    <a href={mailATodos} className={claseBoton}><Mail className="w-4 h-4" /> Escribirles a todos</a>
+                  )}
+                </div>
+                {porMail.length === 0 ? <p className="text-[13px] text-[#666666]">Nadie eligió mail.</p> : (
+                  <ul className="border border-gray-100 rounded-2xl divide-y divide-gray-100">{porMail.map((f) => <Fila key={f.id} f={f} />)}</ul>
+                )}
+              </section>
+
+              {/* Anotaciones viejas o raras sin un contacto que se entienda */}
+              {sinContacto.length > 0 && (
+                <section>
+                  <h4 className="text-[12px] font-bold uppercase tracking-widest text-[#666666] mb-2">Sin contacto claro · {sinContacto.length}</h4>
+                  <ul className="border border-gray-100 rounded-2xl divide-y divide-gray-100">{sinContacto.map((f) => <Fila key={f.id} f={f} />)}</ul>
+                </section>
+              )}
             </>
           )}
         </div>
