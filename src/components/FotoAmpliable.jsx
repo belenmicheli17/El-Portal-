@@ -86,7 +86,7 @@ export default function FotoAmpliable({ src, alt, width, height, className = '',
 export function PieFotoMama() {
   return (
     <>
-      Veterinaria Mercedes Arenas ·{' '}
+      Mercedes Arenas · Médica veterinaria ·{' '}
       <Link to="/profesional/mercedes-arenas" className="font-bold underline underline-offset-4 hover:text-[#4DB6AC]">Ver su perfil</Link>
     </>
   );

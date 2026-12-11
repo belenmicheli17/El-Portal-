@@ -481,7 +481,7 @@ export default function Login() {
                         // "Bloqueada" = próximamente sin lista de espera (no se puede tocar)
                         disabled={proximamente && !listaEspera}
                         onClick={() => {
-                          if (listaEspera) { navigate('/cartilla-proveedores#lista-espera'); return; }
+                          if (listaEspera) { navigate('/cartilla-proveedores'); return; }
                           if (proximamente) return;
                           setAccountType(valor); setErrorMsg('');
                         }}
@@ -612,7 +612,7 @@ export default function Login() {
             {(view === 'login' || view === 'register') && (
               <div className="mt-8 md:mt-2 text-center shrink-0">
                 <p className="text-[12px] text-[#666666] font-medium">
-                  {view === 'login' ? '¿Aún no eres parte de la red?' : '¿Ya tienes una cuenta?'}
+                  {view === 'login' ? '¿Todavía no sos parte de la red?' : '¿Ya tienes una cuenta?'}
                 </p>
                 {view === 'login' ? (
                   <button
