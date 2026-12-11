@@ -9,6 +9,7 @@ import { useAlVer } from './inicio';
 import BarraCupos from '../components/BarraCupos';
 import { DIAS_DE_VIGENCIA } from '../data/bolsaOpciones';
 import { RenglonSugerencias } from '../components/BuzonSugerencias';
+import FotoAmpliable, { PieFotoMama } from '../components/FotoAmpliable';
 
 // Página "Quiénes somos y cómo funciona" de Portal Veterinario. Funciona con pestañas (las pills):
 // cada una muestra su contenido; abajo van las preguntas frecuentes, separadas por tipo de persona.
@@ -180,12 +181,14 @@ function QuienesSomos() {
           <div id="foto" className="relative mx-2 md:mx-0 scroll-mt-24">
             <div className="absolute -top-10 -left-10 w-3/4 h-3/4 rounded-full bg-[#4DB6AC]/45 blur-[50px] pointer-events-none" />
             <div className="absolute -bottom-10 -right-8 w-1/2 h-1/2 rounded-full bg-[#FF9800]/35 blur-[50px] pointer-events-none" />
-            <img
+            {/* Se toca y se abre en grande, con link al perfil de Mercedes */}
+            <FotoAmpliable
               src="/nosotros/belen-y-mama.webp"
               alt="Belén y su mamá, veterinaria, en el quirófano"
               width="1200"
               height="1000"
-              loading="lazy"
+              etiqueta="Ver en grande la foto de Belén y su mamá"
+              pie={<PieFotoMama />}
               className="relative w-full aspect-[6/5] object-cover rounded-[28px] shadow-[0_20px_50px_rgba(26,61,61,0.15)]"
             />
           </div>
