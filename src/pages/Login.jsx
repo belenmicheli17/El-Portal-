@@ -545,7 +545,7 @@ export default function Login() {
                   izquierda = tarjetas de tipo de cuenta (o el formulario de alta);
                   derecha = título, cupos, socio fundador y links ── */
             <div className="flex flex-col gap-3.5 md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-4">
-              <div className="md:col-start-2 md:row-start-1">
+              <div className="md:col-start-1 md:row-start-1">
           {/* ── ENCABEZADO ── */}
           {view === 'login' ? (
             <div>
@@ -562,9 +562,6 @@ export default function Login() {
                 {view === 'register' && accountType && 'Crear mi cuenta'}
                 {(view === 'forgot_password' || view === 'recovery_sent') && 'Recuperar contraseña'}
               </h1>
-              {view === 'register' && !accountType && (
-                <p className="text-[16px] md:text-[15px] text-[#4A5757] -mt-1">Elegí tu tipo de cuenta.</p>
-              )}
               {view === 'forgot_password' && (
                 <p className="text-[16px] md:text-[15px] text-[#4A5757] leading-relaxed -mt-1">Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
               )}
@@ -572,10 +569,10 @@ export default function Login() {
           )}
 
               </div>
-              <div className="flex flex-col gap-3.5 md:gap-3 md:col-start-1 md:row-start-1 md:row-span-2 md:self-center">
+              <div className="flex flex-col gap-3.5 md:gap-3 md:col-start-1 md:row-start-2">
           {contenidoCaja}
               </div>
-              <div className="flex flex-col gap-3.5 md:col-start-2 md:row-start-2">
+              <div className="flex flex-col gap-3.5 md:col-start-2 md:row-start-1 md:row-span-2 md:self-center">
           {/* Barra de cupos de socios vitalicios: solo en la pantalla de elegir tipo de cuenta */}
           {view === 'register' && !accountType && (
             <div className="bg-[#1A3D3D] rounded-2xl p-4 md:px-5 md:py-3.5 mt-1">
@@ -643,9 +640,6 @@ export default function Login() {
                 {view === 'register' && accountType && 'Crear mi cuenta'}
                 {(view === 'forgot_password' || view === 'recovery_sent') && 'Recuperar contraseña'}
               </h1>
-              {view === 'register' && !accountType && (
-                <p className="text-[16px] md:text-[15px] text-[#4A5757] -mt-1">Elegí tu tipo de cuenta.</p>
-              )}
               {view === 'forgot_password' && (
                 <p className="text-[16px] md:text-[15px] text-[#4A5757] leading-relaxed -mt-1">Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
               )}
