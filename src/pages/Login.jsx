@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { 
-  Mail, Lock, Eye, EyeOff, ShieldCheck, ChevronLeft,
-  ArrowRight, KeyRound, CheckCircle2, Stethoscope,
+import {
+  Eye, EyeOff, ArrowRight, CheckCircle2, Stethoscope,
   Hospital, Store, AlertCircle, GraduationCap
 } from 'lucide-react';
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from 'firebase/auth';
@@ -117,6 +116,16 @@ export default function Login() {
     document.head.appendChild(link);
     return () => document.head.removeChild(link);
   }, []);
+
+  // Al cambiar de pantalla (ej. tocar «Registrate»), volvemos arriba para que se vea el comienzo de la caja.
+  // En PC el lado derecho tiene su propio scroll; en el celu scrollea la página.
+  const ladoDerecho = useRef(null);
+  const primeraVez = useRef(true);
+  useEffect(() => {
+    if (primeraVez.current) { primeraVez.current = false; return; }
+    ladoDerecho.current?.scrollTo?.({ top: 0 });
+    window.scrollTo({ top: 0 });
+  }, [view, accountType]);
 
   // Dispara la animación de entrada en el siguiente frame
   useEffect(() => {
@@ -328,12 +337,6 @@ export default function Login() {
     }
   };
 
-  const renderHeader = () => {
-    if (view === 'forgot_password' || view === 'recovery_sent') return 'Recuperar Clave';
-    if (view === 'register') return accountType ? 'Crear mi cuenta' : '¿Qué tipo de cuenta?';
-    return 'Iniciar Sesión';
-  };
-
   const handleBack = () => {
     if (view === 'register' && accountType) {
       setAccountType(null);
@@ -344,44 +347,40 @@ export default function Login() {
     }
   };
 
+  // ── Estilos compartidos de la caja (rediseño aprobado) ─────────────────────
+  const claseEtiqueta = 'flex flex-col gap-1.5 text-[15px] md:text-[14px] font-semibold text-[#1A3D3D]';
+  const claseCampo = 'w-full h-[52px] md:h-[50px] px-4 bg-[#F7FAFA] border border-[#D5E0E0] rounded-[14px] text-[16px] font-normal text-[#1A3D3D] placeholder-[#9AA8A8] focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 transition-all outline-none';
+  const claseBotonPrincipal = 'w-full h-[54px] md:h-[52px] bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white font-[\'Montserrat\'] font-bold text-[16px] rounded-[14px] flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed';
+  const claseLinkTexto = 'font-medium text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors';
+
+  // Tipos de cuenta del registro (tarjetas grandes)
+  const TIPOS_CUENTA = [
+    { valor: 'profesional', label: 'Soy Profesional', sub: 'Veterinario/a que busca conectar y crecer.', Icono: Stethoscope, fondo: 'bg-[#EFF6FF]', color: 'text-[#2563EB]' },
+    { valor: 'clinica', label: 'Soy una Clínica', sub: 'Institución que busca talento y visibilidad.', Icono: Hospital, fondo: 'bg-[#F5F3FF]', color: 'text-[#7C3AED]' },
+    { valor: 'alumnx', label: 'Soy Estudiante', sub: 'Estudiante de veterinaria.', Icono: GraduationCap, fondo: 'bg-[#FFF1F2]', color: 'text-[#E11D48]' },
+    // Proveedor: todavía no se crea cuenta; lleva a la cartilla de proveedores (lista de espera)
+    { valor: 'proveedor', label: 'Proveedor o empresa', sub: 'Anotate en la lista de espera.', Icono: Store, fondo: 'bg-[#ECFDF5]', color: 'text-[#059669]', listaEspera: true },
+  ];
+
+  const irARegistro = () => { setView('register'); setAccountType(null); setErrorMsg(''); };
+  const irALogin = () => { setView('login'); setAccountType(null); setErrorMsg(''); };
+
   return (
-    <div className={`min-h-screen md:h-screen md:overflow-hidden bg-[#E8EFEF] flex font-['Inter'] antialiased relative transition-opacity duration-500 ease-out ${visible ? 'opacity-100' : 'opacity-0'}`}>
+    <div className={`min-h-screen md:h-screen md:overflow-hidden bg-[#F4F7F7] flex font-['Inter'] antialiased relative transition-opacity duration-500 ease-out ${visible ? 'opacity-100' : 'opacity-0'}`}>
 
-      {/* En PC la pantalla no tiene scroll: si la ventana es baja, la tarjeta se achica un poco para entrar entera */}
-      <style>{`
-        @media (min-width: 768px) and (max-height: 640px) { .login-tarjeta { zoom: 0.9; } }
-        @media (min-width: 768px) and (max-height: 560px) { .login-tarjeta { zoom: 0.78; } }
-      `}</style>
-
-      {/* NAVBAR — mismo fondo blanco que la navbar del resto del sitio */}
-      <nav className="absolute top-0 left-0 w-full z-[100] h-[72px] flex items-center px-8 md:px-10 pointer-events-none bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
-        <div className="max-w-[1100px] mx-auto w-full flex justify-between items-center pointer-events-auto">
-          <div
-            onClick={() => navigate('/')}
-            className="cursor-pointer transition-transform hover:scale-105 flex items-center gap-3"
-          >
-            {/* Isotipo — solo visible en móvil */}
-            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-9 h-9 md:hidden">
-              <path d="M 18 85 V 45 A 32 32 0 0 1 82 45 V 85" stroke="#1A3D3D" strokeWidth="12" strokeLinecap="round" fill="none"/>
-              <path d="M 38 85 V 55 A 12 12 0 0 1 62 55 V 85" stroke="#2D6A6A" strokeWidth="12" strokeLinecap="round" fill="none"/>
-            </svg>
-
-            {/* Logo tipográfico — solo visible en desktop */}
-            <div
-              className="hidden md:block font-['Montserrat'] font-extrabold tracking-tighter"
-              style={{ lineHeight: 0.75 }}
-            >
-              {/* Sobre fondo blanco el logo va en verde oscuro, como en la navbar general */}
-              <div className="text-[#1A3D3D] text-3xl" style={{ lineHeight: '1' }}>Portal</div>
-              <div className="text-[#1A3D3D] text-3xl" style={{ lineHeight: '0.9' }}>
-                Veterinario<span className="text-[#2D6A6A]">.</span>
-              </div>
-            </div>
-          </div>
-               </div>
+      {/* NAVBAR — blanca, con el logo en una sola línea */}
+      <nav className="absolute top-0 left-0 w-full z-[100] h-[60px] md:h-[64px] flex items-center px-5 md:px-12 bg-white border-b border-[#E6ECEC]">
+        <button
+          type="button"
+          onClick={() => navigate('/')}
+          aria-label="Ir al inicio"
+          className="font-['Montserrat'] font-extrabold text-[18px] md:text-[20px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap transition-opacity hover:opacity-80"
+        >
+          Portal Veterinario<span className="text-[#2D6A6A]">.</span>
+        </button>
       </nav>
 
-      {/* PANEL PROMOCIONAL (PC) */}
+      {/* PANEL PROMOCIONAL (PC) — queda igual que antes */}
       <div className="hidden md:flex md:w-[45%] lg:w-[50%] bg-[#1A3D3D] px-12 lg:px-20 pt-[120px] pb-12 flex-col justify-between relative overflow-hidden">
         <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] bg-[#2D6A6A]/30 rounded-full blur-[120px] pointer-events-none"></div>
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
@@ -400,239 +399,218 @@ export default function Login() {
         </div>
       </div>
 
-      {/* FORMULARIO — con transición de entrada */}
-      {/* En PC deja libre el alto de la navbar (72px) para que la tarjeta no quede debajo */}
-      <div className="w-full md:w-[55%] lg:w-[50%] flex justify-center items-center md:p-3 relative pt-20 md:pt-[84px]">
-        <div
-          className={`w-full max-w-[412px] md:max-w-[540px] bg-[#F4F7F7] min-h-[calc(100vh-80px)] md:min-h-[auto] md:h-auto relative shadow-2xl flex flex-col md:rounded-[40px] overflow-hidden md:max-h-[calc(100vh-96px)] md:overflow-y-auto login-tarjeta
-           transition-none`}>
+      {/* LADO DERECHO (y todo el celu): fondo claro con burbujas difuminadas y una sola caja blanca.
+          En PC, si la caja es más alta que la ventana (registro), este lado tiene su propio scroll. */}
+      <div ref={ladoDerecho} className="relative w-full md:w-[55%] lg:w-[50%] md:h-full md:overflow-y-auto flex flex-col items-center pt-[60px] md:pt-[64px] px-4 md:px-8 pb-10 md:pb-8 overflow-x-hidden">
+        {/* Burbujas: turquesa arriba a la derecha y naranja abajo a la izquierda */}
+        <div className="fixed md:absolute top-[60px] md:top-[90px] -right-[90px] md:-right-[60px] w-[260px] h-[260px] md:w-[320px] md:h-[320px] rounded-full bg-[#4DB6AC]/30 md:bg-[#4DB6AC]/[0.28] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
+        <div className="fixed md:absolute bottom-[40px] md:-bottom-[80px] -left-[100px] md:left-[40px] w-[240px] h-[240px] md:w-[280px] md:h-[280px] rounded-full bg-[#FF9800]/[0.16] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
 
-          <div className="bg-[#1A3D3D] pt-8 pb-14 px-8 md:pt-3 md:pb-7 rounded-b-[40px] md:rounded-t-[40px] relative overflow-hidden shrink-0 shadow-lg">
-            {/* Flecha de volver: esquina superior izquierda de la tarjeta (celular y PC) */}
-            {(view !== 'login' || accountType) && (
-              <button
-                onClick={handleBack}
-                aria-label="Volver"
-                className="absolute top-4 left-4 z-30 text-white bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-md p-2 rounded-full hover:scale-105 transition-all"
-              >
-                <ChevronLeft size={20} />
+        {/* LA CAJA: se ajusta al contenido (sin hueco abajo); en PC queda centrada en la altura */}
+        <div className={`relative w-full max-w-[420px] md:my-auto ${view === 'register' ? 'mt-5' : 'mt-7'} bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 md:py-9 flex flex-col gap-3.5 md:gap-4`}>
+
+          {/* ── ENCABEZADO ── */}
+          {view === 'login' ? (
+            <div>
+              <p className="text-[15px] text-[#4A5757] mb-1">Bienvenido/a a tu espacio exclusivo</p>
+              <h1 className="font-['Montserrat'] font-extrabold text-[26px] md:text-[28px] text-[#1A3D3D] leading-tight">Iniciar sesión</h1>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <button type="button" onClick={handleBack} className={`self-start text-[15px] ${claseLinkTexto}`}>
+                ← Volver
               </button>
-            )}
-            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
-            <div className="relative z-10 flex flex-col items-center text-center">
-              <div className="bg-[#2D6A6A] p-3 md:p-2 rounded-2xl mb-2 md:mb-0 shadow-inner border border-white/10">
-                {view === 'forgot_password' || view === 'recovery_sent'
-                  ? <KeyRound className="text-white w-8 h-8 md:w-6 md:h-6" />
-                  : <ShieldCheck className="text-white w-8 h-8 md:w-6 md:h-6" />}
+              <h1 className="font-['Montserrat'] font-extrabold text-[24px] md:text-[26px] text-[#1A3D3D] leading-tight">
+                {view === 'register' && !accountType && '¿Cómo querés sumarte?'}
+                {view === 'register' && accountType && 'Crear mi cuenta'}
+                {(view === 'forgot_password' || view === 'recovery_sent') && 'Recuperar contraseña'}
+              </h1>
+              {view === 'register' && !accountType && (
+                <p className="text-[15px] text-[#4A5757] -mt-1">Elegí tu tipo de cuenta.</p>
+              )}
+              {view === 'forgot_password' && (
+                <p className="text-[15px] text-[#4A5757] leading-relaxed -mt-1">Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
+              )}
+            </div>
+          )}
+
+          {view === 'register' && !accountType ? (
+            /* ── REGISTRO: elegir tipo de cuenta ── */
+            <>
+              {TIPOS_CUENTA.map(({ valor, label, sub, Icono, fondo, color, listaEspera }) => (
+                <button
+                  key={valor}
+                  type="button"
+                  onClick={() => {
+                    if (listaEspera) { navigate('/cartilla-proveedores'); return; }
+                    setAccountType(valor); setErrorMsg('');
+                  }}
+                  className={`w-full flex items-center gap-3.5 p-3.5 rounded-2xl border-[1.5px] text-left transition-colors hover:border-[#2D6A6A] hover:bg-[#F7FAFA] active:scale-[0.99] ${listaEspera ? 'border-dashed border-[#D5E0E0]' : 'border-[#D5E0E0]'}`}
+                >
+                  <span className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center ${fondo}`}>
+                    <Icono className={`w-[22px] h-[22px] ${color}`} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-['Montserrat'] font-bold text-[16px] text-[#1A3D3D]">
+                      {label}
+                      {listaEspera && (
+                        <span className="font-['Inter'] font-semibold text-[12px] text-[#4A5757] bg-[#EEF2F2] rounded-lg px-2 py-0.5">Próximamente</span>
+                      )}
+                    </span>
+                    <span className="block text-[14px] text-[#4A5757] leading-snug mt-0.5">{sub}</span>
+                  </span>
+                </button>
+              ))}
+            </>
+          ) : view === 'recovery_sent' ? (
+            /* ── RECUPERAR: mail enviado ── */
+            <div className="flex flex-col items-center text-center gap-3 py-2">
+              <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center">
+                <CheckCircle2 className="w-8 h-8 text-green-500" />
               </div>
-              <p className="md:hidden text-white/80 text-[13px] font-medium max-w-[250px] leading-tight mt-2">
-                {view === 'forgot_password' || view === 'recovery_sent'
-                  ? 'Protegemos tu acceso profesional.'
-                  : 'Bienvenido a tu espacio exclusivo.'}
-              </p>
+              <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px]">¡Revisá tu bandeja!</h2>
+              <p className="text-[#4A5757] text-[15px] leading-relaxed">Te enviamos un enlace de recuperación a <br /><strong className="text-[#1A3D3D] break-all">{formData.email}</strong></p>
+              <button type="button" onClick={() => setView('login')} className={`${claseBotonPrincipal} mt-3`}>Volver a iniciar sesión</button>
             </div>
-          </div>
-
-          <div className="flex-1 px-6 md:px-8 -mt-10 md:-mt-5 relative z-20 pb-8 md:pb-3 flex flex-col">
-            <div className="bg-white rounded-[32px] shadow-[0_15px_40px_rgba(0,0,0,0.08)] p-6 md:p-5 border border-gray-50 flex-1 flex flex-col">
-
-              <h2 className="text-[#1A3D3D] font-['Montserrat'] font-bold text-lg md:text-base text-center mb-6 md:mb-3 uppercase tracking-wider">
-                {renderHeader()} 
-              </h2>
-
-              {/* Barra de cupos de socios vitalicios (solo en la pantalla de registro) */}
-              {view === 'register' && (
-                <div className="mb-5 md:mb-3 bg-[#1A3D3D] rounded-2xl border border-[#1A3D3D] p-5 md:px-4 md:py-3">
-                  <BarraCupos integrada etiqueta="Profesionales" color="#60A5FA" pie={null} />
-                  <BarraCupos
-                    integrada
-                    etiqueta="Clínicas"
-                    endpoint="/api/cupos-clinicas"
-                    limite={30}
-                    color="#A78BFA"
-                    textoQuedan="para ser clínica vitalicia."
-                    textoAgotado="lugares vitalicios para clínicas ya fueron ocupados."
-                    pie={null}
-                  />
-                  <p className="text-[11px] md:text-[11px] text-white/50 font-medium">
-                    Después del límite, el acceso será por suscripción. <strong className="text-white font-black">¡Registrate ahora!</strong>
-                  </p>
+          ) : (
+            /* ── FORMULARIO: iniciar sesión, crear cuenta o recuperar ── */
+            <>
+              {errorMsg && (
+                <div className="p-3 bg-red-50 border border-red-100 rounded-xl flex items-start gap-2 animate-in fade-in" role="alert">
+                  <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-px" />
+                  <p className="text-red-700 text-[14px] font-semibold leading-snug">{errorMsg}</p>
                 </div>
               )}
-
-                                   {view === 'register' && !accountType ? (
-                <div className="space-y-3">
-                  {[
-                    { valor: 'profesional', label: 'Soy Profesional', sub: 'Veterinario/a que busca conectar y crecer.', Icono: Stethoscope, acento: 'bg-blue-50 text-blue-600', proximamente: false },
-                    { valor: 'clinica', label: 'Soy una Clínica', sub: 'Institución que busca talento y visibilidad.', Icono: Hospital, acento: 'bg-violet-50 text-violet-600', proximamente: false },
-                    { valor: 'alumnx', label: 'Soy Estudiante', sub: 'Estudiante de veterinaria que busca sus primeras experiencias.', Icono: GraduationCap, acento: 'bg-rose-50 text-rose-500', proximamente: false },
-                    // Proveedor: todavía no se crea cuenta; lleva a la lista de espera de la cartilla de proveedores
-                    { valor: 'proveedor', label: 'Proveedor o empresa', sub: 'Insumos, equipamiento o servicios. Anotate en la lista de espera.', Icono: Store, acento: 'bg-emerald-50 text-emerald-600', proximamente: true, listaEspera: true },
-                  ].map(({ valor, label, sub, Icono, acento, proximamente, listaEspera }) => (
-                    <div key={valor} className="relative mt-4 md:mt-2.5 first:mt-0">
-                      {proximamente && (
-                        <div className="absolute -top-2.5 right-2 flex items-center gap-1.5 bg-gray-400 text-white text-[11px] font-bold uppercase tracking-[0.15em] px-2.5 py-1 rounded-full z-10">
-                          <span className="w-1 h-1 rounded-full bg-white animate-pulse shrink-0"></span>
-                          Próximamente
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        // "Bloqueada" = próximamente sin lista de espera (no se puede tocar)
-                        disabled={proximamente && !listaEspera}
-                        onClick={() => {
-                          if (listaEspera) { navigate('/cartilla-proveedores'); return; }
-                          if (proximamente) return;
-                          setAccountType(valor); setErrorMsg('');
-                        }}
-                        className={`w-full text-left p-4 md:p-3 rounded-2xl border-2 transition-all flex items-center gap-4 ${
-                          proximamente && !listaEspera
-                            ? 'border-gray-100 bg-gray-50 cursor-not-allowed opacity-60'
-                            : 'border-[#2D6A6A]/40 hover:border-[#2D6A6A] hover:bg-[#F4F7F7] group active:scale-[0.98]'
-                        }`}
-                      >
-                        <div className={`p-2.5 rounded-full transition-transform ${proximamente && !listaEspera ? 'bg-gray-100 text-gray-400' : `${acento} group-hover:scale-110`}`}>
-                          <Icono size={18} />
-                        </div>
-                        <div>
-                          <h4 className={`font-bold text-[14px] ${proximamente && !listaEspera ? 'text-gray-400' : 'text-[#1A3D3D]'}`}>{label}</h4>
-                          <p className="text-gray-400 text-[13px] leading-tight mt-0.5">{sub}</p>
-                        </div>
-                      </button>
-                    </div>
-                  ))}
-                  {/* Para quien duda antes de registrarse */}
-                  <a href="/nosotros?seccion=como-funciona" target="_blank" rel="noopener noreferrer" className="block text-center text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 pt-2">
-                    ¿Cómo verificamos las cuentas?
-                  </a>
-                </div>
-                              ) : view === 'recovery_sent' ? (
-                <div className="flex flex-col items-center text-center space-y-4 py-6">
-                  <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-2">
-                    <CheckCircle2 className="w-8 h-8 text-green-500" />
-                  </div>
-                  <h3 className="font-bold text-[#1A3D3D] text-[16px]">¡Revisa tu bandeja!</h3>
-                  <p className="text-[#666666] text-[13px] leading-relaxed max-w-[280px]">Hemos enviado un enlace de recuperación a <br /><strong className="text-[#1A3D3D]">{formData.email}</strong></p>
-                  <button onClick={() => setView('login')} className="w-full mt-6 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] transition-all">Volver al inicio</button>
-                </div>
-              ) : (
-                <>
-                  {view === 'forgot_password' && (
-                    <p className="text-center text-[#666666] text-[12px] mb-6 leading-relaxed">Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
-                  )}
-
-                  {errorMsg && (
-                    <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2 animate-in fade-in">
-                      <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-                      <p className="text-red-600 text-[11px] font-semibold">{errorMsg}</p>
-                    </div>
-                  )}
-                  {/* Si la contraseña estaba bien pero no cargaron sus datos, puede avisarnos con un toque */}
-                  {errorMsg === MENSAJE_FALLA_DATOS && (
-                    <BotonAvisarProblema lugar="ingreso" detalle={detalleError} className="mb-4" />
-                  )}
-
-                  <form onSubmit={handleSubmit} className="space-y-4 md:space-y-3">
-
-                    <div className="relative group">
-                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-[#2D6A6A] transition-colors"><Mail size={18} /></div>
-                      <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="Correo electrónico" {...ATRIBUTOS_CAMPO_LOGIN}
-                        className="w-full pl-11 pr-4 py-3.5 md:py-3 bg-[#F4F7F7] border border-transparent rounded-xl text-[13px] text-[#1A3D3D] placeholder-gray-400 focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 transition-all outline-none" required />
-                    </div>
-                    {(view === 'login' || view === 'register') && (
-                      <div className="relative group">
-                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-[#2D6A6A] transition-colors"><Lock size={18} /></div>
-                        <input type={showPassword ? 'text' : 'password'} name="password" value={formData.password} onChange={handleChange} placeholder="Contraseña" {...ATRIBUTOS_CAMPO_LOGIN}
-                          className="w-full pl-11 pr-12 py-3.5 md:py-3 bg-[#F4F7F7] border border-transparent rounded-xl text-[13px] text-[#1A3D3D] placeholder-gray-400 focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 transition-all outline-none" required />
-                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-[#2D6A6A] transition-colors">
-                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                        </button>
-                      </div>
-                    )}
-                    {view === 'register' && (
-                      <label className="flex items-start gap-3 cursor-pointer pt-1">
-                        <input
-                          type="checkbox"
-                          checked={aceptaTerminos}
-                          onChange={(e) => { setAceptaTerminos(e.target.checked); if (errorMsg) setErrorMsg(''); }}
-                          className="mt-0.5 w-4 h-4 shrink-0 accent-[#2D6A6A] cursor-pointer"
-                        />
-                        <span className="text-[12px] text-[#666666] leading-relaxed">
-                          Acepto los{' '}
-                          <a href="/terminos-y-condiciones" target="_blank" rel="noreferrer" className="font-bold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D]">Términos y Condiciones</a>
-                          {' '}y la{' '}
-                          <a href="/politica-de-privacidad" target="_blank" rel="noreferrer" className="font-bold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D]">Política de Privacidad</a>.
-                        </span>
-                      </label>
-                    )}
-                    {view === 'login' && (
-                      <div className="flex justify-end pt-1">
-                        <button type="button" onClick={() => setView('forgot_password')} className="text-[11px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">¿Olvidaste tu contraseña?</button>
-                      </div>
-                    )}
-                    <button aria-busy={isLoading} type="submit" disabled={isLoading}
-                      className="w-full mt-2 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 md:py-3 flex items-center justify-center gap-2 tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed">
-                      {isLoading ? (
-                        <><CirculoCarga className="w-4 h-4" /> Ingresando...</>
-                      ) : (
-                        <>
-                          {view === 'login' && 'Ingresar a mi cuenta'}
-                          {view === 'register' && 'Crear cuenta ahora'}
-                          {view === 'forgot_password' && 'Enviar enlace'}
-                          <ArrowRight size={16} />
-                        </>
-                      )}
-                    </button>
-                  </form>
-
-                  {(view === 'login' || (view === 'register' && accountType)) && (
-                    <>
-                      <div className="flex items-center gap-3 my-4 md:my-3" aria-hidden="true">
-                        <span className="h-px flex-1 bg-gray-200" />
-                        <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.1em]">o</span>
-                        <span className="h-px flex-1 bg-gray-200" />
-                      </div>
-                      <button type="button" onClick={entrarConGoogle} disabled={isLoading} aria-busy={isLoading}
-                        className="w-full bg-white border border-gray-200 text-[#1A3D3D] font-semibold rounded-xl py-3.5 md:py-3 flex items-center justify-center gap-3 text-[13px] hover:border-[#2D6A6A] hover:bg-[#F4F7F7] transition-all disabled:opacity-70 disabled:cursor-not-allowed">
-                        {/* Logo de Google (los colores oficiales son obligatorios en este botón) */}
-                        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-                          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
-                          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
-                          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
-                          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
-                        </svg>
-                        {view === 'register' ? 'Registrarme con Google' : 'Entrar con Google'}
-                      </button>
-                    </>
-                  )}
-                </>
+              {/* Si la contraseña estaba bien pero no cargaron sus datos, puede avisarnos con un toque */}
+              {errorMsg === MENSAJE_FALLA_DATOS && (
+                <BotonAvisarProblema lugar="ingreso" detalle={detalleError} />
               )}
-            </div>
 
-            {(view === 'login' || view === 'register') && (
-              <div className="mt-8 md:mt-2 text-center shrink-0">
-                <p className="text-[12px] text-[#666666] font-medium">
-                  {view === 'login' ? '¿Todavía no sos parte de la red?' : '¿Ya tienes una cuenta?'}
-                </p>
-                {view === 'login' ? (
-                  <button
-                    onClick={() => { setView('register'); setAccountType(null); setErrorMsg(''); }}
-                    className="mt-2 text-[12px] font-bold uppercase tracking-widest text-[#1A3D3D] hover:text-[#2D6A6A] transition-colors"
-                  >
-                    Solicitar Registro
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => { setView('login'); setAccountType(null); setErrorMsg(''); }}
-                    className="mt-2 text-[12px] font-bold uppercase tracking-widest text-[#1A3D3D] hover:text-[#2D6A6A] transition-colors"
-                  >
-                    Iniciar Sesión
+              <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 md:gap-4">
+                <label className={claseEtiqueta}>
+                  Correo electrónico
+                  <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="tunombre@mail.com" autoComplete="email" {...ATRIBUTOS_CAMPO_LOGIN}
+                    className={claseCampo} required />
+                </label>
+
+                {(view === 'login' || view === 'register') && (
+                  <label className={claseEtiqueta}>
+                    Contraseña
+                    <span className="relative block">
+                      <input type={showPassword ? 'text' : 'password'} name="password" value={formData.password} onChange={handleChange} placeholder="••••••••" autoComplete={view === 'register' ? 'new-password' : 'current-password'} {...ATRIBUTOS_CAMPO_LOGIN}
+                        className={`${claseCampo} pr-12`} required />
+                      <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} className="absolute inset-y-0 right-0 px-4 flex items-center text-[#9AA8A8] hover:text-[#2D6A6A] transition-colors">
+                        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                      </button>
+                    </span>
+                  </label>
+                )}
+
+                {view === 'login' && (
+                  <button type="button" onClick={() => setView('forgot_password')} className={`self-end -mt-1.5 text-[15px] md:text-[14px] ${claseLinkTexto}`}>
+                    ¿Olvidaste tu contraseña?
                   </button>
                 )}
-              </div>
-            )}
 
-          </div>
+                {view === 'register' && (
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={aceptaTerminos}
+                      onChange={(e) => { setAceptaTerminos(e.target.checked); if (errorMsg) setErrorMsg(''); }}
+                      className="mt-0.5 w-5 h-5 shrink-0 accent-[#2D6A6A] cursor-pointer"
+                    />
+                    <span className="text-[14px] text-[#4A5757] leading-relaxed">
+                      Acepto los{' '}
+                      <a href="/terminos-y-condiciones" target="_blank" rel="noreferrer" className="font-bold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D]">Términos y Condiciones</a>
+                      {' '}y la{' '}
+                      <a href="/politica-de-privacidad" target="_blank" rel="noreferrer" className="font-bold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D]">Política de Privacidad</a>.
+                    </span>
+                  </label>
+                )}
+
+                <button aria-busy={isLoading} type="submit" disabled={isLoading} className={claseBotonPrincipal}>
+                  {isLoading ? (
+                    <><CirculoCarga className="w-5 h-5" /> Ingresando...</>
+                  ) : (
+                    <>
+                      {view === 'login' && 'Ingresar a mi cuenta'}
+                      {view === 'register' && 'Crear cuenta ahora'}
+                      {view === 'forgot_password' && 'Enviar enlace'}
+                      <ArrowRight size={18} />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {(view === 'login' || view === 'register') && (
+                <button type="button" onClick={entrarConGoogle} disabled={isLoading} aria-busy={isLoading}
+                  className="w-full h-[54px] md:h-[52px] bg-white border border-[#D5E0E0] text-[#1A3D3D] font-semibold text-[16px] rounded-[14px] flex items-center justify-center gap-2.5 hover:border-[#2D6A6A] hover:bg-[#F7FAFA] transition-colors disabled:opacity-70 disabled:cursor-not-allowed">
+                  {/* Logo de Google (los colores oficiales son obligatorios en este botón) */}
+                  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+                    <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+                    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+                    <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+                  </svg>
+                  {view === 'register' ? 'Registrarme con Google' : 'Entrar con Google'}
+                </button>
+              )}
+            </>
+          )}
+
+          {/* Barra de cupos de socios vitalicios (solo en el registro) */}
+          {view === 'register' && (
+            <div className="bg-[#1A3D3D] rounded-2xl p-4 md:px-5 md:py-4 mt-1">
+              <BarraCupos integrada etiqueta="Profesionales" color="#60A5FA" pie={null} />
+              <BarraCupos
+                integrada
+                etiqueta="Clínicas"
+                endpoint="/api/cupos-clinicas"
+                limite={30}
+                color="#A78BFA"
+                textoQuedan="para ser clínica vitalicia."
+                textoAgotado="lugares vitalicios para clínicas ya fueron ocupados."
+                pie={null}
+              />
+              <p className="text-[14px] text-white/70 leading-snug">
+                Después del límite, el acceso será por suscripción. <strong className="text-white font-black">¡Registrate ahora!</strong>
+              </p>
+            </div>
+          )}
+
+          {/* ── PIE DE LA CAJA ── */}
+          {view === 'login' && (
+            <>
+              <div className="h-px bg-[#E6ECEC] my-1" aria-hidden="true" />
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3.5 md:gap-3">
+                <p className="text-[15px] text-[#4A5757] text-center md:text-left">¿Todavía no sos parte de la red?</p>
+                <button
+                  type="button"
+                  onClick={irARegistro}
+                  className="h-[52px] md:h-auto md:py-2.5 md:px-4 shrink-0 rounded-[14px] md:rounded-xl border-[1.5px] border-[#2D6A6A] font-['Montserrat'] font-bold text-[16px] md:text-[15px] text-[#2D6A6A] hover:bg-[#2D6A6A] hover:text-white transition-colors"
+                >
+                  Registrate
+                </button>
+              </div>
+            </>
+          )}
+
+          {view === 'register' && (
+            <>
+              {!accountType && (
+                /* Para quien duda antes de registrarse */
+                <a href="/nosotros?seccion=como-funciona" target="_blank" rel="noopener noreferrer" className="text-center text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">
+                  ¿Cómo verificamos las cuentas?
+                </a>
+              )}
+              <p className="mt-1 text-center text-[15px] text-[#4A5757]">
+                ¿Ya tenés cuenta?{' '}
+                <button type="button" onClick={irALogin} className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Iniciá sesión</button>
+              </p>
+            </>
+          )}
+
         </div>
       </div>
     </div>
