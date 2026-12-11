@@ -15,6 +15,7 @@ import { CargaDemorada } from '../components/PantallaCarga';
 import { calcularProgresoPerfil, calcularProgresoClinica } from '../utils/progresoPerfil';
 import { leerContactoProfesional } from '../utils/contactoPrivado';
 import { BotonCompartirPerfil } from '../components/CompartirPerfil';
+import TarjetaCelu from '../components/TarjetaCelu';
 
 import CirculoCarga from '../components/CirculoCarga';
 // ── Tarjeta de una herramienta que ya funciona ─────────────────────────────
@@ -951,6 +952,11 @@ export default function Ecosistema() {
       {/* Contenido principal */}
       <div className="flex-1 p-4 md:p-10 lg:p-12 relative z-10">
         <div className="max-w-[1200px] mx-auto">
+
+          {/* Solo celular: sumar el Portal a la pantalla y después activar los avisos (profesionales, clínicas y estudiantes) */}
+          {['profesional', 'clinica', 'alumnx'].includes(activeRole) && (
+            <TarjetaCelu avisosDesactivadosEnCuenta={currentUser.avisosDesactivados === true} />
+          )}
 
           {/* ENCABEZADO: saludo + tarjeta de avance */}
           <div className="flex flex-col lg:grid lg:grid-cols-3 gap-6 md:gap-8 lg:items-center mb-10 md:mb-12">

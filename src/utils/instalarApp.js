@@ -8,6 +8,7 @@
 // ============================================================
 
 let avisoGuardado = null; // el "permiso para instalar" que da Chrome
+let seInstaloRecien = false; // true si se agregó el ícono en esta visita (Android avisa con "appinstalled")
 const interesados = new Set(); // componentes que quieren enterarse cuando cambia
 
 const contarCambio = () => interesados.forEach((fn) => fn());
@@ -21,6 +22,7 @@ if (typeof window !== 'undefined') {
   });
   window.addEventListener('appinstalled', () => {
     avisoGuardado = null;
+    seInstaloRecien = true;
     contarCambio();
   });
 }
@@ -55,6 +57,7 @@ export const instalarDirecto = async () => {
   const { outcome } = await aviso.userChoice;
   // El aviso sirve una sola vez
   avisoGuardado = null;
+  if (outcome === 'accepted') seInstaloRecien = true;
   contarCambio();
   return outcome === 'accepted';
 };
@@ -64,3 +67,6 @@ export const escucharInstalacion = (fn) => {
   interesados.add(fn);
   return () => interesados.delete(fn);
 };
+
+// ¿Se agregó el ícono del Portal en esta visita? (Android; en iPhone no hay aviso)
+export const seAgregoRecien = () => seInstaloRecien;
