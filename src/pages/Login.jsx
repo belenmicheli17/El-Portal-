@@ -590,7 +590,7 @@ export default function Login() {
                   <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
                 <p className="mt-2 text-[16px] md:text-[14px] text-white/80 leading-relaxed">
-                  Los primeros 75 profesionales y las primeras 30 clínicas que se suman al Portal quedan como socios fundadores (vitalicios): su cuenta incluye todos los beneficios de la plataforma sin costo mensual, y en su perfil aparece el sello «Socio fundador» (o «Clínica fundadora») con su número. No es un grado ni una especialidad.
+                  Los primeros profesionales y clínicas que se suman al Portal quedan como socios fundadores: su cuenta es gratis para siempre, con todos los beneficios de la plataforma, y en su perfil aparece el sello «Socio fundador» (o «Clínica fundadora»).
                 </p>
               </details>
             </div>
