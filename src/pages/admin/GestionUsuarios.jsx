@@ -306,7 +306,7 @@ export default function GestionUsuarios() {
       <RevisarTextos />
 
       {/* Empresas anotadas en la lista de espera de la cartilla de proveedores */}
-      <ListaEsperaProveedores />
+      <ListaEsperaProveedores abrirAlEntrar={searchParams.get('ver') === 'lista-espera'} />
 
       <div className="bg-white rounded-[24px] p-4 border border-gray-100 shadow-sm flex flex-col md:flex-row gap-4 mb-8">
         <div className="flex-1 relative flex items-center bg-[#F4F7F7] rounded-2xl px-4 py-3">
@@ -817,7 +817,9 @@ function leerAnotacion(detalle = '') {
     nombre: posContacto > 0 ? partes[0] : '',
     rubro: posContacto > 1 ? partes.slice(1, posContacto).join(' · ') : '',
     contacto,
-    via: contacto.includes('@') ? 'mail' : 'whatsapp'
+    via: contacto.includes('@') ? 'mail' : 'whatsapp',
+    // Las anotaciones viejas traían Instagram o web después del contacto
+    referencia: partes.slice(posContacto + 1).join(' · ')
   };
 }
 
@@ -836,6 +838,7 @@ function Fila({ f }) {
       <div className="flex-1 min-w-[200px]">
         <p className="text-[14px] font-bold text-[#1A3D3D] break-words">{f.nombre || 'Sin nombre'}</p>
         <p className="text-[13px] text-[#666666]">{f.rubro || 'Sin rubro'} · {fechaAnotacion(f.fecha)}</p>
+        {f.referencia && <p className="text-[12px] text-[#666666] break-words">Ref: {f.referencia}</p>}
       </div>
       {f.via === 'whatsapp' ? (
         <a href={`https://wa.me/${f.contacto.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"
@@ -851,11 +854,11 @@ function Fila({ f }) {
   );
 }
 
-function ListaEsperaProveedores() {
-  const [abierto, setAbierto] = useState(false);
+function ListaEsperaProveedores({ abrirAlEntrar = false }) {
+  const [abierto, setAbierto] = useState(abrirAlEntrar);
   const [lista, setLista] = useState(null); // null = todavía no se cargó
   const [error, setError] = useState('');
-  const [copiado, setCopiado] = useState(false);
+  const [copiado, setCopiado] = useState(''); // 'numeros' | 'mails' | ''
 
   const cargar = async () => {
     setError('');
@@ -878,20 +881,28 @@ function ListaEsperaProveedores() {
     if (!abierto) cargar();
   };
 
+  // Si se llega desde el aviso al celu (?ver=lista-espera), el bloque arranca abierto y cargado
+  useEffect(() => {
+    if (abrirAlEntrar) cargar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const porWhatsapp = (lista || []).filter((f) => f.via === 'whatsapp');
   const porMail = (lista || []).filter((f) => f.via === 'mail');
   const sinContacto = (lista || []).filter((f) => !f.via);
 
   // Todos los mails en copia oculta (CCO), para que no se vean entre ellos
-  const mailATodos = `mailto:?bcc=${porMail.map((f) => encodeURIComponent(f.contacto)).join(',')}`;
+  // (los mails ya están limpios al guardarse: van tal cual, sin codificar la @)
+  const mailATodos = `mailto:?bcc=${porMail.map((f) => f.contacto).join(',')}`;
 
-  const copiarNumeros = async () => {
+  // Copia la lista (uno por renglón) y muestra «Copiados» un ratito
+  const copiar = async (que, texto) => {
     try {
-      await navigator.clipboard.writeText(porWhatsapp.map((f) => f.contacto).join('\n'));
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2500);
+      await navigator.clipboard.writeText(texto);
+      setCopiado(que);
+      setTimeout(() => setCopiado(''), 2500);
     } catch {
-      setError('No se pudieron copiar los números. Probá de nuevo.');
+      setError('No se pudo copiar. Probá de nuevo.');
     }
   };
 
@@ -923,8 +934,8 @@ function ListaEsperaProveedores() {
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <h4 className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-widest text-[#666666]"><MessageCircle className="w-4 h-4" /> WhatsApp · {porWhatsapp.length}</h4>
                   {porWhatsapp.length > 0 && (
-                    <button type="button" onClick={copiarNumeros} className={claseBoton}>
-                      {copiado ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copiado ? 'Copiados' : 'Copiar todos los números'}
+                    <button type="button" onClick={() => copiar('numeros', porWhatsapp.map((f) => f.contacto).join('\n'))} className={claseBoton}>
+                      {copiado === 'numeros' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copiado === 'numeros' ? 'Copiados' : 'Copiar todos los números'}
                     </button>
                   )}
                 </div>
@@ -938,7 +949,12 @@ function ListaEsperaProveedores() {
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <h4 className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-widest text-[#666666]"><Mail className="w-4 h-4" /> Mail · {porMail.length}</h4>
                   {porMail.length > 0 && (
-                    <a href={mailATodos} className={claseBoton}><Mail className="w-4 h-4" /> Escribirles a todos</a>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => copiar('mails', porMail.map((f) => f.contacto).join(', '))} className={claseBoton}>
+                        {copiado === 'mails' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copiado === 'mails' ? 'Copiados' : 'Copiar todos los mails'}
+                      </button>
+                      <a href={mailATodos} className={claseBoton}><Mail className="w-4 h-4" /> Escribirles a todos</a>
+                    </div>
                   )}
                 </div>
                 {porMail.length === 0 ? <p className="text-[13px] text-[#666666]">Nadie eligió mail.</p> : (

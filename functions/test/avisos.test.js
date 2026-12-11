@@ -118,11 +118,11 @@ test("3. Borrar una búsqueda sin postulantes no rompe nada", async () => {
 });
 
 // ---------- 4. Lista de espera de proveedores ----------
-test("4. Proveedor nuevo en la lista de espera: avisa a la admin con link a Avisos", async () => {
+test("4. Proveedor nuevo en la lista de espera: avisa a la admin con link a la lista en Gestión de usuarios", async () => {
   await funciones.avisarListaEsperaProveedores.run(f.unDoc({ lugar: "lista-espera-proveedores", detalle: "Laboratorio Andes · Laboratorio · mail@x.com" }, { id: "r1" }));
   assert.equal(avisosDe(ADMIN).length, 1);
   assert.match(avisosDe(ADMIN)[0].cuerpo, /^Laboratorio Andes se anotó/);
-  assert.match(avisosDe(ADMIN)[0].link, /\/admin\/avisos$/);
+  assert.match(avisosDe(ADMIN)[0].link, /\/admin\/usuarios\?ver=lista-espera$/);
 });
 
 test("4. Otros avisos del panel (sugerencias, errores) no mandan el aviso de proveedores", async () => {

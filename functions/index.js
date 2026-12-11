@@ -353,7 +353,8 @@ exports.avisarListaEsperaProveedores = onDocumentCreated(
       await mandarAvisoALaAdmin(
         "Nuevo proveedor en la lista de espera 🏪",
         `${nombre} se anotó. Tocá para ver sus datos.`.slice(0, 180),
-        "https://www.portalveterinario.ar/admin/avisos"
+        // Abre Gestión de usuarios con el bloque de la lista de espera ya desplegado
+        "https://www.portalveterinario.ar/admin/usuarios?ver=lista-espera"
       );
     } catch (error) {
       console.error("No se pudo avisar de la lista de espera:", error);

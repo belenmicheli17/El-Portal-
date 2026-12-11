@@ -40,7 +40,8 @@ export default function AvisosProblemas() {
   const [filtro, setFiltro] = useState('nuevo'); // nuevo | resuelto
 
   useEffect(() => {
-    const consulta = query(collection(db, 'reportes'), orderBy('fecha', 'desc'), limit(200));
+    const consulta = query(collection(db, 'reportes'), orderBy('fecha', 'desc'), limit(500));
+    // (Filtrar la lista de espera en la consulta pediría un índice nuevo: por eso traemos 500 y la sacamos después)
     const dejarDeEscuchar = onSnapshot(
       consulta,
       (snap) => {
