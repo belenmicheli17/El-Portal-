@@ -58,3 +58,39 @@ html, body {
 .pv-campo-falta { animation: pvCampoFalta 1.3s ease 2; border-radius: 14px; }
 @keyframes pvCampoFalta { 0%, 100% { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0); } 35% { box-shadow: 0 0 0 4px rgba(179, 38, 30, .28); } }
 @media (prefers-reduced-motion: reduce) { .pv-campo-falta { animation: none; box-shadow: 0 0 0 3px rgba(179, 38, 30, .28); } }
+
+/* ─── Íconos con un leve movimiento (estilo lucide-animated, hecho con CSS) ───
+   Al ícono de lucide se le pone una de estas clases:
+     pv-icono-salto  → saltito con giro leve (tarjetas, celular)
+     pv-icono-meneo  → meneo de campanita (se balancea desde arriba)
+     pv-icono-empuje → se corre un poquito a la derecha (flechitas «>»)
+   y se mueve cuando se pasa el mouse, se toca o se enfoca el elemento de afuera que tenga la clase pv-anima.
+   Para que se mueva UNA sola vez al aparecer (sin mouse): pv-aparece-salto o pv-aparece-meneo
+   (en un ícono distinto del que se mueve con el mouse, así no se pisan).
+   Si la persona pidió menos movimiento en su celu/compu (prefers-reduced-motion), no se mueve nada. */
+@keyframes pvIconoSalto {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-3px) rotate(-6deg); }
+  70% { transform: translateY(0) rotate(4deg); }
+}
+@keyframes pvIconoMeneo {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(14deg); }
+  30% { transform: rotate(-12deg); }
+  45% { transform: rotate(8deg); }
+  60% { transform: rotate(-5deg); }
+  75% { transform: rotate(2deg); }
+}
+@keyframes pvIconoEmpuje {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+.pv-icono-meneo, .pv-aparece-meneo { transform-origin: 50% 10%; }
+@media (prefers-reduced-motion: no-preference) {
+  .pv-anima:hover .pv-icono-salto, .pv-anima:active .pv-icono-salto, .pv-anima:focus-visible .pv-icono-salto { animation: pvIconoSalto 0.55s ease-in-out; }
+  .pv-anima:hover .pv-icono-meneo, .pv-anima:active .pv-icono-meneo, .pv-anima:focus-visible .pv-icono-meneo { animation: pvIconoMeneo 0.8s ease-in-out; }
+  .pv-anima:hover .pv-icono-empuje, .pv-anima:active .pv-icono-empuje, .pv-anima:focus-visible .pv-icono-empuje { animation: pvIconoEmpuje 0.45s ease-in-out; }
+  /* Una sola vez al aparecer, con una pausita para que se note */
+  .pv-aparece-salto { animation: pvIconoSalto 0.6s ease-in-out 0.35s 1; }
+  .pv-aparece-meneo { animation: pvIconoMeneo 0.9s ease-in-out 0.35s 1; }
+}

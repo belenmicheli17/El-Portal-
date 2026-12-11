@@ -47,7 +47,8 @@ export default function AdminLayout() {
     { path: '/admin', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard', exact: true },
        { path: '/admin/validaciones', icon: <CheckSquare className="w-5 h-5" />, label: 'Validaciones' },
     { path: '/admin/usuarios', icon: <Users className="w-5 h-5" />, label: 'Gestión Usuarios' },
-    { path: '/admin/avisos', icon: <BellRing className="w-5 h-5" />, label: 'Avisos de problemas', contador: avisosNuevos },
+    // Con avisos nuevos, la campanita se menea una vez al aparecer (clases en index.css)
+    { path: '/admin/avisos', icon: <BellRing className={`w-5 h-5 ${avisosNuevos > 0 ? 'pv-aparece-meneo' : ''}`} />, label: 'Avisos de problemas', contador: avisosNuevos },
     { path: '/admin/actividad', icon: <Activity className="w-5 h-5" />, label: 'Actividad de la Cartilla' },
     { path: '/admin/uso', icon: <Eye className="w-5 h-5" />, label: 'Uso del sitio' },
     { path: '/admin/redes', icon: <Share2 className="w-5 h-5" />, label: 'Redes' },

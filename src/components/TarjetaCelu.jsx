@@ -36,7 +36,7 @@ const avisosDesactivadosAca = () => {
 };
 
 // Botones con el estilo del sitio, grandes y de alto contraste
-const claseBotonGrande = 'w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[18px] font-bold px-6 py-4 shadow-md transition-colors disabled:opacity-70';
+const claseBotonGrande = 'pv-anima w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[18px] font-bold px-6 py-4 shadow-md transition-colors disabled:opacity-70';
 const claseAhoraNo = 'w-full sm:w-auto rounded-2xl px-5 py-3 text-[16px] font-semibold text-[#4A5757] hover:text-[#1A3D3D] hover:bg-[#F4F7F7] transition-colors';
 
 export default function TarjetaCelu({ avisosDesactivadosEnCuenta = false }) {
@@ -99,7 +99,8 @@ export default function TarjetaCelu({ avisosDesactivadosEnCuenta = false }) {
       <section aria-labelledby="titulo-avisos-celu" className="mb-8 rounded-[24px] border-2 border-[#2D6A6A]/30 bg-white px-5 py-6 md:px-8 shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-2xl bg-[#E8EFEF] text-[#2D6A6A] flex items-center justify-center shrink-0">
-            <Bell className="w-6 h-6" />
+            {/* Se menea una vez al aparecer (clases en index.css) */}
+            <Bell className="w-6 h-6 pv-aparece-meneo" />
           </div>
           <div className="flex-1 min-w-0">
             <h2 id="titulo-avisos-celu" className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] leading-tight">Activá los avisos</h2>
@@ -111,7 +112,7 @@ export default function TarjetaCelu({ avisosDesactivadosEnCuenta = false }) {
         )}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-5">
           <button type="button" onClick={activar} disabled={estadoAvisos === 'activando'} aria-busy={estadoAvisos === 'activando'} className={claseBotonGrande}>
-            {estadoAvisos === 'activando' ? <CirculoCarga className="w-5 h-5" /> : <Bell className="w-5 h-5" />} Activar avisos
+            {estadoAvisos === 'activando' ? <CirculoCarga className="w-5 h-5" /> : <Bell className="w-5 h-5 pv-icono-meneo" />} Activar avisos
           </button>
           <button type="button" onClick={() => { pausar(CLAVE_AVISOS); setPausaAvisos(true); }} className={claseAhoraNo}>
             Ahora no
@@ -141,7 +142,7 @@ export default function TarjetaCelu({ avisosDesactivadosEnCuenta = false }) {
     <section aria-labelledby="titulo-celu" className="mb-8 rounded-[24px] border-2 border-[#2D6A6A]/30 bg-white px-5 py-6 md:px-8 shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
       <div className="flex items-start gap-4">
         <div className="w-12 h-12 rounded-2xl bg-[#E8EFEF] text-[#2D6A6A] flex items-center justify-center shrink-0">
-          <Smartphone className="w-6 h-6" />
+          <Smartphone className="w-6 h-6 pv-aparece-salto" />
         </div>
         <div className="flex-1 min-w-0">
           <h2 id="titulo-celu" className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] leading-tight">Tené el Portal a mano en tu celu</h2>
@@ -166,7 +167,7 @@ export default function TarjetaCelu({ avisosDesactivadosEnCuenta = false }) {
       ) : (
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-5">
           <button type="button" onClick={tocar} className={claseBotonGrande}>
-            <Smartphone className="w-5 h-5" /> Agregar a mi celular
+            <Smartphone className="w-5 h-5 pv-icono-salto" /> Agregar a mi celular
           </button>
           <button type="button" onClick={ahoraNo} className={claseAhoraNo}>
             Ahora no

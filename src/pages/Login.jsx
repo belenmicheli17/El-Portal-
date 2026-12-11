@@ -450,10 +450,11 @@ export default function Login() {
                     if (listaEspera) { navigate('/cartilla-proveedores'); return; }
                     setAccountType(valor); setErrorMsg('');
                   }}
-                  className={`w-full flex items-center gap-3.5 p-3.5 rounded-2xl border-[1.5px] text-left transition-colors hover:border-[#2D6A6A] hover:bg-[#F7FAFA] active:scale-[0.99] ${listaEspera ? 'border-dashed border-[#D5E0E0]' : 'border-[#D5E0E0]'}`}
+                  className={`pv-anima w-full flex items-center gap-3.5 p-3.5 rounded-2xl border-[1.5px] text-left transition-colors hover:border-[#2D6A6A] hover:bg-[#F7FAFA] active:scale-[0.99] ${listaEspera ? 'border-dashed border-[#D5E0E0]' : 'border-[#D5E0E0]'}`}
                 >
                   <span className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center ${fondo}`}>
-                    <Icono className={`w-[22px] h-[22px] ${color}`} aria-hidden="true" />
+                    {/* Saltito suave al pasar el mouse o tocar la tarjeta (clases en index.css) */}
+                    <Icono className={`w-[22px] h-[22px] ${color} pv-icono-salto`} aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-['Montserrat'] font-bold text-[16px] text-[#1A3D3D]">

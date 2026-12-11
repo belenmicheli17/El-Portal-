@@ -122,9 +122,10 @@ function TarjetaAvance({ avance, cargando, onEditar, onVerPerfil, onIrA, compart
                     key={p.clave}
                     type="button"
                     onClick={() => onIrA(p.clave)}
-                    className="inline-flex items-center gap-1 bg-[#2D6A6A]/10 text-[#1A3D3D] text-[13px] font-bold px-3 py-1.5 rounded-full transition-all duration-300 ease-in-out hover:bg-[#2D6A6A] hover:text-white"
+                    className="pv-anima inline-flex items-center gap-1 bg-[#2D6A6A]/10 text-[#1A3D3D] text-[13px] font-bold px-3 py-1.5 rounded-full transition-all duration-300 ease-in-out hover:bg-[#2D6A6A] hover:text-white"
                   >
-                    {p.texto} <ChevronRight className="w-3.5 h-3.5" />
+                    {/* La flechita se corre un poquito al pasar el mouse o tocar (clases en index.css) */}
+                    {p.texto} <ChevronRight className="w-3.5 h-3.5 pv-icono-empuje" />
                   </button>
                 ))}
               </div>
