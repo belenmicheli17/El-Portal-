@@ -406,7 +406,7 @@ export default function Login() {
         @media (min-width: 768px) and (max-height: 760px) { .login-caja { zoom: 0.84; } }
         @media (min-width: 768px) and (max-height: 660px) { .login-caja { zoom: 0.76; } }
       `}</style>
-      <div className="relative w-full md:w-[55%] lg:w-[50%] min-h-screen flex flex-col items-center justify-center pt-[84px] pb-6 md:pt-[88px] md:pb-6 px-4 md:px-8 overflow-x-hidden">
+      <div className="relative w-full md:w-[55%] lg:w-[50%] min-h-screen flex flex-col items-center justify-center pt-[84px] pb-6 md:pt-[88px] md:pb-6 px-4 md:px-8 overflow-hidden">
         {/* Burbujas: turquesa arriba a la derecha y naranja abajo a la izquierda */}
         <div className="fixed md:absolute top-[60px] md:top-[90px] -right-[90px] md:-right-[60px] w-[260px] h-[260px] md:w-[320px] md:h-[320px] rounded-full bg-[#4DB6AC]/30 md:bg-[#4DB6AC]/[0.28] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
         <div className="fixed md:absolute bottom-[40px] md:-bottom-[80px] -left-[100px] md:left-[40px] w-[240px] h-[240px] md:w-[280px] md:h-[280px] rounded-full bg-[#FF9800]/[0.16] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
