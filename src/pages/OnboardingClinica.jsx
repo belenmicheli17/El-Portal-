@@ -23,6 +23,7 @@ import {
 import CirculoCarga from '../components/CirculoCarga';
 import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
 import TarjetaAvisosAlta from '../components/TarjetaAvisosAlta';
+import AyudaSobreMi from '../components/AyudaSobreMi';
 import { esIOS, estaInstalada } from '../utils/instalarApp';
 import AvisoCampo from '../components/AvisoCampo';
 import { irAlCampo } from '../utils/irAlCampo';
@@ -1176,6 +1177,8 @@ export default function OnboardingClinica() {
             className={`${CLASE_INPUT} resize-none`}
           />
           <p className="text-right text-sm text-[#666666] mt-2">{datos.desc.length} / 200</p>
+          {/* Frases guía y ejemplo para quien no sabe qué escribir */}
+          <AyudaSobreMi tipo="clinica" valor={datos.desc} onCambio={(v) => cambiar('desc', v)} idCampo="ob-desc" maximo={200} />
 
           <label className={CLASE_LABEL} htmlFor="ob-anios">Años de experiencia </label>
           <input
@@ -1406,6 +1409,7 @@ export default function OnboardingClinica() {
             className={`${CLASE_INPUT} resize-none`}
           />
           <p className="text-right text-sm text-[#666666] mt-2">{datos.historia.length} / 800</p>
+          <AyudaSobreMi tipo="clinica" valor={datos.historia} onCambio={(v) => cambiar('historia', v)} idCampo="ob-historia" maximo={800} />
 
           <label className={CLASE_LABEL} htmlFor="ob-ig">Instagram (opcional)</label>
           <CampoUsuario id="ob-ig" valor={datos.ig} onCambio={(v) => cambiar('ig', v)} placeholder="tu_clinica" />

@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FlaskConical, ClipboardList, LayoutDashboard, ChevronRight } from 'lucide-react';
 import { useCuentasPrueba } from '../hooks/useCuentasPrueba';
+import { useAuth } from '../context/AuthContext';
 import { estiloRol } from '../utils/estiloRol';
 import CirculoCarga from '../components/CirculoCarga';
 
@@ -15,6 +16,17 @@ import CirculoCarga from '../components/CirculoCarga';
 export default function EcosistemaAdmin() {
   const navigate = useNavigate();
   const { cuentas, isLoading, error, handleSaltar, irAlOnboarding } = useCuentasPrueba();
+  const { logout } = useAuth();
+
+  // Cierra la sesión (la misma función que usa el resto del sitio) y lleva al inicio
+  const cerrarSesion = async () => {
+    try {
+      if (logout) await logout();
+      navigate('/');
+    } catch (err) {
+      console.error('Error al cerrar sesión:', err);
+    }
+  };
 
   return (
     <div className="min-h-[calc(100vh-72px)] bg-[#F4F7F7] font-['Inter'] px-5 py-10 md:py-14">
@@ -79,6 +91,18 @@ export default function EcosistemaAdmin() {
         >
           <LayoutDashboard className="w-5 h-5" /> Volver al panel
         </button>
+
+        {/* Link chico pero legible para cerrar la sesión */}
+        <div className="mt-6 text-center">
+          <button
+            type="button"
+            onClick={cerrarSesion}
+            disabled={isLoading}
+            className="text-[15px] font-semibold text-[#666666] hover:text-[#1A3D3D] underline underline-offset-4 transition-colors disabled:opacity-50"
+          >
+            Cerrar sesión
+          </button>
+        </div>
       </div>
     </div>
   );

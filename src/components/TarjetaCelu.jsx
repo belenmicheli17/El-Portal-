@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Smartphone, Bell, Check, X } from 'lucide-react';
 import { esCelular, estaInstalada, seAgregoRecien, sePuedeInstalarDirecto, instalarDirecto, escucharInstalacion } from '../utils/instalarApp';
-import { avisosSoportados, activarAvisosDelAlta } from '../utils/avisosPush';
+import { avisosSoportados, activarAvisosDelAlta, vaAPreguntarElNavegador } from '../utils/avisosPush';
 import { PasosInstalar } from './BotonInstalarApp';
+import { CartelTocaPermitir, ComoActivarDespues } from './TarjetaAvisosAlta';
 import CirculoCarga from './CirculoCarga';
 import { anunciar } from '../utils/anunciar';
 
@@ -45,7 +46,7 @@ export default function TarjetaCelu({ avisosDesactivadosEnCuenta = false }) {
   const [pausaAvisos, setPausaAvisos] = useState(() => estaPausada(CLAVE_AVISOS));
   // ¿Se le puede ofrecer activar avisos? (navegador compatible y todavía sin responder)
   const [puedeAvisos, setPuedeAvisos] = useState(false);
-  const [estadoAvisos, setEstadoAvisos] = useState('pregunta'); // pregunta | activando | listo | error
+  const [estadoAvisos, setEstadoAvisos] = useState('pregunta'); // pregunta | esperando (cartel del navegador) | activando | listo | rechazado | error
 
   useEffect(() => escucharInstalacion(() => setCambio((n) => n + 1)), []);
 
@@ -72,14 +73,25 @@ export default function TarjetaCelu({ avisosDesactivadosEnCuenta = false }) {
         </div>
       );
     }
+    // Mientras está el cartelito del navegador, o si dijo que no: mensaje grande y claro
+    if (estadoAvisos === 'esperando' || estadoAvisos === 'rechazado') {
+      return (
+        <div className="mb-8 rounded-[24px] border-2 border-[#2D6A6A]/30 bg-white px-5 py-6 md:px-8 shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
+          {estadoAvisos === 'esperando'
+            ? <CartelTocaPermitir grande />
+            : <ComoActivarDespues grande onCerrar={() => { setPausaAvisos(true); setEstadoAvisos('pregunta'); }} />}
+        </div>
+      );
+    }
     if (!puedeAvisos || pausaAvisos || avisosDesactivadosEnCuenta || avisosDesactivadosAca()) return null;
 
     const activar = async () => {
-      setEstadoAvisos('activando');
+      // Si el navegador va a abrir su cartelito, mostramos el mensaje grande de «tocá Permitir»
+      setEstadoAvisos(vaAPreguntarElNavegador() ? 'esperando' : 'activando');
       const r = await activarAvisosDelAlta();
       if (r.ok) { setEstadoAvisos('listo'); anunciar('Listo, te vamos a avisar por acá.'); return; }
-      // Si dijo que no en el cartel del navegador, no insistimos
-      if (r.motivo === 'denegado') { pausar(CLAVE_AVISOS); setPausaAvisos(true); return; }
+      // Si dijo que no en el cartel del navegador, no insistimos: queda en pausa y le contamos cómo activarlos después
+      if (r.motivo === 'denegado') { pausar(CLAVE_AVISOS); setEstadoAvisos('rechazado'); return; }
       setEstadoAvisos('error');
     };
 

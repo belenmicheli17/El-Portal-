@@ -163,3 +163,9 @@ export const desactivarAvisos = async () => {
   }
   return { ok: algoSalio };
 };
+
+// ¿El navegador va a mostrar su cartelito de permiso? (solo si todavía no se respondió)
+// Lo usan las tarjetas de avisos para mostrar «Ahora tocá Permitir» mientras está abierto.
+export const vaAPreguntarElNavegador = () => {
+  try { return typeof Notification !== 'undefined' && Notification.permission === 'default'; } catch { return false; }
+};

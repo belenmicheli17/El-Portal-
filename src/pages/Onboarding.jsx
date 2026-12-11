@@ -21,6 +21,7 @@ import { SelectorServicios, normalizarServicios } from '../components/editor/Edi
 import CirculoCarga from '../components/CirculoCarga';
 import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
 import TarjetaAvisosAlta from '../components/TarjetaAvisosAlta';
+import AyudaSobreMi from '../components/AyudaSobreMi';
 import { esIOS, estaInstalada } from '../utils/instalarApp';
 import AvisoCampo from '../components/AvisoCampo';
 import { irAlCampo } from '../utils/irAlCampo';
@@ -1777,6 +1778,8 @@ export default function Onboarding() {
             className={`${CLASE_INPUT} resize-none`}
           />
           <p className="text-right text-sm text-[#666666] mt-2">{datos.bio.length} / 350</p>
+          {/* Frases guía y ejemplo para quien no sabe qué escribir */}
+          <AyudaSobreMi tipo="profesional" valor={datos.bio} onCambio={(v) => cambiar('bio', v)} idCampo="ob-bio" maximo={350} />
         </>
       );
     }

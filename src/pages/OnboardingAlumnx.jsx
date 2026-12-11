@@ -15,6 +15,7 @@ import { RecortadorImagen, generarSlug, usuarioDeInstagram, instagramAURL, leerA
 import CirculoCarga from '../components/CirculoCarga';
 import CartelAvisoVerificacion from '../components/CartelAvisoVerificacion';
 import TarjetaAvisosAlta from '../components/TarjetaAvisosAlta';
+import AyudaSobreMi from '../components/AyudaSobreMi';
 import { esIOS, estaInstalada } from '../utils/instalarApp';
 import AvisoCampo from '../components/AvisoCampo';
 import { irAlCampo } from '../utils/irAlCampo';
@@ -699,6 +700,8 @@ export default function OnboardingAlumnx() {
             className={`${CLASE_INPUT} resize-none`}
           />
           <p className="text-right text-sm text-[#666666] mt-2">{datos.presentacion.length} / 400</p>
+          {/* Frases guía y ejemplo para quien no sabe qué escribir */}
+          <AyudaSobreMi tipo="alumnx" valor={datos.presentacion} onCambio={(v) => cambiar('presentacion', v)} idCampo="al-presentacion" maximo={400} />
 
           <span className={CLASE_LABEL}>Experiencia (opcional)</span>
           <p className={CLASE_AYUDA}>Prácticas, pasantías, ayudantías, voluntariados o cursos.</p>

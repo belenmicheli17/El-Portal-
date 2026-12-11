@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Bell, Check, Smartphone } from 'lucide-react';
-import { avisosSoportados, activarAvisosDelAlta } from '../utils/avisosPush';
+import { Bell, BellOff, Check, Pointer, Smartphone } from 'lucide-react';
+import { avisosSoportados, activarAvisosDelAlta, vaAPreguntarElNavegador } from '../utils/avisosPush';
 import { esIOS, estaInstalada } from '../utils/instalarApp';
 import BotonInstalarApp, { PasosInstalar } from './BotonInstalarApp';
 import CirculoCarga from './CirculoCarga';
@@ -20,6 +20,51 @@ import { anunciar } from '../utils/anunciar';
 // Va en: src/components/TarjetaAvisosAlta.jsx
 // ============================================================
 const CLAVE_AHORA_NO = 'pv-avisos-alta-ahora-no';
+
+// Mensaje grande mientras está abierto el cartelito del navegador (pasa desapercibido, sobre todo en Chrome)
+// "grande" es para la tarjeta del Ecosistema (letra más grande)
+export function CartelTocaPermitir({ grande = false }) {
+  return (
+    <div role="status" aria-live="polite" className="flex items-start gap-3">
+      <div className={`${grande ? 'w-12 h-12' : 'w-10 h-10'} rounded-2xl bg-[#2D6A6A] text-white flex items-center justify-center shrink-0 animate-pulse`}>
+        <Pointer className={grande ? 'w-6 h-6' : 'w-5 h-5'} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className={`font-['Montserrat'] font-black text-[#1A3D3D] leading-tight ${grande ? 'text-[22px]' : 'text-[19px]'}`}>
+          Ahora tocá «Permitir» en el cartelito que apareció
+        </p>
+        <p className={`text-[#4A5757] leading-relaxed mt-1.5 ${grande ? 'text-[17px]' : 'text-[15px]'}`}>
+          Es un aviso chiquito del navegador, arriba o abajo de la pantalla.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// Si dijo que no en el cartelito: cómo activarlos más adelante, en pocas palabras
+export function ComoActivarDespues({ grande = false, onCerrar }) {
+  const instrucciones = esIOS()
+    ? 'Entrá a Ajustes del iPhone → Notificaciones → Portal Veterinario y activalas.'
+    : 'Tocá el candado o los tres puntitos al lado de la dirección del sitio → Notificaciones → Permitir.';
+  return (
+    <div role="status" className="flex items-start gap-3">
+      <div className={`${grande ? 'w-12 h-12' : 'w-10 h-10'} rounded-2xl bg-[#F4F7F7] text-[#4A5757] flex items-center justify-center shrink-0`}>
+        <BellOff className={grande ? 'w-6 h-6' : 'w-5 h-5'} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className={`font-bold text-[#1A3D3D] leading-snug ${grande ? 'text-[19px]' : 'text-[16px]'}`}>No hay problema, quedan apagados.</p>
+        <p className={`text-[#4A5757] leading-relaxed mt-1 ${grande ? 'text-[17px]' : 'text-[15px]'}`}>
+          Si más adelante los querés: {instrucciones}
+        </p>
+        {onCerrar && (
+          <button type="button" onClick={onCerrar} className={`mt-2 font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 ${grande ? 'text-[17px]' : 'text-[15px]'}`}>
+            Entendido
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 // Marca de "ya se ofreció en esta visita" (se borra sola al cerrar la pestaña o la app)
 const CLAVE_YA_OFRECIDA = 'pv-avisos-alta-ofrecida';
 
@@ -28,7 +73,7 @@ const leerMarca = (clave) => {
 };
 
 export default function TarjetaAvisosAlta({ plural = false, className = 'mb-6' }) {
-  // oculto | instalar (iPhone sin instalar) | pregunta | activando | listo | error
+  // oculto | instalar (iPhone sin instalar) | pregunta | esperando (cartel del navegador abierto) | activando | listo | rechazado | error
   // ¿Ya se ofreció antes en esta visita? Se mira una sola vez, al aparecer
   const [yaOfrecida] = useState(() => leerMarca(CLAVE_YA_OFRECIDA));
   const [estado, setEstado] = useState(() => {
@@ -68,19 +113,32 @@ export default function TarjetaAvisosAlta({ plural = false, className = 'mb-6' }
   };
 
   const activar = async () => {
-    setEstado('activando');
+    // Si el navegador va a abrir su cartelito, mostramos el mensaje grande de «tocá Permitir»
+    setEstado(vaAPreguntarElNavegador() ? 'esperando' : 'activando');
     const r = await activarAvisosDelAlta();
     if (r.ok) {
       setEstado('listo');
       anunciar(plural ? 'Listo, les vamos a avisar por acá.' : 'Listo, te vamos a avisar por acá.');
       return;
     }
-    // Si dijo que no en el cartel del navegador, no insistimos
-    if (r.motivo === 'denegado') { ahoraNo(); return; }
+    // Si dijo que no en el cartel del navegador, no insistimos: le contamos cómo activarlos después
+    if (r.motivo === 'denegado') {
+      try { sessionStorage.setItem(CLAVE_AHORA_NO, '1'); } catch { /* nada */ }
+      setEstado('rechazado');
+      return;
+    }
     setEstado('error');
   };
 
   if (estado === 'oculto') return null;
+
+  if (estado === 'esperando' || estado === 'rechazado') {
+    return (
+      <div className={`${className} rounded-2xl border-2 border-[#2D6A6A]/30 bg-white px-4 py-4 text-left`}>
+        {estado === 'esperando' ? <CartelTocaPermitir /> : <ComoActivarDespues onCerrar={() => setEstado('oculto')} />}
+      </div>
+    );
+  }
 
   if (estado === 'listo') {
     return (
