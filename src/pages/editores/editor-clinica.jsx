@@ -32,6 +32,7 @@ import {
 
 import CirculoCarga from '../../components/CirculoCarga';
 import BotonInstalarApp from '../../components/BotonInstalarApp';
+import { bajarASeccion } from '../../utils/bajarASeccion';
 // Ícono propio de bisturí (Lucide no lo tiene)
 const IconoBisturi = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -301,11 +302,15 @@ export default function EditorClinico() {
         staff: { tab: 'staff' }
       };
       const destino = destinos[location.state.seccion];
+      window.history.replaceState({}, document.title);
       if (destino) {
         setActiveTab(destino.tab);
-        if (destino.seccion) setOpenSection(destino.seccion);
+        if (destino.seccion) {
+          setOpenSection(destino.seccion);
+          // Además de abrirla, bajamos hasta ella (en PC quedaba arriba y confundía)
+          return bajarASeccion(destino.seccion);
+        }
       }
-      window.history.replaceState({}, document.title);
     }
   }, [location]);
 
@@ -1390,7 +1395,7 @@ export default function EditorClinico() {
                     <Accordion
                       title="Identidad de la Clínica"
                       icon={Building2}
-                      isOpen={openSection === 'identidad'}
+                      seccion="identidad" isOpen={openSection === 'identidad'}
                       onToggle={() => setOpenSection(openSection === 'identidad' ? null : 'identidad')}
                       alerta={alerta('identidad')}
                     >
@@ -1497,7 +1502,7 @@ export default function EditorClinico() {
                     <Accordion
                       title="Guardia y Emergencias"
                       icon={AlertTriangle}
-                      isOpen={openSection === 'urgencias'}
+                      seccion="urgencias" isOpen={openSection === 'urgencias'}
                       onToggle={() => setOpenSection(openSection === 'urgencias' ? null : 'urgencias')}
                       tooltip="Activá la atención 24hs para destacar la guardia a tus clientes. Las clínicas con guardia aparecen cuando un tutor busca atención de urgencia."
                       alerta={alerta('guardia')}
@@ -1529,7 +1534,7 @@ export default function EditorClinico() {
                     <Accordion
                       title="Preguntas Frecuentes (FAQ)"
                       icon={MessageSquare}
-                      isOpen={openSection === 'faq'}
+                      seccion="faq" isOpen={openSection === 'faq'}
                       onToggle={() => setOpenSection(openSection === 'faq' ? null : 'faq')}
                       tooltip="Respuestas rápidas para tus clientes. Las preguntas sin respuesta no se muestran en tu perfil."
                     >
@@ -1607,7 +1612,7 @@ export default function EditorClinico() {
                     <Accordion
                       title="Contacto y Ubicación"
                       icon={MapPin}
-                      isOpen={openSection === 'contacto'}
+                      seccion="contacto" isOpen={openSection === 'contacto'}
                       onToggle={() => setOpenSection(openSection === 'contacto' ? null : 'contacto')}
                       alerta={alerta('contacto')}
                     >
@@ -1848,7 +1853,7 @@ export default function EditorClinico() {
                     <Accordion
                       title="Galería"
                       icon={ImageIcon}
-                      isOpen={openSection === 'galeria'}
+                      seccion="galeria" isOpen={openSection === 'galeria'}
                       onToggle={() => setOpenSection(openSection === 'galeria' ? null : 'galeria')}
                       tooltip="Mostrá tus instalaciones: quirófano, internación, sala de espera, equipamiento o tu equipo trabajando. Se muestran en tu perfil público."
                       avisoTexto={<>Marcá con <AlertTriangle className="inline w-3.5 h-3.5 -mt-0.5" /> si tu imagen muestra contenido sensible</>}

@@ -390,10 +390,11 @@ export const ToggleSwitch = ({ label, checked, onChange, tooltip, className = ''
 );
 
 // Sección desplegable del formulario. "alerta" muestra el puntito naranja; "contador" = { actual, max }
-export const Accordion = ({ title, icon: Icon, children, isOpen, onToggle, tooltip, alerta, avisoTexto, contador }) => {
+export const Accordion = ({ title, icon: Icon, children, isOpen, onToggle, tooltip, alerta, avisoTexto, contador, seccion }) => {
   const contadorAlLimite = contador && contador.actual >= contador.max * 0.9;
+  // data-seccion: para poder bajar hasta acá al entrar con una sección pedida
   return (
-    <div className="border-b border-gray-100 last:border-0 group relative z-[1]">
+    <div data-seccion={seccion} className="border-b border-gray-100 last:border-0 group relative z-[1]">
       <button
         type="button"
         onClick={onToggle}

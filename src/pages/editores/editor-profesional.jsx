@@ -27,6 +27,7 @@ import {
 
 import CirculoCarga from '../../components/CirculoCarga';
 import BotonInstalarApp from '../../components/BotonInstalarApp';
+import { bajarASeccion } from '../../utils/bajarASeccion';
 // ==========================================
 // COMPONENTES DE UI REUTILIZABLES 
 // ==========================================
@@ -201,9 +202,10 @@ const ToggleSwitch = ({ label, checked, onChange, tooltip, className = "" }) => 
   </div>
 );
 
-const Accordion = ({ title, icon: Icon, children, isOpen, onToggle, tooltip, isBioWarning, bioLength, alerta, avisoTexto }) => {
+const Accordion = ({ title, icon: Icon, children, isOpen, onToggle, tooltip, isBioWarning, bioLength, alerta, avisoTexto, seccion }) => {
+  // data-seccion: para poder bajar hasta acá al entrar con una sección pedida
   return (
-    <div className="border-b border-gray-100 last:border-0 group relative z-[1]">
+    <div data-seccion={seccion} className="border-b border-gray-100 last:border-0 group relative z-[1]">
       <button 
         type="button" 
         onClick={onToggle} 
@@ -613,13 +615,15 @@ export default function EditorProfesional() {
     }
     if (location.state && location.state.seccion) {
       const seccion = location.state.seccion;
+      window.history.replaceState({}, document.title);
       if (seccion === 'casos') {
         setActiveTab('casos');
       } else {
         setActiveTab('perfil');
         setOpenSection(seccion);
+        // Además de abrirla, bajamos hasta ella (en PC quedaba arriba y confundía)
+        return bajarASeccion(seccion);
       }
-      window.history.replaceState({}, document.title);
     }
   }, [location]); 
   const [modalConfig, setModalConfig] = useState({ isOpen: false, title: '', message: '', type: 'info', onConfirm: null });
@@ -1703,7 +1707,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                     <Accordion
   title="Identidad Profesional"
   icon={User}
-  isOpen={openSection === 'identidad'}
+  seccion="identidad" isOpen={openSection === 'identidad'}
   onToggle={() => setOpenSection(openSection === 'identidad' ? null : 'identidad')}
   alerta={(mostrarErroresSecciones || savedData === null) && seccionesIncompletas().has('identidad')}
 >
@@ -1913,7 +1917,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                     <Accordion
   title="Sobre Mí"
   icon={Sparkles}
-  isOpen={openSection === 'bio'}
+  seccion="bio" isOpen={openSection === 'bio'}
   onToggle={() => setOpenSection(openSection === 'bio' ? null : 'bio')}
   bioLength={formData.bio.length}
   tooltip="Resume tu experiencia y pasión. Tienes 350 caracteres para contar qué te hace especial."
@@ -1927,7 +1931,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                       <Accordion
                         title="Servicios Médicos"
                         icon={Stethoscope}
-                        isOpen={openSection === 'servicios'}
+                        seccion="servicios" isOpen={openSection === 'servicios'}
                         onToggle={() => setOpenSection(openSection === 'servicios' ? null : 'servicios')}
                         tooltip="Indicá las especialidades y servicios que ofrecés en tu práctica."
                         alerta={(mostrarErroresSecciones || savedData === null) && seccionesIncompletas().has('servicios')}
@@ -2104,7 +2108,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                       <Accordion
   title="Títulos y Trayectoria"
   icon={Award}
-  isOpen={openSection === 'trayectoria'}
+  seccion="trayectoria" isOpen={openSection === 'trayectoria'}
   onToggle={() => setOpenSection(openSection === 'trayectoria' ? null : 'trayectoria')}
   tooltip="Los títulos se mostrarán en formato de línea de tiempo en tu perfil público."
   alerta={(mostrarErroresSecciones || savedData === null) && seccionesIncompletas().has('trayectoria')}
@@ -2135,7 +2139,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
 
                     {/* ZONAS DE ATENCIÓN (Solo visible para PRO en el editor) */}
 {isPro && (
-  <Accordion title="Cómo y dónde atendés" icon={MapPin} isOpen={openSection === 'zonas'} onToggle={() => setOpenSection(openSection === 'zonas' ? null : 'zonas')} tooltip="Así es exactamente como van a ver tus datos los tutores en tu perfil público.">
+  <Accordion title="Cómo y dónde atendés" icon={MapPin} seccion="zonas" isOpen={openSection === 'zonas'} onToggle={() => setOpenSection(openSection === 'zonas' ? null : 'zonas')} tooltip="Así es exactamente como van a ver tus datos los tutores en tu perfil público.">
 
     <div className="mb-5">
       <ToggleSwitch label="Ofrezco consultas virtuales" checked={formData.atiendeVirtual} onChange={(v) => setFormData(p => (v ? { ...p, atiendeVirtual: true, whatsappActivo: true, whatsappVisibilidad: 'todos' } : { ...p, atiendeVirtual: false }))} tooltip="Aparecerá un distintivo en tu perfil y los tutores podrán encontrarte con el filtro Consulta virtual." />
@@ -2430,7 +2434,7 @@ ref={(el) => {
                     <Accordion
                       title="Galería"
                       icon={ImageIcon}
-                      isOpen={openSection === 'galeria'}
+                      seccion="galeria" isOpen={openSection === 'galeria'}
                       onToggle={() => setOpenSection(openSection === 'galeria' ? null : 'galeria')}
                       tooltip="Subí fotos de congresos, participaciones, equipamiento o cualquier momento de tu carrera. Se mostrarán en tu perfil público."
                       avisoTexto={<>Marcá con <AlertTriangle className="inline w-3.5 h-3.5 -mt-0.5" /> si tu imagen muestra contenido sensible</>}
@@ -2597,7 +2601,7 @@ ref={(el) => {
                     <Accordion
   title="Contacto y Canales"
   icon={Smartphone}
-  isOpen={openSection === 'contacto'}
+  seccion="contacto" isOpen={openSection === 'contacto'}
   onToggle={() => setOpenSection(openSection === 'contacto' ? null : 'contacto')}
   alerta={(mostrarErroresSecciones || savedData === null) && seccionesIncompletas().has('contacto')}
 >
@@ -2787,7 +2791,7 @@ ref={(el) => {
                     <Accordion
                       title="Bolsa de Trabajo"
                       icon={Briefcase}
-                      isOpen={openSection === 'bolsa'}
+                      seccion="bolsa" isOpen={openSection === 'bolsa'}
                       onToggle={() => setOpenSection(openSection === 'bolsa' ? null : 'bolsa')}
                       tooltip="Tu CV para postularte y los avisos de ofertas nuevas. Esto se guarda solo, sin tocar Guardar."
                     >
