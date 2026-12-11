@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Eye, EyeOff, ArrowRight, CheckCircle2, Stethoscope, ChevronDown,
+  Eye, EyeOff, ArrowRight, CheckCircle2, Stethoscope, ChevronDown, Info,
   Hospital, Store, AlertCircle, GraduationCap
 } from 'lucide-react';
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from 'firebase/auth';
@@ -363,76 +363,9 @@ export default function Login() {
   const irARegistro = () => { setView('register'); setAccountType(null); setErrorMsg(''); };
   const irALogin = () => { setView('login'); setAccountType(null); setErrorMsg(''); };
 
-  return (
-    <div className={`min-h-screen bg-[#F4F7F7] flex font-['Inter'] antialiased relative transition-opacity duration-500 ease-out ${visible ? 'opacity-100' : 'opacity-0'}`}>
-
-      {/* NAVBAR — blanca, con el logo en una sola línea */}
-      <nav className="absolute top-0 left-0 w-full z-[100] h-[60px] md:h-[64px] flex items-center px-5 md:px-12 bg-white border-b border-[#E6ECEC]">
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          aria-label="Ir al inicio"
-          className="font-['Montserrat'] font-extrabold text-[18px] md:text-[20px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap transition-opacity hover:opacity-80"
-        >
-          Portal Veterinario<span className="text-[#2D6A6A]">.</span>
-        </button>
-      </nav>
-
-      {/* PANEL PROMOCIONAL (PC) — queda igual que antes */}
-      <div className="hidden md:flex md:w-[45%] lg:w-[50%] bg-[#1A3D3D] px-12 lg:px-20 pt-[120px] pb-12 flex-col justify-between relative overflow-hidden">
-        <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] bg-[#2D6A6A]/30 rounded-full blur-[120px] pointer-events-none"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
-        <div className="relative z-10">
-          <h2 className="text-white font-['Montserrat'] font-extrabold text-4xl lg:text-5xl tracking-tight leading-[1.1] mb-6">
-            Una plataforma <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#4DB6AC] to-[#2D6A6A]">pensada exclusivamente</span> <br />
-            para la Veterinaria Argentina.
-          </h2>
-          <p className="text-white/70 text-[15px] lg:text-[16px] leading-relaxed max-w-[400px] mb-12">
-            Unite a la primera cartilla diseñada exclusivamente para potenciar tu presencia, facilitar derivaciones y acceder a oportunidades laborales.
-          </p>
-        </div>
-        <div className="relative z-10 mt-10">
-          <p className="text-white/40 text-[12px] font-medium">© {new Date().getFullYear()} Portal Veterinario.</p>
-        </div>
-      </div>
-
-      {/* LADO DERECHO (y todo el celu): fondo claro con burbujas difuminadas y una sola caja blanca.
-          La caja queda centrada en la altura (con margen debajo de la barra y abajo). Sin scroll propio:
-          si en una ventana muy baja no entra, empieza arriba y scrollea la página entera. */}
-      <div className="relative w-full md:w-[55%] lg:w-[50%] min-h-screen flex flex-col items-center justify-center pt-[84px] pb-6 md:pt-[88px] md:pb-6 px-4 md:px-8 overflow-hidden">
-        {/* Burbujas: turquesa arriba a la derecha y naranja abajo a la izquierda */}
-        <div className="fixed md:absolute top-[60px] md:top-[90px] -right-[90px] md:-right-[60px] w-[260px] h-[260px] md:w-[320px] md:h-[320px] rounded-full bg-[#4DB6AC]/30 md:bg-[#4DB6AC]/[0.28] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
-        <div className="fixed md:absolute bottom-[40px] md:-bottom-[80px] -left-[100px] md:left-[40px] w-[240px] h-[240px] md:w-[280px] md:h-[280px] rounded-full bg-[#FF9800]/[0.16] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
-
-        {/* LA CAJA: se ajusta al contenido (sin hueco abajo); en PC queda centrada en la altura */}
-        <div className={`login-caja relative w-full max-w-[420px] md:max-w-[460px] bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 md:py-8 flex flex-col gap-3.5 md:gap-3.5`}>
-
-          {/* ── ENCABEZADO ── */}
-          {view === 'login' ? (
-            <div>
-              <p className="text-[16px] md:text-[15px] text-[#4A5757] mb-1">Bienvenido/a a tu espacio exclusivo</p>
-              <h1 className="font-['Montserrat'] font-extrabold text-[26px] md:text-[28px] text-[#1A3D3D] leading-tight">Iniciar sesión</h1>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <button type="button" onClick={handleBack} className={`self-start text-[16px] md:text-[15px] ${claseLinkTexto}`}>
-                ← Volver
-              </button>
-              <h1 className="font-['Montserrat'] font-extrabold text-[24px] md:text-[26px] text-[#1A3D3D] leading-tight">
-                {view === 'register' && !accountType && '¿Cómo querés sumarte?'}
-                {view === 'register' && accountType && 'Crear mi cuenta'}
-                {(view === 'forgot_password' || view === 'recovery_sent') && 'Recuperar contraseña'}
-              </h1>
-              {view === 'register' && !accountType && (
-                <p className="text-[16px] md:text-[15px] text-[#4A5757] -mt-1">Elegí tu tipo de cuenta.</p>
-              )}
-              {view === 'forgot_password' && (
-                <p className="text-[16px] md:text-[15px] text-[#4A5757] leading-relaxed -mt-1">Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
-              )}
-            </div>
-          )}
-
+  // Lo de adentro de la caja (tarjetas, mail enviado o formulario): se arma una vez y se usa en las dos distribuciones
+  const contenidoCaja = (
+    <>
           {view === 'register' && !accountType ? (
             /* ── REGISTRO: elegir tipo de cuenta ── */
             <>
@@ -559,6 +492,90 @@ export default function Login() {
             </>
           )}
 
+    </>
+  );
+
+  return (
+    <div className={`min-h-screen bg-[#F4F7F7] flex font-['Inter'] antialiased relative transition-opacity duration-500 ease-out ${visible ? 'opacity-100' : 'opacity-0'}`}>
+
+      {/* NAVBAR — blanca, con el logo en una sola línea */}
+      <nav className="absolute top-0 left-0 w-full z-[100] h-[60px] md:h-[64px] flex items-center px-5 md:px-12 bg-white border-b border-[#E6ECEC]">
+        <button
+          type="button"
+          onClick={() => navigate('/')}
+          aria-label="Ir al inicio"
+          className="font-['Montserrat'] font-extrabold text-[18px] md:text-[20px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap transition-opacity hover:opacity-80"
+        >
+          Portal Veterinario<span className="text-[#2D6A6A]">.</span>
+        </button>
+      </nav>
+
+      {/* PANEL PROMOCIONAL (PC) — igual que antes; en el registro se achica (y en pantallas medianas no aparece) para que entre la caja de dos columnas */}
+      <div className={`hidden ${view === 'register' ? 'xl:flex xl:w-[38%] px-12' : 'md:flex md:w-[45%] lg:w-[50%] px-12 lg:px-20'} bg-[#1A3D3D] pt-[120px] pb-12 flex-col justify-between relative overflow-hidden`}>
+        <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] bg-[#2D6A6A]/30 rounded-full blur-[120px] pointer-events-none"></div>
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div className="relative z-10">
+          <h2 className="text-white font-['Montserrat'] font-extrabold text-4xl lg:text-5xl tracking-tight leading-[1.1] mb-6">
+            Una plataforma <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#4DB6AC] to-[#2D6A6A]">pensada exclusivamente</span> <br />
+            para la Veterinaria Argentina.
+          </h2>
+          <p className="text-white/70 text-[15px] lg:text-[16px] leading-relaxed max-w-[400px] mb-12">
+            Unite a la primera cartilla diseñada exclusivamente para potenciar tu presencia, facilitar derivaciones y acceder a oportunidades laborales.
+          </p>
+        </div>
+        <div className="relative z-10 mt-10">
+          <p className="text-white/40 text-[12px] font-medium">© {new Date().getFullYear()} Portal Veterinario.</p>
+        </div>
+      </div>
+
+      {/* LADO DERECHO (y todo el celu): fondo claro con burbujas difuminadas y una sola caja blanca.
+          La caja queda centrada en la altura (con margen debajo de la barra y abajo). Sin scroll propio:
+          si en una ventana muy baja no entra, empieza arriba y scrollea la página entera. */}
+      <div className={`relative w-full ${view === 'register' ? 'md:w-full xl:w-[62%]' : 'md:w-[55%] lg:w-[50%]'} min-h-screen flex flex-col items-center justify-center pt-[84px] pb-6 md:pt-[84px] md:pb-4 px-4 md:px-8 overflow-hidden`}>
+        {/* Burbujas: turquesa arriba a la derecha y naranja abajo a la izquierda */}
+        <div className="fixed md:absolute top-[60px] md:top-[90px] -right-[90px] md:-right-[60px] w-[260px] h-[260px] md:w-[320px] md:h-[320px] rounded-full bg-[#4DB6AC]/30 md:bg-[#4DB6AC]/[0.28] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
+        <div className="fixed md:absolute bottom-[40px] md:-bottom-[80px] -left-[100px] md:left-[40px] w-[240px] h-[240px] md:w-[280px] md:h-[280px] rounded-full bg-[#FF9800]/[0.16] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
+
+        {/* LA CAJA: se ajusta al contenido (sin hueco abajo); en PC queda centrada en la altura */}
+        <div className={`relative w-full max-w-[420px] ${view === 'register' ? 'md:max-w-[800px]' : 'md:max-w-[460px]'} bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 md:py-8 flex flex-col gap-3.5 md:gap-4`}>
+
+          {view === 'register' ? (
+            /* ── REGISTRO: en el celu una sola columna; en PC dos columnas:
+                  izquierda = tarjetas de tipo de cuenta (o el formulario de alta);
+                  derecha = título, cupos, socio fundador y links ── */
+            <div className="flex flex-col gap-3.5 md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-4">
+              <div className="md:col-start-2 md:row-start-1">
+          {/* ── ENCABEZADO ── */}
+          {view === 'login' ? (
+            <div>
+              <p className="text-[16px] md:text-[15px] text-[#4A5757] mb-1">Bienvenido/a a tu espacio exclusivo</p>
+              <h1 className="font-['Montserrat'] font-extrabold text-[26px] md:text-[28px] text-[#1A3D3D] leading-tight">Iniciar sesión</h1>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <button type="button" onClick={handleBack} className={`self-start text-[16px] md:text-[15px] ${claseLinkTexto}`}>
+                ← Volver
+              </button>
+              <h1 className="font-['Montserrat'] font-extrabold text-[24px] md:text-[26px] text-[#1A3D3D] leading-tight">
+                {view === 'register' && !accountType && '¿Cómo querés sumarte?'}
+                {view === 'register' && accountType && 'Crear mi cuenta'}
+                {(view === 'forgot_password' || view === 'recovery_sent') && 'Recuperar contraseña'}
+              </h1>
+              {view === 'register' && !accountType && (
+                <p className="text-[16px] md:text-[15px] text-[#4A5757] -mt-1">Elegí tu tipo de cuenta.</p>
+              )}
+              {view === 'forgot_password' && (
+                <p className="text-[16px] md:text-[15px] text-[#4A5757] leading-relaxed -mt-1">Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
+              )}
+            </div>
+          )}
+
+              </div>
+              <div className="flex flex-col gap-3.5 md:gap-3 md:col-start-1 md:row-start-1 md:row-span-2 md:self-center">
+          {contenidoCaja}
+              </div>
+              <div className="flex flex-col gap-3.5 md:col-start-2 md:row-start-2">
           {/* Barra de cupos de socios vitalicios: solo en la pantalla de elegir tipo de cuenta */}
           {view === 'register' && !accountType && (
             <div className="bg-[#1A3D3D] rounded-2xl p-4 md:px-5 md:py-3.5 mt-1">
@@ -577,34 +594,18 @@ export default function Login() {
               <p className="text-[16px] md:text-[14px] text-white/70 leading-snug">
                 Después del límite, el acceso será por suscripción. <strong className="text-white font-black">¡Registrate ahora!</strong>
               </p>
-              {/* Desplegable: qué es ser socio fundador (texto armado solo con lo que el sitio ya dice) */}
-              <details className="group mt-2.5 md:mt-2">
-                <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden inline-flex items-center gap-1.5 text-[16px] md:text-[14px] font-semibold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
+              {/* Desplegable: qué es ser socio fundador (se ve como botón: ícono de info + flechita) */}
+              <details className="group mt-3">
+                <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex w-full items-center gap-2.5 rounded-xl bg-white/10 hover:bg-white/[0.16] border border-white/30 px-3.5 py-3 text-[16px] md:text-[15px] font-semibold text-white transition-colors">
+                  <Info className="w-5 h-5 shrink-0 text-[#4DB6AC]" aria-hidden="true" />
                   ¿Qué es ser socio fundador?
-                  <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  <ChevronDown className="w-5 h-5 ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
-                <p className="mt-2 text-[16px] md:text-[14px] text-white/80 leading-relaxed">
+                <p className="mt-2.5 px-1 text-[16px] md:text-[15px] text-white/90 leading-relaxed">
                   Los primeros profesionales y clínicas que se suman al Portal quedan como socios fundadores: su cuenta es gratis para siempre, con todos los beneficios de la plataforma, y en su perfil aparece el sello «Socio fundador» (o «Clínica fundadora»).
                 </p>
               </details>
             </div>
-          )}
-
-          {/* ── PIE DE LA CAJA ── */}
-          {view === 'login' && (
-            <>
-              <div className="h-px bg-[#E6ECEC] my-1" aria-hidden="true" />
-              <div className="flex flex-col gap-3">
-                <p className="text-[16px] md:text-[15px] text-[#4A5757] text-center">¿Todavía no sos parte de la red?</p>
-                <button
-                  type="button"
-                  onClick={irARegistro}
-                  className="h-[52px] shrink-0 rounded-[14px] border-[1.5px] border-[#2D6A6A] font-['Montserrat'] font-bold text-[16px] md:text-[15px] text-[#2D6A6A] hover:bg-[#2D6A6A] hover:text-white transition-colors"
-                >
-                  Registrate
-                </button>
-              </div>
-            </>
           )}
 
           {view === 'register' && (
@@ -619,6 +620,56 @@ export default function Login() {
                 ¿Ya tenés cuenta?{' '}
                 <button type="button" onClick={irALogin} className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Iniciá sesión</button>
               </p>
+            </>
+          )}
+
+              </div>
+            </div>
+          ) : (
+            <>
+          {/* ── ENCABEZADO ── */}
+          {view === 'login' ? (
+            <div>
+              <p className="text-[16px] md:text-[15px] text-[#4A5757] mb-1">Bienvenido/a a tu espacio exclusivo</p>
+              <h1 className="font-['Montserrat'] font-extrabold text-[26px] md:text-[28px] text-[#1A3D3D] leading-tight">Iniciar sesión</h1>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <button type="button" onClick={handleBack} className={`self-start text-[16px] md:text-[15px] ${claseLinkTexto}`}>
+                ← Volver
+              </button>
+              <h1 className="font-['Montserrat'] font-extrabold text-[24px] md:text-[26px] text-[#1A3D3D] leading-tight">
+                {view === 'register' && !accountType && '¿Cómo querés sumarte?'}
+                {view === 'register' && accountType && 'Crear mi cuenta'}
+                {(view === 'forgot_password' || view === 'recovery_sent') && 'Recuperar contraseña'}
+              </h1>
+              {view === 'register' && !accountType && (
+                <p className="text-[16px] md:text-[15px] text-[#4A5757] -mt-1">Elegí tu tipo de cuenta.</p>
+              )}
+              {view === 'forgot_password' && (
+                <p className="text-[16px] md:text-[15px] text-[#4A5757] leading-relaxed -mt-1">Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
+              )}
+            </div>
+          )}
+
+          {contenidoCaja}
+          {/* ── PIE DE LA CAJA ── */}
+          {view === 'login' && (
+            <>
+              <div className="h-px bg-[#E6ECEC] my-1" aria-hidden="true" />
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <p className="text-[16px] md:text-[15px] text-[#4A5757] text-center md:text-left">¿Todavía no sos parte de la red?</p>
+                <button
+                  type="button"
+                  onClick={irARegistro}
+                  className="h-[52px] md:h-auto md:py-2.5 md:px-4 shrink-0 rounded-[14px] md:rounded-xl border-[1.5px] border-[#2D6A6A] font-['Montserrat'] font-bold text-[16px] md:text-[15px] text-[#2D6A6A] hover:bg-[#2D6A6A] hover:text-white transition-colors"
+                >
+                  Registrate
+                </button>
+              </div>
+            </>
+          )}
+
             </>
           )}
 
