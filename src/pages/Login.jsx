@@ -454,7 +454,7 @@ export default function Login() {
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-['Montserrat'] font-bold text-[16px] text-[#1A3D3D]">
                       {label}
                       {listaEspera && (
-                        <span className="font-['Inter'] font-semibold text-[12px] text-[#4A5757] bg-[#EEF2F2] rounded-lg px-2 py-0.5">Próximamente</span>
+                        <span className="font-['Inter'] font-semibold text-[14px] text-[#4A5757] bg-[#EEF2F2] rounded-lg px-2 py-0.5">Próximamente</span>
                       )}
                     </span>
                     <span className="block text-[14px] text-[#4A5757] leading-snug mt-0.5">{sub}</span>
