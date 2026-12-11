@@ -502,24 +502,24 @@ export default function Login() {
           o, donde el panel no se ve, arriba de la caja */}
 
       {/* PANEL PROMOCIONAL (PC) — igual que antes; en el registro se achica (y en pantallas medianas no aparece) para que entre la caja de dos columnas */}
-      <div className={`hidden ${view === 'register' ? 'xl:flex xl:w-[38%] px-12' : 'md:flex md:w-[45%] lg:w-[50%] px-12 lg:px-20'} bg-[#1A3D3D] pt-10 pb-12 flex-col justify-between relative overflow-hidden`}>
+      <div className={`hidden ${view === 'register' ? 'xl:flex xl:w-[38%] px-12' : 'md:flex md:w-[45%] lg:w-[50%] px-12 lg:px-20'} bg-[#1A3D3D] pt-8 pb-8 flex-col justify-between relative overflow-hidden`}>
         <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] bg-[#2D6A6A]/30 rounded-full blur-[120px] pointer-events-none"></div>
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
         <div className="relative z-10">
           {/* Logo en colores invertidos, link al inicio */}
-          <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className="inline-block font-['Montserrat'] font-extrabold text-[20px] tracking-[-0.5px] text-white whitespace-nowrap transition-opacity hover:opacity-80">
+          <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className="inline-block font-['Montserrat'] font-extrabold text-[26px] tracking-[-0.5px] text-white whitespace-nowrap transition-opacity hover:opacity-80">
             Portal Veterinario<span className="text-[#4DB6AC]">.</span>
           </Link>
-          <h2 className="mt-16 text-white font-['Montserrat'] font-extrabold text-4xl lg:text-5xl tracking-tight leading-[1.1] mb-6">
+          <h2 className="mt-10 text-white font-['Montserrat'] font-extrabold text-4xl lg:text-5xl tracking-tight leading-[1.1] mb-6">
             Una plataforma <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#4DB6AC] to-[#2D6A6A]">pensada exclusivamente</span> <br />
             para la Veterinaria Argentina.
           </h2>
-          <p className="text-white/70 text-[15px] lg:text-[16px] leading-relaxed max-w-[400px] mb-12">
+          <p className="text-white/70 text-[15px] lg:text-[16px] leading-relaxed max-w-[400px] mb-6">
             Unite a la primera cartilla diseñada exclusivamente para potenciar tu presencia, facilitar derivaciones y acceder a oportunidades laborales.
           </p>
         </div>
-        <div className="relative z-10 mt-10">
+        <div className="relative z-10 mt-6">
           <p className="text-white/40 text-[12px] font-medium">© {new Date().getFullYear()} Portal Veterinario.</p>
         </div>
       </div>
@@ -533,7 +533,7 @@ export default function Login() {
         <div className="fixed md:absolute bottom-[40px] md:-bottom-[80px] -left-[100px] md:left-[40px] w-[240px] h-[240px] md:w-[280px] md:h-[280px] rounded-full bg-[#FF9800]/[0.16] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
 
         {/* Logo oscuro arriba de la caja: solo donde no se ve el panel oscuro (celu; en el registro, hasta pantallas anchas) */}
-        <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className={`relative ${view === 'register' ? 'xl:hidden' : 'md:hidden'} mb-5 font-['Montserrat'] font-extrabold text-[18px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap transition-opacity hover:opacity-80`}>
+        <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className={`relative ${view === 'register' ? 'xl:hidden' : 'md:hidden'} mb-5 font-['Montserrat'] font-extrabold text-[22px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap transition-opacity hover:opacity-80`}>
           Portal Veterinario<span className="text-[#2D6A6A]">.</span>
         </Link>
 
