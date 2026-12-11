@@ -399,20 +399,14 @@ export default function Login() {
 
       {/* LADO DERECHO (y todo el celu): fondo claro con burbujas difuminadas y una sola caja blanca.
           La caja queda centrada en la altura (con margen debajo de la barra y abajo). Sin scroll propio:
-          si en una ventana muy baja no entra, empieza arriba y scrollea la página entera.
-          En PC con ventanas bajas la caja se achica un poco (zoom) para entrar sin scroll. */}
-      <style>{`
-        @media (min-width: 768px) and (max-height: 860px) { .login-caja { zoom: 0.92; } }
-        @media (min-width: 768px) and (max-height: 760px) { .login-caja { zoom: 0.84; } }
-        @media (min-width: 768px) and (max-height: 660px) { .login-caja { zoom: 0.76; } }
-      `}</style>
+          si en una ventana muy baja no entra, empieza arriba y scrollea la página entera. */}
       <div className="relative w-full md:w-[55%] lg:w-[50%] min-h-screen flex flex-col items-center justify-center pt-[84px] pb-6 md:pt-[88px] md:pb-6 px-4 md:px-8 overflow-hidden">
         {/* Burbujas: turquesa arriba a la derecha y naranja abajo a la izquierda */}
         <div className="fixed md:absolute top-[60px] md:top-[90px] -right-[90px] md:-right-[60px] w-[260px] h-[260px] md:w-[320px] md:h-[320px] rounded-full bg-[#4DB6AC]/30 md:bg-[#4DB6AC]/[0.28] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
         <div className="fixed md:absolute bottom-[40px] md:-bottom-[80px] -left-[100px] md:left-[40px] w-[240px] h-[240px] md:w-[280px] md:h-[280px] rounded-full bg-[#FF9800]/[0.16] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
 
         {/* LA CAJA: se ajusta al contenido (sin hueco abajo); en PC queda centrada en la altura */}
-        <div className={`login-caja relative w-full max-w-[420px] bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 md:py-8 flex flex-col gap-3.5 md:gap-3.5`}>
+        <div className={`login-caja relative w-full max-w-[420px] md:max-w-[460px] bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 md:py-8 flex flex-col gap-3.5 md:gap-3.5`}>
 
           {/* ── ENCABEZADO ── */}
           {view === 'login' ? (
@@ -600,12 +594,12 @@ export default function Login() {
           {view === 'login' && (
             <>
               <div className="h-px bg-[#E6ECEC] my-1" aria-hidden="true" />
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3.5 md:gap-3">
-                <p className="text-[16px] md:text-[15px] text-[#4A5757] text-center md:text-left">¿Todavía no sos parte de la red?</p>
+              <div className="flex flex-col gap-3">
+                <p className="text-[16px] md:text-[15px] text-[#4A5757] text-center">¿Todavía no sos parte de la red?</p>
                 <button
                   type="button"
                   onClick={irARegistro}
-                  className="h-[52px] md:h-auto md:py-2.5 md:px-4 shrink-0 rounded-[14px] md:rounded-xl border-[1.5px] border-[#2D6A6A] font-['Montserrat'] font-bold text-[16px] md:text-[15px] text-[#2D6A6A] hover:bg-[#2D6A6A] hover:text-white transition-colors"
+                  className="h-[52px] shrink-0 rounded-[14px] border-[1.5px] border-[#2D6A6A] font-['Montserrat'] font-bold text-[16px] md:text-[15px] text-[#2D6A6A] hover:bg-[#2D6A6A] hover:text-white transition-colors"
                 >
                   Registrate
                 </button>
