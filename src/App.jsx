@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { doc, setDoc } from "firebase/firestore";
 import { db } from './firebase';
 
@@ -32,6 +32,7 @@ const CompletarCuenta = lazy(() => import('./pages/CompletarCuenta'));
 const Capacitaciones = lazy(() => import('./pages/Capacitaciones'));
 const CartillaProveedores = lazy(() => import('./pages/CartillaProveedores'));
 const Ecosistema = lazy(() => import('./pages/Ecosistema'));
+const EcosistemaAdmin = lazy(() => import('./pages/EcosistemaAdmin'));
 // Página con todos los estudiantes (está dentro del archivo del Ecosistema)
 const PaginaEstudiantes = lazy(() => import('./pages/Ecosistema').then((m) => ({ default: m.PaginaEstudiantes })));
 const Onboarding = lazy(() => import('./pages/Onboarding'));
@@ -135,6 +136,16 @@ const MainLayout = () => {
       )}
     </div>
   );
+};
+
+// ==========================================
+// ECOSISTEMA SEGÚN LA CUENTA
+// La admin tiene su propio ecosistema (ver el sitio como cada rol): nunca cae en el de otra cuenta sin elegirlo.
+// ==========================================
+const EcosistemaSegunCuenta = () => {
+  const { currentUser } = useAuth();
+  if (currentUser?.rol === 'admin') return <Navigate to="/ecosistema-admin" replace />;
+  return <Ecosistema />;
 };
 
 // ==========================================
@@ -382,7 +393,8 @@ export default function App() {
           <Route path="/confirmar-email" element={<ConfirmarEmail />} />
           <Route path="/completar-cuenta" element={<CompletarCuenta />} />
           <Route element={<RutaProtegida useLayout />}>
-  <Route path="/ecosistema" element={<Ecosistema />} />
+  <Route path="/ecosistema" element={<EcosistemaSegunCuenta />} />
+  <Route path="/ecosistema-admin" element={<RutaProtegidaAdmin><EcosistemaAdmin /></RutaProtegidaAdmin>} />
 </Route>
 <Route element={<RutaProtegida />}>
   <Route path="/onboarding" element={<Onboarding />} />

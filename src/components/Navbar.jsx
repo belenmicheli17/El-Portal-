@@ -86,12 +86,13 @@ export default function Navbar() {
   const esPerfil = esRutaDePerfil(location.pathname);
   const enCartilla = location.pathname.toLowerCase() === '/cartilla';
 
-  // El logo lleva al inicio; si ya estás ahí, sube hasta arriba de todo
+  // El logo lleva siempre al inicio ("/"), también con sesión y para la admin; si ya estás ahí, sube hasta arriba
   const irAlInicio = () => {
-    const destino = currentUser ? '/ecosistema' : '/';
-    if (location.pathname === destino) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else navigate(destino);
+    if (location.pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' });
+    else navigate('/');
   };
+  // El ícono de la cuenta: la admin va a su propio ecosistema (ver el sitio como cada rol); el resto, al suyo
+  const rutaEcosistema = currentUser?.rol === 'admin' ? '/ecosistema-admin' : '/ecosistema';
   const rol = currentUser?.rol || null;
   // Las secciones "Próximamente" van al final de la lista
   // Si el rol no tiene menú propio (o no hay rol), se muestra el de visitante para que nunca quede vacío
@@ -231,7 +232,7 @@ export default function Navbar() {
             {/* Ícono User — visitante va al login, logueado va al ecosistema */}
             {currentUser ? (
               <button
-                onClick={() => navigate('/ecosistema')}
+                onClick={() => navigate(rutaEcosistema)}
                 className="bg-[#2D6A6A] text-white w-10 h-10 md:w-11 md:h-11 rounded-2xl flex items-center justify-center hover:bg-[#1A3D3D] transition-colors shadow-sm"
                 aria-label="Mi ecosistema"
               >

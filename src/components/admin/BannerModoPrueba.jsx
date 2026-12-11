@@ -1,35 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { signInWithCustomToken } from 'firebase/auth';
-import { httpsCallable } from 'firebase/functions';
 import { FlaskConical, ClipboardList } from 'lucide-react';
-import { auth, functions } from '../../firebase';
-import { useAuth } from '../../context/AuthContext';
+import { useCuentasPrueba } from '../../hooks/useCuentasPrueba';
 
 import CirculoCarga from '../CirculoCarga';
-// Cuentas de prueba a las que se puede saltar
-const CUENTAS = [
-  { rol: 'profesional', etiqueta: 'Profesional', onboarding: '/onboarding' },
-  { rol: 'clinica', etiqueta: 'Clínica', onboarding: '/onboarding-clinica' },
-  { rol: 'proveedor', etiqueta: 'Proveedor' }, // los proveedores no tienen cuestionario de alta
-  { rol: 'alumnx', etiqueta: 'Estudiante', onboarding: '/onboarding-alumnx' },
-];
-
-// Para abrir el cuestionario de otra cuenta: primero se entra a esa cuenta (la página se recarga)
-// y después se abre el cuestionario. Esto guarda adónde ir mientras tanto.
-const CLAVE_IR_A = 'modoPruebaIrA';
 // Altura donde dejaste la pestañita (se recuerda en este navegador)
 const CLAVE_ALTURA = 'modoPruebaAltura';
 
-// Barra fina fija abajo: aparece cuando estás en tu cuenta de admin o dentro de una cuenta de prueba
+// Barra fina fija abajo: aparece cuando estás en tu cuenta de admin o dentro de una cuenta de prueba.
+// La lógica de las cuentas de prueba vive en hooks/useCuentasPrueba.js (la comparte con el ecosistema de admin).
 export default function BannerModoPrueba() {
-  const { currentUser } = useAuth();
-  const navigate = useNavigate();
-  const [enModoPrueba, setEnModoPrueba] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
   const [abierto, setAbierto] = useState(false);
   const panelRef = useRef(null);
+  const {
+    cuentas: CUENTAS, currentUser, esAdmin, enModoPrueba, isLoading, error, handleSaltar, irAlOnboarding, handleAdmin
+  } = useCuentasPrueba({ alNavegar: () => setAbierto(false), revisarIrA: true });
   // Altura de la pestañita en la pantalla (en píxeles desde arriba). Se puede arrastrar.
   const [altura, setAltura] = useState(() => {
     try { const g = Number(localStorage.getItem(CLAVE_ALTURA)); if (g > 0) return g; } catch { /* sin memoria */ }
@@ -37,31 +21,8 @@ export default function BannerModoPrueba() {
   });
   const gesto = useRef(null); // datos del dedo/mouse mientras se arrastra la pestañita
 
-  const esAdmin = currentUser?.rol === 'admin';
   // Es el único botón de modo prueba: se ve en todo el sitio, también dentro del panel admin
   const mostrar = esAdmin || enModoPrueba;
-
-  // Cada vez que cambia la cuenta, revisamos si la sesión trae la marca del servidor
-  useEffect(() => {
-    let cancelado = false;
-    const revisarMarca = async () => {
-      if (!auth.currentUser) {
-        setEnModoPrueba(false);
-        return;
-      }
-      try {
-        const resultado = await auth.currentUser.getIdTokenResult();
-        if (!cancelado) {
-          setEnModoPrueba(Boolean(resultado.claims.impersonadaPor));
-        }
-      } catch (err) {
-        console.error('Error revisando la sesión de prueba:', err);
-        if (!cancelado) setEnModoPrueba(false);
-      }
-    };
-    revisarMarca();
-    return () => { cancelado = true; };
-  }, [currentUser?.uid]);
 
     // Cierra la ventanita al tocar afuera o con Escape
   useEffect(() => {
@@ -75,28 +36,6 @@ export default function BannerModoPrueba() {
       window.removeEventListener('keydown', escape);
     };
   }, [abierto]);
-
-  // Si veníamos de tocar "cuestionario" de otra cuenta, al llegar lo abrimos
-  useEffect(() => {
-    if (!enModoPrueba || !currentUser?.rol) return;
-    let destino = null;
-    try { destino = JSON.parse(sessionStorage.getItem(CLAVE_IR_A) || 'null'); } catch { destino = null; }
-    if (destino && destino.rol === currentUser.rol) {
-      sessionStorage.removeItem(CLAVE_IR_A);
-      navigate(destino.ruta, { state: { correccion: true, vistaPrueba: true } });
-    }
-  }, [enModoPrueba, currentUser?.rol, navigate]);
-
-  // Abre el cuestionario de alta de un rol (si no estás en esa cuenta, primero entra a ella)
-  const irAlOnboarding = (rol, ruta) => {
-    if (currentUser?.rol === rol && enModoPrueba) {
-      navigate(ruta, { state: { correccion: true, vistaPrueba: true } });
-      setAbierto(false);
-      return;
-    }
-    try { sessionStorage.setItem(CLAVE_IR_A, JSON.stringify({ rol, ruta })); } catch { /* sin memoria */ }
-    handleSaltar(rol, true);
-  };
 
   // ----- Pestañita: tocar abre/cierra; arrastrar arriba/abajo la mueve; deslizar hacia el borde la cierra -----
   const alApretar = (e) => {
@@ -127,45 +66,6 @@ export default function BannerModoPrueba() {
   };
   // En la cajita: deslizar el dedo hacia el borde derecho la cierra
   const toqueCajita = useRef(null);
-
-  // Salta directo a la cuenta de prueba de otro rol
-  const handleSaltar = async (rol, aunqueSeaLaMisma = false) => {
-    if (currentUser?.rol === rol && !aunqueSeaLaMisma) return; // ya estás en esa cuenta
-    setIsLoading(true);
-    setError('');
-    try {
-      const entrarComoPrueba = httpsCallable(functions, 'entrarComoPrueba');
-      const respuesta = await entrarComoPrueba({ rolDestino: rol });
-      await signInWithCustomToken(auth, respuesta.data.token);
-      // Recarga completa para que toda la plataforma arranque con la cuenta nueva
-      window.location.assign('/ecosistema');
-    } catch (err) {
-      console.error('Error saltando de cuenta de prueba:', err);
-      setError('No hay una cuenta de prueba con ese rol o no pudimos entrar.');
-      setIsLoading(false);
-    }
-  };
-
-  // Botón Admin: si ya sos admin va al panel; si estás en una cuenta de prueba, vuelve a tu cuenta
-  const handleAdmin = async () => {
-    if (esAdmin) {
-      navigate('/admin');
-      return;
-    }
-    setIsLoading(true);
-    setError('');
-    try {
-      const volverDeCuentaPrueba = httpsCallable(functions, 'volverDeCuentaPrueba');
-      const respuesta = await volverDeCuentaPrueba();
-      await signInWithCustomToken(auth, respuesta.data.token);
-      // Recarga completa: así toda la plataforma arranca ya como admin y no te rechaza la puerta del panel
-      window.location.assign('/admin');
-    } catch (err) {
-      console.error('Error volviendo a la cuenta de la admin:', err);
-      setError('No pudimos volver a tu cuenta. Probá de nuevo o cerrá sesión.');
-      setIsLoading(false);
-    }
-  };
 
     if (!mostrar) return null;
 

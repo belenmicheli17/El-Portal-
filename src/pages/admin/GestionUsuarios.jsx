@@ -10,6 +10,7 @@ import RegistrosAMedias from '../../components/admin/RegistrosAMedias';
 import { collection, getDocs, getDoc, doc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 
 import CirculoCarga from '../../components/CirculoCarga';
+import { estiloRol } from '../../utils/estiloRol';
 // La fecha puede venir como Timestamp, texto o número: la pasamos a fecha común
 const aFecha = (valor) => {
   if (!valor) return null;
@@ -25,16 +26,6 @@ const fechaCorta = (valor) => {
   if (!fecha) return '—';
   return fecha.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 };
-
-// Etiqueta del rol: cada tipo de cuenta con su color suave
-const ESTILO_ROL = {
-  profesional: { texto: 'Profesional', clase: 'bg-[#2D6A6A]/10 text-[#2D6A6A]' },
-  clinica: { texto: 'Clínica', clase: 'bg-[#4DB6AC]/15 text-[#1F7A70]' },
-  alumnx: { texto: 'Estudiante', clase: 'bg-rose-50 text-rose-500' },
-  proveedor: { texto: 'Proveedor', clase: 'bg-purple-50 text-purple-500' },
-  admin: { texto: 'Admin', clase: 'bg-[#FF9800]/10 text-[#C77700]' }
-};
-const estiloRol = (rol) => ESTILO_ROL[rol] || { texto: rol || 'Sin rol', clase: 'bg-gray-100 text-[#666666]' };
 
 export default function GestionUsuarios() {
   const [usuarios, setUsuarios] = useState([]);

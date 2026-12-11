@@ -59,7 +59,8 @@ export default function AdminLayout() {
 
   // Accesos rápidos para moverte por el portal (las pantallas que ve cualquier usuario)
   const linksPortal = [
-    { path: '/ecosistema', icon: <Home className="w-5 h-5" />, label: 'Ecosistema' },
+    // La admin tiene su propio ecosistema (ver el sitio como cada rol)
+    { path: '/ecosistema-admin', icon: <Home className="w-5 h-5" />, label: 'Ecosistema' },
     { path: '/bolsa-de-trabajo', icon: <Briefcase className="w-5 h-5" />, label: 'Bolsa de trabajo' },
     { path: '/Cartilla', icon: <MapPin className="w-5 h-5" />, label: 'Cartilla' },
     { path: '/capacitaciones', icon: <BookOpen className="w-5 h-5" />, label: 'Capacitaciones' },

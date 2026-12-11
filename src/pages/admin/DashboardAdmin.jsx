@@ -3,13 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import CajaPendientes from '../../components/admin/CajaPendientes';
 import { 
   Users, Building, FileCheck, 
-  Activity, ChevronRight, Clock, AlertCircle, Repeat, Stethoscope, Store, UserPlus, ChevronDown, GraduationCap
+  Activity, ChevronRight, Clock, AlertCircle, Repeat, Stethoscope, Store, UserPlus, ChevronDown, GraduationCap, ExternalLink
 } from 'lucide-react';
 import { db } from '../../firebase';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { provinciaCorta } from '../../utils/bolsa';
 
 import CirculoCarga from '../../components/CirculoCarga';
+import { estiloRol } from '../../utils/estiloRol';
 // Traduce la fecha de registro a una fecha común.
 // En Firebase puede venir como Timestamp, como texto (ISO) o como número en milisegundos.
 const aFecha = (valor) => {
@@ -90,6 +91,16 @@ const etiquetaDia = (clave, corta = false) => {
   return new Date(a, m - 1, d).toLocaleDateString('es-AR', corta ? { day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' });
 };
 
+// Dirección pública del perfil de cada tipo de cuenta (null si todavía no tiene)
+const urlDelPerfil = (persona) => {
+  if (!persona.slug) return null;
+  if (persona.rol === 'profesional') return `/profesional/${persona.slug}`;
+  if (persona.rol === 'clinica') return `/clinica/${persona.slug}`;
+  if (persona.rol === 'proveedor') return `/proveedor/${persona.slug}`;
+  if (persona.rol === 'alumnx') return `/alumno/${persona.slug}`;
+  return null;
+};
+
 export default function DashboardAdmin() {
   const navigate = useNavigate();
   const [metricas, setMetricas] = useState({
@@ -108,6 +119,9 @@ export default function DashboardAdmin() {
   const [provSel, setProvSel] = useState('');
   const [registrosPorDia, setRegistrosPorDia] = useState([]); // [["2026-11-19", 4], ...] del más nuevo al más viejo
   const [verDias, setVerDias] = useState(false);
+  // Quiénes se registraron cada día ({ "2026-11-19": [personas] }) y qué día está desplegado
+  const [personasPorDia, setPersonasPorDia] = useState({});
+  const [diaAbierto, setDiaAbierto] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   // Cajitas desplegables
   const [verLugares, setVerLugares] = useState(false);
@@ -164,13 +178,22 @@ setLugares(contarLugares([
                setMetricas({ profesionales, clinicas, alumnos, alumnosActivos, proveedores, pendientesValidacion, profesionalesActivos, clinicasActivas, nuevosHoy });
         setPendientes(pendientesList);
         // Registros por día (todos los tipos de cuenta, sin admin ni cuentas de prueba)
+        // De paso guardamos quiénes son (con los mismos datos ya cargados, sin lecturas extra)
         const porDia = {};
-        usuarios.filter(u => u.rol !== 'admin').forEach(u => {
+        const personas = {};
+        usuariosSnap.docs.forEach(d => {
+          const u = d.data();
+          if (u.rol === 'admin') return;
           const fecha = aFecha(u.fechaRegistro);
           if (!fecha) return;
           const clave = claveDia(fecha);
           porDia[clave] = (porDia[clave] || 0) + 1;
+          const nombre = (u.nombreCompleto || `${u.nombre || ''} ${u.apellido || ''}`).trim();
+          (personas[clave] = personas[clave] || []).push({ uid: d.id, nombre, rol: u.rol, email: u.email || '', slug: u.slug || '', fecha });
         });
+        // Dentro de cada día, el más nuevo primero
+        Object.values(personas).forEach((lista) => lista.sort((a, b) => b.fecha - a.fecha));
+        setPersonasPorDia(personas);
         setRegistrosPorDia(Object.entries(porDia).sort((a, b) => b[0].localeCompare(a[0])));
         // Cuántas personas eligieron cada opción de "¿Cómo llegaste?" (sin admin ni cuentas de prueba)
         const conteoLlegada = {};
@@ -266,20 +289,67 @@ setLugares(contarLugares([
             <p className="text-[14px] text-[#666666]">Todavía no hay registros con fecha guardada.</p>
           ) : (
             <div className="space-y-3 max-h-[360px] overflow-y-auto pr-2">
-              {registrosPorDia.slice(0, 30).map(([clave, cantidad]) => (
+              {registrosPorDia.slice(0, 30).map(([clave, cantidad]) => {
+                const abierto = diaAbierto === clave;
+                return (
                 <div key={clave}>
-                  <div className="flex items-center justify-between text-[13px] font-semibold mb-1.5">
-                    <span className="text-[#1A3D3D] capitalize">
-                      {etiquetaDia(clave)}
-                      {clave === diaRecord?.[0] && <span className="ml-2 bg-green-50 text-green-600 text-[11px] font-bold px-2 py-0.5 rounded-md normal-case">Récord</span>}
-                    </span>
-                    <span className="text-[#2D6A6A] font-black">{cantidad}</span>
-                  </div>
-                  <div className="h-1.5 bg-[#F4F7F7] rounded-full overflow-hidden">
-                    <div className="h-full bg-[#4DB6AC] rounded-full" style={{ width: `${(cantidad / maximoDia) * 100}%` }} />
-                  </div>
+                  {/* Cada día se toca para ver quiénes se registraron */}
+                  <button
+                    type="button"
+                    onClick={() => setDiaAbierto(abierto ? null : clave)}
+                    aria-expanded={abierto}
+                    className="w-full text-left rounded-lg hover:bg-[#F4F7F7]/70 transition-colors"
+                  >
+                    <div className="flex items-center justify-between text-[13px] font-semibold mb-1.5">
+                      <span className="text-[#1A3D3D] capitalize">
+                        {etiquetaDia(clave)}
+                        {clave === diaRecord?.[0] && <span className="ml-2 bg-green-50 text-green-600 text-[11px] font-bold px-2 py-0.5 rounded-md normal-case">Récord</span>}
+                      </span>
+                      <span className="flex items-center gap-1.5 text-[#2D6A6A] font-black">
+                        {cantidad}
+                        <ChevronDown className={`w-4 h-4 transition-transform ${abierto ? 'rotate-180' : ''}`} />
+                      </span>
+                    </div>
+                    <div className="h-1.5 bg-[#F4F7F7] rounded-full overflow-hidden">
+                      <div className="h-full bg-[#4DB6AC] rounded-full" style={{ width: `${(cantidad / maximoDia) * 100}%` }} />
+                    </div>
+                  </button>
+                  {abierto && (
+                    <ul className="mt-2 mb-1 border border-gray-100 rounded-2xl divide-y divide-gray-50">
+                      {(personasPorDia[clave] || []).map((persona) => {
+                        const rol = estiloRol(persona.rol);
+                        const perfil = urlDelPerfil(persona);
+                        return (
+                          <li key={persona.uid} className="flex items-center gap-3 px-4 py-2.5">
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[13px] font-bold text-[#1A3D3D] truncate">{persona.nombre || 'Sin nombre todavía'}</p>
+                              <p className="text-[12px] text-[#666666] truncate">{persona.email || '—'}</p>
+                            </div>
+                            <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest whitespace-nowrap shrink-0 ${rol.clase}`}>
+                              {rol.texto}
+                            </span>
+                            {perfil ? (
+                              <a
+                                href={perfil}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-1.5 text-[#666666] hover:text-[#2D6A6A] hover:bg-[#2D6A6A]/10 rounded-lg transition-all shrink-0"
+                                title="Ver perfil en otra pestaña"
+                                aria-label={`Ver el perfil de ${persona.nombre || 'esta persona'} en otra pestaña`}
+                              >
+                                <ExternalLink className="w-4 h-4" />
+                              </a>
+                            ) : (
+                              <span className="w-7 shrink-0" aria-hidden="true" />
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
           <p className="text-[12px] text-[#666666] mt-4">Se cuentan todos los tipos de cuenta. Solo aparecen quienes tienen la fecha de registro guardada.</p>
