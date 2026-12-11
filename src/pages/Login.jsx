@@ -419,7 +419,7 @@ export default function Login() {
                 <BotonAvisarProblema lugar="ingreso" detalle={detalleError} />
               )}
 
-              <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 md:gap-4">
+              <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 md:gap-3.5">
                 <label className={claseEtiqueta}>
                   Correo electrónico
                   <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="tunombre@mail.com" autoComplete="email" {...ATRIBUTOS_CAMPO_LOGIN}
@@ -538,7 +538,7 @@ export default function Login() {
         <div className="fixed md:absolute bottom-[40px] md:-bottom-[80px] -left-[100px] md:left-[40px] w-[240px] h-[240px] md:w-[280px] md:h-[280px] rounded-full bg-[#FF9800]/[0.16] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
 
         {/* LA CAJA: se ajusta al contenido (sin hueco abajo); en PC queda centrada en la altura */}
-        <div className={`relative w-full max-w-[420px] ${view === 'register' ? 'md:max-w-[800px]' : 'md:max-w-[460px]'} bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 md:py-8 flex flex-col gap-3.5 md:gap-4`}>
+        <div className={`relative w-full max-w-[420px] ${view === 'register' ? 'md:max-w-[800px] md:py-6' : 'md:max-w-[460px] md:py-7'} bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 flex flex-col gap-3.5 md:gap-3.5`}>
 
           {view === 'register' ? (
             /* ── REGISTRO: en el celu una sola columna; en PC dos columnas:
@@ -595,7 +595,7 @@ export default function Login() {
                 Después del límite, el acceso será por suscripción. <strong className="text-white font-black">¡Registrate ahora!</strong>
               </p>
               {/* Desplegable: qué es ser socio fundador (se ve como botón: ícono de info + flechita) */}
-              <details className="group mt-3">
+              <details className="group mt-3 md:mt-2">
                 <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex w-full items-center gap-2.5 rounded-xl bg-white/10 hover:bg-white/[0.16] border border-white/30 px-3.5 py-3 text-[16px] md:text-[15px] font-semibold text-white transition-colors">
                   <Info className="w-5 h-5 shrink-0 text-[#4DB6AC]" aria-hidden="true" />
                   ¿Qué es ser socio fundador?
