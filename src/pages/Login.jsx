@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Eye, EyeOff, ArrowRight, CheckCircle2, Stethoscope, ChevronDown, Info,
   Hospital, Store, AlertCircle, GraduationCap
@@ -498,24 +498,19 @@ export default function Login() {
   return (
     <div className={`min-h-screen bg-[#F4F7F7] flex font-['Inter'] antialiased relative transition-opacity duration-500 ease-out ${visible ? 'opacity-100' : 'opacity-0'}`}>
 
-      {/* NAVBAR — blanca, con el logo en una sola línea */}
-      <nav className="absolute top-0 left-0 w-full z-[100] h-[60px] md:h-[64px] flex items-center px-5 md:px-12 bg-white border-b border-[#E6ECEC]">
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          aria-label="Ir al inicio"
-          className="font-['Montserrat'] font-extrabold text-[18px] md:text-[20px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap transition-opacity hover:opacity-80"
-        >
-          Portal Veterinario<span className="text-[#2D6A6A]">.</span>
-        </button>
-      </nav>
+      {/* Sin barra de arriba en el login (era lo que generaba scroll): el logo va en el panel oscuro
+          o, donde el panel no se ve, arriba de la caja */}
 
       {/* PANEL PROMOCIONAL (PC) — igual que antes; en el registro se achica (y en pantallas medianas no aparece) para que entre la caja de dos columnas */}
-      <div className={`hidden ${view === 'register' ? 'xl:flex xl:w-[38%] px-12' : 'md:flex md:w-[45%] lg:w-[50%] px-12 lg:px-20'} bg-[#1A3D3D] pt-[120px] pb-12 flex-col justify-between relative overflow-hidden`}>
+      <div className={`hidden ${view === 'register' ? 'xl:flex xl:w-[38%] px-12' : 'md:flex md:w-[45%] lg:w-[50%] px-12 lg:px-20'} bg-[#1A3D3D] pt-10 pb-12 flex-col justify-between relative overflow-hidden`}>
         <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] bg-[#2D6A6A]/30 rounded-full blur-[120px] pointer-events-none"></div>
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
         <div className="relative z-10">
-          <h2 className="text-white font-['Montserrat'] font-extrabold text-4xl lg:text-5xl tracking-tight leading-[1.1] mb-6">
+          {/* Logo en colores invertidos, link al inicio */}
+          <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className="inline-block font-['Montserrat'] font-extrabold text-[20px] tracking-[-0.5px] text-white whitespace-nowrap transition-opacity hover:opacity-80">
+            Portal Veterinario<span className="text-[#4DB6AC]">.</span>
+          </Link>
+          <h2 className="mt-16 text-white font-['Montserrat'] font-extrabold text-4xl lg:text-5xl tracking-tight leading-[1.1] mb-6">
             Una plataforma <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#4DB6AC] to-[#2D6A6A]">pensada exclusivamente</span> <br />
             para la Veterinaria Argentina.
@@ -530,12 +525,17 @@ export default function Login() {
       </div>
 
       {/* LADO DERECHO (y todo el celu): fondo claro con burbujas difuminadas y una sola caja blanca.
-          La caja queda centrada en la altura (con margen debajo de la barra y abajo). Sin scroll propio:
+          La caja queda centrada en la altura (con margen arriba y abajo). Sin scroll propio:
           si en una ventana muy baja no entra, empieza arriba y scrollea la página entera. */}
-      <div className={`relative w-full ${view === 'register' ? 'md:w-full xl:w-[62%]' : 'md:w-[55%] lg:w-[50%]'} min-h-screen flex flex-col items-center justify-center pt-[84px] pb-6 md:pt-[84px] md:pb-4 px-4 md:px-8 overflow-hidden`}>
+      <div className={`relative w-full ${view === 'register' ? 'md:w-full xl:w-[62%]' : 'md:w-[55%] lg:w-[50%]'} min-h-screen flex flex-col items-center justify-center py-6 md:py-5 px-4 md:px-8 overflow-hidden`}>
         {/* Burbujas: turquesa arriba a la derecha y naranja abajo a la izquierda */}
         <div className="fixed md:absolute top-[60px] md:top-[90px] -right-[90px] md:-right-[60px] w-[260px] h-[260px] md:w-[320px] md:h-[320px] rounded-full bg-[#4DB6AC]/30 md:bg-[#4DB6AC]/[0.28] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
         <div className="fixed md:absolute bottom-[40px] md:-bottom-[80px] -left-[100px] md:left-[40px] w-[240px] h-[240px] md:w-[280px] md:h-[280px] rounded-full bg-[#FF9800]/[0.16] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
+
+        {/* Logo oscuro arriba de la caja: solo donde no se ve el panel oscuro (celu; en el registro, hasta pantallas anchas) */}
+        <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className={`relative ${view === 'register' ? 'xl:hidden' : 'md:hidden'} mb-5 font-['Montserrat'] font-extrabold text-[18px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap transition-opacity hover:opacity-80`}>
+          Portal Veterinario<span className="text-[#2D6A6A]">.</span>
+        </Link>
 
         {/* LA CAJA: se ajusta al contenido (sin hueco abajo); en PC queda centrada en la altura */}
         <div className={`relative w-full max-w-[420px] ${view === 'register' ? 'md:max-w-[800px] md:py-6' : 'md:max-w-[460px] md:py-7'} bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 flex flex-col gap-3.5 md:gap-3.5`}>
