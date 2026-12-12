@@ -1,8 +1,8 @@
 // ============================================================
 // Función de Vercel: envía los mails del Portal por Brevo.
 // Vive en el servidor, así la clave de Brevo nunca se ve en el navegador.
-// El diseño de casi todos los mails está en Brevo (Transaccional > Plantillas):
-// acá elegimos qué plantilla mandar y con qué datos. Los de estudiantes están escritos acá.
+// Todos los mails están escritos en el código, con el diseño único de _mailHtml.js
+// (los textos de bienvenida, aprobación y rechazo están en _mailsPortal.js). Brevo solo los manda.
 //
 // Tipos de mail:
 //  - rechazo / aprobacion: solo los puede pedir la admin.
@@ -20,30 +20,10 @@ import { getFirestore } from 'firebase-admin/firestore';
 // UID de la admin (el mismo que usan las reglas de Firestore)
 const ADMIN_UID = 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2';
 
-// Números de las plantillas en Brevo (se ven con el # en la lista de plantillas)
-const ID_PLANTILLA_BIENVENIDA = 1;
-const ID_PLANTILLA_APROBADA = 3;
-const ID_PLANTILLA_RECHAZADA = 4;
-
-// Estudiantes: solo reciben el mail de aprobación, escrito acá abajo (no usa plantilla de Brevo).
+// Estudiantes: solo reciben el mail de aprobación (texto en _mailsPortal.js).
 // La bienvenida y el rechazo de estudiantes no se mandan.
-// El HTML de los mails sin plantilla en Brevo (estilo del Portal) está en _mailHtml.js
-import { escaparHtml, armarMailHtml } from './_mailHtml.js';
-
-function mailAprobacionEstudiante(nombre) {
-  const primerNombre = String(nombre || '').trim().split(/\s+/)[0];
-  return armarMailHtml({
-    titulo: '¡Tu cuenta de estudiante está verificada!',
-    parrafos: [
-      `Hola${primerNombre ? ' ' + escaparHtml(primerNombre) : ''}! Ya sos parte de Portal Veterinario.`,
-      'Desde ahora podés <strong>postularte en la Bolsa de Trabajo</strong> y <strong>mostrarte disponible</strong> para que las clínicas te encuentren.',
-      'Un perfil completo, con foto, experiencia y dónde trabajaste, ayuda mucho a que te elijan.'
-    ],
-    boton: 'Ir a la Bolsa de Trabajo',
-    enlace: 'https://www.portalveterinario.ar/bolsa-de-trabajo',
-    posdata: 'Cualquier duda, respondé este mail.'
-  });
-}
+import { REMITENTE } from './_mailHtml.js';
+import { mailBienvenida, mailAprobacion, mailRechazo, mailAprobacionEstudiante } from './_mailsPortal.js';
 
 // Tiempo máximo (en minutos) desde que se creó la cuenta para poder pedir la bienvenida
 const MINUTOS_PARA_BIENVENIDA = 15;
@@ -112,7 +92,6 @@ function baseDeDatos() {
   return getFirestore();
 }
 
-const REMITENTE = { name: 'Portal Veterinario', email: 'hola@portalveterinario.ar' };
 const recortar = (t, max = 120) => String(t || '').trim().slice(0, max);
 const esMail = (t) => /^\S+@\S+\.\S+$/.test(String(t || ''));
 
@@ -150,11 +129,14 @@ export default async function handler(req, res) {
     if (!sesion.email || !esReciente) {
       return res.status(403).json({ error: 'No autorizado', codigo: 'no_autorizado' });
     }
+    // Usamos el nombre que mandó la persona (recortado por seguridad); si no vino, saluda sin nombre
+    const mail = mailBienvenida({ nombre: String(nombre || '').trim().slice(0, 60), rol });
     return enviarPorBrevo(res, {
+      sender: REMITENTE,
       to: [{ email: sesion.email }],
-      templateId: ID_PLANTILLA_BIENVENIDA,
-      // Usamos el nombre que mandó la persona (recortado por seguridad); si no vino, "colega"
-      params: { nombre: String(nombre || 'colega').trim().slice(0, 60) || 'colega' }
+      subject: mail.asunto,
+      htmlContent: mail.html,
+      textContent: mail.texto
     });
   }
 
@@ -246,17 +228,24 @@ export default async function handler(req, res) {
   }
 
   if (esAlumnx && tipo === 'aprobacion') {
+    const mailEstudiante = mailAprobacionEstudiante(nombre);
     return enviarPorBrevo(res, {
       sender: REMITENTE,
       to: [{ email, name: recortar(nombre, 70) || undefined }],
       subject: '¡Tu cuenta de estudiante está verificada!',
-      htmlContent: mailAprobacionEstudiante(nombre)
+      htmlContent: mailEstudiante.html,
+      textContent: mailEstudiante.texto
     });
   }
 
+  const mail = tipo === 'aprobacion'
+    ? mailAprobacion({ nombre: recortar(nombre, 70), rol })
+    : mailRechazo({ nombre: recortar(nombre, 70), motivo: recortar(motivo, 1500) });
   return enviarPorBrevo(res, {
-    to: [{ email, name: nombre || undefined }],
-    templateId: tipo === 'aprobacion' ? ID_PLANTILLA_APROBADA : ID_PLANTILLA_RECHAZADA,
-    params: { nombre: nombre || 'colega', motivo: motivo || '' }
+    sender: REMITENTE,
+    to: [{ email, name: recortar(nombre, 70) || undefined }],
+    subject: mail.asunto,
+    htmlContent: mail.html,
+    textContent: mail.texto
   });
 }

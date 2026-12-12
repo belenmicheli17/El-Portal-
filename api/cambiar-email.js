@@ -15,7 +15,7 @@ import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { armarMailHtml, escaparHtml } from './_mailHtml.js';
+import { armarMail, escaparHtml } from './_mailHtml.js';
 
 // UID de la admin (el mismo que usan las reglas de Firestore)
 const ADMIN_UID = 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2';
@@ -94,7 +94,8 @@ async function aplicarCambio(uid, nuevo) {
 
 async function mandarMailConfirmacion(nuevo, nombre, link) {
   const primerNombre = String(nombre || '').trim().split(/\s+/)[0];
-  const html = armarMailHtml({
+  const { html, texto } = armarMail({
+    icono: '✉️',
     titulo: 'Confirmá tu nuevo mail',
     parrafos: [
       `Hola${primerNombre ? ' ' + escaparHtml(primerNombre) : ''}! Pediste usar este mail para entrar a Portal Veterinario.`,
@@ -111,7 +112,8 @@ async function mandarMailConfirmacion(nuevo, nombre, link) {
       sender: { name: 'Portal Veterinario', email: 'hola@portalveterinario.ar' },
       to: [{ email: nuevo }],
       subject: 'Confirmá tu nuevo mail de acceso',
-      htmlContent: html
+      htmlContent: html,
+      textContent: texto
     })
   });
   if (!respuesta.ok) throw new Error(`Brevo respondió ${respuesta.status}: ${await respuesta.text()}`);

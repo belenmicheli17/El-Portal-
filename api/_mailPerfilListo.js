@@ -1,14 +1,14 @@
 // Mail "tu perfil ya está listo": sale UNA vez, cuando el perfil llega al 80% (lo manda recordatorio-perfil.js).
 // Tiene el link de la página, un botón para copiarlo (abre la página con la ventana de compartir abierta)
 // y, para clínicas, un botón que abre su ficha de Google Maps para pegar el link como sitio web.
-import { escaparHtml, armarMailHtml } from './_mailHtml.js';
+import { escaparHtml, armarMail } from './_mailHtml.js';
 
 const SITIO = 'https://www.portalveterinario.ar';
 
 // Caja con el link de la página (se puede tocar para abrirla o mantener apretado para copiarlo)
 const cajaLink = (link) => `<a href="${link}" style="display:block;margin-top:8px;background:#F4F7F7;border:1px solid #E8EFEF;border-radius:12px;padding:12px 14px;color:#2D6A6A;font-weight:bold;text-decoration:none;word-break:break-all;">${escaparHtml(link.replace(/^https?:\/\/(www\.)?/, ''))}</a>`;
 
-// Arma asunto y HTML. esClinica: true para clínicas. placeId: el lugar de la clínica en Google (si lo cargó).
+// Arma asunto, HTML y texto simple. esClinica: true para clínicas. placeId: el lugar de la clínica en Google (si lo cargó).
 export function armarMailPerfilListo({ esClinica, nombre, slug, placeId = '' }) {
   const nombreLimpio = String(nombre || '').trim();
   const linkPagina = `${SITIO}/${esClinica ? 'clinica' : 'profesional'}/${slug}`;
@@ -21,7 +21,8 @@ export function armarMailPerfilListo({ esClinica, nombre, slug, placeId = '' }) 
       : '';
     return {
       asunto: '¡El perfil de tu clínica en Portal Veterinario ya está listo!',
-      html: armarMailHtml({
+      ...armarMail({
+        icono: '🎉',
         titulo: `¡El perfil de ${nombreLimpio || 'tu clínica'} ya está listo!`,
         parrafos: [
           'Ya está listo para que tutores y profesionales los encuentren en Portal Veterinario.',
@@ -32,7 +33,7 @@ export function armarMailPerfilListo({ esClinica, nombre, slug, placeId = '' }) 
         enlace: linkCopiar,
         botonSecundario: linkGoogle ? 'Abrir nuestra ficha de Google' : '',
         enlaceSecundario: linkGoogle,
-        posdata: 'Pueden seguir completándolo y actualizarlo cuando quieran desde el Ecosistema. Cualquier duda, respondan este mail.'
+        posdata: 'Pueden seguir completándolo y actualizarlo cuando quieran desde el Ecosistema.'
       })
     };
   }
@@ -40,7 +41,8 @@ export function armarMailPerfilListo({ esClinica, nombre, slug, placeId = '' }) 
   const primerNombre = nombreLimpio.split(/\s+/)[0] || '';
   return {
     asunto: '¡Tu perfil en Portal Veterinario ya está listo!',
-    html: armarMailHtml({
+    ...armarMail({
+      icono: '🎉',
       titulo: primerNombre ? `¡Tu perfil ya está listo, ${primerNombre}!` : '¡Tu perfil ya está listo!',
       parrafos: [
         'Ya está listo para que tutores y colegas te encuentren en Portal Veterinario.',
@@ -49,7 +51,7 @@ export function armarMailPerfilListo({ esClinica, nombre, slug, placeId = '' }) 
       ],
       boton: 'Copiar mi link',
       enlace: linkCopiar,
-      posdata: 'Podés seguir completándolo y actualizarlo cuando quieras desde tu Ecosistema. Cualquier duda, respondé este mail.'
+      posdata: 'Podés seguir completándolo y actualizarlo cuando quieras desde tu Ecosistema.'
     })
   };
 }

@@ -7,8 +7,9 @@
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 
-// Número de la plantilla en Brevo (se ve con el # en Transaccional > Plantillas)
-const ID_PLANTILLA_RECUPERAR = 5;
+// El texto del mail está en _mailsPortal.js (antes era la plantilla #5 de Brevo)
+import { REMITENTE } from './_mailHtml.js';
+import { mailRecuperarClave } from './_mailsPortal.js';
 
 // Tiempo mínimo entre dos pedidos para el mismo mail (evita que alguien llene de mails a otra persona)
 const SEGUNDOS_ENTRE_PEDIDOS = 60;
@@ -60,7 +61,8 @@ export default async function handler(req, res) {
     }
     const linkPortal = `https://www.portalveterinario.ar/restablecer-clave?mode=resetPassword&oobCode=${encodeURIComponent(codigo)}`;
 
-    // Brevo manda la plantilla con el link adentro
+    // Brevo manda el mail con el link adentro
+    const mail = mailRecuperarClave({ link: linkPortal });
     const respuesta = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
@@ -69,9 +71,11 @@ export default async function handler(req, res) {
         'api-key': process.env.BREVO_API_KEY
       },
       body: JSON.stringify({
+        sender: REMITENTE,
         to: [{ email }],
-        templateId: ID_PLANTILLA_RECUPERAR,
-        params: { link: linkPortal }
+        subject: mail.asunto,
+        htmlContent: mail.html,
+        textContent: mail.texto
       })
     });
 

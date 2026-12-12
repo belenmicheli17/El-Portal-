@@ -5,9 +5,9 @@ import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { firmaBaja } from './_firma.js';
-
-// Número de la plantilla en Brevo (cambialo por el # que te dé Brevo al crearla)
-const ID_PLANTILLA_AVISO_OFERTA = 8;
+// Texto del aviso (antes era la plantilla #8 de Brevo)
+import { REMITENTE } from './_mailHtml.js';
+import { mailAvisoOferta } from './_mailsPortal.js';
 const ADMIN_UID = 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2';
 const MAIL_ADMIN = 'portalveterinario.ar@gmail.com';
 const SITIO = 'https://www.portalveterinario.ar';
@@ -103,26 +103,27 @@ export default async function handler(req, res) {
 
   // 4) Mandamos los mails (uno por persona, cada uno con su link de baja)
   let enviados = 0;
-  if (ID_PLANTILLA_AVISO_OFERTA) {
-    for (const d of destinatarios) {
-      try {
-        await enviarBrevo({
-          to: [{ email: d.email, name: d.nombre }],
-          templateId: ID_PLANTILLA_AVISO_OFERTA,
-          params: {
-            nombre: d.nombre,
-            puesto,
-            clinica: oferta.clinicaNombre || 'Una clínica',
-            zona,
-            jornada: (oferta.jornada || []).join(' · '),
-            linkOferta,
-            linkBaja: `${SITIO}/api/baja-avisos?u=${d.uid}&t=${firmaBaja(d.uid)}`
-          }
-        });
-        enviados += 1;
-      } catch (e) {
-        console.error('No se pudo mandar el aviso a', d.uid, e.message);
-      }
+  for (const d of destinatarios) {
+    try {
+      const mail = mailAvisoOferta({
+        nombre: d.nombre,
+        puesto,
+        clinica: oferta.clinicaNombre || 'Una clínica',
+        zona,
+        jornada: (oferta.jornada || []).join(' · '),
+        linkOferta,
+        linkBaja: `${SITIO}/api/baja-avisos?u=${d.uid}&t=${firmaBaja(d.uid)}`
+      });
+      await enviarBrevo({
+        sender: REMITENTE,
+        to: [{ email: d.email, name: d.nombre }],
+        subject: mail.asunto,
+        htmlContent: mail.html,
+        textContent: mail.texto
+      });
+      enviados += 1;
+    } catch (e) {
+      console.error('No se pudo mandar el aviso a', d.uid, e.message);
     }
   }
 
@@ -134,7 +135,7 @@ export default async function handler(req, res) {
       subject: `Bolsa: nueva oferta de ${oferta.clinicaNombre || 'una clínica'}`,
       htmlContent: `<p><strong>${puesto}</strong> en ${oferta.clinicaNombre || ''} (${zona}).</p>
         <p><a href="${linkOferta}">Ver la oferta</a></p>
-        <p>Avisos por mail: ${enviados} de ${destinatarios.length} profesionales que coinciden.${ID_PLANTILLA_AVISO_OFERTA ? '' : ' (Todavía no está cargado el número de plantilla, así que no se mandó ninguno.)'}</p>`
+        <p>Avisos por mail: ${enviados} de ${destinatarios.length} profesionales que coinciden.</p>`
     });
   } catch (e) {
     console.error('No se pudo mandar el resumen:', e.message);

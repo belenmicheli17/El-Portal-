@@ -22,6 +22,9 @@ async function conContactoPrivado(db, coleccion, id, perfil) {
   };
 }
 import { armarMailPerfilListo } from './_mailPerfilListo.js';
+// Texto del mail «completá tu perfil» (antes era la plantilla #7 de Brevo)
+import { REMITENTE } from './_mailHtml.js';
+import { mailPerfilIncompleto } from './_mailsPortal.js';
 
 // Mail "perfil listo": desde qué porcentaje sale
 const AVANCE_PERFIL_LISTO = 80;
@@ -29,7 +32,6 @@ const AVANCE_PERFIL_LISTO = 80;
 // y a vos te llega una copia de cómo se ve. Desde ahí, sale a cada persona cuando llega al 80%.
 const REF_LINEA_BASE = ['settings', 'mailPerfilListo'];
 
-const ID_PLANTILLA_PERFIL = 7;
 const DIAS_PARA_AVISAR = 7;
 const DIAS_MAXIMOS = 45;
 const AVANCE_MAXIMO = 50;
@@ -56,7 +58,10 @@ async function enviarMail(email, params) {
       'content-type': 'application/json',
       'api-key': process.env.BREVO_API_KEY
     },
-    body: JSON.stringify({ to: [{ email }], templateId: ID_PLANTILLA_PERFIL, params })
+    body: JSON.stringify((() => {
+      const mail = mailPerfilIncompleto(params);
+      return { sender: REMITENTE, to: [{ email }], subject: mail.asunto, htmlContent: mail.html, textContent: mail.texto };
+    })())
   });
   if (!respuesta.ok) {
     const detalle = await respuesta.text();
@@ -87,11 +92,11 @@ async function enviarResumen(revisadas, sinPerfil, lista) {
 }
 
 // Manda el mail "perfil listo" con el diseño del Portal (sin plantilla de Brevo)
-async function enviarMailHtml(email, asunto, html) {
+async function enviarMailHtml(email, asunto, html, texto = '') {
   const respuesta = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { accept: 'application/json', 'content-type': 'application/json', 'api-key': process.env.BREVO_API_KEY },
-    body: JSON.stringify({ sender: { name: 'Portal Veterinario', email: 'hola@portalveterinario.ar' }, to: [{ email }], subject: asunto, htmlContent: html })
+    body: JSON.stringify({ sender: { name: 'Portal Veterinario', email: 'hola@portalveterinario.ar' }, to: [{ email }], subject: asunto, htmlContent: html, ...(texto ? { textContent: texto } : {}) })
   });
   if (!respuesta.ok) throw new Error(`Brevo respondió ${respuesta.status}: ${await respuesta.text()}`);
 }
@@ -136,7 +141,7 @@ async function mandarPerfilListo(db, cuentas, simular) {
     }
 
     try {
-      await enviarMailHtml(usuario.email, mail.asunto, mail.html);
+      await enviarMailHtml(usuario.email, mail.asunto, mail.html, mail.texto);
       await documento.ref.update({ perfilListoMailEnviado: true, perfilListoMailFecha: new Date().toISOString() });
       resultado.enviados++;
     } catch (error) {
@@ -150,7 +155,7 @@ async function mandarPerfilListo(db, cuentas, simular) {
     // Copia para vos: así ves el mail real, con los datos de una de las cuentas
     const muestra = ejemplo || armarMailPerfilListo({ esClinica: false, nombre: 'Lucía Fernández', slug: 'ejemplo' });
     try {
-      await enviarMailHtml(MAIL_ADMIN, `Prueba: ${muestra.asunto}`, muestra.html);
+      await enviarMailHtml(MAIL_ADMIN, `Prueba: ${muestra.asunto}`, muestra.html, muestra.texto);
       await enviarMailHtml(MAIL_ADMIN, 'Mail "perfil listo" activado',
         `<p>Ya quedó activado el mail "tu perfil ya está listo" (desde el ${AVANCE_PERFIL_LISTO}%).</p>
         <p>Hoy no se le mandó a nadie: ${resultado.omitidosPrimeraVez} cuentas ya estaban en ese porcentaje y quedaron anotadas para no recibirlo.</p>
