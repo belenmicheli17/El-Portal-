@@ -44,6 +44,9 @@ export default function GestionUsuarios() {
   const [nuevoMailAcceso, setNuevoMailAcceso] = useState('');
   const [cambiandoMail, setCambiandoMail] = useState(false);
   const [avisoMail, setAvisoMail] = useState(null); // { tipo: 'ok' | 'error', texto }
+  // Reenvío del mail de aprobación desde la caja de edición
+  const [reenviandoAprobacion, setReenviandoAprobacion] = useState(false);
+  const [avisoAprobacion, setAvisoAprobacion] = useState(null); // { tipo: 'ok' | 'error', texto }
   // Usuario del que se está armando la pieza de bienvenida para redes
   const [piezaUsuario, setPiezaUsuario] = useState(null);
   // Quiénes cargaron su Instagram (la pieza es solo para etiquetarlos ahí)
@@ -118,6 +121,7 @@ export default function GestionUsuarios() {
   const abrirEditor = async (user) => {
     setNuevoMailAcceso('');
     setAvisoMail(null);
+    setAvisoAprobacion(null);
     setUsuarioEditando({ ...user, matriculaPerfil: null });
     try {
       const [snapPerfil, snapVerif] = await Promise.all([
@@ -157,6 +161,34 @@ export default function GestionUsuarios() {
     // cerrarEditor cambia en cada render; alcanza con mirar si la caja está abierta y si se está guardando
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editorAbierto, guardando, cambiandoMail]);
+
+  // Reenvía el mail de aprobación (igual que Validaciones). Si falla, muestra el motivo que devuelve la API.
+  const handleReenviarAprobacion = async () => {
+    const u = usuarioEditando;
+    if (!window.confirm(`¿Reenviar el mail de aprobación a ${u.nombre || u.email} (${u.email})?`)) return;
+    setReenviandoAprobacion(true);
+    setAvisoAprobacion(null);
+    try {
+      const idToken = await auth.currentUser.getIdToken();
+      const respuesta = await fetch('/api/enviar-mail', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ tipo: 'aprobacion', email: u.email, nombre: u.nombre || u.nombreCompleto || '', rol: u.rol })
+      });
+      if (respuesta.ok) {
+        setAvisoAprobacion({ tipo: 'ok', texto: 'Mail enviado.' });
+        return;
+      }
+      const datos = await respuesta.json().catch(() => ({}));
+      const motivo = [datos.codigo || `error_${respuesta.status}`, datos.error, datos.detalle].filter(Boolean).join(' · ').slice(0, 260);
+      setAvisoAprobacion({ tipo: 'error', texto: `No se pudo enviar. Motivo: ${motivo}` });
+    } catch (error) {
+      console.error('Error reenviando el mail de aprobación:', error);
+      setAvisoAprobacion({ tipo: 'error', texto: `No se pudo enviar. Motivo: ${error?.message || 'sin conexión'}` });
+    } finally {
+      setReenviandoAprobacion(false);
+    }
+  };
 
   // Cambia el mail con el que la persona entra (sistema de acceso + documento). Lo hace nuestra función en el servidor.
   const handleCambiarMailAcceso = async () => {
@@ -617,6 +649,25 @@ export default function GestionUsuarios() {
                 )}
                 <p className="text-[11px] text-[#666666] mt-2 font-medium">Se cambia en el acceso y en su ficha. A la persona se le cierra la sesión y entra con el mail nuevo y la misma contraseña.</p>
               </div>
+
+              {/* Cuentas ya verificadas: reenviar el mail de aprobación (por si no le llegó) */}
+              {['profesional', 'clinica', 'alumnx'].includes(usuarioEditando.rol) && usuarioEditando.estado === 'activo' && (
+                <div className="pt-6 border-t border-gray-100">
+                  <button
+                    type="button"
+                    onClick={handleReenviarAprobacion}
+                    disabled={reenviandoAprobacion || !usuarioEditando.email}
+                    aria-busy={reenviandoAprobacion}
+                    className="px-4 py-2.5 bg-white border border-[#2D6A6A] text-[#2D6A6A] font-bold text-[12px] uppercase tracking-widest hover:bg-[#2D6A6A] hover:text-white rounded-xl transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {reenviandoAprobacion && <CirculoCarga className="w-4 h-4" />}
+                    Reenviar mail de aprobación
+                  </button>
+                  {avisoAprobacion && (
+                    <p role="status" className={`text-[12px] font-semibold mt-2 break-words ${avisoAprobacion.tipo === 'ok' ? 'text-green-600' : 'text-red-500'}`}>{avisoAprobacion.texto}</p>
+                  )}
+                </div>
+              )}
 
               <div className="pt-6 border-t border-gray-100 flex justify-end gap-3">
                 <button 
