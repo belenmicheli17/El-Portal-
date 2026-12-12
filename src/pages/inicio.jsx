@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { collection, getDocs } from 'firebase/firestore';
-import { Stethoscope, Hospital, MapPin, PawPrint, Siren, ChevronRight, ChevronDown, ChevronLeft, ArrowRight, Search, ShieldCheck, MessageCircle, Check, Home, Video } from 'lucide-react';
+import { Stethoscope, Hospital, MapPin, PawPrint, Siren, ChevronRight, ChevronDown, ChevronUp, ArrowRight, Search, ShieldCheck, MessageCircle, Check, Home, Video } from 'lucide-react';
 import { db } from '../firebase';
 import BarraCupos from '../components/BarraCupos';
 import especialidadesData from '../data/especialidades.json';
@@ -160,16 +160,28 @@ function ChecksCortos({ items, tilde }) {
   );
 }
 
-// Banner de perfiles de la red: se desliza con el dedo (celu) o con las flechas (PC)
+// Flechita redonda del banner de perfiles (misma pinta que las de antes)
+function Flecha({ onClick, etiqueta, children, className = '' }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={etiqueta} className={`w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-[#1A3D3D] hover:scale-105 transition-transform ${className}`}>{children}</button>
+  );
+}
+
+// Banner de perfiles de la red: los perfiles pasan en vertical (el de abajo sube y el de arriba sale).
+// Se pasa con las flechitas (arriba/abajo) o tocando las caritas; sin deslizar con el dedo,
+// para no trabar el scroll de la página. Todas las tarjetas tienen el mismo alto: nada salta al pasar.
 function Destacados({ perfiles }) {
-  const pista = useRef(null);
-  const posicion = useRef(0); // tarjeta centrada, contando las tres copias
-  const espera = useRef(null);
-  const [actual, setActual] = useState(0);
+  const n = perfiles.length;
+  // pos: tarjeta que se ve. Al final va una copia de la primera, así de la última se sigue "subiendo"
+  // a la primera sin volver para atrás; al terminar ese pase saltamos (sin animación) a la original.
+  const [pos, setPos] = useState(0);
+  const [sinAnimacion, setSinAnimacion] = useState(false);
   const [pausado, setPausado] = useState(false);
   const [enVista, setEnVista] = useState(false);
+  const [menosMovimiento] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const caja = useRef(null);
-  const n = perfiles.length;
+  const actual = n ? pos % n : 0;
+  const lista = n > 1 ? [...perfiles, perfiles[0]] : perfiles;
 
   // Solo pasa solo mientras el bloque está a la vista: así arranca desde el primero cuando llegás
   useEffect(() => {
@@ -179,98 +191,105 @@ function Destacados({ perfiles }) {
     obs.observe(el);
     return () => obs.disconnect();
   }, [n]);
-  // Para que el deslizado sea infinito, la lista se repite tres veces y siempre volvemos a la del medio
-  const copias = n > 1 ? [...perfiles, ...perfiles, ...perfiles] : perfiles;
 
-  // Lleva la tarjeta número i al centro de la pista
-  const centrar = (i, suave = true) => {
-    const el = pista.current;
-    const t = el?.children[i];
-    if (!t) return;
-    el.scrollTo({ left: t.offsetLeft - el.offsetLeft - (el.clientWidth - t.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' });
-    posicion.current = i;
-  };
-
-  // Al cargar, arranca en la copia del medio
+  // Después de un salto sin animación, la volvemos a prender en el cuadro siguiente
   useEffect(() => {
-    if (n > 1) requestAnimationFrame(() => centrar(n, false));
-  }, [n]);
+    if (!sinAnimacion) return undefined;
+    const t = requestAnimationFrame(() => requestAnimationFrame(() => setSinAnimacion(false)));
+    return () => cancelAnimationFrame(t);
+  }, [sinAnimacion]);
 
-  const irA = (i) => centrar(posicion.current + (i - actual));
+  const siguiente = () => {
+    if (n < 2) return;
+    // Con menos movimiento no hay animación: de la última vamos directo a la primera
+    if (menosMovimiento) { setPos((p) => (p + 1) % n); return; }
+    setPos((p) => Math.min(p + 1, n));
+  };
+  const anterior = () => {
+    if (n < 2) return;
+    if (menosMovimiento) { setPos((p) => (p - 1 + n) % n); return; }
+    if (pos === 0) {
+      // Desde la primera: saltamos a la copia del final (se ve igual) y de ahí bajamos a la última
+      setSinAnimacion(true);
+      setPos(n);
+      requestAnimationFrame(() => requestAnimationFrame(() => setPos(n - 1)));
+      return;
+    }
+    setPos((p) => p - 1);
+  };
+  const irA = (i) => setPos(i);
 
-  // Cuál tarjeta quedó en el centro; si salió de la copia del medio, salta sin que se note
-  const alDeslizar = (e) => {
-    const el = e.currentTarget;
-    const t = el.children;
-    if (t.length < 2) return;
-    const paso = t[1].offsetLeft - t[0].offsetLeft;
-    const centro = el.scrollLeft + el.clientWidth / 2;
-    const primero = t[0].offsetLeft - el.offsetLeft + t[0].offsetWidth / 2;
-    const i = Math.max(0, Math.min(t.length - 1, Math.round((centro - primero) / paso)));
-    posicion.current = i;
-    setActual(i % n);
-    clearTimeout(espera.current);
-    espera.current = setTimeout(() => {
-      if (i < n || i >= 2 * n) centrar((i % n) + n, false);
-    }, 140);
+  // Terminó de subir a la copia de la primera: saltamos a la original sin que se note
+  const alTerminarPase = (e) => {
+    if (e.target !== e.currentTarget) return;
+    if (pos === n && n > 1) { setSinAnimacion(true); setPos(0); }
   };
 
   // Pasa solo cada 6 segundos, salvo que la persona lo esté tocando o prefiera menos movimiento
   useEffect(() => {
-    if (pausado || !enVista || n < 2) return undefined;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setInterval(() => centrar(posicion.current + 1), 6000);
+    if (pausado || !enVista || n < 2 || menosMovimiento) return undefined;
+    const t = setInterval(siguiente, 6000);
     return () => clearInterval(t);
   });
 
   if (!n) return null;
+
   return (
     <div ref={caja} onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)} onTouchStart={() => setPausado(true)}>
       <div className="relative">
-        <div
-          ref={pista}
-          onScroll={alDeslizar}
-          className="flex gap-3 md:gap-0 overflow-x-auto snap-x snap-mandatory -mx-6 md:mx-0 pb-3 md:pb-0 md:rounded-[28px] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {copias.map((p, i) => (
-            <article key={`${p.id}-${i}`} className="min-w-[84%] md:min-w-full snap-center rounded-[22px] md:rounded-none shadow-[0_10px_24px_rgba(26,61,61,0.15)] md:shadow-none flex md:grid md:grid-cols-[1fr_1.25fr] items-center md:items-stretch gap-4 md:gap-0 p-4 md:p-0 bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
-              <div className="relative shrink-0 md:h-[360px] md:flex md:items-center md:justify-center md:overflow-hidden">
-                {/* En PC la foto no se estira: va cuadrada al centro y detrás la misma foto desenfocada */}
-                <img src={p.foto} alt="" aria-hidden="true" loading="lazy" className="hidden md:block absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60" />
-                <img src={p.foto} alt={p.nombre} loading="lazy" className="relative w-24 h-24 md:w-[280px] md:h-[280px] rounded-2xl md:rounded-3xl object-cover object-top md:shadow-[0_16px_40px_rgba(0,0,0,0.3)] md:border-4 md:border-white/80" />
-              </div>
-              <div className="min-w-0 md:p-10 flex flex-col justify-center items-start">
-                <span className="items-center gap-1.5 hidden md:inline-flex bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>
-                <h3 className="font-['Montserrat'] font-black text-white text-[19px] md:text-[36px] tracking-tight leading-[1.1] line-clamp-2">{p.nombre}</h3>
-                <p className="text-[#FFB74D] font-bold text-[14px] md:text-[18px] mt-1 md:mt-2 line-clamp-1 first-letter:uppercase">{p.especialidad}</p>
-                <div className="hidden md:flex flex-wrap gap-2 mt-4">
-                  {p.lugar && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><MapPin className="w-4 h-4" /> {p.lugar}</span>}
-                  {p.domicilio && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><Home className="w-4 h-4" /> A domicilio</span>}
-                  {p.virtual && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><Video className="w-4 h-4" /> Consulta virtual</span>}
-                </div>
-                {p.lugar && <p className="md:hidden flex items-center gap-1 text-white/85 text-[14px] mt-1 truncate max-w-full"><MapPin className="w-3.5 h-3.5 shrink-0" /> {p.lugar}</p>}
-                <Link to={`/profesional/${p.id}`} className="md:hidden inline-flex items-center gap-1 text-[#FFB74D] text-[14px] font-bold mt-2">Ver perfil <ArrowRight className="w-4 h-4" /></Link>
-                <Link to={`/profesional/${p.id}`} className="items-center gap-2 bg-[#FFB74D] hover:bg-[#FFA726] text-[#1A3D3D] px-7 py-3.5 rounded-full text-[15px] font-bold shadow-[0_10px_24px_rgba(0,0,0,0.25)] mt-6 transition-colors hidden md:inline-flex">
-                  Ver perfil <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </article>
-          ))}
+        {/* Ventana de alto fijo: adentro, la columna de tarjetas sube o baja */}
+        <div className="h-[150px] md:h-[360px] overflow-hidden rounded-[22px] md:rounded-[28px] shadow-[0_10px_24px_rgba(26,61,61,0.15)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)]">
+          <div
+            onTransitionEnd={alTerminarPase}
+            className={`flex flex-col h-full ${sinAnimacion || menosMovimiento ? '' : 'transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]'}`}
+            style={{ transform: `translateY(-${pos * 100}%)` }}
+          >
+            {lista.map((p, i) => (
+        <article key={`${p.id}-${i}`} inert={i % n !== actual || undefined} aria-hidden={i % n !== actual || undefined} className="h-[150px] md:h-[360px] shrink-0 w-full rounded-none flex md:grid md:grid-cols-[1fr_1.25fr] items-center md:items-stretch gap-4 md:gap-0 p-4 md:p-0 bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
+          <div className="relative shrink-0 md:h-[360px] md:flex md:items-center md:justify-center md:overflow-hidden">
+            {/* En PC la foto no se estira: va cuadrada al centro y detrás la misma foto desenfocada */}
+            <img src={p.foto} alt="" aria-hidden="true" loading="lazy" className="hidden md:block absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60" />
+            <img src={p.foto} alt={p.nombre} loading="lazy" className="relative w-24 h-24 md:w-[280px] md:h-[280px] rounded-2xl md:rounded-3xl object-cover object-top md:shadow-[0_16px_40px_rgba(0,0,0,0.3)] md:border-4 md:border-white/80" />
+          </div>
+          <div className="min-w-0 md:p-10 flex flex-col justify-center items-start">
+            <span className="items-center gap-1.5 hidden md:inline-flex bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>
+            <h3 className="font-['Montserrat'] font-black text-white text-[19px] md:text-[36px] tracking-tight leading-[1.1] line-clamp-2">{p.nombre}</h3>
+            <p className="text-[#FFB74D] font-bold text-[14px] md:text-[18px] mt-1 md:mt-2 line-clamp-1 first-letter:uppercase">{p.especialidad}</p>
+            <div className="hidden md:flex flex-wrap gap-2 mt-4">
+              {p.lugar && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><MapPin className="w-4 h-4" /> {p.lugar}</span>}
+              {p.domicilio && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><Home className="w-4 h-4" /> A domicilio</span>}
+              {p.virtual && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><Video className="w-4 h-4" /> Consulta virtual</span>}
+            </div>
+            {p.lugar && <p className="md:hidden flex items-center gap-1 text-white/85 text-[14px] mt-1 truncate max-w-full"><MapPin className="w-3.5 h-3.5 shrink-0" /> {p.lugar}</p>}
+            <Link to={`/profesional/${p.id}`} className="md:hidden inline-flex items-center gap-1 text-[#FFB74D] text-[14px] font-bold mt-2">Ver perfil <ArrowRight className="w-4 h-4" /></Link>
+            <Link to={`/profesional/${p.id}`} className="items-center gap-2 bg-[#FFB74D] hover:bg-[#FFA726] text-[#1A3D3D] px-7 py-3.5 rounded-full text-[15px] font-bold shadow-[0_10px_24px_rgba(0,0,0,0.25)] mt-6 transition-colors hidden md:inline-flex">
+              Ver perfil <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </article>
+            ))}
+          </div>
         </div>
-        {perfiles.length > 1 && (
-          <>
-            <button type="button" onClick={() => irA(actual - 1)} aria-label="Anterior" className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-lg items-center justify-center text-[#1A3D3D] hover:scale-105 transition-transform"><ChevronLeft className="w-5 h-5" /></button>
-            <button type="button" onClick={() => irA(actual + 1)} aria-label="Siguiente" className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-lg items-center justify-center text-[#1A3D3D] hover:scale-105 transition-transform"><ChevronRight className="w-5 h-5" /></button>
-          </>
+        {n > 1 && (
+          // PC: flechitas arriba y abajo, a la derecha de la tarjeta
+          <div className="hidden md:flex flex-col gap-2 absolute right-3 top-1/2 -translate-y-1/2">
+            <Flecha onClick={anterior} etiqueta="Perfil anterior"><ChevronUp className="w-5 h-5" /></Flecha>
+            <Flecha onClick={siguiente} etiqueta="Perfil siguiente"><ChevronDown className="w-5 h-5" /></Flecha>
+          </div>
         )}
       </div>
-      {perfiles.length > 1 && (
-        <div className="flex justify-center gap-2 md:gap-2.5 mt-4 md:mt-5 flex-wrap">
-          {perfiles.map((p, i) => (
-            <button key={p.id} type="button" onClick={() => irA(i)} aria-label={`Ver a ${p.nombre}`} className={`w-9 h-9 md:w-11 md:h-11 rounded-full overflow-hidden border-[3px] transition-all ${i === actual ? 'border-[#FFB74D] scale-110 shadow-md' : 'border-white opacity-70 hover:opacity-100'}`}>
-              <img src={p.foto} alt="" loading="lazy" className="w-full h-full object-cover" />
-            </button>
-          ))}
+      {n > 1 && (
+        <div className="flex items-center justify-center gap-2 md:gap-2.5 mt-4 md:mt-5">
+          {/* Celu: flechitas a los costados de las caritas */}
+          <Flecha onClick={anterior} etiqueta="Perfil anterior" className="md:hidden shrink-0"><ChevronUp className="w-5 h-5" /></Flecha>
+          <div className="flex justify-center gap-2 md:gap-2.5 flex-wrap">
+            {perfiles.map((p, i) => (
+              <button key={p.id} type="button" onClick={() => irA(i)} aria-label={`Ver a ${p.nombre}`} className={`w-9 h-9 md:w-11 md:h-11 rounded-full overflow-hidden border-[3px] transition-all ${i === actual ? 'border-[#FFB74D] scale-110 shadow-md' : 'border-white opacity-70 hover:opacity-100'}`}>
+                <img src={p.foto} alt="" loading="lazy" className="w-full h-full object-cover" />
+              </button>
+            ))}
+          </div>
+          <Flecha onClick={siguiente} etiqueta="Perfil siguiente" className="md:hidden shrink-0"><ChevronDown className="w-5 h-5" /></Flecha>
         </div>
       )}
     </div>
