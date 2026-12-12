@@ -8,6 +8,7 @@ import { ref, getDownloadURL } from 'firebase/storage';
 import { Share2, Download, Check, Clock, FolderOpen, ChevronDown, ImageOff } from 'lucide-react';
 import { db, storage } from '../../firebase';
 import CirculoCarga from '../../components/CirculoCarga';
+import { VisorAmpliado } from '../../components/FotoAmpliable';
 
 const CARPETA_DRIVE = 'https://drive.google.com/drive/folders/1ydUOhdR9634djW78_BxI4N2hB6LZJzIH';
 const DIA = 24 * 60 * 60 * 1000;
@@ -24,6 +25,9 @@ const nombreDia = (fecha) => {
 
 // Una publicación: sus archivos y el botón para compartirlos
 function Publicacion({ pub }) {
+  // Archivo que se está viendo en grande (null = ninguno)
+  const [ampliado, setAmpliado] = useState(null);
+  const cerrarAmpliado = () => setAmpliado(null);
   const [urls, setUrls] = useState({}); // ruta → dirección del archivo
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState('');
@@ -111,14 +115,33 @@ function Publicacion({ pub }) {
           <div key={a.ruta} className="shrink-0 w-24 aspect-[9/16] rounded-xl overflow-hidden bg-[#F4F7F7] flex items-center justify-center">
             {!urls[a.ruta] ? (
               <ImageOff className="w-5 h-5 text-gray-300" />
-            ) : (a.tipo || '').startsWith('video/') ? (
-              <video src={urls[a.ruta]} className="w-full h-full object-cover" muted playsInline />
             ) : (
-              <img src={urls[a.ruta]} alt={a.nombre || 'Archivo para compartir'} className="w-full h-full object-cover" />
+              // Tocar la miniatura la abre en grande (los videos se reproducen con controles)
+              <button
+                type="button"
+                onClick={() => setAmpliado(a)}
+                aria-label={`Ver en grande: ${a.nombre || 'archivo para compartir'}`}
+                className="w-full h-full cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-[#4DB6AC]/50"
+              >
+                {(a.tipo || '').startsWith('video/') ? (
+                  <video src={urls[a.ruta]} className="w-full h-full object-cover pointer-events-none" muted playsInline />
+                ) : (
+                  <img src={urls[a.ruta]} alt={a.nombre || 'Archivo para compartir'} className="w-full h-full object-cover" />
+                )}
+              </button>
             )}
           </div>
         ))}
       </div>
+
+      {ampliado && urls[ampliado.ruta] && (
+        <VisorAmpliado
+          src={urls[ampliado.ruta]}
+          alt={ampliado.nombre || 'Archivo para compartir'}
+          esVideo={(ampliado.tipo || '').startsWith('video/')}
+          onCerrar={cerrarAmpliado}
+        />
+      )}
 
       {error && <p className="text-[12px] font-semibold text-red-600 mb-2" role="alert">{error}</p>}
 

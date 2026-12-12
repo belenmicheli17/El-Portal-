@@ -122,7 +122,8 @@ export default function GestionUsuarios() {
     setNuevoMailAcceso('');
     setAvisoMail(null);
     setAvisoAprobacion(null);
-    setUsuarioEditando({ ...user, matriculaPerfil: null });
+    // verificada: la cuenta activa (ficha) o la verificación aprobada; se completa al leer la verificación
+    setUsuarioEditando({ ...user, matriculaPerfil: null, verificada: user.estado === 'activo' });
     try {
       const [snapPerfil, snapVerif] = await Promise.all([
         getDoc(doc(db, 'profesionales', user.uid)),
@@ -131,9 +132,10 @@ export default function GestionUsuarios() {
       const dePerfil = snapPerfil.exists() ? (snapPerfil.data().matricula || '') : null;
       const deVerificacion = snapVerif?.exists() ? (snapVerif.data().datosEnviados?.matricula || '') : '';
       const matricula = dePerfil || user.matricula || deVerificacion || '';
+      const verificada = user.estado === 'activo' || (snapVerif?.exists() && snapVerif.data().estado === 'verificado');
       // Solo completamos si la caja sigue abierta con la misma persona y la admin no escribió nada todavía
       setUsuarioEditando((prev) => (prev && prev.uid === user.uid
-        ? { ...prev, matricula: prev.matricula || matricula, matriculaPerfil: dePerfil }
+        ? { ...prev, matricula: prev.matricula || matricula, matriculaPerfil: dePerfil, verificada }
         : prev));
     } catch (error) {
       console.error('Error buscando la matrícula:', error);
@@ -223,7 +225,9 @@ export default function GestionUsuarios() {
 
   const handleGuardarEdicion = async (e) => {
     e.preventDefault();
-    const { matriculaPerfil, ...editado } = usuarioEditando;
+    // (matriculaPerfil y verificada son datos de la caja, no se guardan)
+    // eslint-disable-next-line no-unused-vars
+    const { matriculaPerfil, verificada, ...editado } = usuarioEditando;
     setGuardando(true);
     try {
       const docRef = doc(db, 'usuarios', editado.uid);
@@ -650,19 +654,22 @@ export default function GestionUsuarios() {
                 <p className="text-[11px] text-[#666666] mt-2 font-medium">Se cambia en el acceso y en su ficha. A la persona se le cierra la sesión y entra con el mail nuevo y la misma contraseña.</p>
               </div>
 
-              {/* Cuentas ya verificadas: reenviar el mail de aprobación (por si no le llegó) */}
-              {['profesional', 'clinica', 'alumnx'].includes(usuarioEditando.rol) && usuarioEditando.estado === 'activo' && (
+              {/* Reenviar el mail de aprobación (por si no le llegó). Solo se puede mandar a cuentas ya verificadas */}
+              {['profesional', 'clinica', 'alumnx'].includes(usuarioEditando.rol) && (
                 <div className="pt-6 border-t border-gray-100">
                   <button
                     type="button"
                     onClick={handleReenviarAprobacion}
-                    disabled={reenviandoAprobacion || !usuarioEditando.email}
+                    disabled={reenviandoAprobacion || !usuarioEditando.email || !usuarioEditando.verificada}
                     aria-busy={reenviandoAprobacion}
                     className="px-4 py-2.5 bg-white border border-[#2D6A6A] text-[#2D6A6A] font-bold text-[12px] uppercase tracking-widest hover:bg-[#2D6A6A] hover:text-white rounded-xl transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {reenviandoAprobacion && <CirculoCarga className="w-4 h-4" />}
                     Reenviar mail de aprobación
                   </button>
+                  {!usuarioEditando.verificada && (
+                    <p className="text-[12px] text-[#666666] mt-2 font-medium">Esta cuenta todavía no está verificada</p>
+                  )}
                   {avisoAprobacion && (
                     <p role="status" className={`text-[12px] font-semibold mt-2 break-words ${avisoAprobacion.tipo === 'ok' ? 'text-green-600' : 'text-red-500'}`}>{avisoAprobacion.texto}</p>
                   )}
