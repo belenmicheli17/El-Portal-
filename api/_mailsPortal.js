@@ -18,7 +18,6 @@ export function mailBienvenida({ nombre, rol }) {
   const esProfesional = rol === 'profesional' || !rol;
   const enlace = esClinica ? `${SITIO}/onboarding-clinica` : esProfesional ? `${SITIO}/onboarding` : `${SITIO}/ecosistema`;
   return conAsunto('Te damos la bienvenida a Portal Veterinario', {
-    icono: '👋',
     titulo: '¡Te damos la bienvenida!',
     preaviso: 'Ya creaste tu cuenta. Te contamos el próximo paso.',
     parrafos: [
@@ -39,7 +38,6 @@ export function mailBienvenida({ nombre, rol }) {
 export function mailAprobacion({ nombre, rol }) {
   const esClinica = rol === 'clinica';
   return conAsunto(esClinica ? '¡La cuenta de tu clínica está verificada!' : '¡Tu cuenta está verificada!', {
-    icono: '✅',
     titulo: esClinica ? '¡La cuenta de tu clínica está verificada!' : '¡Tu cuenta está verificada!',
     preaviso: 'Ya sos parte de Portal Veterinario.',
     parrafos: [
@@ -58,7 +56,6 @@ export function mailAprobacion({ nombre, rol }) {
 export function mailRechazo({ nombre, motivo }) {
   const motivoLimpio = escaparHtml(String(motivo || '').trim()).replace(/\n/g, '<br>');
   return conAsunto('Tu cuenta necesita un ajuste', {
-    icono: '📝',
     titulo: 'Tu cuenta necesita un ajuste',
     preaviso: 'Revisamos tus datos y hay algo para corregir.',
     parrafos: [
@@ -75,7 +72,6 @@ export function mailRechazo({ nombre, motivo }) {
 export function mailTeFaltaPoco({ rol, link }) {
   const esClinica = rol === 'clinica';
   return conAsunto('Te falta poco para terminar tu registro', {
-    icono: '⏳',
     titulo: 'Te falta poco',
     preaviso: 'Tu registro en Portal Veterinario quedó a mitad de camino.',
     parrafos: [
@@ -95,7 +91,6 @@ export function mailTeFaltaPoco({ rol, link }) {
 // Recuperar contraseña (antes plantilla #5). link: el de /restablecer-clave con el código de Firebase
 export function mailRecuperarClave({ link }) {
   return conAsunto('Cambiá tu contraseña de Portal Veterinario', {
-    icono: '🔑',
     titulo: 'Cambiá tu contraseña',
     preaviso: 'Tocá el botón para elegir una contraseña nueva.',
     parrafos: [
@@ -113,7 +108,6 @@ export function mailRecuperarClave({ link }) {
 export function mailPerfilIncompleto({ saludo, porcentaje, faltantes, linkEditor, linkPagina, consejo }) {
   const pagina = escaparHtml(String(linkPagina || '').replace(/^https?:\/\/(www\.)?/, ''));
   return conAsunto(`Tu perfil está al ${porcentaje}%: te falta poco`, {
-    icono: '📈',
     titulo: `Tu perfil está al ${porcentaje}%`,
     preaviso: 'Con unos datos más, te encuentran mucho más fácil.',
     parrafos: [
@@ -137,7 +131,6 @@ export function mailAvisoOferta({ nombre, puesto, clinica, zona, jornada, linkOf
     jornada ? `<strong>Jornada:</strong> ${escaparHtml(jornada)}` : ''
   ].filter(Boolean).join('<br>');
   return conAsunto(`Nueva búsqueda en la Bolsa: ${puesto}`, {
-    icono: '💼',
     titulo: 'Hay una búsqueda para vos',
     preaviso: `${clinica} publicó una búsqueda que coincide con lo que hacés.`,
     parrafos: [
@@ -154,7 +147,6 @@ export function mailAvisoOferta({ nombre, puesto, clinica, zona, jornada, linkOf
 export function mailAprobacionEstudiante(nombre) {
   const primerNombre = String(nombre || '').trim().split(/\s+/)[0];
   return armarMail({
-    icono: '🎓',
     titulo: '¡Tu cuenta de estudiante está verificada!',
     parrafos: [
       `Hola${primerNombre ? ' ' + escaparHtml(primerNombre) : ''}! Ya sos parte de Portal Veterinario.`,
@@ -170,7 +162,6 @@ export function mailAprobacionEstudiante(nombre) {
 export function mailTeFaltaPocoEstudiante(nombre) {
   const primerNombre = String(nombre || '').trim().split(/\s+/)[0];
   return armarMail({
-    icono: '⏳',
     titulo: 'Te falta poco para terminar tu perfil',
     parrafos: [
       `Hola${primerNombre ? ' ' + escaparHtml(primerNombre) : ''}! Empezaste tu perfil de estudiante en Portal Veterinario y quedó a mitad de camino.`,

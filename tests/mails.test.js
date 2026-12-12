@@ -46,7 +46,9 @@ for (const [nombre, mail] of Object.entries(MAILS)) {
     }
     // Diseño «Estilo A»: logo, caja de 600, firma y pie
     assert.match(mail.html, /Portal Veterinario<span style="color:#2D6A6A;">\.<\/span>/);
-    assert.match(mail.html, /max-width:600px/);
+    assert.match(mail.html, /width="600"[^>]*style="width:600px;max-width:100%;"/);
+    // Sin emojis (el sitio no los usa)
+    assert.ok(!/\p{Extended_Pictographic}/u.test(mail.html), 'el mail tiene emojis');
     assert.match(mail.html, /Belén, de Portal Veterinario/);
     assert.match(mail.html, /La red profesional exclusiva para medicina veterinaria\./);
     assert.ok(!/<script|<img/i.test(mail.html), 'no tiene que tener scripts ni imágenes');

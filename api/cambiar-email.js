@@ -95,7 +95,6 @@ async function aplicarCambio(uid, nuevo) {
 async function mandarMailConfirmacion(nuevo, nombre, link) {
   const primerNombre = String(nombre || '').trim().split(/\s+/)[0];
   const { html, texto } = armarMail({
-    icono: '✉️',
     titulo: 'Confirmá tu nuevo mail',
     parrafos: [
       `Hola${primerNombre ? ' ' + escaparHtml(primerNombre) : ''}! Pediste usar este mail para entrar a Portal Veterinario.`,

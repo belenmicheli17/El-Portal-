@@ -49,14 +49,13 @@ function botonHtml(texto, enlace, secundario = false) {
  * Arma un mail completo con el diseño del Portal.
  * - titulo: el título grande (texto simple).
  * - parrafos: lista de párrafos (pueden traer HTML simple: <strong>, <a>, <br>). Lo que venga de la persona, escapado antes.
- * - icono (opcional): un emoji que va en el cuadradito verde de arriba.
  * - boton / enlace: el botón principal. botonSecundario / enlaceSecundario (opcionales): uno con borde, abajo.
  * - posdata (opcional): aclaración en letra más chica, debajo del botón.
  * - firma: «¿Dudas? Respondé este mail…» (true por defecto).
  * - preaviso (opcional): la línea que muestran Gmail y el celu al lado del asunto.
  * Devuelve { html, texto }: el texto es la versión sin diseño (la usan algunas casillas y ayuda a no caer en spam).
  */
-export function armarMail({ titulo, parrafos = [], icono = '', boton = '', enlace = '', botonSecundario = '', enlaceSecundario = '', posdata = '', firma = true, preaviso = '' }) {
+export function armarMail({ titulo, parrafos = [], boton = '', enlace = '', botonSecundario = '', enlaceSecundario = '', posdata = '', firma = true, preaviso = '' }) {
   const html = `<!DOCTYPE html>
 <html lang="es" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -68,6 +67,7 @@ export function armarMail({ titulo, parrafos = [], icono = '', boton = '', enlac
 <style>
   /* En el celu la caja usa todo el ancho y tiene menos margen (Gmail y Apple Mail lo respetan) */
   @media only screen and (max-width:620px) {
+    .pv-ancho { width:100% !important; }
     .pv-exterior { padding:24px 10px !important; }
     .pv-caja { padding:30px 22px !important; }
     .pv-titulo { font-size:23px !important; }
@@ -78,7 +78,8 @@ export function armarMail({ titulo, parrafos = [], icono = '', boton = '', enlac
   ${preaviso ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F4F7F7;font-size:1px;line-height:1px;">${escaparHtml(preaviso)}</div>` : ''}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7F7" style="background:#F4F7F7;">
     <tr><td align="center" class="pv-exterior" style="padding:40px 16px;">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+      <!-- Ancho fijo de 600 (Outlook de escritorio ignora max-width); en el celu la regla pv-ancho lo pasa a todo el ancho -->
+      <table role="presentation" class="pv-ancho" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;">
         <!-- Logo de texto -->
         <tr><td align="center" style="padding:0 0 24px 0;font-family:${TITULAR};font-weight:800;font-size:24px;letter-spacing:-0.5px;color:#1A3D3D;">
           Portal Veterinario<span style="color:#2D6A6A;">.</span>
@@ -87,7 +88,6 @@ export function armarMail({ titulo, parrafos = [], icono = '', boton = '', enlac
         <tr><td style="height:6px;line-height:6px;font-size:0;background:#CFE9E5;border-radius:24px 24px 0 0;">&nbsp;</td></tr>
         <!-- Caja blanca -->
         <tr><td class="pv-caja" bgcolor="#FFFFFF" style="background:#FFFFFF;border-radius:0 0 24px 24px;padding:40px 44px;font-family:${CUERPO};">
-          ${icono ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;"><tr><td align="center" valign="middle" width="56" height="56" bgcolor="#E6F4F2" style="width:56px;height:56px;background:#E6F4F2;border-radius:16px;font-size:28px;line-height:56px;text-align:center;">${icono}</td></tr></table>` : ''}
           <h1 class="pv-titulo" style="margin:0 0 16px 0;font-family:${TITULAR};font-weight:800;font-size:26px;line-height:1.25;color:#1A3D3D;">${escaparHtml(titulo)}</h1>
           ${parrafos.map((p, i) => `<p style="margin:0 0 ${i === parrafos.length - 1 && boton ? '28px' : '14px'} 0;font-family:${CUERPO};font-size:17px;line-height:1.6;color:#2F3E3E;">${p}</p>`).join('\n          ')}
           ${boton && enlace ? botonHtml(boton, enlace) : ''}

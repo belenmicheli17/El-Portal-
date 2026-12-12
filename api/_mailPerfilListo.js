@@ -22,7 +22,6 @@ export function armarMailPerfilListo({ esClinica, nombre, slug, placeId = '' }) 
     return {
       asunto: '¡El perfil de tu clínica en Portal Veterinario ya está listo!',
       ...armarMail({
-        icono: '🎉',
         titulo: `¡El perfil de ${nombreLimpio || 'tu clínica'} ya está listo!`,
         parrafos: [
           'Ya está listo para que tutores y profesionales los encuentren en Portal Veterinario.',
@@ -42,7 +41,6 @@ export function armarMailPerfilListo({ esClinica, nombre, slug, placeId = '' }) 
   return {
     asunto: '¡Tu perfil en Portal Veterinario ya está listo!',
     ...armarMail({
-      icono: '🎉',
       titulo: primerNombre ? `¡Tu perfil ya está listo, ${primerNombre}!` : '¡Tu perfil ya está listo!',
       parrafos: [
         'Ya está listo para que tutores y colegas te encuentren en Portal Veterinario.',
