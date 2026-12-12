@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useDeslizarMenu } from '../../utils/deslizarMenu';
-import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getAuth, signOut } from 'firebase/auth';
 import BotonAvisosPush from '../../components/admin/BotonAvisosPush';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '../../firebase';
+import { contarParaHacer } from '../../utils/paraHacer';
 import {
   LayoutDashboard, Users, CheckSquare, Briefcase,
   Settings, LogOut, Menu, X, BookOpen, MessageCircle,
@@ -33,6 +34,21 @@ export default function AdminLayout() {
     return () => dejarDeEscuchar();
   }, []);
 
+  // Lo que está esperando que hagas algo (numeritos del menú y caja «Para hacer» del Dashboard).
+  // Se lee una vez al entrar y se vuelve a leer al cambiar de sección (como mucho cada 30 segundos).
+  const location = useLocation();
+  const [paraHacer, setParaHacer] = useState(null);
+  const ultimaLectura = useRef(0);
+  useEffect(() => {
+    if (Date.now() - ultimaLectura.current < 30000) return undefined;
+    ultimaLectura.current = Date.now();
+    let cancelado = false;
+    contarParaHacer()
+      .then((datos) => { if (!cancelado) setParaHacer(datos); })
+      .catch((e) => console.error('No se pudo contar lo pendiente:', e));
+    return () => { cancelado = true; };
+  }, [location.pathname]);
+
   // Inyección de la fuente de Google (si no está global)
   useEffect(() => {
     const link = document.createElement('link');
@@ -45,13 +61,14 @@ export default function AdminLayout() {
   // Lista de rutas del panel
   const menuItems = [
     { path: '/admin', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard', exact: true },
-       { path: '/admin/validaciones', icon: <CheckSquare className="w-5 h-5" />, label: 'Validaciones' },
+       { path: '/admin/validaciones', icon: <CheckSquare className="w-5 h-5" />, label: 'Validaciones', contador: paraHacer?.validaciones || 0 },
     { path: '/admin/usuarios', icon: <Users className="w-5 h-5" />, label: 'Gestión Usuarios' },
     { path: '/admin/avisos', icon: <BellRing className="w-5 h-5" />, label: 'Avisos de problemas', contador: avisosNuevos },
     { path: '/admin/actividad', icon: <Activity className="w-5 h-5" />, label: 'Actividad de la Cartilla' },
     { path: '/admin/uso', icon: <Eye className="w-5 h-5" />, label: 'Uso del sitio' },
-    { path: '/admin/redes', icon: <Share2 className="w-5 h-5" />, label: 'Redes' },
-    { path: '/admin/bolsa', icon: <Briefcase className="w-5 h-5" />, label: 'Gestión Bolsa' },
+    // Redes: historias de hoy sin compartir · Bolsa: publicaciones sin compartir en redes
+    { path: '/admin/redes', icon: <Share2 className="w-5 h-5" />, label: 'Redes', contador: paraHacer?.redesHoy || 0 },
+    { path: '/admin/bolsa', icon: <Briefcase className="w-5 h-5" />, label: 'Gestión Bolsa', contador: paraHacer?.sinCompartir || 0 },
     // Capacitaciones oculto del menú por ahora (la página sigue en /admin/capacitaciones).
     // Para volver a mostrarlo, sacale las dos barras a la línea de abajo.
     // { path: '/admin/capacitaciones', icon: <BookOpen className="w-5 h-5" />, label: 'Capacitaciones' },
@@ -245,7 +262,7 @@ export default function AdminLayout() {
         {/* Contenedor Dinámico (Acá se renderizan las páginas) */}
         <main className="flex-1 overflow-y-auto p-4 md:p-8 relative">
           {/* El componente Outlet inyecta el contenido de la ruta hija actual */}
-          <Outlet />
+          <Outlet context={{ paraHacer, avisosNuevos }} />
         </main>
         
       </div>

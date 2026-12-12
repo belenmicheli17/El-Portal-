@@ -83,7 +83,8 @@ async function enviarRecordatorioEstudiante(email, nombre) {
       'Son unos minutos: completás tus datos, subís un comprobante de que estás cursando y listo. Con tu cuenta verificada vas a poder postularte a búsquedas de asistente en clínicas y mostrarte disponible en la Bolsa de Trabajo.'
     ],
     boton: 'Terminar mi perfil',
-    enlace: 'https://www.portalveterinario.ar/onboarding-alumnx',
+    // volvio=... marca en el panel que volvió por este mail
+    enlace: 'https://www.portalveterinario.ar/onboarding-alumnx?volvio=mail-te-falta-poco',
     posdata: 'Sirve cualquiera de estos: certificado de alumno regular, inscripción a materias o condición de cursos vigentes (foto, captura o PDF).'
   });
   const respuesta = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -103,7 +104,11 @@ async function enviarRecordatorioEstudiante(email, nombre) {
 }
 
 // Manda la plantilla por Brevo. Si Brevo responde con error, lanza una excepción.
-async function enviarRecordatorio(email) {
+// Link del botón con la marca de «cómo volvió» (la plantilla de Brevo lo puede usar como {{ params.link }})
+const linkRecordatorio = (rol) =>
+  `https://www.portalveterinario.ar/${rol === 'clinica' ? 'onboarding-clinica' : 'onboarding'}?volvio=mail-te-falta-poco`;
+
+async function enviarRecordatorio(email, rol) {
   const respuesta = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {
@@ -114,8 +119,8 @@ async function enviarRecordatorio(email) {
     body: JSON.stringify({
       to: [{ email }],
       templateId: ID_PLANTILLA_RECORDATORIO,
-      // Brevo no acepta "params" vacío, así que mandamos un dato que la plantilla no usa
-      params: { tipo: 'recordatorio' }
+      // "link" lleva la marca de «cómo volvió»; la plantilla tiene que usar {{ params.link }} en el botón
+      params: { tipo: 'recordatorio', link: linkRecordatorio(rol) }
     })
   });
   if (!respuesta.ok) {
@@ -176,7 +181,7 @@ export default async function handler(req, res) {
 
       try {
         if (esEstudiante) await enviarRecordatorioEstudiante(usuario.email, usuario.nombre);
-        else await enviarRecordatorio(usuario.email);
+        else await enviarRecordatorio(usuario.email, usuario.rol);
         // 3) Marcamos la cuenta para no volver a mandarle el mail
         await documento.ref.update({
           recordatorioEnviado: true,

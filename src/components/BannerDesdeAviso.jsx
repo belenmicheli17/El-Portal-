@@ -3,6 +3,9 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 import { X, Check } from 'lucide-react';
 import { desactivarAvisos, avisosSoportados } from '../utils/avisosPush';
 import { useAuth } from '../context/AuthContext';
+import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '../firebase';
+import { COMO_VOLVIO } from '../data/pasosOnboarding';
 import CirculoCarga from './CirculoCarga';
 import { anunciar } from '../utils/anunciar';
 
@@ -17,6 +20,16 @@ import { anunciar } from '../utils/anunciar';
 const ALTO = 36; // alto del banner en píxeles (el mismo que usa el banner propio del menú)
 
 const tieneMarca = (search) => new URLSearchParams(search).get('desde') === 'aviso';
+
+// «Cómo volvió» (aparte del banner): los recordatorios llevan ?volvio=<código>.
+// Lo guardamos un ratito en este navegador (por si primero tiene que iniciar sesión)
+// y, ya con sesión y el alta sin terminar, lo anotamos en su cuenta para verlo en el panel.
+const CLAVE_VOLVIO = 'pv-volvio-por';
+const guardarMarcaVolvio = (search) => {
+  const codigo = new URLSearchParams(search).get('volvio');
+  if (!codigo || !COMO_VOLVIO[codigo]) return;
+  try { sessionStorage.setItem(CLAVE_VOLVIO, codigo); } catch { /* sin memoria: no pasa nada */ }
+};
 
 export default function BannerDesdeAviso() {
   const location = useLocation();
@@ -49,6 +62,26 @@ export default function BannerDesdeAviso() {
     avisosSoportados().then((si) => { if (vivo) setSoportado(si); });
     return () => { vivo = false; };
   }, []);
+
+  // «Cómo volvió»: miramos la marca en la dirección (la de apertura y cada página nueva)
+  useEffect(() => {
+    try { guardarMarcaVolvio(window.location.search); } catch { /* nada */ }
+    guardarMarcaVolvio(location.search);
+  }, [location.search]);
+
+  // Con sesión: si tiene el alta sin terminar, anotamos por dónde volvió (lo más nuevo queda)
+  const uid = currentUser?.uid;
+  const altaSinTerminar = currentUser?.onboardingCompleto === false;
+  useEffect(() => {
+    if (!uid) return;
+    let codigo = null;
+    try { codigo = sessionStorage.getItem(CLAVE_VOLVIO); } catch { codigo = null; }
+    if (!codigo) return;
+    try { sessionStorage.removeItem(CLAVE_VOLVIO); } catch { /* nada */ }
+    if (!altaSinTerminar) return; // ya la había terminado: no hace falta anotar nada
+    updateDoc(doc(db, 'usuarios', uid), { volvioPor: codigo, volvioFecha: serverTimestamp() })
+      .catch((error) => console.error('No se pudo anotar por dónde volvió:', error));
+  }, [uid, altaSinTerminar, location.search]);
 
   const visible = !location.pathname.startsWith('/admin')
     && estado !== 'fin'

@@ -7,6 +7,7 @@ import { armarLinkPerfil } from '../../components/CompartirPerfil';
 import PiezaBienvenida, { cargarDatosPieza } from '../../components/PiezaBienvenida';
 import { db, storage, auth } from '../../firebase';
 import { collection, getDocs, getDoc, getCountFromServer, doc, query, where, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { textoComoVolvio } from '../../data/pasosOnboarding';
 import { ref, getDownloadURL } from 'firebase/storage';
 // Dirección del archivo que hace el trabajo pesado de pdf.js (es solo un link, no carga nada)
 import { leerContactoProfesional } from '../../utils/contactoPrivado';
@@ -80,6 +81,8 @@ export default function Validaciones() {
             slug: usuario.slug || '',
             nombrePila: usuario.nombre || '',
             comoLlego: verificacion.datosEnviados?.comoLlego || usuario.comoLlego || '',
+            // Si había dejado el alta a medias y volvió por un recordatorio
+            volvioPor: usuario.volvioPor || '',
             nombre: verificacion.datosEnviados?.nombreCompleto || usuario.nombreCompleto || usuario.nombre || 'Sin nombre'
           };
         }));
@@ -614,6 +617,11 @@ export default function Validaciones() {
                       <span className="text-[#666666] text-[12px] font-medium w-24 shrink-0">Llegó por:</span>
                       <span className="text-[#1A3D3D] text-[13px] font-bold">{req.comoLlego || '—'}</span>
                     </div>
+                    {textoComoVolvio(req.volvioPor) && (
+                      <span className="self-start inline-flex items-center px-3 py-1 rounded-lg text-[12px] font-bold bg-[#2D6A6A]/10 text-[#2D6A6A]">
+                        {textoComoVolvio(req.volvioPor)}
+                      </span>
+                    )}
                     {req.tipo === 'alumnx' ? (
                       <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-3">
                         <GraduationCap className="w-4 h-4 text-[#2D6A6A] shrink-0" />

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ClipboardList, Bell, BellOff, Mail, ChevronDown, Copy, Check } from 'lucide-react';
-import { avanceDelAlta } from '../../data/pasosOnboarding';
+import { avanceDelAlta, textoComoVolvio } from '../../data/pasosOnboarding';
 
 // ============================================================
 // «Registros a medias» (panel admin > Usuarios)
@@ -132,7 +132,10 @@ export default function RegistrosAMedias({ usuarios = [], cargando = false }) {
                               {mailCopiado === u.email ? <Check className="w-3.5 h-3.5 text-[#2D6A6A] shrink-0" /> : <Copy className="w-3.5 h-3.5 shrink-0 opacity-60" />}
                             </button>
                           ) : <p className="text-[13px] text-[#666666]">—</p>}
-                          <div className="mt-1"><Etiqueta tono="gris">{TIPOS[u.rol]}</Etiqueta></div>
+                          <div className="mt-1 flex flex-wrap gap-1"><Etiqueta tono="gris">{TIPOS[u.rol]}</Etiqueta>
+                            {/* Si volvió por un recordatorio (mail o aviso), lo mostramos */}
+                            {textoComoVolvio(u.volvioPor) && <Etiqueta>{textoComoVolvio(u.volvioPor)}</Etiqueta>}
+                          </div>
                         </td>
 
                         {/* Paso y porcentaje */}

@@ -19,10 +19,11 @@ const BASE = 'https://www.portalveterinario.ar';
 export const TITULO_AVISO = 'Te falta poco para terminar tu perfil en El Portal';
 export const CUERPO_AVISO = 'Tocá para seguir desde donde quedaste.';
 
-// Adónde lleva el aviso según el tipo de cuenta (con la marca para el banner de «Desactivar avisos»)
+// Adónde lleva el aviso según el tipo de cuenta (con la marca para el banner de «Desactivar avisos»
+// y la de «cómo volvió», que se ve en el panel: volvio=aviso-4-dias)
 export const linkDelAviso = (rol) => {
   const ruta = rol === 'clinica' ? '/onboarding-clinica' : rol === 'alumnx' ? '/onboarding-alumnx' : '/onboarding';
-  return `${BASE}${ruta}?desde=aviso`;
+  return `${BASE}${ruta}?desde=aviso&volvio=aviso-4-dias`;
 };
 
 // ¿A esta cuenta le corresponde el aviso hoy? (sin mirar todavía si tiene dispositivos)

@@ -95,3 +95,13 @@ export const avanceDelAlta = (usuario) => {
 
 // A qué dirección va cada tipo de cuenta para seguir su alta
 export const rutaDelAlta = (rol) => (rol === 'clinica' ? '/onboarding-clinica' : rol === 'alumnx' ? '/onboarding-alumnx' : '/onboarding');
+
+// ---------- Cómo volvió a terminar el alta ----------
+// Los links de los recordatorios llevan ?volvio=<código>. Al entrar con sesión se guarda en
+// usuarios/{uid}.volvioPor (ver components/BannerDesdeAviso.jsx). Si volvió solo, no hay nada.
+// Para sumar un recordatorio nuevo: agregá su código acá y ponelo en su link.
+export const COMO_VOLVIO = {
+  'mail-te-falta-poco': 'Volvió por el mail «Te falta poco»',
+  'aviso-4-dias': 'Volvió por el aviso de los 4 días'
+};
+export const textoComoVolvio = (codigo) => COMO_VOLVIO[codigo] || '';

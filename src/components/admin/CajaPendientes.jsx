@@ -1,47 +1,14 @@
 // "Para hacer": lo primero que ve la admin al entrar al panel.
 // Junta todo lo que está esperando que ella haga algo, con un número y un acceso directo.
 // Si no hay nada pendiente, no se muestra.
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import React from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
 import { FileCheck, BellRing, Share2, BookOpen, Image as ImagenIcono, ChevronRight } from 'lucide-react';
-import { db } from '../../firebase';
 
-const DIA = 24 * 60 * 60 * 1000;
-
-// Lee una consulta y, si falla (por ejemplo, reglas sin pegar), devuelve vacío sin romper el panel
-const leer = (consulta) => getDocs(consulta).then((s) => s.docs.map((d) => ({ id: d.id, ...d.data() }))).catch(() => []);
-
+// Los números los cuenta una sola vez el panel (AdminLayout.jsx, con utils/paraHacer.js) y los comparte acá
 export default function CajaPendientes({ validaciones = 0 }) {
-  const [datos, setDatos] = useState(null);
-
-  useEffect(() => {
-    let cancelado = false;
-    (async () => {
-      const [usuarios, avisos, ofertas, disponibles, cursos, redes] = await Promise.all([
-        leer(query(collection(db, 'usuarios'), where('esPrueba', '==', true))),
-        leer(query(collection(db, 'reportes'), where('estado', '==', 'nuevo'))),
-        leer(query(collection(db, 'ofertasEmpleo'), where('estado', '==', 'activo'))),
-        leer(query(collection(db, 'profesionalesDisponibles'), where('estado', '==', 'activo'))),
-        leer(query(collection(db, 'capacitaciones'), where('estado', '==', 'pendiente'))),
-        leer(collection(db, 'redes'))
-      ]);
-      const prueba = new Set(usuarios.map((u) => u.id));
-      const ahora = Date.now();
-      const vigente = (x) => !x.vencimientoMillis || x.vencimientoMillis > ahora;
-      const sinCompartir =
-        ofertas.filter((o) => vigente(o) && !o.compartidaEnRedes && !prueba.has(o.creadorId)).length +
-        disponibles.filter((d) => vigente(d) && !d.compartidaEnRedes && !prueba.has(d.id)).length;
-      // Historias de hoy que todavía no marcaste como compartidas (desde 10 minutos antes del horario)
-      const finDeHoy = new Date(); finDeHoy.setHours(23, 59, 59, 999);
-      const redesHoy = redes.filter((r) => {
-        const hora = r.fechaHora?.toMillis?.() || 0;
-        return !r.compartida && hora <= finDeHoy.getTime() && hora + DIA > ahora;
-      }).length;
-      if (!cancelado) setDatos({ avisos: avisos.filter((a) => a.lugar !== 'lista-espera-proveedores').length, sinCompartir, cursos: cursos.length, redesHoy });
-    })();
-    return () => { cancelado = true; };
-  }, []);
+  const { paraHacer, avisosNuevos = 0 } = useOutletContext() || {};
+  const datos = paraHacer ? { ...paraHacer, avisos: avisosNuevos } : null;
 
   const items = [
     { cantidad: validaciones, icono: FileCheck, texto: (n) => `${n} ${n === 1 ? 'cuenta para validar' : 'cuentas para validar'}`, link: '/admin/validaciones' },

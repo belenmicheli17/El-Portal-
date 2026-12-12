@@ -32,9 +32,9 @@ test('No le toca: avisos desactivados, cuenta de prueba, proveedor o sin fecha',
 });
 
 test('El link lleva al cuestionario de cada tipo, con la marca del banner', () => {
-  assert.equal(linkDelAviso('profesional'), 'https://www.portalveterinario.ar/onboarding?desde=aviso');
-  assert.equal(linkDelAviso('clinica'), 'https://www.portalveterinario.ar/onboarding-clinica?desde=aviso');
-  assert.equal(linkDelAviso('alumnx'), 'https://www.portalveterinario.ar/onboarding-alumnx?desde=aviso');
+  assert.equal(linkDelAviso('profesional'), 'https://www.portalveterinario.ar/onboarding?desde=aviso&volvio=aviso-4-dias');
+  assert.equal(linkDelAviso('clinica'), 'https://www.portalveterinario.ar/onboarding-clinica?desde=aviso&volvio=aviso-4-dias');
+  assert.equal(linkDelAviso('alumnx'), 'https://www.portalveterinario.ar/onboarding-alumnx?desde=aviso&volvio=aviso-4-dias');
 });
 
 // ---------- Envío (con base de mentira) ----------
@@ -66,7 +66,7 @@ test('Con avisos activados: manda uno solo, al cuestionario, y deja la marca', a
   assert.equal(m.enviados.length, 1);
   assert.deepEqual(m.enviados[0].tokens, ['t1', 't2']);
   assert.equal(m.enviados[0].notification.title, TITULO_AVISO);
-  assert.equal(m.enviados[0].webpush.fcmOptions.link, 'https://www.portalveterinario.ar/onboarding-clinica?desde=aviso');
+  assert.equal(m.enviados[0].webpush.fcmOptions.link, 'https://www.portalveterinario.ar/onboarding-clinica?desde=aviso&volvio=aviso-4-dias');
   assert.equal(m.marcas.length, 1);
   assert.equal(m.marcas[0].avisoRecordatorioEnviado, true);
   // La marca hace que al día siguiente ya no le corresponda
