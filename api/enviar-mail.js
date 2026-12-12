@@ -83,14 +83,24 @@ async function enviarPorBrevo(res, cuerpo) {
     });
 
     if (!respuesta.ok) {
-      const detalle = await respuesta.text();
-      console.error('Brevo respondió con error:', respuesta.status, detalle);
-      return res.status(502).json({ error: 'No se pudo enviar el mail' });
+      const texto = await respuesta.text();
+      console.error('Brevo respondió con error:', respuesta.status, texto);
+      // Resumimos lo que dijo Brevo (ej. «invalid_parameter: sender is not valid») para verlo en el panel
+      let detalle = texto;
+      try {
+        const json = JSON.parse(texto);
+        detalle = [json.code, json.message].filter(Boolean).join(': ') || texto;
+      } catch { /* no era JSON: queda el texto */ }
+      return res.status(502).json({
+        error: 'Brevo no aceptó el mail',
+        codigo: `brevo_${respuesta.status}`,
+        detalle: String(detalle || '').slice(0, 200)
+      });
     }
     return res.status(200).json({ ok: true });
   } catch (error) {
     console.error('Error llamando a Brevo:', error);
-    return res.status(500).json({ error: 'Error inesperado al enviar' });
+    return res.status(500).json({ error: 'Error inesperado al enviar', codigo: 'sin_conexion_brevo', detalle: String(error?.message || error).slice(0, 200) });
   }
 }
 
@@ -121,10 +131,12 @@ export default async function handler(req, res) {
     console.error('Error comprobando la sesión:', error);
   }
   if (!sesion) {
-    return res.status(401).json({ error: 'Sesión inválida' });
+    return res.status(401).json({ error: 'Sesión inválida', codigo: 'sesion_invalida' });
   }
 
-  const { tipo, email, nombre, motivo, rol } = req.body || {};
+  const { tipo, nombre, motivo, rol } = req.body || {};
+  // Sin espacios de más ni mayúsculas (un espacio al final hacía fallar la revisión del mail)
+  const email = String(req.body?.email || '').trim().toLowerCase();
   const esAlumnx = rol === 'alumnx';
   // Si es de un alumno/a y todavía no hay plantilla para ese mail, no se manda (sin error)
   // Estudiantes: la bienvenida y el rechazo no se mandan (el de aprobación sí, más abajo)
@@ -136,7 +148,7 @@ export default async function handler(req, res) {
   if (tipo === 'bienvenida') {
     const esReciente = Date.now() - sesion.creadaEn < MINUTOS_PARA_BIENVENIDA * 60 * 1000;
     if (!sesion.email || !esReciente) {
-      return res.status(403).json({ error: 'No autorizado' });
+      return res.status(403).json({ error: 'No autorizado', codigo: 'no_autorizado' });
     }
     return enviarPorBrevo(res, {
       to: [{ email: sesion.email }],
@@ -208,7 +220,7 @@ export default async function handler(req, res) {
 
   // 2c) Aprobación y rechazo (de cuentas y de cursos): solo la admin
   if (sesion.uid !== ADMIN_UID) {
-    return res.status(403).json({ error: 'No autorizado' });
+    return res.status(403).json({ error: 'No autorizado', codigo: 'no_autorizado' });
   }
   // Cursos aprobados o rechazados (mail de texto simple a la institución)
   if (tipo === 'curso_aprobado' || tipo === 'curso_rechazado') {
@@ -230,13 +242,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Tipo de mail desconocido' });
   }
   if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
-    return res.status(400).json({ error: 'Email inválido' });
+    return res.status(400).json({ error: email ? 'Email inválido' : 'La cuenta no tiene mail guardado', codigo: email ? 'email_invalido' : 'sin_email' });
   }
 
   if (esAlumnx && tipo === 'aprobacion') {
     return enviarPorBrevo(res, {
-      sender: { name: 'Portal Veterinario', email: 'hola@portalveterinario.ar' },
-      to: [{ email, name: nombre || undefined }],
+      sender: REMITENTE,
+      to: [{ email, name: recortar(nombre, 70) || undefined }],
       subject: '¡Tu cuenta de estudiante está verificada!',
       htmlContent: mailAprobacionEstudiante(nombre)
     });

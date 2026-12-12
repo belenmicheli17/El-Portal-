@@ -36,6 +36,14 @@ const formatearFecha = (marca) => {
   return fecha ? fecha.toLocaleDateString('es-AR') : '—';
 };
 
+// Si el mail no salió, armamos un motivo corto con lo que contestó /api/enviar-mail
+// (código, mensaje y, si vino de Brevo, su detalle). Así se ve en el panel por qué falló.
+const motivoDelFallo = async (respuesta) => {
+  const datos = await respuesta.json().catch(() => ({}));
+  const partes = [datos.codigo || `error_${respuesta.status}`, datos.error, datos.detalle].filter(Boolean);
+  return partes.join(' · ').slice(0, 260);
+};
+
 export default function Validaciones() {
   const [pendientes, setPendientes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -205,13 +213,14 @@ export default function Validaciones() {
           rol: req.tipo
         })
       });
-      if (!respuesta.ok) throw new Error(`Respuesta ${respuesta.status}`);
+      if (!respuesta.ok) throw new Error(await motivoDelFallo(respuesta));
     } catch (error) {
       console.error('Error enviando el mail de aprobación:', error);
       setMailsFallidos((prev) => [...prev, {
         uid: req.uid,
         nombre: req.nombre,
         tipo: 'aprobación',
+        motivo: error?.message || 'sin_conexion',
         cuerpo: { tipo: 'aprobacion', email: req.email, nombre: req.nombrePila || req.nombre, rol: req.tipo }
       }]);
     }
@@ -262,11 +271,14 @@ export default function Validaciones() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(item.cuerpo)
       });
-      if (!respuesta.ok) throw new Error(`Respuesta ${respuesta.status}`);
+      if (!respuesta.ok) throw new Error(await motivoDelFallo(respuesta));
       setMailsFallidos((prev) => prev.filter((m) => m.uid !== item.uid));
     } catch (error) {
       console.error('Error reenviando el mail:', error);
-      alert('El mail sigue sin salir. Probá de nuevo en un rato.');
+      // Actualizamos el motivo que se ve en el cartel (el botón de reenviar sigue ahí)
+      const motivo = error?.message || 'sin_conexion';
+      setMailsFallidos((prev) => prev.map((m) => (m.uid === item.uid ? { ...m, motivo } : m)));
+      alert(`El mail sigue sin salir. Motivo: ${motivo}`);
     } finally {
       setReenviando(null);
     }
@@ -317,13 +329,14 @@ export default function Validaciones() {
             rol: modalRechazo.tipo
           })
         });
-        if (!respuesta.ok) throw new Error(`Respuesta ${respuesta.status}`);
+        if (!respuesta.ok) throw new Error(await motivoDelFallo(respuesta));
       } catch (errorMail) {
         console.error('Error enviando el mail de rechazo:', errorMail);
         setMailsFallidos((prev) => [...prev, {
           uid: modalRechazo.uid,
           nombre: modalRechazo.nombre,
           tipo: 'rechazo',
+          motivo: errorMail?.message || 'sin_conexion',
           cuerpo: { tipo: 'rechazo', email: modalRechazo.email, nombre: modalRechazo.nombrePila || modalRechazo.nombre, motivo: motivoLimpio, rol: modalRechazo.tipo }
         }]);
       }
@@ -432,9 +445,13 @@ export default function Validaciones() {
         <div className="bg-[#FF9800]/10 border border-[#FF9800]/30 rounded-[24px] p-5 mb-6 flex flex-col gap-3">
           {mailsFallidos.map((item) => (
             <div key={item.uid} className="flex items-center justify-between gap-4 flex-wrap">
-              <p className="text-[#e68900] text-[14px] font-medium">
-                No salió el mail de {item.tipo} a <span className="font-bold">{item.nombre}</span>.
-              </p>
+              <div className="min-w-0 flex-1">
+                <p className="text-[#e68900] text-[14px] font-medium">
+                  No salió el mail de {item.tipo} a <span className="font-bold">{item.nombre}</span>.
+                </p>
+                {/* Por qué falló (lo que contestó el servidor o Brevo) */}
+                {item.motivo && <p className="text-[#8a5200] text-[13px] mt-1 break-words">Motivo: {item.motivo}</p>}
+              </div>
               <button aria-busy={reenviando === item.uid}
                 type="button"
                 onClick={() => reenviarMail(item)}

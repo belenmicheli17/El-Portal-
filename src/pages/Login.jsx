@@ -609,7 +609,7 @@ export default function Login() {
                   <ChevronDown className="w-5 h-5 ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
                 <p className="mt-2.5 px-1 text-[16px] md:text-[15px] text-white/90 leading-relaxed">
-                  Los primeros profesionales y clínicas que se suman al Portal quedan como socios vitalicios: su cuenta es gratis para siempre, con todos los beneficios de la plataforma, y en su perfil aparece un sello que lo distingue.</p>
+                  Los primeros profesionales y clínicas que se suman al Portal quedan como socios vitalicios: su cuenta es gratis para siempre, con todos los beneficios de la plataforma, y en su perfil aparece el sello «Socio fundador».</p>
               </details>
             </div>
           )}
