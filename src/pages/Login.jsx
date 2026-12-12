@@ -419,7 +419,7 @@ export default function Login() {
                 <BotonAvisarProblema lugar="ingreso" detalle={detalleError} />
               )}
 
-              <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 md:gap-3.5">
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4 md:gap-3.5">
                 <label className={claseEtiqueta}>
                   Correo electrónico
                   <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="tunombre@mail.com" autoComplete="email" {...ATRIBUTOS_CAMPO_LOGIN}
@@ -527,24 +527,34 @@ export default function Login() {
       {/* LADO DERECHO (y todo el celu): fondo claro con burbujas difuminadas y una sola caja blanca.
           La caja queda centrada en la altura (con margen arriba y abajo). Sin scroll propio:
           si en una ventana muy baja no entra, empieza arriba y scrollea la página entera. */}
-      <div className={`relative w-full ${view === 'register' ? 'md:w-full xl:w-[62%]' : 'md:w-[55%] lg:w-[50%]'} min-h-screen flex flex-col items-center justify-center py-6 md:py-5 px-4 md:px-8 overflow-hidden`}>
+      <div className={`relative w-full ${view === 'register' ? 'md:w-full xl:w-[62%]' : 'md:w-[55%] lg:w-[50%]'} min-h-screen flex flex-col items-center justify-center py-6 md:py-5 px-6 md:px-8 overflow-hidden`}>
         {/* Burbujas: turquesa arriba a la derecha y naranja abajo a la izquierda */}
         <div className="fixed md:absolute top-[60px] md:top-[90px] -right-[90px] md:-right-[60px] w-[260px] h-[260px] md:w-[320px] md:h-[320px] rounded-full bg-[#4DB6AC]/30 md:bg-[#4DB6AC]/[0.28] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
         <div className="fixed md:absolute bottom-[40px] md:-bottom-[80px] -left-[100px] md:left-[40px] w-[240px] h-[240px] md:w-[280px] md:h-[280px] rounded-full bg-[#FF9800]/[0.16] blur-[60px] md:blur-[70px] pointer-events-none" aria-hidden="true" />
 
-        {/* Logo oscuro arriba de la caja: solo donde no se ve el panel oscuro (celu; en el registro, hasta pantallas anchas) */}
-        <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className={`relative ${view === 'register' ? 'xl:hidden' : 'md:hidden'} mb-5 font-['Montserrat'] font-extrabold text-[22px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap transition-opacity hover:opacity-80`}>
+        {/* Celu: fila de arriba con «Volver al inicio» (para que se vea que se puede salir) y el logo chico */}
+        <div className="relative md:hidden w-full max-w-[360px] flex items-center justify-between gap-3 mb-4">
+          <Link to="/" className="inline-flex items-center min-h-[44px] -ml-1 px-1 text-[16px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">
+            ← Volver al inicio
+          </Link>
+          <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className="inline-flex items-center min-h-[44px] font-['Montserrat'] font-extrabold text-[16px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap">
+            Portal Veterinario<span className="text-[#2D6A6A]">.</span>
+          </Link>
+        </div>
+
+        {/* PC/tablet en el registro (entre 768 y 1279 px, sin panel oscuro): logo oscuro arriba de la caja */}
+        <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className={`relative hidden ${view === 'register' ? 'md:block xl:hidden' : ''} mb-5 font-['Montserrat'] font-extrabold text-[22px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap transition-opacity hover:opacity-80`}>
           Portal Veterinario<span className="text-[#2D6A6A]">.</span>
         </Link>
 
         {/* LA CAJA: se ajusta al contenido (sin hueco abajo); en PC queda centrada en la altura */}
-        <div className={`relative w-full max-w-[420px] ${view === 'register' ? 'md:max-w-[800px] md:py-6' : 'md:max-w-[460px] md:py-7'} bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-[18px] py-6 min-[380px]:px-[22px] min-[380px]:py-7 md:px-10 flex flex-col gap-3.5 md:gap-3.5`}>
+        <div className={`relative w-full max-w-[360px] ${view === 'register' ? 'md:max-w-[800px] md:py-6' : 'md:max-w-[460px] md:py-7'} bg-white rounded-[26px] md:rounded-[28px] shadow-[0_16px_40px_rgba(26,61,61,0.12)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)] px-5 py-8 md:px-10 flex flex-col gap-4 md:gap-3.5`}>
 
           {view === 'register' ? (
             /* ── REGISTRO: en el celu una sola columna; en PC dos columnas:
                   izquierda = tarjetas de tipo de cuenta (o el formulario de alta);
-                  derecha = título, cupos, socio fundador y links ── */
-            <div className="flex flex-col gap-3.5 md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-4">
+                  derecha = título, cupos, socio vitalicio y links ── */
+            <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-4">
               <div className="md:col-start-1 md:row-start-1">
           {/* ── ENCABEZADO ── */}
           {view === 'login' ? (
@@ -569,10 +579,10 @@ export default function Login() {
           )}
 
               </div>
-              <div className="flex flex-col gap-3.5 md:gap-3 md:col-start-1 md:row-start-2">
+              <div className="flex flex-col gap-4 md:gap-3 md:col-start-1 md:row-start-2">
           {contenidoCaja}
               </div>
-              <div className="flex flex-col gap-3.5 md:col-start-2 md:row-start-1 md:row-span-2 md:self-center">
+              <div className="flex flex-col gap-4 md:gap-3.5 md:col-start-2 md:row-start-1 md:row-span-2 md:self-center">
           {/* Barra de cupos de socios vitalicios: solo en la pantalla de elegir tipo de cuenta */}
           {view === 'register' && !accountType && (
             <div className="bg-[#1A3D3D] rounded-2xl p-4 md:px-5 md:py-3.5 mt-1">
@@ -591,16 +601,15 @@ export default function Login() {
               <p className="text-[16px] md:text-[14px] text-white/70 leading-snug">
                 Después del límite, el acceso será por suscripción. <strong className="text-white font-black">¡Registrate ahora!</strong>
               </p>
-              {/* Desplegable: qué es ser socio fundador (se ve como botón: ícono de info + flechita) */}
+              {/* Desplegable: qué es ser socio vitalicio (se ve como botón: ícono de info + flechita) */}
               <details className="group mt-3 md:mt-2">
                 <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex w-full items-center gap-2.5 rounded-xl bg-white/10 hover:bg-white/[0.16] border border-white/30 px-3.5 py-3 text-[16px] md:text-[15px] font-semibold text-white transition-colors">
                   <Info className="w-5 h-5 shrink-0 text-[#4DB6AC]" aria-hidden="true" />
-                  ¿Qué es ser socio fundador?
+                  ¿Qué es ser socio vitalicio?
                   <ChevronDown className="w-5 h-5 ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
                 <p className="mt-2.5 px-1 text-[16px] md:text-[15px] text-white/90 leading-relaxed">
-                  Los primeros profesionales y clínicas que se suman al Portal quedan como socios fundadores: su cuenta es gratis para siempre, con todos los beneficios de la plataforma, y en su perfil aparece el sello «Socio fundador» (o «Clínica fundadora»).
-                </p>
+                  Los primeros profesionales y clínicas que se suman al Portal quedan como socios vitalicios: su cuenta es gratis para siempre, con todos los beneficios de la plataforma, y en su perfil aparece el sello de socio vitalicio.</p>
               </details>
             </div>
           )}

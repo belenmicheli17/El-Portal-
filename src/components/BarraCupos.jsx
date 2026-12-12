@@ -28,6 +28,7 @@ export default function BarraCupos({
         if (!cancelado) setTotal(Number(datos.total) || 0);
       } catch (error) {
         // Si falla, no mostramos la barra antes que mostrar un número incorrecto
+        // (con "legible" la caja queda dibujada, con «…» en vez del número)
         console.error('Error cargando los cupos:', error);
       }
     };
@@ -35,10 +36,13 @@ export default function BarraCupos({
     return () => { cancelado = true; };
   }, [endpoint]);
 
-  if (total === null) return null;
+  // Mientras carga: sin "legible" no se muestra nada (como siempre); con "legible" (login) se dibuja
+  // de entrada con su tamaño final, la barra vacía y «…» en el número, así nada salta al llegar el dato.
+  const cargando = total === null;
+  if (cargando && !legible) return null;
 
-  const quedan = Math.max(limite - total, 0);
-  const porcentaje = Math.min((total / limite) * 100, 100);
+  const quedan = cargando ? null : Math.max(limite - total, 0);
+  const porcentaje = cargando ? 0 : Math.min((total / limite) * 100, 100);
 
   return (
     <div className={integrada ? 'mb-4 md:mb-2.5' : `mb-5 bg-[#1A3D3D] rounded-2xl border border-[#1A3D3D] ${ancha ? 'p-6 md:p-7' : 'p-5'}`}>
@@ -47,8 +51,8 @@ export default function BarraCupos({
       )}
       <div className="flex items-center justify-between mb-3 md:mb-1.5">
         <p className={`${ancha ? 'text-[18px]' : legible ? 'text-[16px] md:text-[14px]' : 'text-[13px] md:text-[12px]'} font-black ${claro ? 'text-[#1A3D3D]' : 'text-white'} leading-snug font-['Montserrat']`}>
-          {quedan > 0
-            ? <>Quedan <span style={{ color }}>{quedan} lugares</span> de {limite} {textoQuedan}</>
+          {cargando || quedan > 0
+            ? <>Quedan <span style={{ color }}>{cargando ? '…' : quedan} lugares</span> de {limite} {textoQuedan}</>
             : <>Los {limite} {textoAgotado}</>
           }
         </p>
@@ -56,7 +60,7 @@ export default function BarraCupos({
       <div className={`w-full h-3 md:h-2 ${claro ? 'bg-white' : 'bg-white/20'} rounded-full overflow-hidden mb-3 md:mb-1.5`}>
         <div
           className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${porcentaje === 0 ? 2 : porcentaje}%`, backgroundColor: porcentaje > 80 ? '#F87171' : color }}
+          style={{ width: `${cargando ? 0 : porcentaje === 0 ? 2 : porcentaje}%`, backgroundColor: porcentaje > 80 ? '#F87171' : color }}
         />
       </div>
       {pie && (
