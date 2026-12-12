@@ -40,3 +40,10 @@ export async function contarParaHacer() {
   }).length;
   return { validaciones, redesHoy, sinCompartir, cursos: cursos.length };
 }
+
+// Aviso para que el panel vuelva a contar ya (sin esperar los 30 segundos).
+// Lo llaman Redes, Validaciones y Gestión Bolsa después de marcar algo como hecho.
+export const EVENTO_PARA_HACER = 'pv-para-hacer';
+export const refrescarParaHacer = () => {
+  try { window.dispatchEvent(new Event(EVENTO_PARA_HACER)); } catch { /* nada */ }
+};

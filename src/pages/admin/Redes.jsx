@@ -3,6 +3,7 @@
 // 10 minutos antes del horario llega un aviso al celu; 24 horas después se borran solos.
 import React, { useEffect, useState } from 'react';
 import { collection, onSnapshot, doc, updateDoc } from 'firebase/firestore';
+import { refrescarParaHacer } from '../../utils/paraHacer';
 import { ref, getDownloadURL } from 'firebase/storage';
 import { Share2, Download, Check, Clock, FolderOpen, ChevronDown, ImageOff } from 'lucide-react';
 import { db, storage } from '../../firebase';
@@ -81,9 +82,12 @@ function Publicacion({ pub }) {
     }
   };
 
-  const marcarCompartida = () => updateDoc(doc(db, 'redes', pub.id), { compartida: !pub.compartida }).catch(() => {
-    setError('No se pudo guardar. Probá de nuevo.');
-  });
+  // Después de marcar, el numerito del menú se vuelve a contar
+  const marcarCompartida = () => updateDoc(doc(db, 'redes', pub.id), { compartida: !pub.compartida })
+    .then(() => refrescarParaHacer())
+    .catch(() => {
+      setError('No se pudo guardar. Probá de nuevo.');
+    });
 
   return (
     <div className={`bg-white rounded-[24px] border shadow-sm p-5 ${pub.compartida ? 'border-gray-100 opacity-70' : yaEsHora ? 'border-[#2D6A6A]' : 'border-gray-100'}`}>

@@ -6,8 +6,10 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { FileCheck, BellRing, Share2, BookOpen, Image as ImagenIcono, ChevronRight } from 'lucide-react';
 
 // Los números los cuenta una sola vez el panel (AdminLayout.jsx, con utils/paraHacer.js) y los comparte acá
-export default function CajaPendientes({ validaciones = 0 }) {
+// Validaciones: la misma cuenta que el numerito del menú (solicitudes pendientes en Validaciones)
+export default function CajaPendientes() {
   const { paraHacer, avisosNuevos = 0 } = useOutletContext() || {};
+  const validaciones = paraHacer?.validaciones || 0;
   const datos = paraHacer ? { ...paraHacer, avisos: avisosNuevos } : null;
 
   const items = [

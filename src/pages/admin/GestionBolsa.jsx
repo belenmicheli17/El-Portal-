@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { db } from '../../firebase';
 import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy } from 'firebase/firestore';
+import { refrescarParaHacer } from '../../utils/paraHacer';
 import { tituloPuesto, estaVigente, aMilisegundos, provinciaCorta } from '../../utils/bolsa';
 import { BotonImagenOferta } from '../../components/bolsa/ElementosBolsa';
 
@@ -56,6 +57,7 @@ export default function GestionBolsa() {
       await updateDoc(doc(db, coleccion, item.id), { compartidaEnRedes: valor });
       const cambiar = (lista) => lista.map((x) => (x.id === item.id ? { ...x, compartidaEnRedes: valor } : x));
       if (tipo === 'oferta') setOfertas(cambiar); else setProfesionales(cambiar);
+      refrescarParaHacer(); // el numerito del menú se vuelve a contar
     } catch (error) {
       console.error('Error marcando como compartida:', error);
       alert('No se pudo guardar. Probá de nuevo.');
@@ -71,6 +73,7 @@ export default function GestionBolsa() {
       } else {
         setProfesionales(prev => prev.map(p => p.id === id ? { ...p, estado: nuevoEstado } : p));
       }
+      refrescarParaHacer();
     } catch (error) {
       console.error("Error cambiando estado:", error);
       alert("Hubo un error al cambiar el estado.");
@@ -88,6 +91,7 @@ export default function GestionBolsa() {
       } else {
         setProfesionales(prev => prev.filter(p => p.id !== id));
       }
+      refrescarParaHacer();
     } catch (error) {
       console.error("Error eliminando:", error);
       alert("Hubo un error al eliminar.");

@@ -6,7 +6,7 @@ import { getAuth, signOut } from 'firebase/auth';
 import BotonAvisosPush from '../../components/admin/BotonAvisosPush';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '../../firebase';
-import { contarParaHacer } from '../../utils/paraHacer';
+import { contarParaHacer, EVENTO_PARA_HACER } from '../../utils/paraHacer';
 import {
   LayoutDashboard, Users, CheckSquare, Briefcase,
   Settings, LogOut, Menu, X, BookOpen, MessageCircle,
@@ -38,16 +38,43 @@ export default function AdminLayout() {
   // Se lee una vez al entrar y se vuelve a leer al cambiar de sección (como mucho cada 30 segundos).
   const location = useLocation();
   const [paraHacer, setParaHacer] = useState(null);
-  const ultimaLectura = useRef(0);
+  const ultimaLectura = useRef(0); // cuándo terminó bien el último conteo
+  const contando = useRef(false); // para no largar dos conteos a la vez
+  const montado = useRef(true); // se apaga solo cuando se cierra el panel (cambiar de sección no lo apaga)
   useEffect(() => {
-    if (Date.now() - ultimaLectura.current < 30000) return undefined;
-    ultimaLectura.current = Date.now();
-    let cancelado = false;
+    montado.current = true;
+    return () => { montado.current = false; };
+  }, []);
+
+  // ahora = true salta el límite de 30 segundos (después de marcar algo como hecho)
+  const contar = (ahora = false) => {
+    if (contando.current) return;
+    if (!ahora && Date.now() - ultimaLectura.current < 30000) return;
+    contando.current = true;
     contarParaHacer()
-      .then((datos) => { if (!cancelado) setParaHacer(datos); })
-      .catch((e) => console.error('No se pudo contar lo pendiente:', e));
-    return () => { cancelado = true; };
+      .then((datos) => {
+        ultimaLectura.current = Date.now(); // recién cuando terminó bien
+        if (montado.current) setParaHacer(datos);
+      })
+      .catch((e) => console.error('No se pudo contar lo pendiente:', e))
+      .finally(() => { contando.current = false; });
+  };
+
+  // Al entrar y al cambiar de sección
+  useEffect(() => {
+    contar();
   }, [location.pathname]);
+
+  // Cuando una sección avisa que marcaste algo como hecho (utils/paraHacer.js → refrescarParaHacer)
+  useEffect(() => {
+    const alAvisar = () => {
+      // Si justo hay un conteo en curso, volvemos a contar apenas termine
+      if (contando.current) { setTimeout(() => contar(true), 1500); return; }
+      contar(true);
+    };
+    window.addEventListener(EVENTO_PARA_HACER, alAvisar);
+    return () => window.removeEventListener(EVENTO_PARA_HACER, alAvisar);
+  }, []);
 
   // Inyección de la fuente de Google (si no está global)
   useEffect(() => {

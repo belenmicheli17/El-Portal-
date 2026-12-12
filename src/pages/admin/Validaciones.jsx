@@ -8,6 +8,7 @@ import PiezaBienvenida, { cargarDatosPieza } from '../../components/PiezaBienven
 import { db, storage, auth } from '../../firebase';
 import { collection, getDocs, getDoc, getCountFromServer, doc, query, where, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { textoComoVolvio } from '../../data/pasosOnboarding';
+import { refrescarParaHacer } from '../../utils/paraHacer';
 import { ref, getDownloadURL } from 'firebase/storage';
 // Dirección del archivo que hace el trabajo pesado de pdf.js (es solo un link, no carga nada)
 import { leerContactoProfesional } from '../../utils/contactoPrivado';
@@ -248,6 +249,7 @@ export default function Validaciones() {
     }
 
     setPendientes((prev) => prev.filter((u) => u.uid !== req.uid));
+    refrescarParaHacer(); // el numerito del menú se vuelve a contar
     setProcesando(null);
   };
 
@@ -327,6 +329,7 @@ export default function Validaciones() {
       }
 
       setPendientes((prev) => prev.filter((u) => u.uid !== modalRechazo.uid));
+      refrescarParaHacer();
       setModalRechazo(null);
       setMotivo('');
     } catch (error) {
