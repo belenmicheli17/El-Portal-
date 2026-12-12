@@ -203,7 +203,7 @@ function Destacados({ perfiles }) {
     if (n < 2) return;
     // Con menos movimiento no hay animación: de la última vamos directo a la primera
     if (menosMovimiento) { setPos((p) => (p + 1) % n); return; }
-    setPos((p) => Math.min(p + 1, n));
+    setPos((p) => (p >= n ? 1 : Math.min(p + 1, n)));
   };
   const anterior = () => {
     if (n < 2) return;
@@ -218,6 +218,14 @@ function Destacados({ perfiles }) {
     setPos((p) => p - 1);
   };
   const irA = (i) => setPos(i);
+
+  // Plan B: si el aviso de "terminó la animación" no llega (ej. pestaña en segundo plano),
+  // a los 800 ms hacemos el mismo salto igual, así el banner nunca queda trabado en la copia.
+  useEffect(() => {
+    if (pos !== n || n < 2 || menosMovimiento) return undefined;
+    const t = setTimeout(() => { setSinAnimacion(true); setPos(0); }, 800);
+    return () => clearTimeout(t);
+  }, [pos, n, menosMovimiento]);
 
   // Terminó de subir a la copia de la primera: saltamos a la original sin que se note
   const alTerminarPase = (e) => {
@@ -238,14 +246,14 @@ function Destacados({ perfiles }) {
     <div ref={caja} onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)} onTouchStart={() => setPausado(true)}>
       <div className="relative">
         {/* Ventana de alto fijo: adentro, la columna de tarjetas sube o baja */}
-        <div className="h-[150px] md:h-[360px] overflow-hidden rounded-[22px] md:rounded-[28px] shadow-[0_10px_24px_rgba(26,61,61,0.15)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)]">
+        <div className="h-[164px] md:h-[360px] overflow-hidden rounded-[22px] md:rounded-[28px] shadow-[0_10px_24px_rgba(26,61,61,0.15)] md:shadow-[0_20px_50px_rgba(26,61,61,0.12)]">
           <div
             onTransitionEnd={alTerminarPase}
             className={`flex flex-col h-full ${sinAnimacion || menosMovimiento ? '' : 'transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]'}`}
             style={{ transform: `translateY(-${pos * 100}%)` }}
           >
             {lista.map((p, i) => (
-        <article key={`${p.id}-${i}`} inert={i % n !== actual || undefined} aria-hidden={i % n !== actual || undefined} className="h-[150px] md:h-[360px] shrink-0 w-full rounded-none flex md:grid md:grid-cols-[1fr_1.25fr] items-center md:items-stretch gap-4 md:gap-0 p-4 md:p-0 bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
+        <article key={`${p.id}-${i}`} inert={i % n !== actual || undefined} aria-hidden={i % n !== actual || undefined} className="h-[164px] md:h-[360px] shrink-0 w-full rounded-none flex md:grid md:grid-cols-[1fr_1.25fr] items-center md:items-stretch gap-4 md:gap-0 p-4 md:p-0 bg-gradient-to-br from-[#1A3D3D] to-[#2D6A6A]">
           <div className="relative shrink-0 md:h-[360px] md:flex md:items-center md:justify-center md:overflow-hidden">
             {/* En PC la foto no se estira: va cuadrada al centro y detrás la misma foto desenfocada */}
             <img src={p.foto} alt="" aria-hidden="true" loading="lazy" className="hidden md:block absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60" />
