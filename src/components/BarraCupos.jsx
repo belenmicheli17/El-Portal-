@@ -59,7 +59,7 @@ export default function BarraCupos({
       </div>
       <div className={`w-full h-3 md:h-2 ${claro ? 'bg-white' : 'bg-white/20'} rounded-full overflow-hidden mb-3 md:mb-1.5`}>
         <div
-          className="h-full rounded-full transition-all duration-700"
+          className="h-full rounded-full transition-all duration-700 motion-reduce:transition-none"
           style={{ width: `${cargando ? 0 : porcentaje === 0 ? 2 : porcentaje}%`, backgroundColor: porcentaje > 80 ? '#F87171' : color }}
         />
       </div>

@@ -534,10 +534,10 @@ export default function Login() {
 
         {/* Celu: fila de arriba con «Volver al inicio» (para que se vea que se puede salir) y el logo chico */}
         <div className="relative md:hidden w-full max-w-[360px] flex items-center justify-between gap-3 mb-4">
-          <Link to="/" className="inline-flex items-center min-h-[44px] -ml-1 px-1 text-[16px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">
+          <Link to="/" className="inline-flex items-center min-h-[44px] -ml-1 px-1 whitespace-nowrap text-[16px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">
             ← Volver al inicio
           </Link>
-          <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className="inline-flex items-center min-h-[44px] font-['Montserrat'] font-extrabold text-[16px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap">
+          <Link to="/" aria-label="Ir al inicio de Portal Veterinario" className="max-[359px]:hidden inline-flex items-center min-h-[44px] font-['Montserrat'] font-extrabold text-[16px] tracking-[-0.5px] text-[#1A3D3D] whitespace-nowrap">
             Portal Veterinario<span className="text-[#2D6A6A]">.</span>
           </Link>
         </div>
