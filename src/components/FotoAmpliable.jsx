@@ -77,24 +77,26 @@ export function VisorAmpliado({ src, alt = '', esVideo = false, pie, onCerrar, v
         <X className="w-5 h-5 text-white" />
       </button>
 
-      {/* FOTO O VIDEO Y PIE (tocar acá no cierra) */}
-      <div className="flex flex-col items-center gap-4 max-w-4xl w-full" onClick={(e) => e.stopPropagation()}>
+      {/* FOTO O VIDEO Y PIE: solo la foto, el video y el pie no cierran; tocar el espacio vacío alrededor sí cierra */}
+      <div className="flex flex-col items-center gap-4 max-w-4xl w-full">
         {esVideo ? (
           <video
             src={src}
             controls
             autoPlay
             playsInline
+            onClick={(e) => e.stopPropagation()}
             className="max-h-[80vh] max-w-full rounded-[24px] shadow-2xl bg-black animate-in zoom-in duration-200"
           />
         ) : (
           <img
             src={src}
             alt={alt}
+            onClick={(e) => e.stopPropagation()}
             className="max-h-[75vh] max-w-full rounded-[24px] object-contain shadow-2xl animate-in zoom-in duration-200"
           />
         )}
-        {pie && <div className="text-white text-[15px] font-medium text-center max-w-lg">{pie}</div>}
+        {pie && <div className="text-white text-[15px] font-medium text-center max-w-lg" onClick={(e) => e.stopPropagation()}>{pie}</div>}
       </div>
     </div>,
     document.body
