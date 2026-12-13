@@ -70,3 +70,17 @@ export const escucharInstalacion = (fn) => {
 
 // ¿Se agregó el ícono del Portal en esta visita? (Android; en iPhone no hay aviso)
 export const seAgregoRecien = () => seInstaloRecien;
+
+// Visitante sin cuenta que abre el ícono: se lo lleva a la Cartilla UNA sola vez por visita
+// (lo usan AbrirApp.jsx e inicio.jsx). Si el navegador no deja guardar, se recuerda en memoria
+// mientras la pestaña esté abierta, así tocar el logo siempre deja ver el inicio.
+const CLAVE_IDA_CARTILLA = 'pv-icono-a-cartilla';
+let yaFueACartilla = false;
+export const yaSeLlevoACartilla = () => {
+  if (yaFueACartilla) return true;
+  try { return !!sessionStorage.getItem(CLAVE_IDA_CARTILLA); } catch { return false; }
+};
+export const marcarIdaACartilla = () => {
+  yaFueACartilla = true;
+  try { sessionStorage.setItem(CLAVE_IDA_CARTILLA, '1'); } catch { /* sin almacenamiento: queda en memoria */ }
+};

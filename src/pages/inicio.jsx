@@ -9,7 +9,7 @@ import { RenglonSugerencias } from '../components/BuzonSugerencias';
 import FotoAmpliable, { PieFotoMama } from '../components/FotoAmpliable';
 import BannerCartillaCelu from '../components/BannerCartillaCelu';
 import { useAuth } from '../context/AuthContext';
-import { estaInstalada } from '../utils/instalarApp';
+import { estaInstalada, yaSeLlevoACartilla, marcarIdaACartilla } from '../utils/instalarApp';
 
 // Pantalla de inicio de Portal Veterinario ("/"). Reemplaza a la Sala de Espera.
 // Los contadores en vivo (useAlVer, Contador, useNumeros) también los usa /nosotros.
@@ -332,11 +332,9 @@ export default function Inicio() {
   // (una sola vez por visita, así si después toca el logo puede ver el inicio)
   const { currentUser } = useAuth();
   const [irACartilla] = useState(() => {
-    if (currentUser || !estaInstalada()) return false;
-    try {
-      if (sessionStorage.getItem('pv-icono-a-cartilla')) return false;
-      sessionStorage.setItem('pv-icono-a-cartilla', '1');
-    } catch { /* sin almacenamiento: igual lo llevamos */ }
+    // Si ya se lo llevó (acá o al abrir el ícono en AbrirApp.jsx), se queda en el inicio
+    if (currentUser || !estaInstalada() || yaSeLlevoACartilla()) return false;
+    marcarIdaACartilla();
     return true;
   });
   if (irACartilla) return <Navigate to="/Cartilla" replace />;

@@ -517,13 +517,21 @@ async function importarDeDrive(db) {
       const destino = publicaciones.filter((d) => d.id.startsWith(`${horaClave}_`) &&
         !(d.data().indicacionesDriveId === archivo.id && d.data().indicacionesVersion === (archivo.modifiedTime || "")));
       if (!destino.length) continue; // todavía no está la pieza (o ya está al día): se reintenta en la próxima vuelta
-      const r = await fetch(`https://www.googleapis.com/drive/v3/files/${archivo.id}/export?mimeType=text/plain`, { headers: { Authorization: `Bearer ${token}` } });
-      if (!r.ok) {
-        console.error("No se pudo leer el Doc de indicaciones:", archivo.name, r.status);
-        ignorar(archivo, `No se pudieron leer las indicaciones (${r.status}).`);
+      // Si falla la conexión, se saltea este Doc (no corta el resto de la revisión) y se reintenta en la próxima vuelta
+      let texto;
+      try {
+        const r = await fetch(`https://www.googleapis.com/drive/v3/files/${archivo.id}/export?mimeType=text/plain`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!r.ok) {
+          console.error("No se pudo leer el Doc de indicaciones:", archivo.name, r.status);
+          ignorar(archivo, `No se pudieron leer las indicaciones (${r.status}).`);
+          continue;
+        }
+        texto = limpiarIndicaciones(await r.text());
+      } catch (e) {
+        console.error("No se pudo leer el Doc de indicaciones:", archivo.name, e);
+        ignorar(archivo, "No se pudieron leer las indicaciones (sin conexión con Drive).");
         continue;
       }
-      const texto = limpiarIndicaciones(await r.text());
       for (const d of destino) {
         await d.ref.set({ indicaciones: texto, indicacionesDriveId: archivo.id, indicacionesVersion: archivo.modifiedTime || "" }, { merge: true });
       }

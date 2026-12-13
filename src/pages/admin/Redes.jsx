@@ -44,7 +44,7 @@ function Indicaciones({ texto }) {
 
   const botonCopiar = (que, contenido, etiqueta) => (
     <button type="button" onClick={() => copiar(que, contenido)}
-      className="inline-flex items-center gap-1 align-middle ml-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-[14px] font-semibold text-[#2D6A6A] hover:border-[#2D6A6A] transition-colors">
+      className="inline-flex items-center gap-1 align-middle ml-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] hover:border-[#2D6A6A] transition-colors">
       {copiado === que ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copiado === que ? 'Copiado' : etiqueta}
     </button>
   );

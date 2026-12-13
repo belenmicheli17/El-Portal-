@@ -4,12 +4,15 @@
 import { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { marcarIdaACartilla } from '../utils/instalarApp';
 
 export default function AbrirApp() {
   const { currentUser } = useAuth();
   if (currentUser?.rol === 'admin') return <Navigate to="/admin" replace />;
   if (currentUser) return <Navigate to="/ecosistema" replace />;
   // Visitante sin cuenta que abre el ícono: va directo a la Cartilla (para eso lo agregó)
+  // Dejamos anotado que ya fue, así si después toca el logo ve el inicio (ver inicio.jsx)
+  marcarIdaACartilla();
   return <Navigate to="/Cartilla" replace />;
 }
 
