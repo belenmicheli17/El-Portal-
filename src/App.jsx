@@ -79,6 +79,12 @@ const GestionCapacitaciones = lazy(() => import('./pages/admin/GestionCapacitaci
 const Configuracion = lazy(() => import('./pages/admin/Configuracion'));
 
 
+// Redirección corta que mantiene lo que venga después de "?" y "#" en la dirección
+function IrConAncla({ a }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={`${a}${search}${hash}`} replace />;
+}
+
 // ==========================================
 // SCROLL TO TOP
 // ==========================================
@@ -369,6 +375,9 @@ export default function App() {
             <Route path="/bolsa-de-trabajo/oferta/:id" element={<IrAOferta />} />
             <Route path="/capacitaciones" element={<Capacitaciones />} />
             <Route path="/cartilla-proveedores" element={<CartillaProveedores />} />
+            {/* Direcciones cortas para compartir (conservan el #, ej. /proveedores#lista-espera) */}
+            <Route path="/proveedores" element={<IrConAncla a="/cartilla-proveedores" />} />
+            <Route path="/bolsa" element={<IrConAncla a="/bolsa-de-trabajo" />} />
             <Route path="/papers" element={<Papers />} />
 
             {/* Currículum de un postulante (la propia página pide sesión) */}

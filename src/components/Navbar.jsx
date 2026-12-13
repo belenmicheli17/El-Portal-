@@ -56,6 +56,9 @@ const MENU_POR_ROL = {
 const MENU_VISITANTE = [
   { label: 'Cartilla veterinaria', icon: Search, path: '/Cartilla' },
   { label: 'Bolsa de trabajo', icon: Briefcase, path: '/bolsa-de-trabajo' },
+  // Para visitantes estas dos se pueden tocar (llevan a su página, con la lista de espera / el aviso de Próximamente)
+  { label: 'Cartilla de proveedores', icon: Package, path: '/cartilla-proveedores', abierto: true },
+  { label: 'Capacitaciones', icon: BookOpen, path: '/capacitaciones', abierto: true },
   { label: 'Quiénes somos', icon: Info, path: '/nosotros' },
   { label: 'Cómo funciona', icon: HelpCircle, path: '/nosotros?seccion=como-funciona' },
 ];
@@ -98,7 +101,7 @@ export default function Navbar() {
   // Si el rol no tiene menú propio (o no hay rol), se muestra el de visitante para que nunca quede vacío
   const linksMenu = (MENU_POR_ROL[rol] || MENU_VISITANTE)
     .slice()
-    .sort((a, b) => Number(RUTAS_PROXIMAMENTE.includes(a.path)) - Number(RUTAS_PROXIMAMENTE.includes(b.path)));
+    .sort((a, b) => Number(RUTAS_PROXIMAMENTE.includes(a.path) && !a.abierto) - Number(RUTAS_PROXIMAMENTE.includes(b.path) && !b.abierto));
 
   // ── Banner desde Firestore ─────────────────────────────────────────────────
   useEffect(() => {
@@ -292,8 +295,8 @@ export default function Navbar() {
                         )}
 
                         {/* Links según rol (los "Próximamente" quedan al final, grisados) */}
-                        {linksMenu.map(({ label, icon: Icon, path }) => (
-                          RUTAS_PROXIMAMENTE.includes(path) ? (
+                        {linksMenu.map(({ label, icon: Icon, path, abierto }) => (
+                          RUTAS_PROXIMAMENTE.includes(path) && !abierto ? (
                             <div
                               key={path}
                               aria-disabled="true"

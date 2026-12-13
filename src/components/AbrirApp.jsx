@@ -1,5 +1,5 @@
 // Puerta de entrada del ícono instalado en el celu o la compu (manifest: start_url "/app").
-// La admin va directo al panel; el resto, a donde corresponde según su cuenta.
+// La admin va directo al panel; el resto, a donde corresponde según su cuenta (sin cuenta: a la Cartilla).
 // Además, a la admin le cambia el "manifest" por uno con accesos de admin (mantener apretado el ícono en Android).
 import { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -9,7 +9,8 @@ export default function AbrirApp() {
   const { currentUser } = useAuth();
   if (currentUser?.rol === 'admin') return <Navigate to="/admin" replace />;
   if (currentUser) return <Navigate to="/ecosistema" replace />;
-  return <Navigate to="/" replace />;
+  // Visitante sin cuenta que abre el ícono: va directo a la Cartilla (para eso lo agregó)
+  return <Navigate to="/Cartilla" replace />;
 }
 
 // Usa el manifest de admin cuando la que está adentro es la admin (así, al instalar el ícono, trae sus accesos)

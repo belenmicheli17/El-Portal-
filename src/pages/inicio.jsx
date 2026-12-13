@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { collection, getDocs } from 'firebase/firestore';
-import { Stethoscope, Hospital, MapPin, PawPrint, Siren, ChevronRight, ChevronDown, ChevronUp, ArrowRight, Search, ShieldCheck, MessageCircle, Check, Home, Video } from 'lucide-react';
+import { Stethoscope, Hospital, MapPin, PawPrint, Siren, Store, ChevronRight, ChevronDown, ChevronUp, ArrowRight, Search, ShieldCheck, MessageCircle, Check, Home, Video } from 'lucide-react';
 import { db } from '../firebase';
 import BarraCupos from '../components/BarraCupos';
 import especialidadesData from '../data/especialidades.json';
 import { RenglonSugerencias } from '../components/BuzonSugerencias';
 import FotoAmpliable, { PieFotoMama } from '../components/FotoAmpliable';
+import BannerCartillaCelu from '../components/BannerCartillaCelu';
+import { useAuth } from '../context/AuthContext';
+import { estaInstalada } from '../utils/instalarApp';
 
 // Pantalla de inicio de Portal Veterinario ("/"). Reemplaza a la Sala de Espera.
 // Los contadores en vivo (useAlVer, Contador, useNumeros) también los usa /nosotros.
@@ -325,8 +328,23 @@ export default function Inicio() {
     };
   }, []);
 
+  // Visitante sin cuenta que abre el Portal desde el ícono del celu: va directo a la Cartilla
+  // (una sola vez por visita, así si después toca el logo puede ver el inicio)
+  const { currentUser } = useAuth();
+  const [irACartilla] = useState(() => {
+    if (currentUser || !estaInstalada()) return false;
+    try {
+      if (sessionStorage.getItem('pv-icono-a-cartilla')) return false;
+      sessionStorage.setItem('pv-icono-a-cartilla', '1');
+    } catch { /* sin almacenamiento: igual lo llevamos */ }
+    return true;
+  });
+  if (irACartilla) return <Navigate to="/Cartilla" replace />;
+
   return (
     <div className="bg-[#F4F7F7] font-['Inter'] antialiased text-[#333333]">
+      {/* Solo celu, sin cuenta y sin el Portal agregado: invitar a tener la Cartilla a mano */}
+      <BannerCartillaCelu />
       {/* HERO: frase de marca, números en vivo + urgencia (un solo grupo) e ilustración (solo PC) */}
       <div className="relative overflow-hidden">
         {/* Burbujas: en el celu quedan en esquinas opuestas para que entre ellas se vea el blanco */}
@@ -414,8 +432,28 @@ export default function Inicio() {
             <div className="relative mt-4 empty:hidden">
               <BarraCupos integrada claro etiqueta="Profesionales" color="#E08600" pie={null} />
             </div>
-            <div className="flex justify-end mt-auto pt-3 md:pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-auto pt-3 md:pt-5">
+              {/* Va por encima del link que cubre toda la caja (z-20), así se puede tocar aparte */}
+              <Link to="/bolsa-de-trabajo" className="relative z-20 inline-flex items-center min-h-[44px] text-[16px] md:text-[15px] font-bold text-[#B36200] hover:text-[#1A3D3D] underline underline-offset-4">
+                Ver la Bolsa de trabajo
+              </Link>
               <Link to="/nosotros?seccion=profesionales" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#FF9800] hover:bg-[#E08600] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
+                Quiero sumarme <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Tercera tarjeta: proveedores y empresas (mismo estilo y tamaño que las otras dos) */}
+          <div className="relative overflow-hidden rounded-[22px] bg-[#E6F4EC] p-4 lg:p-7 flex flex-col transition-shadow hover:shadow-[0_12px_30px_rgba(26,61,61,0.10)]">
+            <div className="absolute -top-10 -right-8 w-36 h-36 rounded-full bg-[#059669]/20 blur-[40px] pointer-events-none" />
+            <div className="absolute -bottom-12 -left-10 w-32 h-32 rounded-full bg-white/60 blur-[40px] pointer-events-none" />
+            <div className="relative flex items-center gap-3">
+              <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#059669] flex items-center justify-center"><Store className="w-6 h-6 text-white" /></div>
+              <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] lg:text-[24px] tracking-tight leading-[1.1]">Soy proveedor o empresa</h2>
+            </div>
+            <p className="relative text-[#3F4F4F] text-[16px] leading-snug mt-2.5">Sumate a la lista de espera de la Cartilla de proveedores.</p>
+            <div className="flex justify-end mt-auto pt-3 md:pt-5">
+              <Link to="/cartilla-proveedores" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#059669] hover:bg-[#047857] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Quiero sumarme <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
