@@ -471,6 +471,8 @@ async function importarDeDrive(db) {
 
   for (const archivo of archivos) {
     if (yaTraidos.has(archivo.id)) continue;
+    // Las capturas que deja Código para Marketing («captura-…») no son piezas: no se avisan
+    if (/^captura-/i.test(String(archivo.name || ""))) continue;
     if (esIndicaciones(archivo)) {
       const datosDoc = leerNombre(archivo.name);
       if (!datosDoc) { ignorar(archivo, "El nombre no tiene el formato AAAA-MM-DD HH-MM."); continue; }
