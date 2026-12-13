@@ -341,7 +341,7 @@ export default function Inicio() {
 
   return (
     <div className="bg-[#F4F7F7] font-['Inter'] antialiased text-[#333333]">
-      {/* Solo celu, sin cuenta y sin el Portal agregado: invitar a tener la Cartilla a mano */}
+      {/* Solo celu y sin el Portal agregado: invitar a tenerlo a mano (texto distinto con o sin cuenta) */}
       <BannerCartillaCelu />
       {/* HERO: frase de marca, números en vivo + urgencia (un solo grupo) e ilustración (solo PC) */}
       <div className="relative overflow-hidden">
