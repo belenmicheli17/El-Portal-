@@ -19,6 +19,42 @@ export default function AdminLayout() {
   const [portalAbierto, setPortalAbierto] = useState(false); // desplegable "Ir al portal"
   const navigate = useNavigate();
   const { currentUser } = useAuth();
+
+  // Barra de arriba que se esconde al bajar y vuelve al subir.
+  // Va "flotando" encima del contenido (no lo empuja): así al esconderse no hay saltos.
+  const barraRef = useRef(null);
+  const contenidoRef = useRef(null);
+  const [altoBarra, setAltoBarra] = useState(0);
+  const [barraOculta, setBarraOculta] = useState(''); // dirección de la sección donde se escondió ('' = visible)
+
+  // Medimos cuánto ocupa la barra (cambia si las opciones bajan a otra fila o se achica la ventana)
+  useEffect(() => {
+    const barra = barraRef.current;
+    if (!barra) return undefined;
+    const medir = () => setAltoBarra(barra.offsetHeight);
+    medir();
+    const observador = new ResizeObserver(medir);
+    observador.observe(barra);
+    return () => observador.disconnect();
+  }, []);
+
+  // Mira hacia dónde se mueve el contenido: bajando se esconde, subiendo (o arriba de todo) vuelve
+  useEffect(() => {
+    const contenido = contenidoRef.current;
+    if (!contenido) return undefined;
+    let anterior = contenido.scrollTop;
+    const alMover = () => {
+      const actual = contenido.scrollTop;
+      const diferencia = actual - anterior;
+      if (actual <= altoBarra) setBarraOculta('');
+      else if (diferencia > 6) setBarraOculta(window.location.pathname);
+      else if (diferencia < -6) setBarraOculta('');
+      // Movimientos muy chicos no cuentan (evita que tiemble)
+      if (Math.abs(diferencia) > 6 || actual <= altoBarra) anterior = actual;
+    };
+    contenido.addEventListener('scroll', alMover, { passive: true });
+    return () => contenido.removeEventListener('scroll', alMover);
+  }, [altoBarra]);
   // Cuántos avisos de "no funciona" hay sin resolver (se actualiza solo, sin recargar)
   const [avisosNuevos, setAvisosNuevos] = useState(0);
 
@@ -64,6 +100,9 @@ export default function AdminLayout() {
   useEffect(() => {
     contar();
   }, [location.pathname]);
+
+  // Se guarda EN QUÉ sección se escondió: al cambiar de sección la barra vuelve a verse sola
+  const barraEscondida = barraOculta === location.pathname;
 
   // Cuando una sección avisa que marcaste algo como hecho (utils/paraHacer.js → refrescarParaHacer)
   useEffect(() => {
@@ -213,8 +252,15 @@ export default function AdminLayout() {
       {/* ==========================================
           2. ÁREA DE CONTENIDO PRINCIPAL
           ========================================== */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+
+        {/* Barra de arriba (encabezado + opciones en PC): flota sobre el contenido y se esconde al bajar.
+            motion-reduce: si la persona pidió menos animaciones, aparece y desaparece sin deslizarse */}
+        <div
+          ref={barraRef}
+          className="absolute top-0 inset-x-0 z-20 transition-transform duration-300 ease-out motion-reduce:transition-none"
+          style={{ transform: barraEscondida && !portalAbierto && !isMobileMenuOpen ? 'translateY(-100%)' : 'translateY(0)' }}
+        >
         {/* Header Superior */}
         <header className="h-20 bg-white border-b border-gray-200 px-6 flex items-center justify-between shrink-0 shadow-sm z-10">
           <div className="flex items-center gap-4">
@@ -285,9 +331,12 @@ export default function AdminLayout() {
             <LogOut className="w-5 h-5" /> Cerrar sesión
           </button>
         </nav>
+        </div>
 
         {/* Contenedor Dinámico (Acá se renderizan las páginas) */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+        <main ref={contenidoRef} className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+          {/* Lugar que ocupa la barra flotante de arriba, para que no tape el principio de la página */}
+          <div aria-hidden="true" style={{ height: altoBarra }} />
           {/* El componente Outlet inyecta el contenido de la ruta hija actual */}
           <Outlet context={{ paraHacer, avisosNuevos }} />
         </main>

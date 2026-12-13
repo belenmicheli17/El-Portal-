@@ -419,7 +419,7 @@ const MINUTO = 60 * 1000;
 const DIA = 24 * 60 * MINUTO;
 
 // Las palabras de cada red, cómo se lee el nombre y cómo se explican los errores están en redes-ayudas.js
-const { REDES, leerNombre, explicarErrorDrive } = require("./redes-ayudas");
+const { REDES, leerNombre, explicarErrorDrive, esIndicaciones, limpiarIndicaciones } = require("./redes-ayudas");
 
 // Permiso para leer la carpeta de Drive (la carpeta tiene que estar compartida con la cuenta de las funciones)
 async function tokenDrive() {
@@ -466,8 +466,17 @@ async function importarDeDrive(db) {
     if (resumen.ignorados.length < 20) resumen.ignorados.push({ nombre: archivo.name, motivo });
   };
 
+  // Los Docs de INDICACIONES se juntan aparte: no son piezas (ver más abajo)
+  const indicaciones = [];
+
   for (const archivo of archivos) {
     if (yaTraidos.has(archivo.id)) continue;
+    if (esIndicaciones(archivo)) {
+      const datosDoc = leerNombre(archivo.name);
+      if (!datosDoc) { ignorar(archivo, "El nombre no tiene el formato AAAA-MM-DD HH-MM."); continue; }
+      if (datosDoc.fechaHora.getTime() + DIA > ahora) indicaciones.push({ archivo, horaClave: datosDoc.horaClave });
+      continue;
+    }
     const esMedia = /^(image|video)\//.test(archivo.mimeType || "");
     const datos = leerNombre(archivo.name);
     // Sin formato de fecha, que no sea foto/video, o que ya pasaron sus 24 horas: se ignora
@@ -498,6 +507,28 @@ async function importarDeDrive(db) {
     }, { merge: true });
     yaTraidos.add(archivo.id);
     resumen.nuevos += 1;
+  }
+
+  // Indicaciones: el texto del Doc se guarda en las publicaciones del mismo día y hora (de cualquier red).
+  // Solo se vuelve a leer si el Doc cambió (modifiedTime) o si la publicación todavía no lo tiene.
+  if (indicaciones.length) {
+    const publicaciones = (await db.collection("redes").get()).docs.filter((d) => d.id !== "_estado");
+    for (const { archivo, horaClave } of indicaciones) {
+      const destino = publicaciones.filter((d) => d.id.startsWith(`${horaClave}_`) &&
+        !(d.data().indicacionesDriveId === archivo.id && d.data().indicacionesVersion === (archivo.modifiedTime || "")));
+      if (!destino.length) continue; // todavía no está la pieza (o ya está al día): se reintenta en la próxima vuelta
+      const r = await fetch(`https://www.googleapis.com/drive/v3/files/${archivo.id}/export?mimeType=text/plain`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!r.ok) {
+        console.error("No se pudo leer el Doc de indicaciones:", archivo.name, r.status);
+        ignorar(archivo, `No se pudieron leer las indicaciones (${r.status}).`);
+        continue;
+      }
+      const texto = limpiarIndicaciones(await r.text());
+      for (const d of destino) {
+        await d.ref.set({ indicaciones: texto, indicacionesDriveId: archivo.id, indicacionesVersion: archivo.modifiedTime || "" }, { merge: true });
+      }
+      resumen.indicaciones = (resumen.indicaciones || 0) + destino.length;
+    }
   }
   return resumen;
 }

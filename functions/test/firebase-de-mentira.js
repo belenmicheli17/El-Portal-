@@ -9,7 +9,7 @@ const borradas = []; // uids que la función borró
 
 function foto(ruta) {
   const d = datos.get(ruta);
-  return { id: ruta.split("/").pop(), exists: d !== undefined, data: () => (d === undefined ? undefined : { ...d }), ref: { path: ruta } };
+  return { id: ruta.split("/").pop(), exists: d !== undefined, data: () => (d === undefined ? undefined : { ...d }), ref: documento(ruta) };
 }
 
 function consulta(coleccion, filtros = [], tope = Infinity) {
@@ -37,7 +37,9 @@ function documento(ruta) {
   return {
     path: ruta,
     get: async () => foto(ruta),
-    set: async (d) => { datos.set(ruta, { ...d }); },
+    // Con { merge: true } suma los campos a los que ya tenía (como Firestore)
+    set: async (d, opciones) => { datos.set(ruta, opciones && opciones.merge ? { ...(datos.get(ruta) || {}), ...d } : { ...d }); },
+    update: async (d) => { datos.set(ruta, { ...(datos.get(ruta) || {}), ...d }); },
     delete: async () => { datos.delete(ruta); },
   };
 }

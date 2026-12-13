@@ -90,3 +90,55 @@ test("Uso del sitio: si Clarity rechaza la llave, el error llega con el motivo",
   global.fetch = async () => respuesta(401, "Unauthorized");
   await assert.rejects(funciones.actualizarClarity.run({ auth: { uid: ADMIN }, data: {} }), (e) => e.code === "unavailable" && /401/.test(e.message));
 });
+
+// ---------- Indicaciones (Google Docs de Marketing) ----------
+const { esIndicaciones, limpiarIndicaciones, MAX_INDICACIONES } = require("../redes-ayudas");
+
+test("Indicaciones: reconoce el Doc por tipo y por la palabra INDICACIONES", () => {
+  const doc = "application/vnd.google-apps.document";
+  assert.equal(esIndicaciones({ mimeType: doc, name: "2026-12-13 20-05 INDICACIONES historia del post" }), true);
+  assert.equal(esIndicaciones({ mimeType: doc, name: "2026-12-13 20-05 notas sueltas" }), false);
+  assert.equal(esIndicaciones({ mimeType: "image/jpeg", name: "2026-12-13 20-05 INDICACIONES.jpg" }), false);
+  const conBasura = limpiarIndicaciones("﻿Paso 1\r\n\r\n\r\n\r\nPaso 2   \r\n");
+  assert.equal(conBasura, "Paso 1\n\nPaso 2");
+  assert.equal(limpiarIndicaciones("x".repeat(MAX_INDICACIONES + 50)).length, MAX_INDICACIONES);
+});
+
+test("Indicaciones: el texto del Doc se guarda en las piezas de la misma fecha y hora, y no cuenta como mal nombrado", async () => {
+  const futuro = new Date(Date.now() + 3600 * 1000);
+  // Fecha y hora de Argentina (UTC-3) de dentro de una hora, en el formato del nombre
+  const ar = new Date(futuro.getTime() - 3 * 3600 * 1000).toISOString();
+  const dia = ar.slice(0, 10);
+  const hora = `${ar.slice(11, 13)}-${ar.slice(14, 16)}`;
+  const horaClave = `${dia}_${ar.slice(11, 13)}${ar.slice(14, 16)}`;
+  f.guardar(`redes/${horaClave}_historia-ig`, { red: "historia-ig", archivos: [{ driveId: "foto1" }] });
+  f.guardar(`redes/${horaClave}_post-ig`, { red: "post-ig", archivos: [{ driveId: "foto2" }] });
+  f.guardar("redes/2020-01-01_1000_historia-ig", { red: "historia-ig", archivos: [] });
+
+  const pedidos = [];
+  global.fetch = async (url) => {
+    pedidos.push(url);
+    if (url.includes("/export")) return respuesta(200, "﻿Subí la historia con el sticker de link:\r\nhttps://www.portalveterinario.ar/bolsa-de-trabajo\r\n");
+    return respuesta(200, { files: [
+      { id: "foto1", name: `${dia} ${hora} historia-ig Pieza.jpg`, mimeType: "image/jpeg" },
+      { id: "doc1", name: `${dia} ${hora} INDICACIONES historia`, mimeType: "application/vnd.google-apps.document", modifiedTime: "2026-12-13T10:00:00Z" },
+    ] });
+  };
+  await funciones.revisarRedes.run({});
+
+  for (const red of ["historia-ig", "post-ig"]) {
+    const pub = f.datos.get(`redes/${horaClave}_${red}`);
+    assert.equal(pub.indicaciones, "Subí la historia con el sticker de link:\nhttps://www.portalveterinario.ar/bolsa-de-trabajo");
+    assert.equal(pub.indicacionesDriveId, "doc1");
+  }
+  assert.equal(f.datos.get("redes/2020-01-01_1000_historia-ig").indicaciones, undefined);
+  assert.ok(pedidos.some((u) => u.includes("/files/doc1/export?mimeType=text/plain")));
+  const estado = f.datos.get("redes/_estado");
+  assert.equal(estado.ok, true);
+  assert.deepEqual(estado.ignorados, []);
+
+  // Si el Doc no cambió, la vuelta siguiente no lo vuelve a pedir
+  pedidos.length = 0;
+  await funciones.revisarRedes.run({});
+  assert.ok(!pedidos.some((u) => u.includes("/export")));
+});

@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { collection, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import { refrescarParaHacer } from '../../utils/paraHacer';
 import { ref, getDownloadURL } from 'firebase/storage';
-import { Share2, Download, Check, Clock, FolderOpen, ChevronDown, ImageOff } from 'lucide-react';
+import { Share2, Download, Check, Clock, FolderOpen, ChevronDown, ImageOff, Copy } from 'lucide-react';
 import { db, storage } from '../../firebase';
 import CirculoCarga from '../../components/CirculoCarga';
 import { VisorAmpliado } from '../../components/FotoAmpliable';
@@ -22,6 +22,57 @@ const nombreDia = (fecha) => {
   if (claveDia(fecha) === claveDia(manana)) return 'Mañana';
   return fecha.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 };
+
+// Links dentro del texto de las indicaciones (para poder copiarlos de a uno)
+const PATRON_LINK = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?¡¿"'])/g;
+
+// Indicaciones de Marketing para una pieza (vienen de un Google Doc «… INDICACIONES …» de la carpeta).
+// Desplegable con el texto, un «Copiar» al lado de cada link y «Copiar todo».
+function Indicaciones({ texto }) {
+  const [abierto, setAbierto] = useState(false);
+  const [copiado, setCopiado] = useState(''); // qué se copió último ('todo' o el link)
+
+  const copiar = async (que, contenido) => {
+    try {
+      await navigator.clipboard.writeText(contenido);
+      setCopiado(que);
+      setTimeout(() => setCopiado((actual) => (actual === que ? '' : actual)), 2000);
+    } catch {
+      setCopiado('');
+    }
+  };
+
+  const botonCopiar = (que, contenido, etiqueta) => (
+    <button type="button" onClick={() => copiar(que, contenido)}
+      className="inline-flex items-center gap-1 align-middle ml-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-[14px] font-semibold text-[#2D6A6A] hover:border-[#2D6A6A] transition-colors">
+      {copiado === que ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copiado === que ? 'Copiado' : etiqueta}
+    </button>
+  );
+
+  return (
+    <div className="bg-[#F4F7F7] rounded-2xl mb-4">
+      <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto}
+        className="w-full flex items-center justify-between gap-2 px-4 py-3 text-[15px] font-semibold text-[#1A3D3D]">
+        Indicaciones
+        <ChevronDown className={`w-4 h-4 transition-transform ${abierto ? 'rotate-180' : ''}`} />
+      </button>
+      {abierto && (
+        <div className="px-4 pb-4">
+          {/* El texto respeta los renglones del Doc; cada link es tocable y tiene su «Copiar» */}
+          <p className="whitespace-pre-wrap break-words text-[16px] leading-relaxed text-[#1A3D3D]">
+            {texto.split(PATRON_LINK).map((parte, i) => (i % 2 === 1 ? (
+              <span key={i}>
+                <a href={parte} target="_blank" rel="noreferrer" className="text-[#2D6A6A] underline break-all">{parte}</a>
+                {botonCopiar(`link-${i}`, parte, 'Copiar')}
+              </span>
+            ) : <span key={i}>{parte}</span>))}
+          </p>
+          <div className="mt-3">{botonCopiar('todo', texto, 'Copiar todo')}</div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 // Una publicación: sus archivos y el botón para compartirlos
 function Publicacion({ pub }) {
@@ -143,6 +194,8 @@ function Publicacion({ pub }) {
         />
       )}
 
+      {pub.indicaciones && <Indicaciones texto={pub.indicaciones} />}
+
       {error && <p className="text-[12px] font-semibold text-red-600 mb-2" role="alert">{error}</p>}
 
       <div className="flex flex-wrap gap-2">
@@ -202,7 +255,6 @@ export default function Redes() {
   const [estadoDrive, setEstadoDrive] = useState(undefined); // undefined = cargando, null = nunca revisó
   const [leidoEn, setLeidoEn] = useState(0); // cuándo llegaron los datos (para calcular "hace cuánto")
   const [error, setError] = useState('');
-  const [verAyuda, setVerAyuda] = useState(false);
 
   // Se actualiza sola cuando la función trae algo nuevo de Drive
   useEffect(() => onSnapshot(collection(db, 'redes'), (snap) => {
@@ -242,22 +294,6 @@ export default function Redes() {
           className="inline-flex items-center gap-2 border border-gray-200 bg-white text-[#1A3D3D] font-semibold rounded-xl px-4 py-2.5 text-[13px] hover:border-[#2D6A6A] transition-colors">
           <FolderOpen className="w-4 h-4" /> Carpeta de Drive
         </a>
-      </div>
-
-      <div className="bg-[#F4F7F7] rounded-2xl mb-6">
-        <button type="button" onClick={() => setVerAyuda((v) => !v)} aria-expanded={verAyuda}
-          className="w-full flex items-center justify-between gap-2 px-4 py-3 text-[13px] font-semibold text-[#1A3D3D]">
-          Cómo cargar fotos y videos
-          <ChevronDown className={`w-4 h-4 transition-transform ${verAyuda ? 'rotate-180' : ''}`} />
-        </button>
-        {verAyuda && (
-          <div className="px-4 pb-4 text-[13px] text-[#666666] space-y-2">
-            <p>Subí los archivos a la carpeta de Drive con este nombre: <strong className="text-[#1A3D3D]">AAAA-MM-DD HH-MM red nota</strong></p>
-            <p className="font-mono text-[12px] bg-white rounded-lg px-3 py-2 text-[#1A3D3D]">2026-12-10 20-05 historia-ig Compartir el post de hoy.jpg</p>
-            <p>La red es opcional (si no la ponés, es historia de Instagram): <strong>historia-ig</strong>, <strong>post-ig</strong>, <strong>historia-fb</strong> o <strong>estado-wa</strong>. Los archivos con el mismo día, hora y red van juntos.</p>
-            <p>Aparecen acá en 5 minutos como máximo.</p>
-          </div>
-        )}
       </div>
 
       {error && <p className="text-[13px] font-semibold text-red-600 mb-4" role="alert">{error}</p>}

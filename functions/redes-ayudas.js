@@ -26,7 +26,28 @@ function leerNombre(nombre) {
     texto = texto.slice(primera.length).trim();
   }
   const nota = texto.replace(/^[-·–]\s*/, "").trim();
-  return { clave: `${a}-${me}-${d}_${h}${mi}_${red}`, fechaHora, red, nota };
+  // horaClave: día y hora sin la red (así las indicaciones se pegan a todas las piezas de esa hora)
+  return { clave: `${a}-${me}-${d}_${h}${mi}_${red}`, horaClave: `${a}-${me}-${d}_${h}${mi}`, fechaHora, red, nota };
+}
+
+// ¿Es un Google Doc de indicaciones? ("2026-12-10 20-05 INDICACIONES historia del post.gdoc")
+const MIME_DOC = "application/vnd.google-apps.document";
+function esIndicaciones(archivo) {
+  return archivo && archivo.mimeType === MIME_DOC && /\bINDICACIONES\b/i.test(String(archivo.name || ""));
+}
+
+// Largo máximo de las indicaciones que se guardan (alcanza de sobra para un texto de historia)
+const MAX_INDICACIONES = 4000;
+
+// Deja prolijo el texto exportado del Doc: sin marca invisible del principio, sin \r ni renglones vacíos de más
+function limpiarIndicaciones(texto) {
+  return String(texto || "")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, MAX_INDICACIONES);
 }
 
 // Traduce el error de Drive a algo que se entienda en el panel
@@ -47,4 +68,4 @@ function explicarErrorDrive(status, texto) {
   return `Drive respondió con un error (${status || "sin código"}).`;
 }
 
-module.exports = { REDES, leerNombre, explicarErrorDrive };
+module.exports = { REDES, leerNombre, explicarErrorDrive, esIndicaciones, limpiarIndicaciones, MAX_INDICACIONES };
