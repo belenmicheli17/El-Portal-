@@ -39,7 +39,7 @@ export default function BannerCartillaCelu() {
 
   // Textos: visitantes → la Cartilla; con cuenta → el Portal
   const titulo = currentUser ? 'Tené el Portal a mano en tu celu' : 'Tené la Cartilla veterinaria en tu celu';
-  const bajada = currentUser ? 'Entrá con un toque, sin descargar nada.' : 'Encontrá veterinarios con un toque. No ocupa espacio.';
+  const bajada = currentUser ? 'Entrá con un toque. No ocupa espacio.' : 'Encontrá veterinarios con un toque. No ocupa espacio.';
 
   const cerrar = () => {
     try { localStorage.setItem(clave, String(Date.now())); } catch { /* sin localStorage: solo se esconde ahora */ }
