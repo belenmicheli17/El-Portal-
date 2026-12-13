@@ -12,16 +12,18 @@ import { PasosInstalar } from './BotonInstalarApp';
 // Al abrir el ícono sin cuenta se entra directo a la Cartilla (ver AbrirApp.jsx).
 // Va en: src/components/BannerCartillaCelu.jsx
 // ============================================================
-const DIAS_SIN_MOSTRAR = 7;
+const DIAS_SIN_MOSTRAR = 7; // visitantes sin cuenta
+const DIAS_SIN_MOSTRAR_CON_CUENTA = 5; // los mismos días que «Ahora no» de TarjetaCelu.jsx
 const CLAVE = 'pv-banner-cartilla-celu-cerrado'; // visitantes sin cuenta
 // Con cuenta: la misma marca que «Ahora no» de la tarjeta de Mi cuenta (TarjetaCelu.jsx),
 // así si la cerró en un lado no le aparece en el otro
 const CLAVE_CON_CUENTA = 'pv-celu-ahora-no';
 
 const estaCerrado = (clave) => {
+  const dias = clave === CLAVE_CON_CUENTA ? DIAS_SIN_MOSTRAR_CON_CUENTA : DIAS_SIN_MOSTRAR;
   try {
     const cuando = Number(localStorage.getItem(clave) || 0);
-    return cuando > 0 && Date.now() - cuando < DIAS_SIN_MOSTRAR * 24 * 60 * 60 * 1000;
+    return cuando > 0 && Date.now() - cuando < dias * 24 * 60 * 60 * 1000;
   } catch { return false; }
 };
 
