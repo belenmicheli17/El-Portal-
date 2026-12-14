@@ -13,7 +13,6 @@ import {
   Award, BookOpen, Heart, UploadCloud, Activity, Save, Trash2, Download, AlertCircle, X, CheckCircle, Mail
 } from 'lucide-react';
 import CirculoCarga from '../components/CirculoCarga';
-import BotonCopiarLink from '../components/BotonCopiarLink';
 const CATEGORIAS = ["Cirugía General", "Diagnóstico por Imágenes", "Gestión Veterinaria", "Clínica de Pequeños", "Dermatología", "Anestesiología"];
 const COMISION_DEFAULT = 10;
 const MODALIDADES = ["Online", "Presencial", "Híbrido"];
@@ -773,8 +772,6 @@ const handleAbrirInscripcion = () => {
           <h1 className="text-2xl md:text-3xl font-black font-['Montserrat'] text-[#1A3D3D] tracking-tight uppercase leading-none">
             Capacitaciones
           </h1>
-          {/* Para compartir Capacitaciones por WhatsApp o en historias */}
-          <BotonCopiarLink url="https://www.portalveterinario.ar/capacitaciones" className="mt-3" />
         </div>
         <div className="flex items-center gap-3">
           {currentUser && (

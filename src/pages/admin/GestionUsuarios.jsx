@@ -51,6 +51,9 @@ export default function GestionUsuarios() {
   const [piezaUsuario, setPiezaUsuario] = useState(null);
   // Quiénes cargaron su Instagram (la pieza es solo para etiquetarlos ahí)
   const [uidsConInstagram, setUidsConInstagram] = useState(new Set());
+  // Perfiles públicos por cuenta (uid → { nombre, slug, idPerfil }): sirven para buscar por el nombre
+  // de la clínica o del perfil, y para mostrar las clínicas de la Cartilla que no tienen cuenta en "usuarios"
+  const [perfiles, setPerfiles] = useState({ porUid: new Map(), clinicasSinCuenta: [] });
   // Cuántos usuarios se muestran en la lista: arranca con pocos y se piden más con el botón
   const POR_ETAPA = 25;
   const [cantidadVisible, setCantidadVisible] = useState(POR_ETAPA);
@@ -71,24 +74,47 @@ export default function GestionUsuarios() {
     };
     fetchUsuarios();
 
-    // Aparte: miramos qué perfiles y clínicas tienen Instagram cargado
-    const fetchInstagrams = async () => {
+    // Aparte: leemos los perfiles públicos (los mismos que muestra la Cartilla)
+    // para saber quién cargó Instagram, el nombre de cada clínica y qué clínicas no tienen cuenta.
+    // Ojo: algunas clínicas viejas guardan su documento con el slug como nombre y la cuenta en el campo "uid".
+    const fetchPerfiles = async () => {
       try {
-        const [snapPro, snapCli] = await Promise.all([getDocs(collection(db, 'profesionales')), getDocs(collection(db, 'clinicas'))]);
+        const [snapPro, snapCli, snapUsu] = await Promise.all([
+          getDocs(collection(db, 'profesionales')),
+          getDocs(collection(db, 'clinicas')),
+          getDocs(collection(db, 'usuarios'))
+        ]);
+        const uidsUsuarios = new Set(snapUsu.docs.map((d) => d.id));
         const conInstagram = new Set();
-        snapPro.docs.forEach((d) => { if (extraerInstagram(d.data(), false)) conInstagram.add(d.id); });
-        snapCli.docs.forEach((d) => { if (extraerInstagram(d.data(), true)) conInstagram.add(d.id); });
+        const porUid = new Map();
+        const clinicasSinCuenta = [];
+        snapPro.docs.forEach((d) => {
+          const p = d.data();
+          if (extraerInstagram(p, false)) conInstagram.add(d.id);
+          porUid.set(d.id, { nombre: `${p.nombre || ''} ${p.apellido || ''}`.trim(), slug: p.slug || '', idPerfil: d.id });
+        });
+        snapCli.docs.forEach((d) => {
+          const c = d.data();
+          const uid = c.uid || d.id;
+          if (extraerInstagram(c, true)) conInstagram.add(uid);
+          porUid.set(uid, { nombre: (c.nombre || '').trim(), slug: c.slug || '', idPerfil: d.id });
+          // Clínica publicada en la Cartilla pero sin cuenta en "usuarios" (cargada a mano o vieja)
+          if (!uidsUsuarios.has(uid) && c.visible !== false && c.nombre?.trim()) {
+            clinicasSinCuenta.push({ uid, rol: 'clinica', nombre: c.nombre.trim(), slug: c.slug || '', email: c.email || '', sinCuenta: true, estado: 'activo', idPerfil: d.id });
+          }
+        });
         setUidsConInstagram(conInstagram);
+        setPerfiles({ porUid, clinicasSinCuenta });
       } catch (error) {
-        console.error('Error revisando los Instagram cargados:', error);
+        console.error('Error revisando los perfiles públicos:', error);
       }
     };
-    fetchInstagrams();
+    fetchPerfiles();
   }, []);
 
   // Dirección pública del perfil de cada rol
   const urlDelPerfil = (user) => {
-    if (!user.slug) return null;
+    if (!user.slug) return null; // (las clínicas sin cuenta traen el slug de su perfil)
     if (user.rol === 'profesional') return `/profesional/${user.slug}`;
     if (user.rol === 'clinica') return `/clinica/${user.slug}`;
     if (user.rol === 'proveedor') return `/proveedor/${user.slug}`;
@@ -96,8 +122,15 @@ export default function GestionUsuarios() {
     return null;
   };
 
-  const usuariosFiltrados = usuarios.filter(user => {
-    const coincideBusqueda = user.nombre?.toLowerCase().includes(searchTerm.toLowerCase());
+  // Búsqueda sin importar tildes ni mayúsculas, por nombre de la cuenta, nombre del perfil
+  // (ej. el nombre de la clínica), mail o slug
+  const normalizar = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const buscado = normalizar(searchTerm);
+  const todasLasCuentas = [...usuarios, ...perfiles.clinicasSinCuenta];
+  const usuariosFiltrados = todasLasCuentas.filter(user => {
+    const perfil = perfiles.porUid.get(user.uid);
+    const textos = [user.nombre, user.nombreCompleto, user.apellido, user.email, user.slug, perfil?.nombre, perfil?.slug];
+    const coincideBusqueda = !buscado || textos.some((t) => normalizar(t).includes(buscado));
     const coincideFiltro = filtroRol === 'todos' || user.rol === filtroRol;
     return coincideBusqueda && coincideFiltro;
   }).sort((a, b) => {
@@ -396,8 +429,15 @@ export default function GestionUsuarios() {
                           {iconoPorRol(user.rol)}
                         </div>
                         <div>
-                          <p className="text-[#1A3D3D] font-bold text-[14px]">{user.nombre}</p>
+                          <p className="text-[#1A3D3D] font-bold text-[14px]">{user.nombre || perfiles.porUid.get(user.uid)?.nombre || 'Sin nombre'}</p>
+                          {/* Si el perfil público tiene otro nombre (ej. el de la clínica), lo mostramos */}
+                          {perfiles.porUid.get(user.uid)?.nombre && user.nombre && normalizar(perfiles.porUid.get(user.uid).nombre) !== normalizar(user.nombre) && (
+                            <p className="text-[#2D6A6A] text-[12px] font-semibold">{perfiles.porUid.get(user.uid).nombre}</p>
+                          )}
                           <p className="text-[#666666] text-[12px] font-medium">{user.email || '—'}</p>
+                          {user.sinCuenta && (
+                            <span className="inline-flex mt-1 items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF9800]/10 text-[#C77700]" title="Está en la Cartilla pero no tiene cuenta en usuarios">Sin cuenta</span>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -458,6 +498,8 @@ export default function GestionUsuarios() {
                             <ImageIcon className="w-4 h-4" />
                           </button>
                         )}
+                        {/* Lo que cambia la cuenta (socio, editar, suspender, eliminar): solo si tiene cuenta en usuarios */}
+                        {!user.sinCuenta && (<>
                         {/* Botón corona (socio vitalicio) */}
                         <button
                           onClick={() => handleToggleSocio(user.uid, user.nombre, !!user.socioVitalicio)}
@@ -500,6 +542,7 @@ export default function GestionUsuarios() {
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
+                        </>)}
                       </div>
                     </td>
                   </tr>
@@ -535,6 +578,7 @@ export default function GestionUsuarios() {
         abierto={!!piezaUsuario}
         onCerrar={() => setPiezaUsuario(null)}
         uid={piezaUsuario?.uid}
+        idPerfil={piezaUsuario ? (perfiles.porUid.get(piezaUsuario.uid)?.idPerfil || piezaUsuario.uid) : undefined}
         tipo={piezaUsuario?.rol}
         nombre={piezaUsuario?.nombre}
       />
@@ -653,6 +697,22 @@ export default function GestionUsuarios() {
                 )}
                 <p className="text-[11px] text-[#666666] mt-2 font-medium">Se cambia en el acceso y en su ficha. A la persona se le cierra la sesión y entra con el mail nuevo y la misma contraseña.</p>
               </div>
+
+              {/* Imagen de bienvenida para redes (historia de Instagram): también desde acá, con o sin Instagram cargado */}
+              {['profesional', 'clinica'].includes(usuarioEditando.rol) && (
+                <div className="pt-6 border-t border-gray-100">
+                  <button
+                    type="button"
+                    onClick={() => setPiezaUsuario(usuarioEditando)}
+                    className="px-4 py-2.5 bg-white border border-[#2D6A6A] text-[#2D6A6A] font-bold text-[12px] uppercase tracking-widest hover:bg-[#2D6A6A] hover:text-white rounded-xl transition-all flex items-center gap-2"
+                  >
+                    <ImageIcon className="w-4 h-4" /> Armar imagen de bienvenida
+                  </button>
+                  {!uidsConInstagram.has(usuarioEditando.uid) && (
+                    <p className="text-[12px] text-[#666666] mt-2 font-medium">No cargó Instagram: la imagen sale igual, sin @ para etiquetar.</p>
+                  )}
+                </div>
+              )}
 
               {/* Reenviar el mail de aprobación (por si no le llegó). Solo se puede mandar a cuentas ya verificadas */}
               {['profesional', 'clinica', 'alumnx'].includes(usuarioEditando.rol) && (

@@ -15,7 +15,6 @@ import especialidadesData from '../data/especialidades.json';
 import { marcarVisitaCartilla, registrarBusqueda } from '../utils/medicion';
 
 import CirculoCarga from '../components/CirculoCarga';
-import BotonCopiarLink from '../components/BotonCopiarLink';
 // Íconos de cada grupo de especialidades (para las pastillas de "Explorá por especialidad")
 const ICONOS_GRUPO = {
   consulta_general: Stethoscope,
@@ -813,10 +812,6 @@ const Cartilla = () => {
                 <a href="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 -mt-3 mb-6 text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 lg:text-left">
                   Cómo verificamos a cada profesional
                 </a>
-                {/* Para compartir la Cartilla por WhatsApp o en historias */}
-                <div className="flex justify-center lg:justify-start mb-6">
-                  <BotonCopiarLink url="https://www.portalveterinario.ar/cartilla" />
-                </div>
               </div>
             </section>
 

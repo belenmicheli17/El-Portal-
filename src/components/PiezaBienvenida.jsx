@@ -53,10 +53,11 @@ const armarZonaClinica = (perfil) => {
   if (localidad && provincia && localidad.toLowerCase() === provincia.toLowerCase()) return localidad;
   return [localidad, provincia].filter(Boolean).join(', ');
 };
-export const cargarDatosPieza = async (uid, tipo) => {
+// idPerfil: el documento del perfil, si no se llama igual que la cuenta (clínicas viejas guardadas con el slug)
+export const cargarDatosPieza = async (uid, tipo, idPerfil = uid) => {
   const esClinica = tipo === 'clinica';
   const [snapPerfil, snapUsuario] = await Promise.all([
-    getDoc(doc(db, esClinica ? 'clinicas' : 'profesionales', uid)),
+    getDoc(doc(db, esClinica ? 'clinicas' : 'profesionales', idPerfil || uid)),
     getDoc(doc(db, 'usuarios', uid))
   ]);
   const perfil = snapPerfil.exists() ? snapPerfil.data() : {};
@@ -472,7 +473,7 @@ export const generarPiezaBienvenida = async (d) => {
 // ==========================================
 // VENTANA CON VISTA PREVIA, DESCARGAR Y COMPARTIR
 // ==========================================
-export default function PiezaBienvenida({ abierto, onCerrar, uid, tipo = 'profesional', nombre = '' }) {
+export default function PiezaBienvenida({ abierto, onCerrar, uid, idPerfil, tipo = 'profesional', nombre = '' }) {
   const [generando, setGenerando] = useState(false);
   const [imagenUrl, setImagenUrl] = useState('');
   const [error, setError] = useState('');
@@ -498,7 +499,7 @@ export default function PiezaBienvenida({ abierto, onCerrar, uid, tipo = 'profes
 
     (async () => {
       try {
-        const datos = await cargarDatosPieza(uid, tipo);
+        const datos = await cargarDatosPieza(uid, tipo, idPerfil);
         if (!cancelado) setInstagram(datos.instagram || '');
         let resultado = null;
         try {
@@ -530,7 +531,7 @@ export default function PiezaBienvenida({ abierto, onCerrar, uid, tipo = 'profes
       cancelado = true;
       if (urlObjeto) URL.revokeObjectURL(urlObjeto);
     };
-  }, [abierto, uid, tipo]);
+  }, [abierto, uid, idPerfil, tipo]);
 
   // Mientras la ventana está abierta, la página de atrás no se mueve
   useEffect(() => {
