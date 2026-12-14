@@ -357,6 +357,10 @@ const textoJornada = (jornada, horario) => {
   return [jornadas.length ? unirConY(jornadas) : '', horarios.length ? `turno ${unirConY(horarios)}` : ''];
 };
 
+// Dónde va la píldora cuando no hay logo ni @ (antes iba en 206): todo el contenido sube lo mismo
+const SUBA_PILDORA_Y = 110;
+const SUBA = 206 - SUBA_PILDORA_Y;
+
 // Logo + píldora de arriba
 // A la derecha del logo va el @ de Instagram (de la clínica o del profesional), para etiquetarlo al compartir
 const dibujarEncabezado = (ctx, logo, textoPildora, fondoPildora, colorPildora, instagram = '') => {
@@ -376,12 +380,14 @@ const dibujarEncabezado = (ctx, logo, textoPildora, fondoPildora, colorPildora, 
     ctx.beginPath(); ctx.arc(xIcono + 31, 115, 3, 0, Math.PI * 2); ctx.fill();
     ctx.fillText(usuario, 1000 - anchoTexto, 127);
   }
-  // Píldora más grande para que se lea bien
+  // Píldora más grande para que se lea bien. Sin logo ni @ arriba (Belén pone el usuario a mano),
+  // la píldora va más arriba: así todo el contenido sube y queda lugar libre para el sticker del enlace
+  const yPildora = logo || instagram ? 206 : SUBA_PILDORA_Y;
   ctx.font = `700 38px ${FUENTE_TEXTO}`;
   ctx.fillStyle = fondoPildora;
-  ctx.beginPath(); ctx.roundRect(80, 206, ctx.measureText(textoPildora).width + 72, 76, 38); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(80, yPildora, ctx.measureText(textoPildora).width + 72, 76, 38); ctx.fill();
   ctx.fillStyle = colorPildora;
-  ctx.fillText(textoPildora, 116, 245);
+  ctx.fillText(textoPildora, 116, yPildora + 39);
 };
 // Pastillas centradas (o alineadas a la izquierda) que pasan de renglón si no entran. Devuelve dónde terminan.
 const dibujarPastillas = (ctx, textos, { y, centroX = null, izquierda = 80, anchoMax = 920, dibujar = true, fondo = '#FFFFFF', color = VERDE }) => {
@@ -424,12 +430,10 @@ const JORNADA_PASTILLA = { 'Guardia en clínica general (diurna)': 'guardia diur
 // Imagen para difundir a un profesional (o estudiante) disponible.
 // Misma estructura que la de clínicas pero en naranja: título, tarjeta de la persona (la protagonista),
 // lugar del sticker del enlace y la pregunta.
-export const generarImagenDisponible = async (disponible, { instagram = '' } = {}) => {
+export const generarImagenDisponible = async (disponible) => {
   await Promise.all(['700 84px Montserrat', '600 40px Montserrat', '700 30px Inter', '600 40px Inter', '500 40px Inter'].map((f) => document.fonts.load(f, '¿Tenés algún búsqueda·…?')));
-  const [logo, foto] = await Promise.all([
-    cargarImagen(`${RUTA_IMAGENES}/${ARCHIVO_LOGO}`),
-    cargarImagen(disponible?.foto, true)
-  ]);
+  // Sin logo del Portal ni @ de Instagram: los pone Belén a mano al compartir
+  const foto = await cargarImagen(disponible?.foto, true);
   const zonaDatos = Array.isArray(disponible?.zonas) && disponible.zonas[0] ? disponible.zonas[0] : {};
   let zona = zonaParaImagen({ provincia: zonaDatos.provincia || disponible?.provincia || '', localidad: zonaDatos.localidad || '', barrio: zonaDatos.barrio || '' });
   const esAsistente = disponible?.puesto === 'asistente';
@@ -468,7 +472,7 @@ export const generarImagenDisponible = async (disponible, { instagram = '' } = {
   mancha(170, 1180, 380, 'rgba(77,182,172,0.22)');
   mancha(760, 1330, 300, 'rgba(255,183,120,0.22)');
 
-  dibujarEncabezado(ctx, logo, esAsistente ? 'ESTUDIANTE' : 'PROFESIONAL', NARANJA, '#FFFFFF', instagram);
+  dibujarEncabezado(ctx, null, esAsistente ? 'ESTUDIANTE' : 'PROFESIONAL', NARANJA, '#FFFFFF');
 
   // Abajo (igual que en las de clínica): pregunta con flecha, y arriba el lugar del sticker del enlace
   const preguntaDisp = ['¿Tu clínica busca a alguien así?', 'Contactalo desde el enlace'];
@@ -478,7 +482,7 @@ export const generarImagenDisponible = async (disponible, { instagram = '' } = {
   // Título
   ctx.font = `700 68px ${FUENTE_TITULO}`;
   ctx.fillStyle = VERDE_OSCURO;
-  ctx.fillText('Disponible para trabajar', 80, 380);
+  ctx.fillText('Disponible para trabajar', 80, 380 - SUBA);
 
   // Contenido de la tarjeta (se mide primero y se dibuja después)
   const cx = 540;
@@ -540,8 +544,9 @@ export const generarImagenDisponible = async (disponible, { instagram = '' } = {
 
   // La tarjeta se centra en el espacio entre el título y el lugar del sticker
   // La tarjeta arranca abajo del título y se estira (con más aire entre bloques) hasta cerca del lugar del sticker
-  const arribaTarjeta = 450;
-  const espacio = arribaSticker - 30 - arribaTarjeta;
+  // Sube junto con la píldora, pero la tarjeta no crece: lo que sube queda libre arriba del texto final
+  const arribaTarjeta = 450 - SUBA;
+  const espacio = arribaSticker - 30 - 450;
   const aire = Math.max(0, Math.min(40, (espacio - contenido(0, false)) / 6));
   const altoTarjeta = contenido(0, false, aire);
   // Tarjeta tipo vidrio: blanco semitransparente, un brillo arriba y borde blanco.
@@ -565,7 +570,8 @@ export const generarImagenDisponible = async (disponible, { instagram = '' } = {
   contenido(arribaTarjeta, true, aire);
 
   // La flecha sube hasta la mitad del lugar libre y apunta a la derecha, donde se pega el enlace
-  dibujarPregunta(ctx, yPregunta, ...preguntaDisp, 855, arribaSticker + 75);
+  // (apunta a la mitad del lugar libre entre la tarjeta y la pregunta)
+  dibujarPregunta(ctx, yPregunta, ...preguntaDisp, 855, Math.round((arribaTarjeta + altoTarjeta + yPregunta) / 2));
 
   return new Promise((resolver) => canvas.toBlob(resolver, 'image/png'));
 };
@@ -588,7 +594,7 @@ const dibujarPin = (ctx, x, cy, alto, color) => {
 // Dibuja la imagen de una oferta de una clínica y devuelve un PNG.
 // Formato "Se busca": 1) el puesto enorme (un solo protagonista), 2) zona con pin,
 // 3) tarjeta de quién busca (la clínica) con la ilustración, 4) la pregunta corta junto al enlace.
-export const generarImagenOferta = async (oferta, { instagram = '' } = {}) => {
+export const generarImagenOferta = async (oferta) => {
   await Promise.all(['700 84px Montserrat', '600 40px Montserrat', '700 30px Inter', '500 36px Inter', '600 36px Inter', '600 38px Inter'].map((f) => document.fonts.load(f, '¿Tenés algún búsqueda·…?')));
   // Sin logo del Portal: en la historia quedaba tapado por el usuario de Instagram
   const [personaje, fotoClinica] = await Promise.all([
@@ -611,7 +617,8 @@ export const generarImagenOferta = async (oferta, { instagram = '' } = {}) => {
   ctx.fillStyle = degradado;
   ctx.fillRect(0, 0, 1080, 1920);
 
-  dibujarEncabezado(ctx, null, 'CLÍNICA EN BÚSQUEDA', VERDE, '#FFFFFF', instagram);
+  // Sin @ de Instagram (lo pone Belén a mano al compartir)
+  dibujarEncabezado(ctx, null, 'CLÍNICA EN BÚSQUEDA', VERDE, '#FFFFFF');
 
   // Textos: «Se busca veterinario/a» + en grande el puesto puntual + «Con experiencia en» y las especialidades
   const ROL_TEXTO = { veterinario: 'veterinario/a', asistente: 'asistente veterinario/a', peluquero: 'peluquero/a', recepcion: 'recepcionista', alumno: 'estudiante' };
@@ -702,8 +709,9 @@ export const generarImagenOferta = async (oferta, { instagram = '' } = {}) => {
   // Repartimos el espacio: el bloque de arriba baja un poco si sobra lugar,
   // y la ilustración crece (con un tope) para ocupar el resto
   const altoBloque = bloque(0, false);
+  // Arranca más arriba (sin logo ni @) y baja menos: así queda más lugar libre arriba de la pregunta
   const libre = arribaSticker - 50 - 330 - altoBloque;
-  const arribaBloque = 330 + Math.max(0, Math.min(libre * 0.4, 260));
+  const arribaBloque = 330 - SUBA + Math.max(0, Math.min(libre * 0.15, 100));
   const finContenido = bloque(arribaBloque, true) + 40;
 
   ctx.save();
@@ -722,10 +730,10 @@ export const generarImagenOferta = async (oferta, { instagram = '' } = {}) => {
     const escala = Math.min(320 / ancho0, altoMax / alto0);
     const anchoDib = ancho0 * escala;
     const altoDib = alto0 * escala;
-    // Espejado, para que mire hacia los textos. Pegado al borde derecho de la imagen (se corta un poquito),
+    // Espejado, para que mire hacia los textos. Contra el borde derecho de la imagen (casi entero),
     // así queda más lugar libre para lo que se agrega encima al compartir
     ctx.save();
-    ctx.translate(1080 + Math.round(anchoDib * 0.06), arribaTarjeta + altoTarjeta - 24 - altoDib);
+    ctx.translate(1080 + Math.round(anchoDib * 0.01), arribaTarjeta + altoTarjeta - 24 - altoDib);
     ctx.scale(-1, 1);
     ctx.drawImage(personaje, 0, 0, anchoDib, altoDib);
     ctx.restore();
