@@ -3,7 +3,7 @@ import { Smartphone, X, Check, Bell } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { esCelular, estaInstalada, seAgregoRecien, sePuedeInstalarDirecto, instalarDirecto, escucharInstalacion } from '../utils/instalarApp';
 import { PasosInstalar } from './BotonInstalarApp';
-import { avisosSoportados, activarAvisosDelAlta, vaAPreguntarElNavegador } from '../utils/avisosPush';
+import { avisosSoportados, activarAvisosDelAlta, activarAvisosVisitante, vaAPreguntarElNavegador } from '../utils/avisosPush';
 import { CartelTocaPermitir, ComoActivarDespues } from './TarjetaAvisosAlta';
 import CirculoCarga from './CirculoCarga';
 import { anunciar } from '../utils/anunciar';
@@ -14,8 +14,9 @@ import { anunciar } from '../utils/anunciar';
 // - Android: abre el cartel del navegador. Si no hay cartel (o en iPhone): los mismos pasos de siempre.
 // - La X la esconde unos días (se guarda en este navegador).
 // Al abrir el ícono sin cuenta se entra directo a la Cartilla (ver AbrirApp.jsx).
-// Con cuenta, una vez agregado el Portal (Android: en el momento; iPhone: al abrirlo desde el ícono),
-// la franja pasa a «¿Querés que el Portal te avise?» para activar los avisos (misma lógica que TarjetaCelu).
+// Una vez agregado el Portal (Android: en el momento; iPhone: al abrirlo desde el ícono), la franja pasa a
+// «¿Querés que el Portal te mande notificaciones?» (misma lógica que TarjetaCelu). Con cuenta, el aviso queda
+// en su usuario; sin cuenta, solo el token del celu en avisosVisitantes (sin datos personales).
 // No aparece si ya están permitidos, bloqueados, desactivados o si el navegador no los soporta.
 // Va en: src/components/BannerCartillaCelu.jsx
 // ============================================================
@@ -66,9 +67,8 @@ export default function BannerCartillaCelu() {
   if (!esCelular()) return null;
   const agregado = estaInstalada() || seAgregoRecien();
 
-  // ── Ya agregado: con cuenta, ofrecemos los avisos; sin cuenta, nada ──
+  // ── Ya agregado: ofrecemos las notificaciones (con o sin cuenta) ──
   if (agregado) {
-    if (!currentUser) return null;
 
     if (estadoAvisos === 'listo') {
       return (
@@ -90,7 +90,17 @@ export default function BannerCartillaCelu() {
       );
     }
     const avisoCerrado = avisoCerradoAhora || estaCerrado(CLAVE_AVISOS);
-    if (!puedeAvisos || avisoCerrado || currentUser.avisosDesactivados === true || avisosDesactivadosAca()) return null;
+    if (!puedeAvisos || avisoCerrado || currentUser?.avisosDesactivados === true || avisosDesactivadosAca()) return null;
+
+    // Texto según quién es (solo lo que de verdad hacen los avisos de functions/index.js):
+    // profesionales → ofertas de su especialidad y provincia; clínicas → postulaciones; el resto → novedades
+    const textoAvisos = !currentUser
+      ? 'Te avisamos de novedades importantes. Las podés desactivar cuando quieras.'
+      : currentUser.rol === 'profesional'
+        ? 'Te avisamos cuando haya ofertas de trabajo para tu perfil y tu provincia.'
+        : currentUser.rol === 'clinica'
+          ? 'Te avisamos cuando alguien se postule a tus búsquedas en la Bolsa de trabajo.'
+          : 'Te avisamos de novedades importantes. Las podés desactivar cuando quieras.';
 
     const cerrarAviso = () => {
       try { localStorage.setItem(CLAVE_AVISOS, String(Date.now())); } catch { /* sin localStorage: solo se esconde ahora */ }
@@ -100,7 +110,7 @@ export default function BannerCartillaCelu() {
     const activar = async () => {
       // Si el navegador va a abrir su cartelito, mostramos el mensaje grande de «tocá Permitir»
       setEstadoAvisos(vaAPreguntarElNavegador() ? 'esperando' : 'activando');
-      const r = await activarAvisosDelAlta();
+      const r = currentUser ? await activarAvisosDelAlta() : await activarAvisosVisitante();
       if (r.ok) { setEstadoAvisos('listo'); anunciar('Listo, te vamos a avisar por acá.'); return; }
       // Si dijo que no, no insistimos: queda en pausa y le contamos cómo activarlos después
       if (r.motivo === 'denegado') {
@@ -112,13 +122,13 @@ export default function BannerCartillaCelu() {
     };
 
     return (
-      <section aria-label="¿Querés que el Portal te avise?" className="relative z-10 bg-[#1A3D3D] text-white">
+      <section aria-label="¿Querés que el Portal te mande notificaciones?" className="relative z-10 bg-[#1A3D3D] text-white">
         <div className="flex items-center gap-3 px-4 py-2.5">
           <Bell className="w-6 h-6 shrink-0 text-[#4DB6AC] pv-aparece-meneo" aria-hidden="true" />
           <div className="flex-1 min-w-0">
-            <p className="text-[15px] font-bold leading-tight">¿Querés que el Portal te avise?</p>
+            <p className="text-[15px] font-bold leading-tight">¿Querés que el Portal te mande notificaciones?</p>
             <p className="text-[15px] text-white/80 leading-tight mt-0.5">
-              {estadoAvisos === 'error' ? 'No se pudo activar. Probá de nuevo en un rato.' : 'Activá los avisos y enterate de las nuevas búsquedas.'}
+              {estadoAvisos === 'error' ? 'No se pudo activar. Probá de nuevo en un rato.' : textoAvisos}
             </p>
           </div>
           <button
@@ -128,7 +138,7 @@ export default function BannerCartillaCelu() {
             aria-busy={estadoAvisos === 'activando'}
             className="shrink-0 min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#4DB6AC] hover:bg-white text-[#1A3D3D] text-[15px] font-bold px-3.5 transition-colors disabled:opacity-70"
           >
-            {estadoAvisos === 'activando' && <CirculoCarga className="w-4 h-4" />} Activar avisos
+            {estadoAvisos === 'activando' && <CirculoCarga className="w-4 h-4" />} Activar notificaciones
           </button>
           <button type="button" onClick={cerrarAviso} aria-label="Cerrar" className="shrink-0 -mr-1 w-11 h-11 flex items-center justify-center rounded-full text-white/80 hover:text-white hover:bg-white/10 transition-colors">
             <X className="w-5 h-5" />

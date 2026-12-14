@@ -108,6 +108,37 @@ const registrarDispositivo = async ({ silencioso = false } = {}) => {
   }
 };
 
+// Visitantes sin cuenta (franja del inicio con el Portal ya agregado al celu):
+// pide permiso y guarda SOLO el token del dispositivo en avisosVisitantes/{token}, sin datos personales.
+// Si las reglas de Firestore todavía no permiten guardarlo, falla en silencio (el permiso igual quedó dado).
+// Devuelve { ok: true } o { ok: false, motivo: 'no-soportado' | 'denegado' | 'sin-token' | 'error' }
+export const activarAvisosVisitante = async () => {
+  try {
+    if (!(await avisosSoportados())) return { ok: false, motivo: 'no-soportado' };
+    const permiso = await Notification.requestPermission();
+    if (permiso !== 'granted') return { ok: false, motivo: 'denegado' };
+    await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+    const registro = await navigator.serviceWorker.ready;
+    const token = await getToken(getMessaging(getApp()), { vapidKey: CLAVE_VAPID, serviceWorkerRegistration: registro });
+    if (!token) return { ok: false, motivo: 'sin-token' };
+    const ua = String(navigator.userAgent || '');
+    const plataforma = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
+      ? 'ios'
+      : /Android/i.test(ua) ? 'android' : 'otro';
+    try {
+      await setDoc(doc(db, 'avisosVisitantes', token), { token, plataforma, actualizadoEn: serverTimestamp() });
+    } catch (error) {
+      // Sin las reglas nuevas puestas, Firestore no deja guardar: no rompemos nada
+      console.warn('No se pudo guardar el aviso del visitante (¿faltan las reglas?):', error?.code || error);
+    }
+    guardarMarcaLocal(false);
+    return { ok: true };
+  } catch (error) {
+    console.error('No se pudieron activar los avisos del visitante:', error);
+    return { ok: false, motivo: 'error' };
+  }
+};
+
 // Panel admin: solo la admin
 export const activarAvisos = async () => {
   if (auth.currentUser?.uid !== ADMIN_UID) return { ok: false, motivo: 'no-admin' };

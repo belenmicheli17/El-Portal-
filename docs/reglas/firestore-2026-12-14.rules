@@ -1,0 +1,435 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Funciones de ayuda ───
+    function esAdmin() {
+      return request.auth != null && request.auth.uid == 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2';
+    }
+
+    // El campo vale lo mismo antes y después de guardar (si no existe, se toma el valor por defecto)
+    function campoSinCambios(campo, porDefecto) {
+      return request.resource.data.get(campo, porDefecto) == resource.data.get(campo, porDefecto);
+    }
+
+    // ─── Perfiles de profesionales: cualquiera los lee; solo la dueña (o la admin) los escribe ───
+    match /profesionales/{uid} {
+      allow read: if true;
+
+      // Un perfil nuevo nace oculto (visible en false). Solo se crea visible si la persona ya está verificada.
+      allow create: if request.auth != null && request.auth.uid == uid
+        && (
+          request.resource.data.get('visible', true) == false
+          || (exists(/databases/$(database)/documents/verificaciones/$(uid))
+              && get(/databases/$(database)/documents/verificaciones/$(uid)).data.get('estado', '') == 'verificado')
+        );
+
+        // La dueña edita su perfil, pero no puede cambiar "visible", "numeroFundador" ni pasarse a PRO
+      allow update: if request.auth != null && request.auth.uid == uid
+        && campoSinCambios('visible', true)
+        && campoSinCambios('numeroFundador', 0)
+        && (request.resource.data.get('planActual', 'pro') != 'pro' || campoSinCambios('planActual', 'pro'));
+
+      allow create, update, delete: if esAdmin();
+
+      // Contacto que la persona no quiere mostrar a todo el público (PV-026).
+      // "colegas" = mail y/o WhatsApp en "Solo colegas": los leen las cuentas verificadas, la dueña y la admin.
+      // "oculto"  = mail y/o WhatsApp en "Nadie": solo la dueña y la admin.
+      // Lo que está en "Todo público" sigue en el perfil (profesionales/{uid}), como hasta ahora.
+      match /privado/{docPrivado} {
+        allow read: if request.auth != null
+          && (request.auth.uid == uid
+            || (docPrivado == 'colegas' && puedeUsarBolsa()));
+        allow write: if request.auth != null && request.auth.uid == uid
+          && docPrivado in ['colegas', 'oculto'];
+        allow read, write: if esAdmin();
+      }
+    }
+
+    // ─── Perfiles de alumnos/as: se leen con el link (no aparecen en la Cartilla); solo la dueña (o la admin) los escribe ───
+    match /alumnos/{uid} {
+      allow read: if true;
+
+      // Un perfil nuevo nace oculto (visible en false) y solo lo crea una cuenta de alumno/a
+      allow create: if request.auth != null && request.auth.uid == uid
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('rol', '') == 'alumnx'
+        && request.resource.data.get('visible', true) == false;
+
+      // La dueña edita su perfil, pero no puede cambiar "visible"
+      allow update: if request.auth != null && request.auth.uid == uid
+        && campoSinCambios('visible', true);
+
+      allow create, update, delete: if esAdmin();
+    }
+
+       // ─── Perfiles de clínicas: cualquiera los lee; solo la dueña (o la admin) los escribe ───
+    match /clinicas/{slug} {
+      allow read: if true;
+
+      // Una clínica nueva nace oculta (visible en false) y sin cupo vitalicio regalado.
+      // Solo se crea visible si ya está verificada.
+      allow create: if request.auth != null
+        && (slug == request.auth.uid || request.resource.data.get('uid', '') == request.auth.uid)
+        && request.resource.data.get('socioVitalicio', false) == false
+        && (
+          request.resource.data.get('visible', true) == false
+          || (exists(/databases/$(database)/documents/verificaciones/$(request.auth.uid))
+              && get(/databases/$(database)/documents/verificaciones/$(request.auth.uid)).data.get('estado', '') == 'verificado')
+        );
+
+           // La dueña edita su perfil, pero no puede cambiar "visible", "socioVitalicio", "numeroFundador" ni pasarse a PRO
+      allow update: if request.auth != null
+        && (slug == request.auth.uid || resource.data.get('uid', '') == request.auth.uid)
+        && campoSinCambios('visible', true)
+        && campoSinCambios('socioVitalicio', false)
+        && campoSinCambios('numeroFundador', 0)
+        && (request.resource.data.get('planActual', 'pro') != 'pro' || campoSinCambios('planActual', 'pro'));
+      allow delete: if request.auth != null
+        && (slug == request.auth.uid || resource.data.get('uid', '') == request.auth.uid);
+
+      // La admin puede aprobar y editar cualquier clínica
+      allow create, update, delete: if esAdmin();
+    }
+
+       // ─── Papers: los lee cualquiera; solo su autor (o la admin) los crea, edita o borra ───
+    match /papers/{docId} {
+      allow read: if true;
+
+      allow create: if request.auth != null
+        && request.resource.data.get('autorId', '') == request.auth.uid;
+
+      allow update: if request.auth != null
+        && resource.data.get('autorId', '') == request.auth.uid
+        && request.resource.data.get('autorId', '') == request.auth.uid;
+
+      allow delete: if request.auth != null
+        && resource.data.get('autorId', '') == request.auth.uid;
+
+      allow create, update, delete: if esAdmin();
+    }
+
+    // ─── Capacitaciones ───
+    match /capacitaciones/{docId} {
+      allow read: if true;
+
+      // Un curso nuevo siempre nace "pendiente" y a nombre de quien lo publica
+      allow create: if request.auth != null
+        && request.resource.data.creadorId == request.auth.uid
+        && request.resource.data.estado == 'pendiente';
+
+      // Quien lo publicó lo puede editar (vuelve a revisión) o darlo de baja, pero no aprobarlo
+      allow update: if request.auth != null
+        && resource.data.creadorId == request.auth.uid
+        && request.resource.data.creadorId == resource.data.creadorId
+        && request.resource.data.estado in ['pendiente', 'archivado'];
+
+      // Cualquier persona logueada puede sumar 1 al contador de inscriptos (y nada más)
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalInscriptos'])
+        && request.resource.data.totalInscriptos == resource.data.get('totalInscriptos', 0) + 1;
+
+      allow create, update, delete: if esAdmin();
+    }
+
+    // ─── Bolsa de trabajo ───
+    // Puede publicar quien está verificada (estado "activo" en usuarios). Va de la mano con SOLO_VERIFICADOS de bolsaOpciones.js
+    function puedeUsarBolsa() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('estado', '') == 'activo';
+    }
+    // Cuenta verificada: la publicación sale ya ('activo').
+    // Cuenta sin verificar: se guarda en espera ('esperando') y la admin la activa al verificarla. Suspendidas: nada.
+    function estadoInicialValido() {
+      let estadoCuenta = get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('estado', '');
+      let estadoNuevo = request.resource.data.get('estado', '');
+      return estadoCuenta != 'suspendido'
+        && ((estadoCuenta == 'activo' && estadoNuevo == 'activo')
+          || (estadoCuenta != 'activo' && estadoNuevo == 'esperando'));
+    }
+    function rolPropio() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('rol', '');
+    }
+    // Una publicación nunca puede durar más de 31 días desde hoy (renovar la vuelve a 30)
+    function vencimientoValido() {
+      return request.resource.data.get('vencimientoMillis', 0) <= request.time.toMillis() + 2678400000;
+    }
+    // Puede postularse a esa oferta: alumnos/as solo a las de asistente; profesionales a todas menos esas
+    function puedePostularseA(ofertaId) {
+      let puesto = get(/databases/$(database)/documents/ofertasEmpleo/$(ofertaId)).data.get('rol', '');
+      return (rolPropio() == 'profesional' && puesto != 'asistente')
+        || (rolPropio() == 'alumnx' && puesto == 'asistente');
+    }
+
+    // Ofertas de las clínicas: las activas las ve cualquiera; la dueña ve también las suyas vencidas o pausadas
+    match /ofertasEmpleo/{docId} {
+      allow read: if resource.data.get('estado', '') == 'activo'
+        || (request.auth != null && resource.data.get('creadorId', '') == request.auth.uid)
+        || esAdmin();
+
+      allow create: if request.auth != null && rolPropio() == 'clinica' && estadoInicialValido()
+        && request.resource.data.get('creadorId', '') == request.auth.uid
+        && request.resource.data.get('avisoEnviado', false) == false
+        && vencimientoValido();
+
+      // La dueña la edita o la renueva, pero no cambia de dueña, ni el estado (pausa de la admin), ni el aviso
+      allow update: if request.auth != null
+        && resource.data.get('creadorId', '') == request.auth.uid
+        && campoSinCambios('creadorId', '')
+        && campoSinCambios('estado', 'activo')
+        && campoSinCambios('avisoEnviado', false)
+        && vencimientoValido();
+
+      allow delete: if request.auth != null
+        && resource.data.get('creadorId', '') == request.auth.uid;
+
+      allow create, update, delete: if esAdmin();
+
+      // Contacto de la oferta (WhatsApp y mail): solo lo leen cuentas con sesión
+      match /privado/{docPrivado} {
+        // El contacto solo lo ven las cuentas verificadas y la clínica que publicó
+        allow read: if puedeUsarBolsa()
+          || (request.auth != null && get(/databases/$(database)/documents/ofertasEmpleo/$(docId)).data.get('creadorId', '') == request.auth.uid);
+        allow write: if request.auth != null
+          && getAfter(/databases/$(database)/documents/ofertasEmpleo/$(docId)).data.get('creadorId', '') == request.auth.uid;
+        allow read, write: if esAdmin();
+      }
+    }
+
+    // Profesionales disponibles (y alumnos/as como asistentes): un documento por persona (el id es su uid)
+    match /profesionalesDisponibles/{uid} {
+      allow read: if resource.data.get('estado', '') == 'activo'
+        || (request.auth != null && request.auth.uid == uid)
+        || esAdmin();
+
+      allow create: if request.auth != null && rolPropio() in ['profesional', 'alumnx'] && estadoInicialValido()
+        && request.auth.uid == uid
+        && request.resource.data.get('creadorId', '') == request.auth.uid
+        && vencimientoValido();
+
+      allow update: if request.auth != null && request.auth.uid == uid
+        && campoSinCambios('creadorId', '')
+        && campoSinCambios('estado', 'activo')
+        && vencimientoValido();
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
+
+      allow create, update, delete: if esAdmin();
+
+      // Contacto y CV: solo lo leen cuentas con sesión; lo escribe la persona
+      match /privado/{docPrivado} {
+        // El contacto solo lo ven las cuentas verificadas y la propia persona
+        allow read: if puedeUsarBolsa() || (request.auth != null && request.auth.uid == uid);
+        allow write: if request.auth != null && request.auth.uid == uid;
+        allow read, write: if esAdmin();
+      }
+    }
+
+    // ─── Postulaciones a ofertas ───
+    // Una por persona y por oferta (el id es ofertaId_uid). La ve la clínica dueña de la oferta y quien se postuló.
+    match /postulaciones/{postId} {
+      allow read: if request.auth != null && (
+        resource == null
+        || resource.data.get('postulanteId', '') == request.auth.uid
+        || resource.data.get('clinicaId', '') == request.auth.uid
+      );
+
+      allow create: if request.auth != null && puedePostularseA(request.resource.data.get('ofertaId', 'x'))
+        && request.resource.data.get('postulanteId', '') == request.auth.uid
+        && postId == request.resource.data.get('ofertaId', 'x') + '_' + request.auth.uid
+        && request.resource.data.get('estado', '') == 'nueva'
+        && get(/databases/$(database)/documents/ofertasEmpleo/$(request.resource.data.get('ofertaId', 'x'))).data.get('creadorId', '') == request.resource.data.get('clinicaId', 'y');
+
+      // La clínica solo puede cambiar el estado (nueva, interesa, descartada)
+      allow update: if request.auth != null
+        && resource.data.get('clinicaId', '') == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+        && request.resource.data.get('estado', '') in ['nueva', 'interesa', 'descartada'];
+
+      allow read, write: if esAdmin();
+    }
+
+    // Permiso para que una clínica abra el CV de quien se postuló a una de sus ofertas (lo usan las reglas de Storage)
+    match /accesosCV/{accesoId} {
+      allow create, update: if request.auth != null && puedePostularseA(request.resource.data.get('ofertaId', 'x'))
+        && request.resource.data.get('postulanteId', '') == request.auth.uid
+        && accesoId == request.resource.data.get('clinicaId', 'x') + '_' + request.auth.uid
+        && get(/databases/$(database)/documents/ofertasEmpleo/$(request.resource.data.get('ofertaId', 'x'))).data.get('creadorId', '') == request.resource.data.get('clinicaId', 'y');
+
+      allow read, write: if esAdmin();
+    }
+
+    // Banners y notificaciones: solo lectura pública
+    match /banners/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+        // Notificaciones: se leen logueada; solo se crean al publicar una oferta o disponibilidad propia
+    match /notificaciones/{docId} {
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
+        && (
+          (request.resource.data.get('tipo', '') == 'empleo'
+            && get(/databases/$(database)/documents/ofertasEmpleo/$(request.resource.data.get('referenciaId', 'x'))).data.get('creadorId', '') == request.auth.uid)
+          || (request.resource.data.get('tipo', '') == 'profesional_disponible'
+            && get(/databases/$(database)/documents/profesionalesDisponibles/$(request.resource.data.get('referenciaId', 'x'))).data.get('creadorId', '') == request.auth.uid)
+        );
+
+      allow update, delete: if esAdmin();
+    }
+
+    // Lista de espera — ya no la usa el código; solo la admin puede leerla (tiene mails de personas)
+    match /lista_espera/{docId} {
+      allow read, write: if esAdmin();
+    }
+
+    // ─── Documento privado de cada usuario ───
+    match /usuarios/{userId} {
+      allow read: if request.auth != null && (request.auth.uid == userId || esAdmin());
+
+      // Crear su propio documento al registrarse, con un rol permitido
+      allow create: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.get('rol', '') in ['profesional', 'clinica', 'proveedor', 'alumnx']         && request.resource.data.get('socioVitalicio', false) == false         && request.resource.data.get('esPrueba', false) == false
+        && request.resource.data.get('estado', 'pendiente') == 'pendiente';
+
+      // Editar el propio, pero sin tocar rol, estado ni socioVitalicio
+      allow update: if request.auth != null && request.auth.uid == userId
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rol', 'estado', 'socioVitalicio', 'esPrueba']);
+
+      allow create, update, delete: if esAdmin();
+    }
+
+    // Tour y configuración por usuario
+    match /usuarios/{userId}/{subCollection}/{subDocId} {
+      allow read, write: if request.auth != null &&
+        (request.auth.uid == userId || esAdmin());
+    }
+
+    // Comentarios beta — cualquier usuario autenticado puede crear, solo admin puede leer y borrar
+    match /comentarios/{docId} {
+      allow create: if request.auth != null;
+      allow read, delete: if esAdmin();
+    }
+
+    // Inscripciones a capacitaciones
+    match /inscripciones/{docId} {
+      allow create: if request.auth != null;
+      allow read: if esAdmin();
+    }
+
+    // Settings globales — solo lectura pública, solo admin escribe
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // ─── Avisos de "no funciona" (botón "Avisar que no funciona") ───
+    // Cualquiera puede mandar uno, también sin sesión (la Bolsa de trabajo es pública).
+    // Solo con los campos esperados, textos cortos, estado "nuevo" y la fecha puesta por el servidor.
+    // Si el aviso trae uid o mail, tienen que ser los de la propia sesión (nadie avisa en nombre de otra persona).
+    // Solo la admin los lee, los marca como resueltos o los borra.
+    match /reportes/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(['lugar', 'detalle', 'ruta', 'uid', 'email', 'navegador', 'fecha', 'estado'])
+        && request.resource.data.keys().hasAll(['lugar', 'fecha', 'estado'])
+        && request.resource.data.estado == 'nuevo'
+        && request.resource.data.fecha == request.time
+        && request.resource.data.lugar is string && request.resource.data.lugar.size() <= 60
+        && request.resource.data.get('detalle', '') is string && request.resource.data.get('detalle', '').size() <= 300
+        && request.resource.data.get('ruta', '') is string && request.resource.data.get('ruta', '').size() <= 200
+        && request.resource.data.get('navegador', '') is string && request.resource.data.get('navegador', '').size() <= 200
+        && (request.resource.data.get('uid', '') == ''
+            || (request.auth != null && request.resource.data.uid == request.auth.uid))
+        && (request.resource.data.get('email', '') == ''
+            || (request.auth != null && request.resource.data.email == request.auth.token.email));
+
+      allow read, update, delete: if esAdmin();
+    }
+
+    // ─── Medición anónima: contactos a los perfiles (src/utils/medicion.js) ───
+    // Cualquiera puede sumar uno, también sin sesión (los tutores no se registran).
+    // Solo con los campos esperados, valores de una lista cerrada y la fecha puesta por el servidor.
+    // No guarda quién fue. Solo la admin los lee (panel > Actividad de la Cartilla); nadie los edita.
+    match /contactos/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(['perfilId', 'tipoPerfil', 'canal', 'conSesion', 'desde', 'fecha'])
+        && request.resource.data.keys().hasAll(['perfilId', 'tipoPerfil', 'canal', 'conSesion', 'desde', 'fecha'])
+        && request.resource.data.perfilId is string && request.resource.data.perfilId.size() > 0 && request.resource.data.perfilId.size() <= 128
+        && request.resource.data.tipoPerfil in ['profesional', 'clinica']
+        && request.resource.data.canal in ['whatsapp', 'mail', 'telefono', 'instagram', 'mapa', 'web']
+        && request.resource.data.conSesion == (request.auth != null)
+        && request.resource.data.desde in ['cartilla', 'directo', 'sitio', 'google', 'instagram', 'facebook', 'whatsapp', 'otro']
+        && request.resource.data.fecha == request.time;
+
+      allow read, delete: if esAdmin();
+    }
+
+    // ─── Medición anónima: búsquedas de la Cartilla (src/utils/medicion.js) ───
+    // Qué filtró y cuántos resultados vio. Sin datos de la persona. Solo la admin las lee.
+    match /busquedasCartilla/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(['texto', 'pestana', 'grupo', 'especialidades', 'zonas', 'extras', 'resultados', 'conSesion', 'fecha'])
+        && request.resource.data.keys().hasAll(['texto', 'pestana', 'grupo', 'especialidades', 'zonas', 'extras', 'resultados', 'conSesion', 'fecha'])
+        && request.resource.data.texto is string && request.resource.data.texto.size() <= 80
+        && request.resource.data.pestana in ['todos', 'especialistas', 'clinicas']
+        && request.resource.data.grupo is string && request.resource.data.grupo.size() <= 60
+        && request.resource.data.especialidades is list && request.resource.data.especialidades.size() <= 10
+        && request.resource.data.zonas is list && request.resource.data.zonas.size() <= 10
+        && request.resource.data.extras is list && request.resource.data.extras.size() <= 10
+        && request.resource.data.resultados is int && request.resource.data.resultados >= 0 && request.resource.data.resultados <= 9999
+        && request.resource.data.conSesion == (request.auth != null)
+        && request.resource.data.fecha == request.time;
+
+      allow read, delete: if esAdmin();
+    }
+
+    // ─── Verificación de matrícula: el estado vive acá, fuera del perfil que edita la persona ───
+    // ─── Redes: fotos y videos para compartir a mano. Los carga la función revisarRedes desde Drive ───
+    // Solo la admin las ve y las marca como compartidas; crear y borrar lo hace solo la función.
+    match /redes/{docId} {
+      allow read: if esAdmin();
+      allow update: if esAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['compartida']);
+    }
+
+    // ─── Clarity: resumen diario de uso del sitio (lo guarda la función resumenClarity). Solo la admin lo lee ───
+    match /clarity/{dia} {
+      allow read: if esAdmin();
+    }
+
+    // ─── Avisos de visitantes sin cuenta (franja del inicio): solo el token del celu, sin datos personales ───
+    // Se puede crear o actualizar el documento propio del token (el nombre del documento ES el token),
+    // solo con estos tres campos y tamaños controlados. Nadie lo lee ni lo lista desde el sitio (solo las funciones).
+    match /avisosVisitantes/{tokenId} {
+      allow read: if false;
+      allow delete: if esAdmin();
+      allow create, update: if request.resource.data.keys().hasOnly(['token', 'plataforma', 'actualizadoEn'])
+        && request.resource.data.keys().hasAll(['token', 'plataforma', 'actualizadoEn'])
+        && request.resource.data.token is string
+        && request.resource.data.token == tokenId
+        && tokenId.size() >= 20 && tokenId.size() <= 400
+        && request.resource.data.plataforma in ['android', 'ios', 'otro']
+        && request.resource.data.actualizadoEn == request.time;
+    }
+
+    match /verificaciones/{userId} {
+      allow read: if request.auth != null && (request.auth.uid == userId || esAdmin());
+
+      // La persona crea su registro, pero nunca con un estado distinto de "pendiente"
+      allow create: if request.auth != null && request.auth.uid == userId &&
+        request.resource.data.get('estado', 'pendiente') == 'pendiente';
+
+         // La persona lo actualiza solo mientras está pendiente o rechazado.
+      // Puede dejarlo en "pendiente" (reenvío), o cambiar solo el archivo del título sin tocar el estado.
+      allow update: if request.auth != null && request.auth.uid == userId &&
+        resource.data.get('estado', 'pendiente') in ['pendiente', 'rechazado'] &&
+        (
+          request.resource.data.get('estado', 'pendiente') == 'pendiente'
+          || (
+            request.resource.data.get('estado', 'pendiente') == resource.data.get('estado', 'pendiente')
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tituloPath', 'tituloNombre', 'tituloSubidoEn'])
+          )
+        );
+
+      // Solo la admin puede aprobar, rechazar o borrar
+      allow create, update, delete: if esAdmin();
+    }
+  }
+}
