@@ -61,8 +61,8 @@ function Formulario({ alTerminar }) {
       <div className="text-center py-4" role="status">
         <CheckCircle2 className="w-8 h-8 text-[#2D6A6A] mx-auto mb-2" />
         <p className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px]">¡Gracias! Ya nos llegó.</p>
-        <p className="text-[14px] text-[#4A5757] mt-1">Leemos cada sugerencia.</p>
-        {alTerminar && <button type="button" onClick={alTerminar} className="mt-4 text-[14px] font-bold text-[#2D6A6A]">Cerrar</button>}
+        <p className="text-[15px] md:text-[14px] text-[#4A5757] mt-1">Leemos cada sugerencia.</p>
+        {alTerminar && <button type="button" onClick={alTerminar} className="mt-4 text-[15px] md:text-[14px] font-bold text-[#2D6A6A]">Cerrar</button>}
       </div>
     );
   }
@@ -78,12 +78,12 @@ function Formulario({ alTerminar }) {
         className="w-full rounded-xl border border-gray-200 focus:border-[#2D6A6A] outline-none px-4 py-3 text-[15px] text-[#1A3D3D] resize-none overflow-hidden bg-white min-h-[160px]"
       />
       <div className="flex items-center justify-between gap-3 mt-2">
-        <span className="text-[13px] text-[#888888]">{texto.length}/{MAXIMO}</span>
-        <button aria-busy={estado === 'enviando'} type="submit" disabled={!texto.trim() || estado === 'enviando'} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] disabled:opacity-40 text-white px-5 py-2.5 rounded-xl text-[14px] font-bold transition-colors">
+        <span className="text-[15px] md:text-[13px] text-[#888888]">{texto.length}/{MAXIMO}</span>
+        <button aria-busy={estado === 'enviando'} type="submit" disabled={!texto.trim() || estado === 'enviando'} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] disabled:opacity-40 text-white px-5 py-2.5 rounded-xl text-[15px] md:text-[14px] font-bold transition-colors">
           {estado === 'enviando' ? <CirculoCarga className="w-4 h-4" /> : <Send className="w-4 h-4" />} Enviar
         </button>
       </div>
-      {estado === 'fallo' && <p className="text-[13px] text-[#C0392B] font-semibold mt-2">No se pudo enviar. Revisá tu conexión y probá de nuevo.</p>}
+      {estado === 'fallo' && <p className="text-[15px] md:text-[13px] text-[#C0392B] font-semibold mt-2">No se pudo enviar. Revisá tu conexión y probá de nuevo.</p>}
     </form>
   );
 }
@@ -98,7 +98,7 @@ export function CajaSugerencias({ className = '' }) {
         <span className="w-10 h-10 shrink-0 rounded-xl bg-[#FF9800] flex items-center justify-center"><Lightbulb className="w-5 h-5 text-white" /></span>
         <span className="flex-1 min-w-0">
           <span className="block font-['Montserrat'] font-black text-[#1A3D3D] text-[16px] md:text-[18px] leading-tight">¿Qué le sumarías al Portal?</span>
-          <span className="block text-[14px] text-[#4A5757] mt-0.5">Es una red pensada para ustedes: cualquier mejora o necesidad nos sirve.</span>
+          <span className="block text-[15px] md:text-[14px] text-[#4A5757] mt-0.5">Es una red pensada para ustedes: cualquier mejora o necesidad nos sirve.</span>
         </span>
         <ChevronDown className={`w-5 h-5 text-[#E08600] shrink-0 transition-transform ${abierta ? 'rotate-180' : ''}`} />
       </button>
@@ -114,7 +114,7 @@ export function RenglonSugerencias({ className = '' }) {
       <span className="w-10 h-10 shrink-0 rounded-xl bg-[#FF9800] flex items-center justify-center"><Lightbulb className="w-5 h-5 text-white" /></span>
       <span className="flex-1 min-w-0">
         <span className="block font-['Montserrat'] font-bold text-[#1A3D3D] text-[15px] leading-tight">¿Se te ocurre algo para sumar al Portal?</span>
-        <span className="block text-[14px] text-[#4A5757] mt-0.5">Mandanos tu sugerencia</span>
+        <span className="block text-[15px] md:text-[14px] text-[#4A5757] mt-0.5">Mandanos tu sugerencia</span>
       </span>
       <ArrowRight className="w-5 h-5 text-[#E08600] shrink-0" />
     </LinkSugerencias>
@@ -135,7 +135,7 @@ export function LinkSugerencias({ className = '', texto = 'Mandanos tu sugerenci
               <Lightbulb className="w-5 h-5 text-[#FF9800]" />
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] md:text-[24px]">¿Qué le sumarías al Portal?</h2>
             </div>
-            <p className="text-[14px] text-[#4A5757] mb-4">Es una red pensada para ustedes: cualquier mejora o necesidad nos sirve.</p>
+            <p className="text-[15px] md:text-[14px] text-[#4A5757] mb-4">Es una red pensada para ustedes: cualquier mejora o necesidad nos sirve.</p>
             <Formulario alTerminar={() => setAbierto(false)} />
           </div>
         </div>

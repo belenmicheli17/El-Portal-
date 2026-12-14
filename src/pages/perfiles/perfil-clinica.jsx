@@ -24,7 +24,7 @@ const URGENCIAS_FALLBACK = [
 ];
 
 // Estilos de las etiquetas de arriba (guardia, fundadora)
-const ETIQUETA = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-[0.08em]';
+const ETIQUETA = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[15px] md:text-[11px] font-extrabold uppercase tracking-[0.08em]';
 
 // Carrusel horizontal reutilizable (galería, equipo, casos)
 const CARRUSEL = 'flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5 pb-1 lg:mx-0 lg:px-0 snap-x snap-mandatory scroll-px-5 lg:scroll-px-0';
@@ -111,7 +111,7 @@ function VisorFotos({ visor, setVisor }) {
             <button onClick={() => mover(1)} aria-label="Siguiente" className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 rounded-full flex items-center justify-center shadow-md">
               <ChevronRight className="w-5 h-5 text-[#1A3D3D]" />
             </button>
-            <p className="text-center text-white/80 text-xs font-bold mt-3">{indice + 1} / {fotos.length}</p>
+            <p className="text-center text-white/80 text-[15px] md:text-xs font-bold mt-3">{indice + 1} / {fotos.length}</p>
           </>
         )}
       </div>
@@ -136,8 +136,8 @@ function FotoSensible({ src, sensible, alt, className, onAbrir }) {
       {oculta && (
         <span className="absolute inset-0 bg-[#1A3D3D]/70 flex flex-col items-center justify-center gap-1.5 text-white px-4 text-center">
           <Eye className="w-6 h-6" />
-          <span className="text-xs font-bold">Contenido sensible</span>
-          <span className="text-[11px] font-medium opacity-80">Tocá para ver la imagen</span>
+          <span className="text-[15px] md:text-xs font-bold">Contenido sensible</span>
+          <span className="text-[15px] md:text-[11px] font-medium opacity-80">Tocá para ver la imagen</span>
         </span>
       )}
     </button>
@@ -197,8 +197,8 @@ function CasoModal({ caso, casos, onCambiar, onCerrar }) {
                 className="absolute inset-0 bg-[#1A3D3D]/70 flex flex-col items-center justify-center gap-1.5 text-white px-4 text-center"
               >
                 <Eye className="w-7 h-7" />
-                <span className="text-sm font-bold">Contenido sensible</span>
-                <span className="text-xs font-medium opacity-80">Tocá para ver la imagen</span>
+                <span className="text-[15px] md:text-sm font-bold">Contenido sensible</span>
+                <span className="text-[15px] md:text-xs font-medium opacity-80">Tocá para ver la imagen</span>
               </button>
             )}
 
@@ -229,7 +229,7 @@ function CasoModal({ caso, casos, onCambiar, onCerrar }) {
         {/* TEXTO: abajo en celular, a la derecha en PC */}
         <div className={`${hayFotos ? 'md:w-1/2' : 'w-full'} flex-1 min-h-0 bg-[#F4F7F7] overflow-y-auto p-6 md:p-10`}>
           {caso.patologia && (
-            <span className="inline-block bg-[#2D6A6A]/10 text-[#2D6A6A] text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-widest">{caso.patologia}</span>
+            <span className="inline-block bg-[#2D6A6A]/10 text-[#2D6A6A] text-[15px] md:text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-[0.08em] md:tracking-widest">{caso.patologia}</span>
           )}
           {caso.nombre && (
             <h3 className="text-[22px] md:text-[26px] font-black font-['Montserrat'] text-[#1A3D3D] mt-3 mb-2 leading-tight uppercase pr-10">{caso.nombre}</h3>
@@ -237,18 +237,18 @@ function CasoModal({ caso, casos, onCambiar, onCerrar }) {
           <div className="w-10 h-[2px] bg-[#2D6A6A] rounded-full mb-4"></div>
           {caso.desc && (
             <>
-              <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Relato del caso</h4>
+              <h4 className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">Relato del caso</h4>
               <p className="text-[15px] text-[#666666] leading-relaxed font-medium whitespace-pre-wrap">{caso.desc}</p>
             </>
           )}
 
           {casos.length > 1 && (
             <div className="flex items-center justify-between mt-8 pt-4 border-t border-gray-200">
-              <button type="button" onClick={() => irACaso(-1)} className="flex items-center gap-1.5 text-[11px] font-bold text-gray-400 uppercase tracking-widest hover:text-[#2D6A6A] transition-colors">
+              <button type="button" onClick={() => irACaso(-1)} className="flex items-center gap-1.5 text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest hover:text-[#2D6A6A] transition-colors">
                 <ChevronLeft className="w-4 h-4" /> Anterior
               </button>
-              <span className="text-[11px] font-bold text-gray-400">{casoIdx + 1} / {casos.length}</span>
-              <button type="button" onClick={() => irACaso(1)} className="flex items-center gap-1.5 text-[11px] font-bold text-gray-400 uppercase tracking-widest hover:text-[#2D6A6A] transition-colors">
+              <span className="text-[15px] md:text-[11px] font-bold text-gray-400">{casoIdx + 1} / {casos.length}</span>
+              <button type="button" onClick={() => irACaso(1)} className="flex items-center gap-1.5 text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest hover:text-[#2D6A6A] transition-colors">
                 Siguiente <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -434,7 +434,7 @@ export default function PerfilClinica() {
         <div className="text-center">
           <Building2 className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <p className="text-[#666666] font-bold text-lg">Esta clínica aún no configuró su perfil.</p>
-          <p className="text-gray-400 text-sm mt-2">Guardá datos en el Editor para verlos aquí.</p>
+          <p className="text-gray-400 text-[15px] md:text-sm mt-2">Guardá datos en el Editor para verlos aquí.</p>
         </div>
       </div>
     );
@@ -570,7 +570,7 @@ export default function PerfilClinica() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#1A3D3D]/60 via-transparent to-[#1A3D3D]/30" />
         <button
           onClick={() => navigate(-1)}
-          className="absolute left-5 top-5 lg:left-10 lg:top-8 flex items-center gap-1.5 text-white/90 hover:text-white text-[11px] font-bold uppercase tracking-[0.2em] z-10"
+          className="absolute left-5 top-5 lg:left-10 lg:top-8 flex items-center gap-1.5 text-white/90 hover:text-white text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-[0.2em] z-10"
         >
           <ChevronLeft className="w-4 h-4" /> Volver
         </button>
@@ -619,7 +619,7 @@ export default function PerfilClinica() {
             {otrasSedes.length > 0 ? (
               <div className="mt-2 flex flex-col gap-1">
                 {lineasUbicacion.map((l) => (
-                  <a key={l.clave} href="#contacto" onClick={irAContacto} className="inline-flex items-start gap-1.5 text-[#2D6A6A] hover:text-[#1A3D3D] text-[13px] lg:text-sm font-semibold underline-offset-4 hover:underline transition-colors">
+                  <a key={l.clave} href="#contacto" onClick={irAContacto} className="inline-flex items-start gap-1.5 text-[#2D6A6A] hover:text-[#1A3D3D] text-[15px] md:text-[13px] lg:text-sm font-semibold underline-offset-4 hover:underline transition-colors">
                     <MapPin className="w-4 h-4 shrink-0 mt-px" />
                     <span>{l.texto}</span>
                   </a>
@@ -631,13 +631,13 @@ export default function PerfilClinica() {
                   href={linkMapa}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-2 inline-flex items-start gap-1.5 text-[#2D6A6A] hover:text-[#1A3D3D] text-[13px] lg:text-sm font-semibold underline-offset-4 hover:underline transition-colors"
+                  className="mt-2 inline-flex items-start gap-1.5 text-[#2D6A6A] hover:text-[#1A3D3D] text-[15px] md:text-[13px] lg:text-sm font-semibold underline-offset-4 hover:underline transition-colors"
                 >
                   <MapPin className="w-4 h-4 shrink-0 mt-px" />
                   <span>{calleYNumero}{zona ? ` · ${zona}` : ''}</span>
                 </a>
               ) : (
-                <p className="mt-2 text-[#2D6A6A] text-[13px] lg:text-sm font-semibold">{calleYNumero}{zona ? ` · ${zona}` : ''}</p>
+                <p className="mt-2 text-[#2D6A6A] text-[15px] md:text-[13px] lg:text-sm font-semibold">{calleYNumero}{zona ? ` · ${zona}` : ''}</p>
               )
             )}
           </div>
@@ -647,10 +647,10 @@ export default function PerfilClinica() {
 
           {/* Botones de la tarjeta: solo en PC (en el celular van en la barra fija de abajo) */}
           <div className="hidden lg:flex flex-col gap-2.5 w-[240px] shrink-0">
-            <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-center min-h-[48px] rounded-[14px] bg-[#25D366] text-white text-xs font-extrabold uppercase tracking-[0.1em] hover:brightness-95 transition">
+            <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-center min-h-[48px] rounded-[14px] bg-[#25D366] text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] hover:brightness-95 transition">
               Escribir por WhatsApp
             </a>
-            <a href="#contacto" onClick={irAContacto} className="flex items-center justify-center min-h-[48px] rounded-[14px] bg-[#1A3D3D] text-white text-xs font-extrabold uppercase tracking-[0.1em] hover:bg-[#2D6A6A] transition">
+            <a href="#contacto" onClick={irAContacto} className="flex items-center justify-center min-h-[48px] rounded-[14px] bg-[#1A3D3D] text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] hover:bg-[#2D6A6A] transition">
               Cómo llegar
             </a>
             {botonCompartirClinica}
@@ -660,20 +660,20 @@ export default function PerfilClinica() {
         {/* ============ DATOS RÁPIDOS ============ */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-4 mt-4">
           <div className="bg-[#F4F7F7] border border-gray-100 rounded-[20px] p-3.5 lg:p-5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-400 flex items-center gap-1.5"><Clock className="w-3 h-3" /> Horarios</p>
-            <p className="font-bold text-[#1A3D3D] text-[13px] lg:text-sm mt-1.5 leading-snug">
+            <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-[0.2em] text-gray-400 flex items-center gap-1.5"><Clock className="w-3 h-3" /> Horarios</p>
+            <p className="font-bold text-[#1A3D3D] text-[15px] md:text-[13px] lg:text-sm mt-1.5 leading-snug">
               {data.guardia24hs ? 'Atención las 24 hs' : horarioSemana ? `Lun a vie · ${horarioSemana}` : 'A confirmar'}
             </p>
-            {!data.guardia24hs && horarioSabado && <p className="text-xs text-[#666666] mt-0.5">Sáb · {horarioSabado}</p>}
+            {!data.guardia24hs && horarioSabado && <p className="text-[15px] md:text-xs text-[#666666] mt-0.5">Sáb · {horarioSabado}</p>}
           </div>
           <div className="bg-[#F4F7F7] border border-gray-100 rounded-[20px] p-3.5 lg:p-5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-400 flex items-center gap-1.5"><MapPin className="w-3 h-3" /> {otrasSedes.length > 0 ? 'Ubicaciones' : 'Ubicación'}</p>
-            <p className="font-bold text-[#1A3D3D] text-[13px] lg:text-sm mt-1.5 leading-snug">{otrasSedes.length > 0 ? '' : (ubicacionCorta || data.provincia || 'A confirmar')}</p>
+            <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-[0.2em] text-gray-400 flex items-center gap-1.5"><MapPin className="w-3 h-3" /> {otrasSedes.length > 0 ? 'Ubicaciones' : 'Ubicación'}</p>
+            <p className="font-bold text-[#1A3D3D] text-[15px] md:text-[13px] lg:text-sm mt-1.5 leading-snug">{otrasSedes.length > 0 ? '' : (ubicacionCorta || data.provincia || 'A confirmar')}</p>
             {otrasSedes.length > 0 && (
               <ul className="mt-2 flex flex-col gap-2">
                 {todasLasSedes.map((s) => (
                   <li key={s.id}>
-                    <a href={linkDeSede(s)} target="_blank" rel="noreferrer" className="group flex items-start gap-2 font-bold text-[#1A3D3D] text-[13px] lg:text-sm leading-snug hover:text-[#2D6A6A] transition-colors">
+                    <a href={linkDeSede(s)} target="_blank" rel="noreferrer" className="group flex items-start gap-2 font-bold text-[#1A3D3D] text-[15px] md:text-[13px] lg:text-sm leading-snug hover:text-[#2D6A6A] transition-colors">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A6A] shrink-0 mt-[7px]" />
                       <span className="flex-1 min-w-0 group-hover:underline underline-offset-4">{(s.direccion || '').split(',')[0].trim()}{zonaDe(s) ? ` · ${zonaDe(s)}` : ''}</span>
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 shrink-0 mt-[3px] text-[#2D6A6A] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
@@ -685,8 +685,8 @@ export default function PerfilClinica() {
           </div>
           {data.añosExperiencia ? (
             <div className="bg-[#F4F7F7] border border-gray-100 rounded-[20px] p-3.5 lg:p-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-400 flex items-center gap-1.5"><Award className="w-3 h-3" /> Trayectoria</p>
-              <p className="font-bold text-[#1A3D3D] text-[13px] lg:text-sm mt-1.5">+{data.añosExperiencia} años</p>
+              <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-[0.2em] text-gray-400 flex items-center gap-1.5"><Award className="w-3 h-3" /> Trayectoria</p>
+              <p className="font-bold text-[#1A3D3D] text-[15px] md:text-[13px] lg:text-sm mt-1.5">+{data.añosExperiencia} años</p>
             </div>
           ) : null}
           {staff.length > 0 && (
@@ -696,8 +696,8 @@ export default function PerfilClinica() {
               onClick={esPro ? () => document.getElementById('equipo')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : undefined}
               className={`bg-[#F4F7F7] border border-gray-100 rounded-[20px] p-3.5 lg:p-5 ${esPro ? 'cursor-pointer hover:bg-white hover:border-[#2D6A6A]/40 transition-all duration-300 ease-in-out' : ''}`}
             >
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-400 flex items-center gap-1.5"><Users className="w-3 h-3" /> Equipo</p>
-              <p className="font-bold text-[#1A3D3D] text-[13px] lg:text-sm mt-1.5">{staff.length} profesional{staff.length !== 1 ? 'es' : ''}</p>
+              <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-[0.2em] text-gray-400 flex items-center gap-1.5"><Users className="w-3 h-3" /> Equipo</p>
+              <p className="font-bold text-[#1A3D3D] text-[15px] md:text-[13px] lg:text-sm mt-1.5">{staff.length} profesional{staff.length !== 1 ? 'es' : ''}</p>
             </div>
           )}
         </div>
@@ -708,7 +708,7 @@ export default function PerfilClinica() {
         {/* ============ ATENDEMOS ============ */}
         {atendemos.length > 0 && (
           <section className="pt-7">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Atendemos</p>
+            <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Atendemos</p>
             <div className="flex flex-wrap gap-2.5 mt-3">
               {atendemos.map((a, i) => {
                 // "Animales Exóticos: Aves, Reptiles" se separa en título y detalle
@@ -717,7 +717,7 @@ export default function PerfilClinica() {
                 return (
                   <ServicioExplicable key={i} nombre={a} className="px-4 py-2.5 rounded-2xl bg-[#E8EFEF] border border-transparent">
                     <span className="block text-[15px] font-bold text-[#1A3D3D]">{titulo}</span>
-                    {detalle && <span className="block text-[14px] font-medium text-[#666666] mt-0.5">{detalle}</span>}
+                    {detalle && <span className="block text-[15px] md:text-[14px] font-medium text-[#666666] mt-0.5">{detalle}</span>}
                   </ServicioExplicable>
                 );
               })}
@@ -728,7 +728,7 @@ export default function PerfilClinica() {
         {/* ============ PRESENTACIÓN ============ */}
         {textoPresentacion && (
           <section className="pt-9">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Quiénes somos</p>
+            <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Quiénes somos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] lg:text-3xl tracking-tight mt-2 mb-3">Sobre nosotros</h2>
             <p
               ref={presentacionRef}
@@ -740,7 +740,7 @@ export default function PerfilClinica() {
             {(presentacionRecortada || presentacionAbierta) && (
               <button
                 onClick={() => setPresentacionAbierta(!presentacionAbierta)}
-                className="mt-2 text-[#2D6A6A] text-xs font-bold flex items-center gap-1"
+                className="mt-2 text-[#2D6A6A] text-[15px] md:text-xs font-bold flex items-center gap-1"
               >
                 {presentacionAbierta ? 'Ver menos' : 'Ver más'}
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${presentacionAbierta ? 'rotate-180' : ''}`} />
@@ -752,12 +752,12 @@ export default function PerfilClinica() {
         {/* ============ SERVICIOS (todos en una sola caja) ============ */}
         {esPro && todosLosServicios.length > 0 && (
           <section className="pt-9">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Qué ofrecemos</p>
+            <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Qué ofrecemos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-2xl lg:text-3xl tracking-tight mt-2 mb-2">Servicios</h2>
             <AvisoPresionar className="mb-3" />
             <div className="bg-[#F4F7F7] border border-gray-100 rounded-3xl p-5 flex flex-wrap gap-1.5">
               {todosLosServicios.map((s, i) => (
-                <ServicioExplicable key={i} nombre={s} className="px-3.5 py-2 rounded-[10px] bg-white border border-gray-100 text-[13px] lg:text-sm font-semibold text-[#666666]">{s}</ServicioExplicable>
+                <ServicioExplicable key={i} nombre={s} className="px-3.5 py-2 rounded-[10px] bg-white border border-gray-100 text-[15px] md:text-[13px] lg:text-sm font-semibold text-[#666666]">{s}</ServicioExplicable>
               ))}
             </div>
           </section>
@@ -766,7 +766,7 @@ export default function PerfilClinica() {
         {/* ============ GALERÍA ============ */}
         {galeria.length > 0 && (
           <section className="pt-9">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Galería</p>
+            <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Galería</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-2xl lg:text-3xl tracking-tight mt-2 mb-3.5">Conocé el lugar</h2>
             <Carrusel>
               {galeria.map((g, i) => (
@@ -778,7 +778,7 @@ export default function PerfilClinica() {
                     className="w-full h-[180px] lg:h-[220px] rounded-[20px]"
                     onAbrir={() => setVisor({ fotos: galeria.map((x) => x.url), indice: i })}
                   />
-                  {g.epigrafe && <p className="text-xs text-[#666666] font-medium mt-1.5 px-1">{g.epigrafe}</p>}
+                  {g.epigrafe && <p className="text-[15px] md:text-xs text-[#666666] font-medium mt-1.5 px-1">{g.epigrafe}</p>}
                 </div>
               ))}
             </Carrusel>
@@ -788,7 +788,7 @@ export default function PerfilClinica() {
         {/* ============ PREGUNTAS FRECUENTES ============ */}
         {esPro && faqsActivas.length > 0 && (
           <section className="pt-9">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Dudas</p>
+            <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Dudas</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-2xl lg:text-3xl tracking-tight mt-2 mb-3.5">Preguntas frecuentes</h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 items-start">
               {faqsActivas.map((faq) => (
@@ -797,11 +797,11 @@ export default function PerfilClinica() {
                     onClick={() => setOpenFaq(openFaq === faq.id ? null : faq.id)}
                     className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left"
                   >
-                    <span className="font-bold text-[#1A3D3D] text-sm leading-snug">{faq.pregunta}</span>
+                    <span className="font-bold text-[#1A3D3D] text-[15px] md:text-sm leading-snug">{faq.pregunta}</span>
                     <ChevronDown className={`w-4 h-4 shrink-0 text-[#2D6A6A] transition-transform ${openFaq === faq.id ? 'rotate-180' : ''}`} />
                   </button>
                   {openFaq === faq.id && (
-                    <p className="px-4 pb-4 text-sm text-[#666666] font-medium leading-relaxed border-t border-gray-50 pt-3">{faq.respuesta}</p>
+                    <p className="px-4 pb-4 text-[15px] md:text-sm text-[#666666] font-medium leading-relaxed border-t border-gray-50 pt-3">{faq.respuesta}</p>
                   )}
                 </div>
               ))}
@@ -818,7 +818,7 @@ export default function PerfilClinica() {
                 className="w-full flex items-center justify-between gap-3 text-left lg:cursor-default"
               >
                 <div>
-                  <p className="text-red-600 text-[11px] font-extrabold uppercase tracking-[0.14em] flex items-center gap-1.5">
+                  <p className="text-red-600 text-[15px] md:text-[11px] font-extrabold uppercase tracking-[0.14em] flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span> Guardia 24 hs
                   </p>
                   <h2 className="font-['Montserrat'] font-black text-red-700 text-lg lg:text-3xl leading-tight mt-1.5">¿Qué hacer ante una urgencia?</h2>
@@ -829,9 +829,9 @@ export default function PerfilClinica() {
               <div className={`${urgenciaAbierta ? 'grid' : 'hidden'} lg:grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-4 mt-4`}>
                 {data.urgencias.map((u, i) => (
                   <div key={i} className="bg-white border border-red-100 rounded-2xl p-3.5 lg:p-5">
-                    <span className="inline-flex w-8 h-8 rounded-xl bg-red-50 text-red-500 font-black font-['Montserrat'] text-sm items-center justify-center border border-red-100 mb-2">{u.paso}</span>
-                    <h3 className="font-bold text-red-600 font-['Montserrat'] text-sm leading-snug mb-1">{u.titulo}</h3>
-                    <p className="text-red-900/70 text-xs lg:text-sm leading-relaxed font-medium">{u.desc}</p>
+                    <span className="inline-flex w-8 h-8 rounded-xl bg-red-50 text-red-500 font-black font-['Montserrat'] text-[15px] md:text-sm items-center justify-center border border-red-100 mb-2">{u.paso}</span>
+                    <h3 className="font-bold text-red-600 font-['Montserrat'] text-[15px] md:text-sm leading-snug mb-1">{u.titulo}</h3>
+                    <p className="text-red-900/70 text-[15px] md:text-xs lg:text-sm leading-relaxed font-medium">{u.desc}</p>
                   </div>
                 ))}
               </div>
@@ -840,7 +840,7 @@ export default function PerfilClinica() {
                 href={linkUrgencia}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 flex items-center justify-center gap-2 min-h-[48px] rounded-[14px] bg-red-500 hover:bg-red-600 text-white text-xs font-extrabold uppercase tracking-[0.1em] transition lg:inline-flex lg:px-8"
+                className="mt-4 flex items-center justify-center gap-2 min-h-[48px] rounded-[14px] bg-red-500 hover:bg-red-600 text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] transition lg:inline-flex lg:px-8"
               >
                 <AlertTriangle className="w-4 h-4" /> Avisar que voy en camino
               </a>
@@ -851,7 +851,7 @@ export default function PerfilClinica() {
         {/* ============ EQUIPO ============ */}
         {esPro && staff.length > 0 && (
           <section id="equipo" className="pt-9 scroll-mt-24">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Nuestro equipo</p>
+            <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Nuestro equipo</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-2xl lg:text-3xl tracking-tight mt-2 mb-3.5">Profesionales</h2>
             <Carrusel>
               {staff.map((m, idx) => (
@@ -864,20 +864,20 @@ export default function PerfilClinica() {
                     <div className="mx-auto w-20 h-20 rounded-full bg-[#2D6A6A]/10 flex items-center justify-center text-[#2D6A6A] mb-3"><Users className="w-7 h-7" /></div>
                   )}
                   <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[15px] leading-tight">{m.nombre}</h3>
-                  {m.especialidad && <p className="text-[#2D6A6A] text-xs font-bold mt-1">{m.especialidad}</p>}
-                  {m.matricula && <p className="text-gray-400 text-[11px] mt-1">Matrícula {m.tipoMatricula ? `${m.tipoMatricula} ` : ''}{m.matricula}</p>}
+                  {m.especialidad && <p className="text-[#2D6A6A] text-[15px] md:text-xs font-bold mt-1">{m.especialidad}</p>}
+                  {m.matricula && <p className="text-gray-400 text-[15px] md:text-[11px] mt-1">Matrícula {m.tipoMatricula ? `${m.tipoMatricula} ` : ''}{m.matricula}</p>}
                   {m.bio && (() => {
                     const clave = m.id || idx;
                     const abierta = !!bioEquipoAbierta[clave];
                     const larga = m.bio.length > 110;
                     return (
                       <>
-                        <p className={`text-[#666666] text-xs leading-relaxed mt-2 ${larga && !abierta ? 'line-clamp-4' : ''}`}>{m.bio}</p>
+                        <p className={`text-[#666666] text-[15px] md:text-xs leading-relaxed mt-2 ${larga && !abierta ? 'line-clamp-4' : ''}`}>{m.bio}</p>
                         {larga && (
                           <button
                             type="button"
                             onClick={() => setBioEquipoAbierta((prev) => ({ ...prev, [clave]: !abierta }))}
-                            className="mt-1.5 text-[#2D6A6A] text-xs font-bold hover:text-[#1A3D3D] transition-colors"
+                            className="mt-1.5 text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:text-[#1A3D3D] transition-colors"
                           >
                             {abierta ? 'Ver menos' : 'Ver más'}
                           </button>
@@ -894,7 +894,7 @@ export default function PerfilClinica() {
         {/* ============ CASOS CLÍNICOS ============ */}
         {casos.length > 0 && (
           <section className="pt-9">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Casos clínicos</p>
+            <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Casos clínicos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-2xl lg:text-3xl tracking-tight mt-2 mb-3.5">Lo que hacemos</h2>
             <Carrusel>
               {casos.map((c, idx) => (
@@ -909,15 +909,15 @@ export default function PerfilClinica() {
                         onAbrir={() => setCasoAbierto(c)}
                       />
                       {c.fotos.length > 1 && (
-                        <span className="absolute bottom-2 right-2 bg-black/60 text-white text-[11px] font-bold px-2 py-1 rounded-full pointer-events-none">{c.fotos.length} fotos</span>
+                        <span className="absolute bottom-2 right-2 bg-black/60 text-white text-[15px] md:text-[11px] font-bold px-2 py-1 rounded-full pointer-events-none">{c.fotos.length} fotos</span>
                       )}
                     </div>
                   ) : null}
                   <div className="p-4 cursor-pointer" onClick={() => setCasoAbierto(c)}>
-                    {c.patologia && <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-sm leading-snug">{c.patologia}</h3>}
-                    {c.nombre && <p className="text-[#2D6A6A] text-xs font-bold mt-1">{c.nombre}</p>}
-                    {c.desc && <p className="text-[#666666] text-xs leading-relaxed mt-1.5 line-clamp-4">{c.desc}</p>}
-                    <p className="text-[#2D6A6A] text-[11px] font-bold uppercase tracking-wider mt-2.5">Ver caso completo →</p>
+                    {c.patologia && <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[15px] md:text-sm leading-snug">{c.patologia}</h3>}
+                    {c.nombre && <p className="text-[#2D6A6A] text-[15px] md:text-xs font-bold mt-1">{c.nombre}</p>}
+                    {c.desc && <p className="text-[#666666] text-[15px] md:text-xs leading-relaxed mt-1.5 line-clamp-4">{c.desc}</p>}
+                    <p className="text-[#2D6A6A] text-[15px] md:text-[11px] font-bold uppercase tracking-wider mt-2.5">Ver caso completo →</p>
                   </div>
                 </article>
               ))}
@@ -932,7 +932,7 @@ export default function PerfilClinica() {
               ${highlightContacto ? 'scale-[1.02] shadow-[0_0_80px_rgba(45,106,106,0.3)] ring-4 ring-[#4DB6AC]/50' : ''}`}
           >
             <div className="lg:flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Contacto</p>
+              <p className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A6A]">Contacto</p>
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] lg:text-3xl leading-tight tracking-tight mt-2 mb-4">Estamos cerca tuyo</h2>
 
               {otrasSedes.length > 0 && (
@@ -941,8 +941,8 @@ export default function PerfilClinica() {
                     <a key={s.id} href={linkDeSede(s)} target="_blank" rel="noreferrer" className="flex items-center gap-3 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ">
                       <MapPin className="w-5 h-5 text-[#2D6A6A] shrink-0" />
                       <span className="min-w-0">
-                        {s.nombre && <span className="block text-[11px] font-bold uppercase text-gray-400">{s.nombre}</span>}
-                        <span className="block text-sm font-black text-[#1A3D3D]">{(s.direccion || '').split(',')[0].trim()}{zonaDe(s) ? ` · ${zonaDe(s)}` : ''}</span>
+                        {s.nombre && <span className="block text-[15px] md:text-[11px] font-bold uppercase text-gray-400">{s.nombre}</span>}
+                        <span className="block text-[15px] md:text-sm font-black text-[#1A3D3D]">{(s.direccion || '').split(',')[0].trim()}{zonaDe(s) ? ` · ${zonaDe(s)}` : ''}</span>
                       </span>
                     </a>
                   ))}
@@ -959,25 +959,25 @@ export default function PerfilClinica() {
                 {data.whatsapp && (
                   <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex items-center gap-3 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ">
                     <span className="w-9 h-9 rounded-xl bg-[#25D366]/10 text-[#25D366] flex items-center justify-center shrink-0"><Phone className="w-4 h-4" /></span>
-                    <span className="min-w-0"><span className="block text-[11px] font-bold uppercase text-gray-400">WhatsApp</span><span className="block text-sm font-black text-[#1A3D3D] truncate">{whatsappLindo(data.whatsapp)}</span></span>
+                    <span className="min-w-0"><span className="block text-[15px] md:text-[11px] font-bold uppercase text-gray-400">WhatsApp</span><span className="block text-[15px] md:text-sm font-black text-[#1A3D3D] truncate">{whatsappLindo(data.whatsapp)}</span></span>
                   </a>
                 )}
                 {data.email && (
                   <a href={`mailto:${data.email}`} className="flex items-center gap-3 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ">
                     <span className="w-9 h-9 rounded-xl bg-[#2D6A6A]/10 text-[#2D6A6A] flex items-center justify-center shrink-0"><Mail className="w-4 h-4" /></span>
-                    <span className="min-w-0"><span className="block text-[11px] font-bold uppercase text-gray-400">Email</span><span className="block text-sm font-black text-[#1A3D3D] truncate">{data.email}</span></span>
+                    <span className="min-w-0"><span className="block text-[15px] md:text-[11px] font-bold uppercase text-gray-400">Email</span><span className="block text-[15px] md:text-sm font-black text-[#1A3D3D] truncate">{data.email}</span></span>
                   </a>
                 )}
                 {data.telefono && (
                   <a href={`tel:${data.telefono}`} className="flex items-center gap-3 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ">
                     <span className="w-9 h-9 rounded-xl bg-[#2D6A6A]/10 text-[#2D6A6A] flex items-center justify-center shrink-0"><Phone className="w-4 h-4" /></span>
-                    <span className="min-w-0"><span className="block text-[11px] font-bold uppercase text-gray-400">Teléfono fijo</span><span className="block text-sm font-black text-[#1A3D3D] truncate">{data.telefono}</span></span>
+                    <span className="min-w-0"><span className="block text-[15px] md:text-[11px] font-bold uppercase text-gray-400">Teléfono fijo</span><span className="block text-[15px] md:text-sm font-black text-[#1A3D3D] truncate">{data.telefono}</span></span>
                   </a>
                 )}
                 {data.sitioWeb && (
                   <a href={data.sitioWeb} target="_blank" rel="noreferrer" className="flex items-center gap-3 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ">
                     <span className="w-9 h-9 rounded-xl bg-[#2D6A6A]/10 text-[#2D6A6A] flex items-center justify-center shrink-0"><Globe className="w-4 h-4" /></span>
-                    <span className="min-w-0"><span className="block text-[11px] font-bold uppercase text-gray-400">Sitio web</span><span className="block text-sm font-black text-[#1A3D3D] truncate">{data.sitioWeb.replace(/^https?:\/\//, '')}</span></span>
+                    <span className="min-w-0"><span className="block text-[15px] md:text-[11px] font-bold uppercase text-gray-400">Sitio web</span><span className="block text-[15px] md:text-sm font-black text-[#1A3D3D] truncate">{data.sitioWeb.replace(/^https?:\/\//, '')}</span></span>
                   </a>
                 )}
                 {data.redes?.instagram && (
@@ -989,25 +989,25 @@ export default function PerfilClinica() {
                   >
                     <span className="w-9 h-9 rounded-xl bg-[#E4405F]/10 text-[#E4405F] flex items-center justify-center shrink-0"><Instagram className="w-4 h-4" /></span>
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-bold uppercase text-gray-400">Instagram</span>
-                      <span className="block text-sm font-black text-[#1A3D3D] truncate">@{String(data.redes.instagram).replace(/\/+$/, '').split('?')[0].split('/').pop().replace(/^@/, '')}</span>
+                      <span className="block text-[15px] md:text-[11px] font-bold uppercase text-gray-400">Instagram</span>
+                      <span className="block text-[15px] md:text-sm font-black text-[#1A3D3D] truncate">@{String(data.redes.instagram).replace(/\/+$/, '').split('?')[0].split('/').pop().replace(/^@/, '')}</span>
                     </span>
                   </a>
                 )}
                 {data.redes && (data.redes.facebook || data.redes.tiktok || data.redes.linkedin) && (
                   <div className="grid grid-cols-2 gap-2">
                     {data.redes.facebook && (
-                      <a href={data.redes.facebook} target="_blank" rel="noreferrer" className="flex-1 flex items-center justify-center gap-2 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md text-[#1877F2] text-sm font-bold">
+                      <a href={data.redes.facebook} target="_blank" rel="noreferrer" className="flex-1 flex items-center justify-center gap-2 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md text-[#1877F2] text-[15px] md:text-sm font-bold">
                         <Facebook className="w-4 h-4" /> Facebook
                       </a>
                     )}
                     {data.redes.tiktok && (
-                      <a href={data.redes.tiktok} target="_blank" rel="noreferrer" className="flex-1 flex items-center justify-center gap-2 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md text-[#1A3D3D] text-sm font-bold">
+                      <a href={data.redes.tiktok} target="_blank" rel="noreferrer" className="flex-1 flex items-center justify-center gap-2 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md text-[#1A3D3D] text-[15px] md:text-sm font-bold">
                         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg> TikTok
                       </a>
                     )}
                     {data.redes.linkedin && (
-                      <a href={data.redes.linkedin} target="_blank" rel="noreferrer" className="flex-1 flex items-center justify-center gap-2 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md text-[#0A66C2] text-sm font-bold">
+                      <a href={data.redes.linkedin} target="_blank" rel="noreferrer" className="flex-1 flex items-center justify-center gap-2 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md text-[#0A66C2] text-[15px] md:text-sm font-bold">
                         <Linkedin className="w-4 h-4" /> LinkedIn
                       </a>
                     )}
@@ -1042,10 +1042,10 @@ export default function PerfilClinica() {
       {/* ============ BARRA FIJA (celular): WhatsApp | Cómo llegar ============ */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-[110] px-4 pt-3 pb-4 bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-[0_-10px_30px_rgba(26,61,61,0.08)]">
         <div className="flex rounded-2xl overflow-hidden shadow-lg">
-          <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex-1 min-h-[52px] bg-[#25D366] text-white flex items-center justify-center text-xs font-extrabold uppercase tracking-[0.1em]">
+          <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex-1 min-h-[52px] bg-[#25D366] text-white flex items-center justify-center text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em]">
             WhatsApp
           </a>
-          <a href="#contacto" onClick={irAContacto} className="flex-1 min-h-[52px] bg-[#1A3D3D] text-white flex items-center justify-center text-xs font-extrabold uppercase tracking-[0.1em] border-l border-white/25">
+          <a href="#contacto" onClick={irAContacto} className="flex-1 min-h-[52px] bg-[#1A3D3D] text-white flex items-center justify-center text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] border-l border-white/25">
             Cómo llegar
           </a>
         </div>

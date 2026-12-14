@@ -38,7 +38,7 @@ export function SelectorPills({ opciones, seleccion, onCambio, multiple = true, 
             onClick={() => tocar(o.id)}
             aria-pressed={activa}
             disabled={bloqueada}
-            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold border shadow-sm transition-all duration-300 ease-in-out ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[15px] md:text-[13px] font-semibold border shadow-sm transition-all duration-300 ease-in-out ${
               activa
                 ? 'bg-[#2D6A6A]/10 border-[#2D6A6A] text-[#1A3D3D]'
                 : bloqueada
@@ -62,7 +62,7 @@ export function CampoBolsa({ titulo, requerido, ayuda, error, campo, children })
       <p className="text-[16px] md:text-[17px] font-bold text-[#1A3D3D] mb-1 font-['Montserrat']">
         {titulo} {requerido && <span className="text-red-500">*</span>}
       </p>
-      {ayuda && <p className="text-[14px] text-[#666666] mb-3 leading-relaxed">{ayuda}</p>}
+      {ayuda && <p className="text-[15px] md:text-[14px] text-[#666666] mb-3 leading-relaxed">{ayuda}</p>}
       {!ayuda && <div className="mb-3" />}
       {children}
       <AvisoCampo mensaje={error} className="mt-3" />
@@ -117,13 +117,13 @@ export function VentanaConfirmar({ abierta, titulo, texto, textoBoton = 'Confirm
         <AlertTriangle className="w-6 h-6" />
       </div>
       <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] leading-tight mb-2 pr-10">{titulo}</h3>
-      {texto && <p className="text-[14px] text-[#666666] leading-relaxed mb-6">{texto}</p>}
-      {error && <p className="text-[13px] font-semibold text-red-600 mb-4">{error}</p>}
+      {texto && <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mb-6">{texto}</p>}
+      {error && <p className="text-[15px] md:text-[13px] font-semibold text-red-600 mb-4">{error}</p>}
       <div className="flex flex-col-reverse sm:flex-row gap-2">
-        <button type="button" onClick={onCerrar} disabled={trabajando} className="flex-1 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[14px] font-semibold transition-colors">
+        <button type="button" onClick={onCerrar} disabled={trabajando} className="flex-1 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
           Cancelar
         </button>
-        <button aria-busy={trabajando} type="button" onClick={onConfirmar} disabled={trabajando} className={`flex-1 py-3.5 rounded-2xl text-[14px] font-semibold text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-70 ${peligro ? 'bg-red-600 hover:bg-red-700' : 'bg-[#2D6A6A] hover:bg-[#1A3D3D]'}`}>
+        <button aria-busy={trabajando} type="button" onClick={onConfirmar} disabled={trabajando} className={`flex-1 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-70 ${peligro ? 'bg-red-600 hover:bg-red-700' : 'bg-[#2D6A6A] hover:bg-[#1A3D3D]'}`}>
           {trabajando && <CirculoCarga className="w-4 h-4" />} {textoBoton}
         </button>
       </div>
@@ -153,7 +153,7 @@ export function SelectorAreas({ seleccion = [], onCambio, maximo = null, sugerid
   }, [texto]);
 
   if (deshabilitado) {
-    return <p className="bg-[#F4F7F7] rounded-2xl px-4 py-3 text-[14px] text-[#666666]">{textoDeshabilitado || 'Para este puesto no hace falta elegir especialidades.'}</p>;
+    return <p className="bg-[#F4F7F7] rounded-2xl px-4 py-3 text-[15px] md:text-[14px] text-[#666666]">{textoDeshabilitado || 'Para este puesto no hace falta elegir especialidades.'}</p>;
   }
 
   const pill = (area) => {
@@ -166,7 +166,7 @@ export function SelectorAreas({ seleccion = [], onCambio, maximo = null, sugerid
         onClick={() => tocar(area)}
         disabled={bloqueada}
         aria-pressed={activa}
-        className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold border shadow-sm transition-all duration-300 ease-in-out ${
+        className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[15px] md:text-[13px] font-semibold border shadow-sm transition-all duration-300 ease-in-out ${
           activa ? 'bg-[#2D6A6A]/10 border-[#2D6A6A] text-[#1A3D3D]'
             : bloqueada ? 'bg-white border-gray-100 text-gray-300 cursor-not-allowed shadow-none'
               : 'bg-white border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A]/60 hover:-translate-y-0.5'
@@ -186,7 +186,7 @@ export function SelectorAreas({ seleccion = [], onCambio, maximo = null, sugerid
       {seleccion.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {seleccion.map((a) => (
-            <span key={a} className="inline-flex items-center gap-1.5 bg-[#2D6A6A] text-white rounded-full pl-4 pr-2 py-2 text-[13px] font-semibold">
+            <span key={a} className="inline-flex items-center gap-1.5 bg-[#2D6A6A] text-white rounded-full pl-4 pr-2 py-2 text-[15px] md:text-[13px] font-semibold">
               {a}
               <button type="button" onClick={() => tocar(a)} aria-label={`Quitar ${a}`} className="w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center"><X className="w-3 h-3" /></button>
             </span>
@@ -196,7 +196,7 @@ export function SelectorAreas({ seleccion = [], onCambio, maximo = null, sugerid
    
       {sugeridasLimpias.length > 0 && (
         <div>
-          <p className="text-[13px] font-bold text-[#666666] mb-2">De tu perfil</p>
+          <p className="text-[15px] md:text-[13px] font-bold text-[#666666] mb-2">De tu perfil</p>
           <div className="flex flex-wrap gap-2 pt-1">{sugeridasLimpias.map(pill)}</div>
         </div>
       )}
@@ -217,7 +217,7 @@ export function SelectorAreas({ seleccion = [], onCambio, maximo = null, sugerid
       {lleno && (
         <div className="flex items-start gap-2.5 bg-[#2D6A6A]/10 text-[#1A3D3D] rounded-2xl px-4 py-3">
           <Info className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" />
-          <p className="text-[13px] leading-relaxed">
+          <p className="text-[15px] md:text-[13px] leading-relaxed">
             Llegaste al máximo de {maximo} especialidades. Las que están en gris no se pueden sumar: sacá una de las elegidas (tocando la X) para elegir otra.
           </p>
         </div>
@@ -226,7 +226,7 @@ export function SelectorAreas({ seleccion = [], onCambio, maximo = null, sugerid
       {texto.trim() ? (
         resultados.length > 0
           ? <div className="flex flex-wrap gap-2 pt-1">{resultados.map(pill)}</div>
-          : <p className="text-[14px] text-[#666666]">No encontramos «{texto.trim()}». Probá con otra palabra o buscala en la lista.</p>
+          : <p className="text-[15px] md:text-[14px] text-[#666666]">No encontramos «{texto.trim()}». Probá con otra palabra o buscala en la lista.</p>
       ) : (
         /* Grupos desplegables: se abre uno a la vez */
         <div className="border border-gray-100 rounded-2xl divide-y divide-gray-100 overflow-hidden">
@@ -236,9 +236,9 @@ export function SelectorAreas({ seleccion = [], onCambio, maximo = null, sugerid
             return (
               <div key={g.id}>
                 <button type="button" onClick={() => setAbierto(estaAbierto ? null : g.id)} className={`w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors ${estaAbierto ? 'bg-[#F4F7F7]' : 'bg-white hover:bg-[#F4F7F7]/60'}`}>
-                  <span className="text-[14px] font-semibold text-[#1A3D3D]">
+                  <span className="text-[15px] md:text-[14px] font-semibold text-[#1A3D3D]">
                     {g.grupo}
-                    {elegidasGrupo > 0 && <span className="ml-2 bg-[#2D6A6A] text-white text-[11px] font-bold px-2 py-0.5 rounded-full">{elegidasGrupo}</span>}
+                    {elegidasGrupo > 0 && <span className="ml-2 bg-[#2D6A6A] text-white text-[15px] md:text-[11px] font-bold px-2 py-0.5 rounded-full">{elegidasGrupo}</span>}
                   </span>
                   <ChevronDown className={`w-4 h-4 text-[#666666] shrink-0 transition-transform ${estaAbierto ? 'rotate-180' : ''}`} />
                 </button>
@@ -272,11 +272,11 @@ export function CartelRegistro({ abierto, onCerrar, motivo = 'publicar' }) {
         <Lock className="w-6 h-6" />
       </div>
       <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] leading-tight mb-2">Creá tu perfil en 5 minutos</h3>
-      <p className="text-[14px] text-[#666666] leading-relaxed mb-6">{textos[motivo] || textos.publicar} Es gratis.</p>
-      <button type="button" onClick={() => irALogin(true)} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white py-3.5 rounded-2xl text-[14px] font-semibold transition-colors mb-2">
+      <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mb-6">{textos[motivo] || textos.publicar} Es gratis.</p>
+      <button type="button" onClick={() => irALogin(true)} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors mb-2">
         Crear mi perfil
       </button>
-      <button type="button" onClick={() => irALogin(false)} className="w-full bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[14px] font-semibold transition-colors">
+      <button type="button" onClick={() => irALogin(false)} className="w-full bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
         Ya tengo cuenta
       </button>
     </VentanaBolsa>
@@ -289,10 +289,10 @@ export function CartelVerificacion({ abierto, onCerrar }) {
   return (
     <VentanaBolsa abierta={abierto} onCerrar={onCerrar} ancho="max-w-md">
       <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] leading-tight mb-2 pr-10">Tu cuenta está en revisión</h3>
-      <p className="text-[14px] text-[#666666] leading-relaxed mb-6">
+      <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mb-6">
         Publicar en la Bolsa de Trabajo ya podés: tu publicación queda en espera y sale sola apenas verifiquemos tu cuenta (la matrícula, o el comprobante de cursada si sos estudiante). Lo que sí espera la verificación es postularte a las ofertas. Mientras tanto podés seguir armando tu perfil.
       </p>
-      <button type="button" onClick={() => navigate('/ecosistema')} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white py-3.5 rounded-2xl text-[14px] font-semibold transition-colors">
+      <button type="button" onClick={() => navigate('/ecosistema')} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
         Ir a mi cuenta
       </button>
     </VentanaBolsa>
@@ -309,10 +309,10 @@ export function CartelTerminarPerfil({ abierto, onCerrar, rol }) {
   return (
     <VentanaBolsa abierta={abierto} onCerrar={onCerrar} ancho="max-w-md">
       <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] leading-tight mb-2 pr-10">Primero terminá tu perfil</h3>
-      <p className="text-[14px] text-[#666666] leading-relaxed mb-6">
+      <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mb-6">
         Con eso verificamos tu cuenta y tu publicación sale sola. Seguís desde donde quedaste.
       </p>
-      <button type="button" onClick={irAlCuestionario} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white py-3.5 rounded-2xl text-[14px] font-semibold transition-colors">
+      <button type="button" onClick={irAlCuestionario} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
         Terminar mi perfil
       </button>
     </VentanaBolsa>
@@ -434,19 +434,19 @@ export function BotonImagenOferta({ oferta, disponible = null, mostrarArroba = f
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button aria-busy={trabajando} type="button" onClick={compartir} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-colors disabled:opacity-60">
+      <button aria-busy={trabajando} type="button" onClick={compartir} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-xl px-3.5 py-2 text-[15px] md:text-[13px] font-semibold transition-colors disabled:opacity-60">
         {trabajando ? <CirculoCarga className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5 text-[#2D6A6A]" />} Compartir
       </button>
-      {mensaje && <span className="text-[12px] font-semibold text-[#2D6A6A]">{mensaje}</span>}
+      {mensaje && <span className="text-[15px] md:text-[12px] font-semibold text-[#2D6A6A]">{mensaje}</span>}
       {/* En el celu la ventana no se abre: dejamos a mano el botón para copiar el @ de la clínica */}
       {instagram && (mostrarArroba || !vista) && (
-        <button type="button" onClick={copiarInstagram} className="inline-flex items-center gap-1.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-colors">
+        <button type="button" onClick={copiarInstagram} className="inline-flex items-center gap-1.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-xl px-3.5 py-2 text-[15px] md:text-[13px] font-semibold transition-colors">
           {copiado === 'instagram' ? <Check className="w-3.5 h-3.5 text-[#2D6A6A]" /> : <Copy className="w-3.5 h-3.5 text-[#2D6A6A]" />} {copiado === 'instagram' ? 'Copiado' : `Copiar @${instagram}`}
         </button>
       )}
       {/* Panel admin: si no cargó Instagram, lo decimos en vez de esconder el botón */}
       {mostrarArroba && !instagram && (
-        <span className="inline-flex items-center gap-1.5 bg-[#F4F7F7] text-gray-400 rounded-xl px-3.5 py-2 text-[13px] font-semibold">
+        <span className="inline-flex items-center gap-1.5 bg-[#F4F7F7] text-gray-400 rounded-xl px-3.5 py-2 text-[15px] md:text-[13px] font-semibold">
           {estadoArroba === 'buscando' ? <CirculoCarga className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
           {estadoArroba === 'buscando' ? 'Buscando @' : 'Sin Instagram'}
         </span>
@@ -456,19 +456,19 @@ export function BotonImagenOferta({ oferta, disponible = null, mostrarArroba = f
         <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] leading-tight mb-4 pr-10">Imagen para compartir</h3>
         {vista && <img src={vista.url} alt="Imagen de la oferta" className="w-full rounded-2xl border border-gray-100 mb-4" />}
         <div className="flex flex-col gap-2">
-          <button type="button" onClick={copiarImagen} className="w-full inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white py-3.5 rounded-2xl text-[14px] font-semibold transition-colors">
+          <button type="button" onClick={copiarImagen} className="w-full inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
             <Copy className="w-4 h-4" /> Copiar imagen
           </button>
-          <button type="button" onClick={copiarTexto} className="w-full inline-flex items-center justify-center gap-2 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[14px] font-semibold transition-colors">
+          <button type="button" onClick={copiarTexto} className="w-full inline-flex items-center justify-center gap-2 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
             <Copy className="w-4 h-4" /> Copiar link
           </button>
           {instagram && (
-            <button type="button" onClick={copiarInstagram} className="w-full inline-flex items-center justify-center gap-2 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[14px] font-semibold transition-colors">
+            <button type="button" onClick={copiarInstagram} className="w-full inline-flex items-center justify-center gap-2 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
               <Copy className="w-4 h-4" /> Copiar @{instagram}
             </button>
           )}
         </div>
-        <p className="text-[13px] text-[#666666] mt-3 leading-relaxed">
+        <p className="text-[15px] md:text-[13px] text-[#666666] mt-3 leading-relaxed">
           {copiado === 'imagen' && 'Imagen copiada: pegala en la historia. Después copiá el link.'}
           {copiado === 'texto' && 'Link copiado: pegalo como sticker en la historia.'}
           {copiado === 'instagram' && 'Usuario copiado: pegalo en la historia para etiquetar a la clínica.'}

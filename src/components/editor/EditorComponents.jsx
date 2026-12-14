@@ -222,12 +222,12 @@ export function BuscadorDireccionGoogle({ id, valor, onEscribir, onElegir, place
         />
       </div>
       {soloLocales && estadoMapa === 'listo' && (
-        <button type="button" onClick={() => setPorDireccion((v) => !v)} className="mt-2 text-[13px] font-semibold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D]">
+        <button type="button" onClick={() => setPorDireccion((v) => !v)} className="mt-2 text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D]">
           {porDireccion ? 'Volver a buscar por el nombre de la veterinaria' : '¿No la encontrás? Buscá por dirección'}
         </button>
       )}
       {estadoMapa === 'error' && (
-        <p className="text-[11px] font-bold text-red-500 mt-1.5 ml-1">No pudimos cargar Google Maps. Recargá la página para volver a intentar.</p>
+        <p className="text-[15px] md:text-[11px] font-bold text-red-500 mt-1.5 ml-1">No pudimos cargar Google Maps. Recargá la página para volver a intentar.</p>
       )}
     </div>
   );
@@ -290,17 +290,17 @@ export const Tooltip = ({ text, isSection = false }) => {
             w-[260px] sm:w-[280px] text-left leading-relaxed normal-case tracking-normal font-normal transition-transform duration-200 ease-out
             ${isSection
               ? 'bg-white border border-gray-100 p-4 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.3)]'
-              : 'bg-[#1A3D3D] text-white text-sm font-medium p-3 rounded-xl shadow-2xl border border-white/10'
+              : 'bg-[#1A3D3D] text-white text-[15px] md:text-sm font-medium p-3 rounded-xl shadow-2xl border border-white/10'
             }
           `}
         >
           {isSection && (
             <div className="flex items-center gap-2 mb-2">
               <div className="w-1.5 h-1.5 rounded-full bg-[#2D6A6A]"></div>
-              <span className="text-xs font-black text-[#2D6A6A] tracking-wide uppercase">Importante</span>
+              <span className="text-[15px] md:text-xs font-black text-[#2D6A6A] tracking-wide uppercase">Importante</span>
             </div>
           )}
-          <p className={isSection ? 'text-sm text-[#666666] font-medium leading-relaxed' : ''}>{text}</p>
+          <p className={isSection ? 'text-[15px] md:text-sm text-[#666666] font-medium leading-relaxed' : ''}>{text}</p>
         </div>
         <div className={`absolute top-full left-1/2 -translate-x-1/2 border-[7px] border-transparent ${isSection ? 'border-t-white' : 'border-t-[#1A3D3D]'}`}></div>
       </div>
@@ -318,12 +318,12 @@ export const InputGroup = ({ label, id, type = 'text', placeholder, value, onCha
   return (
     <div className="mb-6 w-full">
       <div className="flex justify-between items-end mb-2 ml-1">
-        <label htmlFor={id} className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none">
+        <label htmlFor={id} className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none">
           {label} {required && <span className="text-red-400 ml-1">*</span>}
           {tooltip && <Tooltip text={tooltip} />}
         </label>
         {maxLength && (
-          <span className={`text-[11px] font-black tracking-wider leading-none transition-colors ${isNearLimit ? 'text-red-500' : 'text-gray-400'}`}>
+          <span className={`text-[15px] md:text-[11px] font-black tracking-wider leading-none transition-colors ${isNearLimit ? 'text-red-500' : 'text-gray-400'}`}>
             {value?.length || 0} / {maxLength}
           </span>
         )}
@@ -377,7 +377,7 @@ export const InputGroup = ({ label, id, type = 'text', placeholder, value, onCha
 export const ToggleSwitch = ({ label, checked, onChange, tooltip, className = '' }) => (
   <div className={`flex items-center justify-between gap-4 ${className}`}>
     <div className="flex items-center flex-1">
-      <span className="text-sm font-bold text-[#1A3D3D]">{label}</span>
+      <span className="text-[15px] md:text-sm font-bold text-[#1A3D3D]">{label}</span>
       {tooltip && <Tooltip text={tooltip} />}
     </div>
     <button
@@ -404,7 +404,7 @@ export const Accordion = ({ title, icon: Icon, children, isOpen, onToggle, toolt
           <div className={`p-2.5 rounded-xl transition-all duration-300 ease-in-out ${isOpen ? 'bg-[#1A3D3D] text-white' : 'bg-transparent text-[#2D6A6A]'}`}>
             {Icon && <Icon className="w-5 h-5" />}
           </div>
-          <h3 className={`font-black text-sm md:text-base uppercase tracking-wider transition-colors duration-300 flex items-center gap-2 ${isOpen ? 'text-[#1A3D3D]' : 'text-[#666666] md:text-[#1A3D3D]'}`}>
+          <h3 className={`font-black text-[15px] md:text-base uppercase tracking-wider transition-colors duration-300 flex items-center gap-2 ${isOpen ? 'text-[#1A3D3D]' : 'text-[#666666] md:text-[#1A3D3D]'}`}>
             {title}
             {alerta && !isOpen && <PuntoAlerta />}
           </h3>
@@ -414,14 +414,14 @@ export const Accordion = ({ title, icon: Icon, children, isOpen, onToggle, toolt
             </div>
           )}
           {avisoTexto && isOpen && (
-            <span className="inline text-[13px] font-bold text-[#FF9800] normal-case tracking-normal animate-in fade-in duration-300">
+            <span className="inline text-[15px] md:text-[13px] font-bold text-[#FF9800] normal-case tracking-normal animate-in fade-in duration-300">
               {avisoTexto}
             </span>
           )}
         </div>
         <div className="flex items-center gap-4">
           {contador && (
-            <span className={`text-xs font-bold transition-all ${contadorAlLimite ? 'text-red-500 animate-pulse' : 'text-gray-400'} ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
+            <span className={`text-[15px] md:text-xs font-bold transition-all ${contadorAlLimite ? 'text-red-500 animate-pulse' : 'text-gray-400'} ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
               {contador.actual} / {contador.max}
             </span>
           )}
@@ -446,7 +446,7 @@ export function CampoWhatsapp({ id, label, requerido, valor, onCambio, tooltip, 
   return (
     <div className="mb-6 w-full">
       {label && (
-        <label htmlFor={id} className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 ml-1">
+        <label htmlFor={id} className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 ml-1">
           {label} {requerido && <span className="text-red-400 ml-1">*</span>}
           {tooltip && <Tooltip text={tooltip} />}
         </label>
@@ -466,7 +466,7 @@ export function CampoWhatsapp({ id, label, requerido, valor, onCambio, tooltip, 
           className="flex-1 bg-transparent px-4 py-3.5 text-base font-medium focus:outline-none text-[#1A3D3D]"
         />
       </div>
-      {ayuda && <p className="text-xs text-[#666666] font-medium mt-2 ml-1 leading-relaxed">{ayuda}</p>}
+      {ayuda && <p className="text-[15px] md:text-xs text-[#666666] font-medium mt-2 ml-1 leading-relaxed">{ayuda}</p>}
     </div>
   );
 }
@@ -570,7 +570,7 @@ export function RecortadorImagen({ imagen, forma = 'cuadrado', tamanoSalida = 51
       </div>
 
       <div className="mt-8 w-full max-w-[256px]">
-        <label className="text-sm font-bold text-[#666666] uppercase tracking-widest mb-3 flex justify-between">
+        <label className="text-[15px] md:text-sm font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-3 flex justify-between">
           <span>Alejar</span><span>Acercar</span>
         </label>
         <input
@@ -586,7 +586,7 @@ export function RecortadorImagen({ imagen, forma = 'cuadrado', tamanoSalida = 51
           <button
             type="button"
             onClick={verEntera}
-            className="mt-4 w-full text-[11px] font-black text-[#2D6A6A] uppercase tracking-widest hover:text-[#1A3D3D] transition-colors flex items-center justify-center gap-1.5"
+            className="mt-4 w-full text-[15px] md:text-[11px] font-black text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest hover:text-[#1A3D3D] transition-colors flex items-center justify-center gap-1.5"
           >
             <Maximize2 className="w-3.5 h-3.5" /> Ver la imagen entera
           </button>
@@ -723,7 +723,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
         <div className="fixed inset-0 bg-[#1A3D3D]/40 backdrop-blur-md z-[300] flex items-center justify-center p-4">
           <div className="bg-white rounded-[28px] w-full max-w-sm p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
             <h3 className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] mb-1">¿A qué grupo pertenece?</h3>
-            <p className="text-sm text-[#666666] mb-5">
+            <p className="text-[15px] md:text-sm text-[#666666] mb-5">
               Vas a agregar: <span className="font-bold text-[#1A3D3D]">"{modalPropio.texto}"</span>
             </p>
             <div className="flex flex-col gap-2 max-h-[50vh] overflow-y-auto pr-1">
@@ -732,7 +732,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
                   key={grupo.id}
                   type="button"
                   onClick={() => setGrupoElegido(grupo.id)}
-                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-bold border transition-colors ${grupoElegido === grupo.id ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
+                  className={`w-full text-left px-4 py-3 rounded-xl text-[15px] md:text-sm font-bold border transition-colors ${grupoElegido === grupo.id ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
                 >
                   {grupo.grupo}
                 </button>
@@ -742,7 +742,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
               <button
                 type="button"
                 onClick={() => { setModalPropio({ abierto: false, texto: '' }); setGrupoElegido(''); }}
-                className="flex-1 px-4 py-3 rounded-xl text-sm font-bold text-[#666666] hover:bg-gray-100 transition-colors border border-gray-200"
+                className="flex-1 px-4 py-3 rounded-xl text-[15px] md:text-sm font-bold text-[#666666] hover:bg-gray-100 transition-colors border border-gray-200"
               >
                 Cancelar
               </button>
@@ -750,7 +750,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
                 type="button"
                 onClick={confirmarPropio}
                 disabled={!grupoElegido}
-                className="flex-1 px-4 py-3 rounded-xl text-sm font-bold bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors disabled:opacity-40"
+                className="flex-1 px-4 py-3 rounded-xl text-[15px] md:text-sm font-bold bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors disabled:opacity-40"
               >
                 Agregar
               </button>
@@ -769,7 +769,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar especialidad... (ej: oncología, ecografía, quirófano)"
-          className="w-full pl-11 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-medium text-[#1A3D3D] focus:outline-none focus:border-[#2D6A6A] focus:bg-white transition-all"
+          className="w-full pl-11 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl text-[15px] md:text-sm font-medium text-[#1A3D3D] focus:outline-none focus:border-[#2D6A6A] focus:bg-white transition-all"
         />
         {busqueda && (
           <button type="button" onClick={() => setBusqueda('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-[#666666]">
@@ -783,7 +783,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
         <div className="mb-6 bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden">
           {resultados.length > 0 ? (
             <>
-              <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest px-4 pt-3 pb-2">
+              <p className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest px-4 pt-3 pb-2">
                 {resultados.length} resultado{resultados.length !== 1 ? 's' : ''}
               </p>
               <div className="flex flex-col divide-y divide-gray-100">
@@ -797,8 +797,8 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
                       className={`w-full flex items-center justify-between px-4 py-3.5 text-left transition-colors ${seleccionada ? 'bg-[#1A3D3D]/5' : 'hover:bg-white'}`}
                     >
                       <div>
-                        <p className={`text-sm font-bold ${seleccionada ? 'text-[#1A3D3D]' : 'text-[#333333]'}`}>{opcion}</p>
-                        <p className="text-[11px] text-gray-400 font-medium mt-0.5">{grupoNombre}</p>
+                        <p className={`text-[15px] md:text-sm font-bold ${seleccionada ? 'text-[#1A3D3D]' : 'text-[#333333]'}`}>{opcion}</p>
+                        <p className="text-[15px] md:text-[11px] text-gray-400 font-medium mt-0.5">{grupoNombre}</p>
                       </div>
                       <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ml-4 transition-colors ${seleccionada ? 'bg-[#1A3D3D] border-[#1A3D3D]' : 'border-gray-300'}`}>
                         {seleccionada && <Check className="w-3 h-3 text-white" />}
@@ -810,7 +810,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
               <button
                 type="button"
                 onClick={() => setModalPropio({ abierto: true, texto: busqueda.trim() })}
-                className="w-full px-4 py-3.5 flex items-center gap-2 text-[#2D6A6A] text-sm font-bold hover:bg-white transition-colors border-t border-gray-100"
+                className="w-full px-4 py-3.5 flex items-center gap-2 text-[#2D6A6A] text-[15px] md:text-sm font-bold hover:bg-white transition-colors border-t border-gray-100"
               >
                 <Plus className="w-4 h-4 shrink-0" />
                 Agregar "{busqueda.trim()}" como especialidad propia
@@ -818,13 +818,13 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
             </>
           ) : (
             <div className="px-4 py-5 flex flex-col gap-3">
-              <p className="text-sm text-[#666666] font-medium">
+              <p className="text-[15px] md:text-sm text-[#666666] font-medium">
                 No encontramos "<span className="font-bold text-[#1A3D3D]">{busqueda}</span>" entre las especialidades predefinidas.
               </p>
               <button
                 type="button"
                 onClick={() => setModalPropio({ abierto: true, texto: busqueda.trim() })}
-                className="w-full py-3 bg-[#2D6A6A] text-white text-sm font-bold rounded-xl hover:bg-[#1A3D3D] transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 bg-[#2D6A6A] text-white text-[15px] md:text-sm font-bold rounded-xl hover:bg-[#1A3D3D] transition-colors flex items-center justify-center gap-2"
               >
                 <Plus className="w-4 h-4" /> Agregar como especialidad propia
               </button>
@@ -842,8 +842,8 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
         const elegidos = Array.isArray(origenAnimales) ? origenAnimales : [];
         return (
           <div key={clave} className="mb-6 bg-[#F4F7F7] border border-[#2D6A6A]/20 rounded-2xl px-4 py-4">
-            <p className="text-[13px] font-bold text-[#1A3D3D] mb-1">{datosAnimales.padre}: ¿cuáles atienden?</p>
-            <p className="text-[12px] text-[#666666] mb-3">Opcional. Así los tutores te encuentran cuando buscan por animal.</p>
+            <p className="text-[15px] md:text-[13px] font-bold text-[#1A3D3D] mb-1">{datosAnimales.padre}: ¿cuáles atienden?</p>
+            <p className="text-[15px] md:text-[12px] text-[#666666] mb-3">Opcional. Así los tutores te encuentran cuando buscan por animal.</p>
             <div className="flex flex-wrap gap-2">
               {datosAnimales.opciones.map((animal) => {
                 const activo = elegidos.includes(animal);
@@ -852,7 +852,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
                     key={animal}
                     type="button"
                     onClick={() => alternarAnimal('atencion_por_especie', campoAnimales, animal)}
-                    className={`px-3 py-1.5 rounded-full text-[13px] font-medium border transition-colors ${activo ? 'bg-[#2D6A6A] text-white border-[#2D6A6A]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
+                    className={`px-3 py-1.5 rounded-full text-[15px] md:text-[13px] font-medium border transition-colors ${activo ? 'bg-[#2D6A6A] text-white border-[#2D6A6A]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
                   >
                     {animal}
                   </button>
@@ -888,9 +888,9 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
                 onClick={() => setExpandidos((prev) => ({ ...prev, [grupo.id]: !expandido }))}
               >
                 <IconoGrupo className={`w-5 h-5 shrink-0 transition-colors duration-300 ${resaltado ? 'text-[#2D6A6A]' : 'text-[#666666]'}`} />
-                <span className={`flex-1 text-sm font-black ${resaltado ? 'text-[#1A3D3D]' : 'text-[#666666]'}`}>{grupo.grupo}</span>
+                <span className={`flex-1 text-[15px] md:text-sm font-black ${resaltado ? 'text-[#1A3D3D]' : 'text-[#666666]'}`}>{grupo.grupo}</span>
                 {!expandido && totalSeleccionadas > 0 && (
-                  <span className="text-[11px] font-bold text-[#2D6A6A] bg-[#2D6A6A]/10 px-2.5 py-1 rounded-full shrink-0">
+                  <span className="text-[15px] md:text-[11px] font-bold text-[#2D6A6A] bg-[#2D6A6A]/10 px-2.5 py-1 rounded-full shrink-0">
                     {totalSeleccionadas} seleccionada{totalSeleccionadas !== 1 ? 's' : ''}
                   </span>
                 )}
@@ -900,14 +900,14 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
               {/* Resumen de lo elegido cuando el grupo está cerrado */}
               {!expandido && totalSeleccionadas > 0 && (
                 <div className="px-4 pb-3 flex flex-wrap gap-1.5">
-                  {seleccionadas.map((s) => <span key={s} className="text-[11px] font-medium bg-[#F4F7F7] text-[#2D6A6A] border border-[#2D6A6A]/20 px-2.5 py-1 rounded-full">{s}</span>)}
-                  {personalizados.map((s) => <span key={s} className="text-[11px] font-medium bg-[#F4F7F7] text-[#666666] border border-gray-200 px-2.5 py-1 rounded-full">{s}</span>)}
+                  {seleccionadas.map((s) => <span key={s} className="text-[15px] md:text-[11px] font-medium bg-[#F4F7F7] text-[#2D6A6A] border border-[#2D6A6A]/20 px-2.5 py-1 rounded-full">{s}</span>)}
+                  {personalizados.map((s) => <span key={s} className="text-[15px] md:text-[11px] font-medium bg-[#F4F7F7] text-[#666666] border border-gray-200 px-2.5 py-1 rounded-full">{s}</span>)}
                 </div>
               )}
 
               {expandido && (
                 <div className="px-4 pb-5 border-t border-gray-100 pt-4 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-2">Opciones</p>
+                  <p className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">Opciones</p>
                   <div className="flex flex-col gap-2 mb-4">
                     {grupo.opciones.map((opcion) => {
                       const isChecked = seleccionadas.includes(opcion);
@@ -916,7 +916,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
                           key={opcion}
                           type="button"
                           onClick={() => alternarOpcion(grupo.id, opcion)}
-                          className={`w-full justify-start px-4 py-2.5 rounded-xl text-[13px] font-bold border transition-colors flex items-center gap-3 ${isChecked ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
+                          className={`w-full justify-start px-4 py-2.5 rounded-xl text-[15px] md:text-[13px] font-bold border transition-colors flex items-center gap-3 ${isChecked ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
                         >
                           <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 ${isChecked ? 'bg-white border-white' : 'border-gray-300'}`}>
                             {isChecked && <Check className="w-3 h-3 text-[#1A3D3D]" />}
@@ -930,7 +930,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
                   {personalizados.length > 0 && (
                     <div className="flex flex-col gap-2 mb-4">
                       {personalizados.map((srv) => (
-                        <div key={srv} className="w-full justify-start px-4 py-2.5 rounded-xl text-[13px] font-bold border bg-[#1A3D3D] text-white border-[#1A3D3D] flex items-center gap-3">
+                        <div key={srv} className="w-full justify-start px-4 py-2.5 rounded-xl text-[15px] md:text-[13px] font-bold border bg-[#1A3D3D] text-white border-[#1A3D3D] flex items-center gap-3">
                           <div className="w-4 h-4 rounded-[4px] bg-white border-white border flex items-center justify-center shrink-0">
                             <Check className="w-3 h-3 text-[#1A3D3D]" />
                           </div>
@@ -944,14 +944,14 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
                   )}
 
                   <div className="border-t border-gray-100 pt-4 mt-2">
-                    <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-2">¿No encontrás lo que buscás? Agregá uno propio</p>
+                    <p className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">¿No encontrás lo que buscás? Agregá uno propio</p>
                     <div className="flex gap-2">
                       <input
                         type="text"
                         value={nuevoServicio}
                         onChange={(e) => setNuevos((prev) => ({ ...prev, [grupo.id]: e.target.value }))}
                         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); agregarDesdeCampo(); } }}
-                        className="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:border-[#2D6A6A] outline-none text-[#1A3D3D]"
+                        className="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-[15px] md:text-sm font-medium focus:border-[#2D6A6A] outline-none text-[#1A3D3D]"
                       />
                       <button type="button" onClick={agregarDesdeCampo} className="bg-[#2D6A6A] text-white p-2.5 rounded-xl hover:bg-[#1A3D3D] transition-colors shrink-0">
                         <Plus className="w-4 h-4" />
@@ -960,16 +960,16 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
                   </div>
 
                   <div className="mt-4">
-                    <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-1.5 block">Descripción opcional del grupo</label>
+                    <label className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block">Descripción opcional del grupo</label>
                     <textarea
                       placeholder="Contá brevemente cómo trabajan en esta área..."
                       value={grupoActual.desc || ''}
                       maxLength={200}
                       rows={2}
                       onChange={(e) => cambiarDescripcion(grupo.id, e.target.value)}
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm resize-none focus:border-[#2D6A6A] outline-none text-[#1A3D3D] font-medium"
+                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm resize-none focus:border-[#2D6A6A] outline-none text-[#1A3D3D] font-medium"
                     />
-                    <p className={`text-right text-[11px] font-bold mt-1 ${(grupoActual.desc?.length || 0) >= 180 ? 'text-red-400' : 'text-gray-300'}`}>{grupoActual.desc?.length || 0} / 200</p>
+                    <p className={`text-right text-[15px] md:text-[11px] font-bold mt-1 ${(grupoActual.desc?.length || 0) >= 180 ? 'text-red-400' : 'text-gray-300'}`}>{grupoActual.desc?.length || 0} / 200</p>
                   </div>
                 </div>
               )}
@@ -1063,7 +1063,7 @@ export function RecortadorPortada({ imagen, onAplicar, onCancelar }) {
           <div className="absolute top-2/3 left-0 right-0 h-px bg-white/40" />
         </div>
       </div>
-      <p className="text-xs text-[#666666] mt-3 text-center leading-relaxed max-w-[420px]">
+      <p className="text-[15px] md:text-xs text-[#666666] mt-3 text-center leading-relaxed max-w-[420px]">
         Arrastrá para mover. En el celular los costados se ven más recortados: dejá lo importante en el centro.
       </p>
 
@@ -1075,7 +1075,7 @@ export function RecortadorPortada({ imagen, onAplicar, onCancelar }) {
           <IconoGiroDer className="w-5 h-5" />
         </button>
         <div className="flex-1">
-          <label className="text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 flex justify-between">
+          <label className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 flex justify-between">
             <span>Alejar</span><span>Acercar</span>
           </label>
           <input type="range" min="1" max="3" step="0.05" value={zoom} onChange={(e) => setZoom(parseFloat(e.target.value))} className="w-full accent-[#2D6A6A] h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
@@ -1095,7 +1095,7 @@ export function RecortadorPortada({ imagen, onAplicar, onCancelar }) {
 export function CajaTuPagina({ tipo, slug, className = '', datosCompartir = null }) {
   return (
     <div className={`bg-[#1A3D3D]/5 border border-[#1A3D3D]/10 rounded-2xl p-5 ${className}`}>
-      <p className="text-sm font-bold text-[#1A3D3D] leading-snug mb-3">Tu página en Portal Veterinario</p>
+      <p className="text-[15px] md:text-sm font-bold text-[#1A3D3D] leading-snug mb-3">Tu página en Portal Veterinario</p>
       {datosCompartir && (
         <BotonCompartirPerfil
           tipo={tipo}
@@ -1123,7 +1123,7 @@ export const descripcionServicio = (nombre) => DESCRIPCIONES[String(nombre || ''
 
 // Aviso naranja con flechita al final (mismo estilo que la Sala de espera), apuntando a la lista
 export const AvisoPresionar = ({ texto = 'Presioná cada una para saber qué es', className = '' }) => (
-  <p className={`flex items-center justify-end gap-1.5 text-[#FF9800] text-[14px] md:text-[19px] font-bold text-right ${className}`}>
+  <p className={`flex items-center justify-end gap-1.5 text-[#FF9800] text-[15px] md:text-[19px] font-bold text-right ${className}`}>
     {texto}
     <IconoFlecha size={18} strokeWidth={2.25} className="rotate-[135deg] shrink-0 md:w-[22px] md:h-[22px]" />
   </p>
@@ -1183,7 +1183,7 @@ export function ServicioExplicable({ nombre, className = '', variante = 'cajita'
         // El texto baja de a poco (la fila pasa de alto 0 a su alto real)
         <span className={`grid basis-full w-full transition-[grid-template-rows,opacity] duration-[450ms] ease-out ${desplegada ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
           <span className="overflow-hidden">
-            <span className={`block pt-2 ${variante === 'lista' ? 'pl-3.5 pb-1.5' : ''} text-[14px] md:text-[17px] font-normal leading-relaxed text-[#333333] normal-case tracking-normal`}>
+            <span className={`block pt-2 ${variante === 'lista' ? 'pl-3.5 pb-1.5' : ''} text-[15px] md:text-[17px] font-normal leading-relaxed text-[#333333] normal-case tracking-normal`}>
               {texto}
             </span>
           </span>

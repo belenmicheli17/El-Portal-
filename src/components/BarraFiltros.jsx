@@ -235,7 +235,7 @@ const BarraFiltros = ({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-6 py-2.5 rounded-t-[14px] text-[13px] md:text-[14px] font-semibold transition-all ${
+                className={`flex items-center gap-1.5 px-6 py-2.5 rounded-t-[14px] text-[15px] md:text-[14px] font-semibold transition-all ${
                   isActive ? 'bg-white text-[#1A3D3D]' : 'bg-transparent text-[#666666] hover:text-[#1A3D3D]'
                 }`}
               >
@@ -260,7 +260,7 @@ const BarraFiltros = ({
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-[13px] font-medium transition-all ${
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-[15px] md:text-[13px] font-medium transition-all ${
                       activeTab === tab.id ? 'bg-white text-[#1A3D3D] shadow-sm' : 'text-[#666666] hover:text-[#1A3D3D]'
                     }`}
                   >
@@ -274,7 +274,7 @@ const BarraFiltros = ({
             {modo !== 'default' && (
               <button
                 onClick={toggleModal}
-                className={`shrink-0 px-4 py-3.5 rounded-[18px] text-[13px] font-medium flex items-center justify-center gap-2 transition-all duration-300 ${
+                className={`shrink-0 px-4 py-3.5 rounded-[18px] text-[15px] md:text-[13px] font-medium flex items-center justify-center gap-2 transition-all duration-300 ${
                   showFilters ? 'bg-[#1A3D3D] text-white shadow-md' : 'bg-[#F4F7F7] text-[#666666] hover:bg-gray-200'
                 }`}
               >
@@ -309,7 +309,7 @@ const BarraFiltros = ({
               <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-gray-100 shadow-xl z-50 py-2 overflow-hidden">
                 {perfilesSugeridos.length > 0 && (
                   <>
-                    <p className="px-4 pt-1 pb-1 text-[12px] font-bold text-gray-400">Perfiles</p>
+                    <p className="px-4 pt-1 pb-1 text-[15px] md:text-[12px] font-bold text-gray-400">Perfiles</p>
                     {perfilesSugeridos.map(p => {
                       const esProfesional = p.tipo === 'profesional';
                       const nombreMostrado = esProfesional ? `${p.nombre || ''} ${p.apellido || ''}`.trim() : p.nombre;
@@ -325,13 +325,13 @@ const BarraFiltros = ({
                           {p.foto ? (
                             <img src={p.foto} alt="" className={`w-9 h-9 shrink-0 object-cover ${esProfesional ? 'rounded-full' : 'rounded-xl'}`} />
                           ) : (
-                            <span className={`w-9 h-9 shrink-0 bg-[#FFF5EE] border border-[#FFE4D6] text-[#df803b] font-bold text-[14px] flex items-center justify-center ${esProfesional ? 'rounded-full' : 'rounded-xl'}`}>
+                            <span className={`w-9 h-9 shrink-0 bg-[#FFF5EE] border border-[#FFE4D6] text-[#df803b] font-bold text-[15px] md:text-[14px] flex items-center justify-center ${esProfesional ? 'rounded-full' : 'rounded-xl'}`}>
                               {(nombreMostrado || '?').charAt(0).toUpperCase()}
                             </span>
                           )}
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[14px] font-bold text-[#1A3D3D]">{nombreMostrado}</span>
-                            <span className="block truncate text-[12px] text-[#666666]">{esProfesional ? (p.especialidad || 'Profesional') : 'Clínica'}</span>
+                            <span className="block truncate text-[15px] md:text-[14px] font-bold text-[#1A3D3D]">{nombreMostrado}</span>
+                            <span className="block truncate text-[15px] md:text-[12px] text-[#666666]">{esProfesional ? (p.especialidad || 'Profesional') : 'Clínica'}</span>
                           </span>
                         </button>
                       );
@@ -340,7 +340,7 @@ const BarraFiltros = ({
                 )}
                 {sugerencias.length > 0 && (
                   <>
-                    {perfilesSugeridos.length > 0 && <p className="px-4 pt-2 pb-1 text-[12px] font-bold text-gray-400 border-t border-gray-100 mt-1">Especialidades</p>}
+                    {perfilesSugeridos.length > 0 && <p className="px-4 pt-2 pb-1 text-[15px] md:text-[12px] font-bold text-gray-400 border-t border-gray-100 mt-1">Especialidades</p>}
                     {sugerencias.map(opcion => (
                       <button
                         key={opcion}
@@ -348,7 +348,7 @@ const BarraFiltros = ({
                         // onMouseDown + preventDefault evita que el buscador pierda el foco antes de tocar la opción
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => elegirSugerencia(opcion)}
-                        className="w-full flex items-center gap-2 text-left px-4 py-2.5 text-[14px] font-medium text-[#666666] hover:bg-[#F4F7F7] hover:text-[#2D6A6A] transition-colors"
+                        className="w-full flex items-center gap-2 text-left px-4 py-2.5 text-[15px] md:text-[14px] font-medium text-[#666666] hover:bg-[#F4F7F7] hover:text-[#2D6A6A] transition-colors"
                       >
                         <Search className="w-4 h-4 text-[#2D6A6A] shrink-0" />
                         <span className="truncate">{opcion}</span>
@@ -409,7 +409,7 @@ const BarraFiltros = ({
                             <button
                               type="button"
                               onClick={() => elegir('')}
-                              className={`w-full text-left px-4 py-2.5 text-[13px] font-medium transition-colors ${!filtros.zonas[0] ? 'text-[#2D6A6A] bg-[#F4F7F7]' : 'text-[#666666] hover:bg-[#F4F7F7]'}`}
+                              className={`w-full text-left px-4 py-2.5 text-[15px] md:text-[13px] font-medium transition-colors ${!filtros.zonas[0] ? 'text-[#2D6A6A] bg-[#F4F7F7]' : 'text-[#666666] hover:bg-[#F4F7F7]'}`}
                             >
                               Todas las zonas
                             </button>
@@ -421,20 +421,20 @@ const BarraFiltros = ({
                                 key={`${l.tipo}-${l.valor}`}
                                 type="button"
                                 onClick={() => elegir(l.valor)}
-                                className={`w-full text-left px-4 py-2.5 text-[13px] font-medium transition-colors flex items-center justify-between gap-2 ${activo ? 'text-[#2D6A6A] bg-[#F4F7F7]' : 'text-[#666666] hover:bg-[#F4F7F7]'}`}
+                                className={`w-full text-left px-4 py-2.5 text-[15px] md:text-[13px] font-medium transition-colors flex items-center justify-between gap-2 ${activo ? 'text-[#2D6A6A] bg-[#F4F7F7]' : 'text-[#666666] hover:bg-[#F4F7F7]'}`}
                               >
                                 <span className="min-w-0">
                                   <span className="block truncate">{l.etiqueta}</span>
                                   {escribiendo && (
-                                     <span className="block truncate text-[12px] text-gray-400">{l.tipo}{l.detalle ? ` · ${l.detalle}` : ''}</span>
+                                     <span className="block truncate text-[15px] md:text-[12px] text-gray-400">{l.tipo}{l.detalle ? ` · ${l.detalle}` : ''}</span>
                                   )}
                                 </span>
-                                <span className="text-[11px] text-gray-400 font-bold shrink-0">{l.cantidad}</span>
+                                <span className="text-[15px] md:text-[11px] text-gray-400 font-bold shrink-0">{l.cantidad}</span>
                               </button>
                             );
                           })}
                           {escribiendo && filas.length === 0 && (
-                            <p className="px-4 py-3 text-[13px] text-[#666666]">Todavía no hay perfiles en "{busquedaZona.trim()}". ¿Probamos con otra zona?</p>
+                            <p className="px-4 py-3 text-[15px] md:text-[13px] text-[#666666]">Todavía no hay perfiles en "{busquedaZona.trim()}". ¿Probamos con otra zona?</p>
                           )}
                         </>
                       );
@@ -452,7 +452,7 @@ const BarraFiltros = ({
               <button
                 type="button"
                 onClick={toggleModal}
-                className={`md:hidden flex-1 px-5 py-3 rounded-[20px] text-[13px] font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
+                className={`md:hidden flex-1 px-5 py-3 rounded-[20px] text-[15px] md:text-[13px] font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
                   showFilters ? 'bg-[#1A3D3D] text-white shadow-md' : 'bg-[#F4F7F7] text-[#1A3D3D] hover:bg-gray-200'
                 }`}
               >
@@ -460,7 +460,7 @@ const BarraFiltros = ({
                 <span>Filtros</span>
                 {/* Globito con la cantidad de filtros aplicados */}
                 {(filtros.especialidades.length + [filtros.domicilio, filtros.virtual, filtros.urgenciaDomicilio, filtros.guardia24hs].filter(Boolean).length) > 0 && (
-                  <span className={`text-[11px] font-bold rounded-full px-2 py-0.5 ${showFilters ? 'bg-white/20 text-white' : 'bg-[#2D6A6A] text-white'}`}>
+                  <span className={`text-[15px] md:text-[11px] font-bold rounded-full px-2 py-0.5 ${showFilters ? 'bg-white/20 text-white' : 'bg-[#2D6A6A] text-white'}`}>
                     {filtros.especialidades.length + [filtros.domicilio, filtros.virtual, filtros.urgenciaDomicilio, filtros.guardia24hs].filter(Boolean).length}
                   </span>
                 )}
@@ -469,7 +469,7 @@ const BarraFiltros = ({
               {/* BOTÓN BUSCAR — cierra el panel y muestra los resultados */}
               <button
                 onClick={() => setShowFilters(false)}
-                className="flex-1 md:flex-none shrink-0 bg-[#2D6A6A] text-white px-7 py-3 md:py-2.5 rounded-[20px] md:rounded-full text-[13px] md:text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-[#1A3D3D] transition-colors shadow-sm"
+                className="flex-1 md:flex-none shrink-0 bg-[#2D6A6A] text-white px-7 py-3 md:py-2.5 rounded-[20px] md:rounded-full text-[15px] md:text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-[#1A3D3D] transition-colors shadow-sm"
               >
                 <Search className="w-4 h-4" /> Buscar
               </button>
@@ -482,7 +482,7 @@ const BarraFiltros = ({
         {modo !== 'default' && (
           <button 
             onClick={toggleModal} 
-            className={`hidden md:flex w-auto px-6 py-3 rounded-[18px] text-[13px] font-medium items-center justify-center gap-2 transition-all duration-300 shrink-0 ${
+            className={`hidden md:flex w-auto px-6 py-3 rounded-[18px] text-[15px] md:text-[13px] font-medium items-center justify-center gap-2 transition-all duration-300 shrink-0 ${
               showFilters ? 'bg-[#1A3D3D] text-white shadow-md' : 'bg-[#F4F7F7] text-[#666666] hover:bg-gray-200'
             }`}
           >
@@ -505,11 +505,11 @@ const BarraFiltros = ({
                   <div className="border-b border-gray-100 lg:border-none">
                     <h3 
                       onClick={() => setOpenSection(openSection === 'especialidad' ? null : 'especialidad')}
-                      className="font-['Montserrat'] font-black text-[#1A3D3D] text-[12px] lg:text-[13px] uppercase tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
+                      className="font-['Montserrat'] font-black text-[#1A3D3D] text-[15px] md:text-[12px] lg:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
                     >
                       <span className="flex items-center gap-2"><Stethoscope className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#2D6A6A]" /> Especialidad Médica
                       {openSection !== 'especialidad' && filtros.especialidades.length > 0 && (
-                        <span className="text-[11px] text-gray-400 font-medium ml-0.5 lowercase truncate max-w-[150px]">
+                        <span className="text-[15px] md:text-[11px] text-gray-400 font-medium ml-0.5 lowercase truncate max-w-[150px]">
                           {filtros.especialidades.join(', ')}
                         </span>
                       )}
@@ -525,7 +525,7 @@ const BarraFiltros = ({
                             <span 
                               key={e.id} 
                               onClick={() => toggleFiltro('especialidades', e.nombre_mostrar)}
-                              className={`px-3 py-1.5 text-[13px] font-medium rounded-xl cursor-pointer transition-colors ${isActive ? 'bg-[#2D6A6A] text-white shadow-sm' : 'bg-[#F4F7F7] text-[#666666] hover:bg-gray-200'}`}
+                              className={`px-3 py-1.5 text-[15px] md:text-[13px] font-medium rounded-xl cursor-pointer transition-colors ${isActive ? 'bg-[#2D6A6A] text-white shadow-sm' : 'bg-[#F4F7F7] text-[#666666] hover:bg-gray-200'}`}
                             >
                               {e.nombre_mostrar}
                             </span>
@@ -539,11 +539,11 @@ const BarraFiltros = ({
                   <div className="border-b border-gray-100 lg:border-none lg:pl-10">
                     <h3 
                       onClick={() => setOpenSection(openSection === 'categoria' ? null : 'categoria')}
-                      className="font-['Montserrat'] font-black text-[#1A3D3D] text-[12px] lg:text-[13px] uppercase tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
+                      className="font-['Montserrat'] font-black text-[#1A3D3D] text-[15px] md:text-[12px] lg:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
                     >
                       <span className="flex items-center gap-2"><BookMarked className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#2D6A6A]" /> Tipo de Paper
                       {openSection !== 'categoria' && filtros.categorias_papers.length > 0 && (
-                        <span className="text-[11px] text-gray-400 font-medium ml-0.5 lowercase truncate max-w-[150px]">
+                        <span className="text-[15px] md:text-[11px] text-gray-400 font-medium ml-0.5 lowercase truncate max-w-[150px]">
                           {filtros.categorias_papers.join(', ')}
                         </span>
                       )}
@@ -559,7 +559,7 @@ const BarraFiltros = ({
                             <button 
                               key={cat} 
                               onClick={() => toggleFiltro('categorias_papers', cat)} 
-                              className={`text-[13px] px-3 py-2 rounded-lg text-left transition-colors font-medium ${isActive ? 'bg-[#2D6A6A] text-white' : 'hover:bg-[#F4F7F7] text-[#666666]'}`}
+                              className={`text-[15px] md:text-[13px] px-3 py-2 rounded-lg text-left transition-colors font-medium ${isActive ? 'bg-[#2D6A6A] text-white' : 'hover:bg-[#F4F7F7] text-[#666666]'}`}
                             >
                               {cat}
                             </button>
@@ -573,7 +573,7 @@ const BarraFiltros = ({
                   <div className="border-none lg:pl-10">
                     <h3 
                       onClick={() => setOpenSection(openSection === 'anio' ? null : 'anio')}
-                      className="font-['Montserrat'] font-black text-[#1A3D3D] text-[12px] lg:text-[13px] uppercase tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
+                      className="font-['Montserrat'] font-black text-[#1A3D3D] text-[15px] md:text-[12px] lg:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
                     >
                       <span className="flex items-center gap-2"><Calendar className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#2D6A6A]" /> Año de Publicación</span>
                       <ChevronDown className={`w-5 h-5 text-[#2D6A6A] lg:hidden transition-transform duration-300 ${openSection === 'anio' ? 'rotate-180' : ''}`} />
@@ -587,7 +587,7 @@ const BarraFiltros = ({
                             <span 
                               key={anio} 
                               onClick={() => toggleFiltro('anios', anio)} 
-                              className={`px-4 py-2 text-[13px] font-medium rounded-xl cursor-pointer transition-colors border ${isActive ? 'bg-[#2D6A6A] text-white border-[#2D6A6A] shadow-sm' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]/50 hover:bg-gray-50'}`}
+                              className={`px-4 py-2 text-[15px] md:text-[13px] font-medium rounded-xl cursor-pointer transition-colors border ${isActive ? 'bg-[#2D6A6A] text-white border-[#2D6A6A] shadow-sm' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]/50 hover:bg-gray-50'}`}
                             >
                               {anio}
                             </span>
@@ -606,11 +606,11 @@ const BarraFiltros = ({
                   <div className="border-b border-gray-100 lg:border-none">
                     <h3 
                       onClick={() => setOpenSection(openSection === 'especialidad' ? null : 'especialidad')}
-                      className="font-['Montserrat'] font-black text-[#1A3D3D] text-[12px] lg:text-[13px] uppercase tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
+                      className="font-['Montserrat'] font-black text-[#1A3D3D] text-[15px] md:text-[12px] lg:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
                     >
                       <span className="flex items-center gap-2"><Stethoscope className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#2D6A6A]" /> Especialidad
                       {openSection !== 'especialidad' && filtros.especialidades.length > 0 && (
-                        <span className="text-[11px] text-gray-400 font-medium ml-0.5 lowercase truncate max-w-[150px]">
+                        <span className="text-[15px] md:text-[11px] text-gray-400 font-medium ml-0.5 lowercase truncate max-w-[150px]">
                           {filtros.especialidades.join(', ')}
                         </span>
                       )}
@@ -623,7 +623,7 @@ const BarraFiltros = ({
                         {/* PERFILES que coinciden con lo que escribiste en el buscador */}
                         {perfilesSugeridos.length > 0 && (
                           <div>
-                            <p className="text-[11px] font-black text-[#1A3D3D] uppercase tracking-[0.15em] mb-2 opacity-50">Perfiles</p>
+                            <p className="text-[15px] md:text-[11px] font-black text-[#1A3D3D] uppercase tracking-[0.15em] mb-2 opacity-50">Perfiles</p>
                             <div className="flex flex-wrap gap-2">
                               {perfilesSugeridos.map(p => {
                                 const esProfesional = p.tipo === 'profesional';
@@ -638,13 +638,13 @@ const BarraFiltros = ({
                                     {p.foto ? (
                                       <img src={p.foto} alt="" className={`w-8 h-8 shrink-0 object-cover ${esProfesional ? 'rounded-full' : 'rounded-lg'}`} />
                                     ) : (
-                                      <span className={`w-8 h-8 shrink-0 bg-[#FFF5EE] border border-[#FFE4D6] text-[#df803b] font-bold text-[13px] flex items-center justify-center ${esProfesional ? 'rounded-full' : 'rounded-lg'}`}>
+                                      <span className={`w-8 h-8 shrink-0 bg-[#FFF5EE] border border-[#FFE4D6] text-[#df803b] font-bold text-[15px] md:text-[13px] flex items-center justify-center ${esProfesional ? 'rounded-full' : 'rounded-lg'}`}>
                                         {(nombreMostrado || '?').charAt(0).toUpperCase()}
                                       </span>
                                     )}
                                     <span className="min-w-0">
-                                      <span className="block truncate text-[13px] font-bold text-[#1A3D3D]">{nombreMostrado}</span>
-                                      <span className="block truncate text-[12px] text-[#666666]">{esProfesional ? (p.especialidad || 'Profesional') : 'Clínica'}</span>
+                                      <span className="block truncate text-[15px] md:text-[13px] font-bold text-[#1A3D3D]">{nombreMostrado}</span>
+                                      <span className="block truncate text-[15px] md:text-[12px] text-[#666666]">{esProfesional ? (p.especialidad || 'Profesional') : 'Clínica'}</span>
                                     </span>
                                   </button>
                                 );
@@ -660,7 +660,7 @@ const BarraFiltros = ({
                           if (opcionesFiltradas.length === 0) return null;
                           return (
                             <div key={grupo.id}>
-                              <p className="text-[11px] font-black text-[#1A3D3D] uppercase tracking-[0.15em] mb-2 opacity-50">
+                              <p className="text-[15px] md:text-[11px] font-black text-[#1A3D3D] uppercase tracking-[0.15em] mb-2 opacity-50">
                                 {grupo.grupo}
                               </p>
                               <div className="flex flex-wrap gap-2">
@@ -671,11 +671,11 @@ const BarraFiltros = ({
                                     <span
                                       key={opcion}
                                       onClick={() => toggleFiltro('especialidades', opcion)}
-                                      className={`px-3 py-1.5 text-[13px] font-medium rounded-xl cursor-pointer transition-colors flex items-center gap-1.5 ${isActive ? 'bg-[#2D6A6A] text-white shadow-sm' : 'bg-[#F4F7F7] text-[#666666] hover:bg-gray-200'}`}
+                                      className={`px-3 py-1.5 text-[15px] md:text-[13px] font-medium rounded-xl cursor-pointer transition-colors flex items-center gap-1.5 ${isActive ? 'bg-[#2D6A6A] text-white shadow-sm' : 'bg-[#F4F7F7] text-[#666666] hover:bg-gray-200'}`}
                                     >
                                       {opcion}
                                       {cantidad > 0 && (
-                                        <span className={`text-[11px] font-bold ${isActive ? 'text-white/70' : 'text-gray-400'}`}>
+                                        <span className={`text-[15px] md:text-[11px] font-bold ${isActive ? 'text-white/70' : 'text-gray-400'}`}>
                                           ({cantidad})
                                         </span>
                                       )}
@@ -698,7 +698,7 @@ const BarraFiltros = ({
                       <div className="border-b border-gray-100 lg:border-none">
                         <h3 
                           onClick={() => setOpenSection(openSection === 'modalidad' ? null : 'modalidad')}
-                          className="font-['Montserrat'] font-black text-[#1A3D3D] text-[12px] lg:text-[13px] uppercase tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
+                          className="font-['Montserrat'] font-black text-[#1A3D3D] text-[15px] md:text-[12px] lg:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
                         >
                           <span className="flex items-center gap-2">
                             <Layers className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#2D6A6A]" /> Modalidad
@@ -727,7 +727,7 @@ const BarraFiltros = ({
                               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${filtros.domicilio ? 'bg-white/20 text-white' : 'bg-white text-blue-600 border border-blue-100'}`}>
                                 <Home className="w-5 h-5" />
                               </div>
-                              <span className={`text-[13px] font-bold leading-tight ${filtros.domicilio ? 'text-white' : 'text-blue-700'}`}>
+                              <span className={`text-[15px] md:text-[13px] font-bold leading-tight ${filtros.domicilio ? 'text-white' : 'text-blue-700'}`}>
                                 Atiende a domicilio
                               </span>
                             </button>
@@ -751,7 +751,7 @@ const BarraFiltros = ({
                               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${filtros.urgenciaDomicilio ? 'bg-white/20 text-white' : 'bg-white text-red-600 border border-red-100'}`}>
                                 <IconoAmbulancia className="w-5 h-5" />
                               </div>
-                              <span className={`text-[13px] font-bold leading-tight ${filtros.urgenciaDomicilio ? 'text-white' : 'text-red-700'}`}>
+                              <span className={`text-[15px] md:text-[13px] font-bold leading-tight ${filtros.urgenciaDomicilio ? 'text-white' : 'text-red-700'}`}>
                                 Urgencia a domicilio
                               </span>
                             </button>
@@ -777,7 +777,7 @@ const BarraFiltros = ({
                               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${filtros.virtual ? 'bg-white/20 text-white' : 'bg-white text-[#2D6A6A] border border-[#2D6A6A]/20'}`}>
                                 <IconoVideo className="w-5 h-5" />
                               </div>
-                              <span className={`text-[13px] font-bold leading-tight ${filtros.virtual ? 'text-white' : 'text-[#1A3D3D]'}`}>
+                              <span className={`text-[15px] md:text-[13px] font-bold leading-tight ${filtros.virtual ? 'text-white' : 'text-[#1A3D3D]'}`}>
                                 Consulta virtual
                               </span>
                             </button>
@@ -806,7 +806,7 @@ const BarraFiltros = ({
                               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${filtros.guardia24hs ? 'bg-white/20 text-white' : 'bg-white text-red-600 border border-red-100'}`}>
                                 <Siren className="w-5 h-5" />
                               </div>
-                              <span className={`text-[13px] font-bold leading-tight ${filtros.guardia24hs ? 'text-white' : 'text-red-700'}`}>
+                              <span className={`text-[15px] md:text-[13px] font-bold leading-tight ${filtros.guardia24hs ? 'text-white' : 'text-red-700'}`}>
                                 Guardia 24hs
                               </span>
                             </button>
@@ -820,7 +820,7 @@ const BarraFiltros = ({
                     <div className="border-none">
                       <h3 
                         onClick={() => setOpenSection(openSection === 'mascotas' ? null : 'mascotas')}
-                        className="font-['Montserrat'] font-black text-[#1A3D3D] text-[12px] lg:text-[13px] uppercase tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
+                        className="font-['Montserrat'] font-black text-[#1A3D3D] text-[15px] md:text-[12px] lg:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] py-4 lg:py-0 lg:mb-4 flex items-center justify-between cursor-pointer lg:cursor-default transition-opacity hover:opacity-80 lg:hover:opacity-100 select-none"
                       >
                         <span className="flex items-center gap-2">
                           <Dog className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#2D6A6A]" /> Atención por Especie
@@ -837,7 +837,7 @@ const BarraFiltros = ({
                             if (visibles.length === 0) return null;
                             return (
                               <div key={grupo.padre} className="order-last basis-full w-full flex flex-wrap items-center gap-2 pl-3 border-l-2 border-[#2D6A6A]/20">
-                                <p className="w-full text-[11px] font-black text-[#1A3D3D] uppercase tracking-[0.15em] opacity-50">{grupo.padre}: ¿cuáles?</p>
+                                <p className="w-full text-[15px] md:text-[11px] font-black text-[#1A3D3D] uppercase tracking-[0.15em] opacity-50">{grupo.padre}: ¿cuáles?</p>
                                 {visibles.map(animal => {
                                   const isActive = filtros.especialidades.includes(animal);
                                   const cantidad = especialidadesDisponibles[animal] || 0;
@@ -845,10 +845,10 @@ const BarraFiltros = ({
                                     <span
                                       key={animal}
                                       onClick={() => toggleFiltro('especialidades', animal)}
-                                      className={`px-3 py-1.5 text-[13px] font-medium rounded-xl cursor-pointer transition-colors flex items-center gap-1.5 ${isActive ? 'bg-[#2D6A6A] text-white shadow-sm' : 'bg-[#F4F7F7] text-[#666666] hover:bg-gray-200'}`}
+                                      className={`px-3 py-1.5 text-[15px] md:text-[13px] font-medium rounded-xl cursor-pointer transition-colors flex items-center gap-1.5 ${isActive ? 'bg-[#2D6A6A] text-white shadow-sm' : 'bg-[#F4F7F7] text-[#666666] hover:bg-gray-200'}`}
                                     >
                                       {animal}
-                                      {cantidad > 0 && <span className={`text-[11px] font-bold ${isActive ? 'text-white/70' : 'text-gray-400'}`}>({cantidad})</span>}
+                                      {cantidad > 0 && <span className={`text-[15px] md:text-[11px] font-bold ${isActive ? 'text-white/70' : 'text-gray-400'}`}>({cantidad})</span>}
                                     </span>
                                   );
                                 })}
@@ -862,7 +862,7 @@ const BarraFiltros = ({
                               <span 
                                 key={opcion} 
                                 onClick={() => toggleFiltro('especialidades', opcion)}
-                                className={`px-3 py-2 text-[13px] font-medium rounded-xl cursor-pointer transition-colors flex items-center gap-1.5 border ${
+                                className={`px-3 py-2 text-[15px] md:text-[13px] font-medium rounded-xl cursor-pointer transition-colors flex items-center gap-1.5 border ${
                                   isActive ? 'bg-[#2D6A6A] text-white border-[#2D6A6A] shadow-sm' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]/50 hover:bg-gray-50'
                                 }`}
                               >
@@ -885,7 +885,7 @@ const BarraFiltros = ({
                 <button
                   type="button"
                   onClick={borrarFiltros}
-                  className="px-6 py-2.5 rounded-xl bg-[#F4F7F7] text-[#1A3D3D] text-[13px] font-semibold hover:bg-gray-200 transition-all duration-300 ease-in-out"
+                  className="px-6 py-2.5 rounded-xl bg-[#F4F7F7] text-[#1A3D3D] text-[15px] md:text-[13px] font-semibold hover:bg-gray-200 transition-all duration-300 ease-in-out"
                 >
                   Borrar filtros
                 </button>
@@ -903,7 +903,7 @@ const BarraFiltros = ({
             type="button"
             onClick={onUrgencia}
             disabled={buscandoUbicacion}
-            className="inline-flex items-center gap-2 pt-6.5 pb-3 px-6 bg-red-600 hover:bg-red-700 text-white rounded-b-[16px] text-[13px] md:text-[14px] font-semibold shadow-md transition-all duration-300 ease-in-out disabled:opacity-70"
+            className="inline-flex items-center gap-2 pt-6.5 pb-3 px-6 bg-red-600 hover:bg-red-700 text-white rounded-b-[16px] text-[15px] md:text-[14px] font-semibold shadow-md transition-all duration-300 ease-in-out disabled:opacity-70"
           >
             {buscandoUbicacion ? (
               <>

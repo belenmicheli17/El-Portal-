@@ -363,7 +363,7 @@ export default function Validaciones() {
             <div className="p-5 border-b border-gray-100 flex justify-between items-center gap-4">
               <h3 className="font-['Montserrat'] font-black text-lg text-[#1A3D3D] truncate">{tituloVisor.esAlumnx ? 'Comprobante de' : 'Título de'} {tituloVisor.nombre}</h3>
               <div className="flex items-center gap-2 shrink-0">
-                <a href={tituloVisor.url} target="_blank" rel="noreferrer" className="px-4 py-2 rounded-xl bg-[#F4F7F7] text-[#1A3D3D] text-[12px] font-bold hover:bg-gray-200 transition-colors flex items-center gap-1.5">
+                <a href={tituloVisor.url} target="_blank" rel="noreferrer" className="px-4 py-2 rounded-xl bg-[#F4F7F7] text-[#1A3D3D] text-[15px] md:text-[12px] font-bold hover:bg-gray-200 transition-colors flex items-center gap-1.5">
                   <ExternalLink className="w-4 h-4" /> Abrir aparte
                 </a>
                 <button type="button" onClick={() => setTituloVisor(null)} className="p-2.5 bg-gray-100 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors">
@@ -389,7 +389,7 @@ export default function Validaciones() {
             <div className="p-6 border-b border-gray-100 flex justify-between items-start gap-4">
               <div>
                 <h3 className="font-['Montserrat'] font-black text-xl text-[#1A3D3D]">Rechazar a {modalRechazo.nombre}</h3>
-                <p className="text-[14px] text-[#666666] mt-1 leading-relaxed">
+                <p className="text-[15px] md:text-[14px] text-[#666666] mt-1 leading-relaxed">
                   La persona va a ver este mensaje en su pantalla y podrá corregir sus datos y volver a enviarlos. No se borra nada.
                 </p>
               </div>
@@ -405,7 +405,7 @@ export default function Validaciones() {
                     key={texto}
                     type="button"
                     onClick={() => { setMotivo(texto); setErrorModal(''); }}
-                    className="border border-gray-200 bg-white text-[#666666] rounded-xl px-3 py-2 text-[13px] font-medium text-left transition-all duration-300 ease-in-out hover:border-[#2D6A6A]"
+                    className="border border-gray-200 bg-white text-[#666666] rounded-xl px-3 py-2 text-[15px] md:text-[13px] font-medium text-left transition-all duration-300 ease-in-out hover:border-[#2D6A6A]"
                   >
                     {texto}
                   </button>
@@ -421,18 +421,18 @@ export default function Validaciones() {
                 placeholder="Contale qué tiene que corregir"
                 className="w-full bg-[#F4F7F7] border border-transparent rounded-2xl px-5 py-4 text-[16px] font-medium text-[#1A3D3D] outline-none transition-all duration-300 ease-in-out focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 placeholder:text-gray-400 resize-none"
               />
-              <p className="min-h-[20px] text-sm font-medium text-red-500 mt-2" role="alert">{errorModal}</p>
+              <p className="min-h-[20px] text-[15px] md:text-sm font-medium text-red-500 mt-2" role="alert">{errorModal}</p>
             </div>
 
             <div className="p-6 pt-0 flex justify-end gap-3">
-              <button type="button" onClick={cerrarRechazo} disabled={!!procesando} className="px-6 py-3 rounded-xl text-[#666666] font-bold hover:bg-gray-100 transition-colors text-[14px] disabled:opacity-60">
+              <button type="button" onClick={cerrarRechazo} disabled={!!procesando} className="px-6 py-3 rounded-xl text-[#666666] font-bold hover:bg-gray-100 transition-colors text-[15px] md:text-[14px] disabled:opacity-60">
                 Cancelar
               </button>
               <button aria-busy={procesando}
                 type="button"
                 onClick={confirmarRechazo}
                 disabled={!!procesando}
-                className="px-6 py-3 rounded-xl bg-red-500 text-white font-bold text-[14px] hover:bg-red-600 transition-all shadow-md flex items-center gap-2 disabled:opacity-60"
+                className="px-6 py-3 rounded-xl bg-red-500 text-white font-bold text-[15px] md:text-[14px] hover:bg-red-600 transition-all shadow-md flex items-center gap-2 disabled:opacity-60"
               >
                 {procesando ? <CirculoCarga className="w-4 h-4" /> : <XCircle className="w-4 h-4" />} Rechazar y avisar
               </button>
@@ -446,17 +446,17 @@ export default function Validaciones() {
           {mailsFallidos.map((item) => (
             <div key={item.uid} className="flex items-center justify-between gap-4 flex-wrap">
               <div className="min-w-0 flex-1">
-                <p className="text-[#e68900] text-[14px] font-medium">
+                <p className="text-[#e68900] text-[15px] md:text-[14px] font-medium">
                   No salió el mail de {item.tipo} a <span className="font-bold">{item.nombre}</span>.
                 </p>
                 {/* Por qué falló (lo que contestó el servidor o Brevo) */}
-                {item.motivo && <p className="text-[#8a5200] text-[13px] mt-1 break-words">Motivo: {item.motivo}</p>}
+                {item.motivo && <p className="text-[#8a5200] text-[15px] md:text-[13px] mt-1 break-words">Motivo: {item.motivo}</p>}
               </div>
               <button aria-busy={reenviando === item.uid}
                 type="button"
                 onClick={() => reenviarMail(item)}
                 disabled={reenviando === item.uid}
-                className="px-4 py-2 rounded-xl bg-white border border-[#FF9800]/30 text-[#e68900] text-[13px] font-bold hover:bg-[#FF9800]/20 transition-colors flex items-center gap-2 disabled:opacity-60"
+                className="px-4 py-2 rounded-xl bg-white border border-[#FF9800]/30 text-[#e68900] text-[15px] md:text-[13px] font-bold hover:bg-[#FF9800]/20 transition-colors flex items-center gap-2 disabled:opacity-60"
               >
                 {reenviando === item.uid && <CirculoCarga className="w-4 h-4" />} Reenviar mail
               </button>
@@ -470,7 +470,7 @@ export default function Validaciones() {
         <div className="mb-6 flex flex-col gap-3">
           {avisosWp.map((aviso) => (
             <div key={aviso.uid} className="bg-[#25D366]/10 border border-[#25D366]/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-[14px] font-medium text-[#1A3D3D] leading-snug">
+              <p className="text-[15px] md:text-[14px] font-medium text-[#1A3D3D] leading-snug">
                 Aprobaste a <span className="font-bold">{aviso.nombre}</span>. ¿Querés avisarle por WhatsApp?
               </p>
               <div className="flex items-center gap-2">
@@ -479,14 +479,14 @@ export default function Validaciones() {
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => setAvisosWp((prev) => prev.filter((a) => a.uid !== aviso.uid))}
-                  className="px-4 py-2 rounded-xl bg-[#25D366] text-white text-[13px] font-bold hover:bg-[#20b858] transition-colors flex items-center gap-2"
+                  className="px-4 py-2 rounded-xl bg-[#25D366] text-white text-[15px] md:text-[13px] font-bold hover:bg-[#20b858] transition-colors flex items-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" /> Avisarle
                 </a>
                 <button
                   type="button"
                   onClick={() => setAvisosWp((prev) => prev.filter((a) => a.uid !== aviso.uid))}
-                  className="px-3 py-2 rounded-xl text-[13px] font-bold text-[#666666] hover:bg-white transition-colors"
+                  className="px-3 py-2 rounded-xl text-[15px] md:text-[13px] font-bold text-[#666666] hover:bg-white transition-colors"
                 >
                   Ahora no
                 </button>
@@ -501,7 +501,7 @@ export default function Validaciones() {
         <div className="mb-6 flex flex-col gap-3">
           {ofertasPublicadas.map((o) => (
             <div key={o.id} className="bg-[#2D6A6A]/10 border border-[#2D6A6A]/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-[14px] font-medium text-[#1A3D3D] leading-snug">
+              <p className="text-[15px] md:text-[14px] font-medium text-[#1A3D3D] leading-snug">
                 <span className="font-bold">{o.nombre}</span> publicó una búsqueda en la Bolsa: <span className="font-bold">{o.puesto}</span>. ¿La compartís en redes?
               </p>
               <div className="flex items-center gap-2">
@@ -509,14 +509,14 @@ export default function Validaciones() {
                   href={linkOferta(o.id)}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-4 py-2 rounded-xl bg-[#2D6A6A] text-white text-[13px] font-bold hover:bg-[#1A3D3D] transition-colors flex items-center gap-2 whitespace-nowrap"
+                  className="px-4 py-2 rounded-xl bg-[#2D6A6A] text-white text-[15px] md:text-[13px] font-bold hover:bg-[#1A3D3D] transition-colors flex items-center gap-2 whitespace-nowrap"
                 >
                   <ExternalLink className="w-4 h-4" /> Ver publicación
                 </a>
                 <button
                   type="button"
                   onClick={() => setOfertasPublicadas((prev) => prev.filter((x) => x.id !== o.id))}
-                  className="px-3 py-2 rounded-xl text-[13px] font-bold text-[#666666] hover:bg-white transition-colors"
+                  className="px-3 py-2 rounded-xl text-[15px] md:text-[13px] font-bold text-[#666666] hover:bg-white transition-colors"
                 >
                   Listo
                 </button>
@@ -531,21 +531,21 @@ export default function Validaciones() {
         <div className="mb-6 flex flex-col gap-3">
           {piezasBienvenida.map((pieza) => (
             <div key={pieza.uid} className="bg-[#2D6A6A]/10 border border-[#2D6A6A]/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-[14px] font-medium text-[#1A3D3D] leading-snug">
+              <p className="text-[15px] md:text-[14px] font-medium text-[#1A3D3D] leading-snug">
                 Ya tenés lista la pieza de bienvenida de <span className="font-bold">{pieza.nombre}</span> para tus redes.
               </p>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => { setPiezaAbierta(pieza); setPiezasBienvenida((prev) => prev.filter((a) => a.uid !== pieza.uid)); }}
-                  className="px-4 py-2 rounded-xl bg-[#2D6A6A] text-white text-[13px] font-bold hover:bg-[#1A3D3D] transition-colors flex items-center gap-2"
+                  className="px-4 py-2 rounded-xl bg-[#2D6A6A] text-white text-[15px] md:text-[13px] font-bold hover:bg-[#1A3D3D] transition-colors flex items-center gap-2"
                 >
                   <ImageIcon className="w-4 h-4" /> Ver pieza
                 </button>
                 <button
                   type="button"
                   onClick={() => setPiezasBienvenida((prev) => prev.filter((a) => a.uid !== pieza.uid))}
-                  className="px-3 py-2 rounded-xl text-[13px] font-bold text-[#666666] hover:bg-white transition-colors"
+                  className="px-3 py-2 rounded-xl text-[15px] md:text-[13px] font-bold text-[#666666] hover:bg-white transition-colors"
                 >
                   Ahora no
                 </button>
@@ -568,7 +568,7 @@ export default function Validaciones() {
         <h1 className="text-[28px] font-black font-['Montserrat'] text-[#1A3D3D] tracking-tight mb-2 flex items-center gap-3">
           Validaciones Pendientes
           {pendientes.length > 0 && (
-            <span className="bg-[#FF9800]/20 text-[#e68900] text-[14px] px-3 py-1 rounded-xl font-bold">
+            <span className="bg-[#FF9800]/20 text-[#e68900] text-[15px] md:text-[14px] px-3 py-1 rounded-xl font-bold">
               {pendientes.length}
             </span>
           )}
@@ -606,12 +606,12 @@ export default function Validaciones() {
                         <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[18px] leading-tight mb-1 break-words">
                           {req.nombre}
                         </h3>
-                        <span className="inline-block bg-[#F4F7F7] text-[#666666] text-[11px] md:text-[12px] font-bold px-2.5 py-1 rounded-lg uppercase tracking-widest">
+                        <span className="inline-block bg-[#F4F7F7] text-[#666666] text-[15px] md:text-[12px] font-bold px-2.5 py-1 rounded-lg uppercase tracking-[0.08em] md:tracking-widest">
                           {req.tipo === 'clinica' ? 'Nueva clínica' : req.tipo === 'alumnx' ? 'Estudiante' : 'Nuevo profesional'}
                         </span>
                       </div>
                     </div>
-                    <p className="text-[#666666] text-[12px] font-semibold flex items-center gap-1.5 shrink-0">
+                    <p className="text-[#666666] text-[15px] md:text-[12px] font-semibold flex items-center gap-1.5 shrink-0">
                       <Calendar className="w-3.5 h-3.5" /> {formatearFecha(req.enviadoEn)}
                     </p>
                   </div>
@@ -619,8 +619,8 @@ export default function Validaciones() {
                   {/* Email */}
                   <div className="flex items-center gap-3 border-b border-gray-50 pb-3 mb-4">
                     <Mail className="w-4 h-4 text-[#666666] shrink-0" />
-                    <span className="text-[#666666] text-[13px] font-medium w-20 shrink-0">Email:</span>
-                    <span className="text-[#1A3D3D] text-[14px] font-bold break-all">{req.email || '—'}</span>
+                    <span className="text-[#666666] text-[15px] md:text-[13px] font-medium w-20 shrink-0">Email:</span>
+                    <span className="text-[#1A3D3D] text-[15px] md:text-[14px] font-bold break-all">{req.email || '—'}</span>
                   </div>
 
                   {/* Datos que mandó (para chequear en el colegio profesional) */}
@@ -628,31 +628,31 @@ export default function Validaciones() {
                     {req.tipo === 'clinica' && (
                       <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-3">
                         <User className="w-4 h-4 text-[#2D6A6A] shrink-0" />
-                        <span className="text-[#666666] text-[12px] font-medium w-24 shrink-0">Director/a:</span>
-                        <span className="text-[#1A3D3D] text-[13px] font-bold">{datos.directorNombre || '—'}</span>
+                        <span className="text-[#666666] text-[15px] md:text-[12px] font-medium w-24 shrink-0">Director/a:</span>
+                        <span className="text-[#1A3D3D] text-[15px] md:text-[13px] font-bold">{datos.directorNombre || '—'}</span>
                       </div>
                     )}
                     <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-3">
                       <Megaphone className="w-4 h-4 text-[#2D6A6A] shrink-0" />
-                      <span className="text-[#666666] text-[12px] font-medium w-24 shrink-0">Llegó por:</span>
-                      <span className="text-[#1A3D3D] text-[13px] font-bold">{req.comoLlego || '—'}</span>
+                      <span className="text-[#666666] text-[15px] md:text-[12px] font-medium w-24 shrink-0">Llegó por:</span>
+                      <span className="text-[#1A3D3D] text-[15px] md:text-[13px] font-bold">{req.comoLlego || '—'}</span>
                     </div>
                     {textoComoVolvio(req.volvioPor) && (
-                      <span className="self-start inline-flex items-center px-3 py-1 rounded-lg text-[12px] font-bold bg-[#2D6A6A]/10 text-[#2D6A6A]">
+                      <span className="self-start inline-flex items-center px-3 py-1 rounded-lg text-[15px] md:text-[12px] font-bold bg-[#2D6A6A]/10 text-[#2D6A6A]">
                         {textoComoVolvio(req.volvioPor)}
                       </span>
                     )}
                     {req.tipo === 'alumnx' ? (
                       <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-3">
                         <GraduationCap className="w-4 h-4 text-[#2D6A6A] shrink-0" />
-                        <span className="text-[#666666] text-[12px] font-medium w-24 shrink-0">Facultad:</span>
-                        <span className="text-[#1A3D3D] text-[13px] font-bold">{datos.universidad || '—'}</span>
+                        <span className="text-[#666666] text-[15px] md:text-[12px] font-medium w-24 shrink-0">Facultad:</span>
+                        <span className="text-[#1A3D3D] text-[15px] md:text-[13px] font-bold">{datos.universidad || '—'}</span>
                       </div>
                     ) : (
                       <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-3">
                         <Hash className="w-4 h-4 text-[#2D6A6A] shrink-0" />
-                        <span className="text-[#666666] text-[12px] font-medium w-24 shrink-0">Matrícula:</span>
-                        <span className="text-[#1A3D3D] text-[13px] font-bold">
+                        <span className="text-[#666666] text-[15px] md:text-[12px] font-medium w-24 shrink-0">Matrícula:</span>
+                        <span className="text-[#1A3D3D] text-[15px] md:text-[13px] font-bold">
                           {datos.tipoMatricula} {datos.matricula || '—'}
                         </span>
                       </div>
@@ -661,8 +661,8 @@ export default function Validaciones() {
                     {datos.matricula2 && (
                       <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-3">
                         <Hash className="w-4 h-4 text-[#2D6A6A] shrink-0" />
-                        <span className="text-[#666666] text-[12px] font-medium w-24 shrink-0">2ª matrícula:</span>
-                        <span className="text-[#1A3D3D] text-[13px] font-bold">
+                        <span className="text-[#666666] text-[15px] md:text-[12px] font-medium w-24 shrink-0">2ª matrícula:</span>
+                        <span className="text-[#1A3D3D] text-[15px] md:text-[13px] font-bold">
                           {datos.tipoMatricula2} {datos.matricula2}
                         </span>
                       </div>
@@ -670,8 +670,8 @@ export default function Validaciones() {
 
                     <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-3">
                       <MapPin className="w-4 h-4 text-[#2D6A6A] shrink-0" />
-                      <span className="text-[#666666] text-[12px] font-medium w-24 shrink-0">Provincia:</span>
-                      <span className="text-[#1A3D3D] text-[13px] font-bold">{datos.provincia || '—'}</span>
+                      <span className="text-[#666666] text-[15px] md:text-[12px] font-medium w-24 shrink-0">Provincia:</span>
+                      <span className="text-[#1A3D3D] text-[15px] md:text-[13px] font-bold">{datos.provincia || '—'}</span>
                     </div>
 
                     {/* Título o carnet */}
@@ -680,7 +680,7 @@ export default function Validaciones() {
                         type="button"
                         onClick={() => handleVerTitulo(req)}
                         disabled={abriendoTitulo === req.uid}
-                        className="w-full bg-white border border-gray-200 text-[#1A3D3D] py-3 rounded-xl font-bold text-[12px] uppercase tracking-widest hover:border-[#2D6A6A] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                        className="w-full bg-white border border-gray-200 text-[#1A3D3D] py-3 rounded-xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-widest hover:border-[#2D6A6A] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
                       >
                         {abriendoTitulo === req.uid
                           ? <CirculoCarga className="w-4 h-4" marca />
@@ -690,7 +690,7 @@ export default function Validaciones() {
                     ) : (
                       <div className="bg-[#FF9800]/10 border border-[#FF9800]/30 rounded-xl p-3 flex items-center gap-3">
                         <AlertTriangle className="w-5 h-5 text-[#FF9800] shrink-0" />
-                        <p className="text-[#e68900] text-[13px] font-medium">{req.tipo === 'alumnx' ? 'No subió el comprobante de cursada.' : 'No subió el título o carnet.'}</p>
+                        <p className="text-[#e68900] text-[15px] md:text-[13px] font-medium">{req.tipo === 'alumnx' ? 'No subió el comprobante de cursada.' : 'No subió el título o carnet.'}</p>
                       </div>
                     )}
 
@@ -700,7 +700,7 @@ export default function Validaciones() {
                         href={`/${req.tipo === 'clinica' ? 'clinica' : req.tipo === 'alumnx' ? 'alumno' : 'profesional'}/${req.slug}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="w-full bg-white border border-gray-200 text-[#1A3D3D] py-3 rounded-xl font-bold text-[12px] uppercase tracking-widest hover:border-[#2D6A6A] transition-all flex items-center justify-center gap-2"
+                        className="w-full bg-white border border-gray-200 text-[#1A3D3D] py-3 rounded-xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-widest hover:border-[#2D6A6A] transition-all flex items-center justify-center gap-2"
                       >
                         <ExternalLink className="w-4 h-4 text-[#2D6A6A]" /> Ver el perfil que armó
                       </a>
@@ -713,14 +713,14 @@ export default function Validaciones() {
                   <button
                     onClick={() => abrirRechazo(req)}
                     disabled={ocupado}
-                    className="flex-1 bg-white border border-red-200 text-red-600 py-3.5 rounded-xl font-bold text-[12px] uppercase tracking-widest hover:bg-red-50 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
+                    className="flex-1 bg-white border border-red-200 text-red-600 py-3.5 rounded-xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-widest hover:bg-red-50 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
                   >
                     <XCircle className="w-4 h-4" /> Rechazar
                   </button>
                   <button aria-busy={ocupado}
                     onClick={() => handleAprobar(req)}
                     disabled={ocupado}
-                    className="flex-1 bg-[#2D6A6A] text-white py-3.5 rounded-xl font-black text-[12px] uppercase tracking-[0.15em] hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 bg-[#2D6A6A] text-white py-3.5 rounded-xl font-black text-[15px] md:text-[12px] uppercase tracking-[0.15em] hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {ocupado ? <CirculoCarga className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />} Aprobar
                   </button>

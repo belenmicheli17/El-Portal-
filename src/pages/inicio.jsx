@@ -150,7 +150,7 @@ const PREGUNTAS = [
 function TituloBloque({ etiqueta, titulo, centrado = true }) {
   return (
     <div className={`mb-8 lg:mb-10 ${centrado ? 'text-center' : ''}`}>
-      {etiqueta && <p className="text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">{etiqueta}</p>}
+      {etiqueta && <p className="text-[15px] md:text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">{etiqueta}</p>}
       <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] tracking-tight leading-[1.1]">{titulo}</h2>
       <div className={`w-10 h-[3px] bg-[#2D6A6A] rounded-full mt-3 ${centrado ? 'mx-auto' : ''}`} />
     </div>
@@ -271,16 +271,16 @@ function Destacados({ perfiles }) {
             <img src={p.foto} alt={p.nombre} loading="lazy" className="relative w-24 h-24 md:w-[280px] md:h-[280px] rounded-2xl md:rounded-3xl object-cover object-top md:shadow-[0_16px_40px_rgba(0,0,0,0.3)] md:border-4 md:border-white/80" />
           </div>
           <div className="min-w-0 md:p-10 flex flex-col justify-center items-start">
-            <span className="items-center gap-1.5 hidden md:inline-flex bg-white/15 text-white text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>
+            <span className="items-center gap-1.5 hidden md:inline-flex bg-white/15 text-white text-[15px] md:text-[14px] font-bold px-3 py-1.5 rounded-full mb-3"><ShieldCheck className="w-4 h-4" /> Perfil verificado</span>
             <h3 className="font-['Montserrat'] font-black text-white text-[19px] md:text-[36px] tracking-tight leading-[1.1] line-clamp-2">{p.nombre}</h3>
-            <p className="text-[#FFB74D] font-bold text-[14px] md:text-[18px] mt-1 md:mt-2 line-clamp-1 first-letter:uppercase">{p.especialidad}</p>
+            <p className="text-[#FFB74D] font-bold text-[15px] md:text-[18px] mt-1 md:mt-2 line-clamp-1 first-letter:uppercase">{p.especialidad}</p>
             <div className="hidden md:flex flex-wrap gap-2 mt-4">
-              {p.lugar && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><MapPin className="w-4 h-4" /> {p.lugar}</span>}
-              {p.domicilio && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><Home className="w-4 h-4" /> A domicilio</span>}
-              {p.virtual && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[14px] font-medium px-3 py-1.5 rounded-full"><Video className="w-4 h-4" /> Consulta virtual</span>}
+              {p.lugar && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[15px] md:text-[14px] font-medium px-3 py-1.5 rounded-full"><MapPin className="w-4 h-4" /> {p.lugar}</span>}
+              {p.domicilio && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[15px] md:text-[14px] font-medium px-3 py-1.5 rounded-full"><Home className="w-4 h-4" /> A domicilio</span>}
+              {p.virtual && <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-[15px] md:text-[14px] font-medium px-3 py-1.5 rounded-full"><Video className="w-4 h-4" /> Consulta virtual</span>}
             </div>
-            {p.lugar && <p className="md:hidden flex items-center gap-1 text-white/85 text-[14px] mt-1 truncate max-w-full"><MapPin className="w-3.5 h-3.5 shrink-0" /> {p.lugar}</p>}
-            <Link to={`/profesional/${p.id}`} className="md:hidden inline-flex items-center gap-1 text-[#FFB74D] text-[14px] font-bold mt-2">Ver perfil <ArrowRight className="w-4 h-4" /></Link>
+            {p.lugar && <p className="md:hidden flex items-center gap-1 text-white/85 text-[15px] md:text-[14px] mt-1 truncate max-w-full"><MapPin className="w-3.5 h-3.5 shrink-0" /> {p.lugar}</p>}
+            <Link to={`/profesional/${p.id}`} className="md:hidden inline-flex items-center gap-1 text-[#FFB74D] text-[15px] md:text-[14px] font-bold mt-2">Ver perfil <ArrowRight className="w-4 h-4" /></Link>
             <Link to={`/profesional/${p.id}`} className="items-center gap-2 bg-[#FFB74D] hover:bg-[#FFA726] text-[#1A3D3D] px-7 py-3.5 rounded-full text-[15px] font-bold shadow-[0_10px_24px_rgba(0,0,0,0.25)] mt-6 transition-colors hidden md:inline-flex">
               Ver perfil <ArrowRight className="w-4 h-4" />
             </Link>
@@ -375,7 +375,7 @@ export default function Inicio() {
                   <Caja key={texto} {...(ir ? { to: ir } : {})} className="block px-2 py-3 text-center border-l border-[#1A3D3D]/10 first:border-l-0 lg:border-l-0 lg:text-left lg:px-4 lg:py-4 lg:bg-white/80 lg:backdrop-blur-sm lg:border lg:border-white lg:shadow-[0_10px_30px_rgba(26,61,61,0.06)] lg:rounded-2xl transition-colors hover:bg-white/60 lg:hover:bg-white">
                     <Icono className="hidden lg:block w-5 h-5 text-[#2D6A6A] mb-3" />
                     <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[24px] lg:text-[34px] leading-none"><Contador valor={valor} /></p>
-                    <p className="text-[#4A5757] text-[13px] lg:text-[14px] font-medium mt-1.5 lg:mt-2 leading-snug">{texto}</p>
+                    <p className="text-[#4A5757] text-[15px] md:text-[13px] lg:text-[14px] font-medium mt-1.5 lg:mt-2 leading-snug">{texto}</p>
                   </Caja>
                   );
                 })}
@@ -531,7 +531,7 @@ export default function Inicio() {
                   className="inline-flex items-center gap-2 bg-[#F4F7F7] hover:bg-[#E3F1EF] border-2 border-[#2D6A6A]/45 hover:border-[#2D6A6A] text-[#1A3D3D] rounded-full pl-4 pr-2 py-2 text-[15px] font-semibold transition-colors"
                 >
                   {nombre}
-                  <span className="bg-white text-[#2D6A6A] text-[14px] font-bold rounded-full min-w-[26px] h-[26px] px-2 flex items-center justify-center">{cantidad}</span>
+                  <span className="bg-white text-[#2D6A6A] text-[15px] md:text-[14px] font-bold rounded-full min-w-[26px] h-[26px] px-2 flex items-center justify-center">{cantidad}</span>
                 </Link>
               ))}
             </div>
@@ -552,7 +552,7 @@ export default function Inicio() {
             <FotoAmpliable src="/nosotros/belen-y-mama.webp" alt="Belén y su mamá, veterinaria, en el quirófano" width="1200" height="1000" etiqueta="Ver en grande la foto de Belén y su mamá" pie={<PieFotoMama />} className="relative w-full aspect-[6/5] object-cover rounded-[28px] shadow-[0_20px_50px_rgba(26,61,61,0.15)]" />
           </div>
           <div>
-            <p className="text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Quiénes somos</p>
+            <p className="text-[15px] md:text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Quiénes somos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] tracking-tight leading-[1.1]">Portal Veterinario nació <span className="text-[#2D6A6A]">en casa.</span></h2>
             <p className="text-[16px] lg:text-[17px] text-[#4A5757] leading-relaxed mt-4">Mi mamá es veterinaria y siempre le recomendaban que se hiciera un Instagram, pero las redes sociales no iban ni con ella ni con su trabajo. Entonces le armé una página propia, y ahí pensé que esto les podía servir a muchos colegas más. Así arrancó una red pensada para conectar a un sector que necesita un canal oficial de comunicación.</p>
             <Link to="/nosotros#foto" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors mt-6">
@@ -599,7 +599,7 @@ export default function Inicio() {
           <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#E3F1EF] via-white to-[#FFF1DC] border border-white shadow-[0_20px_50px_rgba(26,61,61,0.10)] px-6 py-12 lg:px-12 lg:py-16 text-center">
             <div className="absolute -top-20 -left-16 w-64 h-64 rounded-full bg-[#4DB6AC] opacity-30 blur-[70px] pointer-events-none" />
             <div className="absolute -bottom-20 -right-16 w-72 h-72 rounded-full bg-[#FF9800] opacity-25 blur-[70px] pointer-events-none" />
-            <p className="relative text-[14px] font-bold tracking-[0.2em] uppercase text-[#2D6A6A] mb-3">Portal Veterinario</p>
+            <p className="relative text-[15px] md:text-[14px] font-bold tracking-[0.08em] md:tracking-[0.2em] uppercase text-[#2D6A6A] mb-3">Portal Veterinario</p>
             <h2 className="relative font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] lg:text-[40px] tracking-tight leading-[1.1]">Conectando talento <span className="text-[#2D6A6A]">con vocación.</span></h2>
             <p className="relative text-[16px] lg:text-[17px] text-[#4A5757] mt-3 max-w-md mx-auto">Si buscás atención para tu mascota, acá vas a encontrar al profesional indicado. Y si sos del mundo veterinario, sumate a la red.</p>
             <div className="relative flex flex-col sm:flex-row sm:justify-center gap-3 mt-8 max-w-sm sm:max-w-none mx-auto">

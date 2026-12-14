@@ -55,7 +55,7 @@ export default function VerCV() {
     return () => { cancelado = true; };
   }, [cargandoSesion, currentUser, uid, archivo]);
 
-  const claseBoton = 'inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-all duration-300 hover:-translate-y-0.5';
+  const claseBoton = 'inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-all duration-300 hover:-translate-y-0.5';
 
   const contenido = () => {
     if (estado === 'cargando') {
@@ -66,7 +66,7 @@ export default function VerCV() {
         <>
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#2D6A6A]/10 text-[#2D6A6A] flex items-center justify-center mb-4"><Lock className="w-6 h-6" /></div>
           <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] mb-2">Iniciá sesión para ver el currículum</h1>
-          <p className="text-[14px] text-[#666666] leading-relaxed mb-6">Los currículums solo los ven las clínicas registradas y verificadas.</p>
+          <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mb-6">Los currículums solo los ven las clínicas registradas y verificadas.</p>
           <button type="button" onClick={() => navigate('/login')} className={claseBoton}>Iniciar sesión</button>
         </>
       );
@@ -75,7 +75,7 @@ export default function VerCV() {
       return (
         <>
           <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] mb-2">No podemos mostrarte este currículum</h1>
-          <p className="text-[14px] text-[#666666] leading-relaxed">Es visible solo para clínicas con la cuenta verificada. Si ya lo es, escribinos y lo revisamos.</p>
+          <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed">Es visible solo para clínicas con la cuenta verificada. Si ya lo es, escribinos y lo revisamos.</p>
         </>
       );
     }
@@ -83,7 +83,7 @@ export default function VerCV() {
       return (
         <>
           <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] mb-2">Este currículum ya no está disponible</h1>
-          <p className="text-[14px] text-[#666666] leading-relaxed">Puede que la persona lo haya reemplazado por uno nuevo. Pedile que te mande la postulación de nuevo.</p>
+          <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed">Puede que la persona lo haya reemplazado por uno nuevo. Pedile que te mande la postulación de nuevo.</p>
         </>
       );
     }
@@ -91,14 +91,14 @@ export default function VerCV() {
       return (
         <>
           <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] mb-2">No pudimos abrir el currículum</h1>
-          <p className="text-[14px] text-[#666666] leading-relaxed">Probá recargar la página en un ratito.</p>
+          <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed">Probá recargar la página en un ratito.</p>
         </>
       );
     }
     return (
       <>
         <div className="w-14 h-14 mx-auto rounded-2xl bg-[#2D6A6A]/10 text-[#2D6A6A] flex items-center justify-center mb-4"><FileText className="w-7 h-7" /></div>
-        <p className="text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Currículum</p>
+        <p className="text-[15px] md:text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Currículum</p>
         <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] md:text-[26px] leading-tight mb-6">{nombre || 'Postulante'}</h1>
         {/* El currículum se ve acá mismo, sin abrir el visor del navegador */}
         <div className="text-left">

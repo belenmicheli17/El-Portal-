@@ -387,7 +387,7 @@ export default function BolsaTrabajo() {
   const mostrarOfertas = pestana !== 'disponibles';
   const mostrarDisponibles = pestana !== 'ofertas';
   const claseGrilla = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4';
-  const claseChip = 'inline-flex items-center gap-1.5 bg-white border border-[#2D6A6A]/20 text-[#1A3D3D] rounded-full pl-3.5 pr-3 py-1.5 text-[13px] font-semibold shadow-sm transition-all duration-300 hover:border-[#2D6A6A] hover:bg-[#2D6A6A]/5';
+  const claseChip = 'inline-flex items-center gap-1.5 bg-white border border-[#2D6A6A]/20 text-[#1A3D3D] rounded-full pl-3.5 pr-3 py-1.5 text-[15px] md:text-[13px] font-semibold shadow-sm transition-all duration-300 hover:border-[#2D6A6A] hover:bg-[#2D6A6A]/5';
 
   return fondo(
     <div className="relative z-10 flex flex-col gap-4 sm:gap-6 font-['Inter']">
@@ -396,37 +396,37 @@ export default function BolsaTrabajo() {
       {/* ENCABEZADO: texto a la izquierda e ilustración a la derecha (solo PC), como en la Cartilla */}
       <div className="max-w-6xl mx-auto w-full px-4 lg:flex lg:items-center lg:gap-10">
       <section className="lg:w-[58%] pt-12 lg:pt-20 pb-2">
-        <p className="text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-3 text-center lg:text-left">Para profesionales, estudiantes y clínicas</p>
+        <p className="text-[15px] md:text-[12px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-3 text-center lg:text-left">Para profesionales, estudiantes y clínicas</p>
         <h1 className="text-[32px] md:text-[42px] lg:text-[48px] font-black font-['Montserrat'] text-[#1A3D3D] tracking-tighter leading-[1.05] mb-5 text-center lg:text-left">
           Encontrá trabajo o sumá<br className="hidden lg:block" /> talento a tu equipo
         </h1>
-        <p className="text-[#666666] text-[14px] md:text-[16px] lg:text-[18px] font-medium mb-7 max-w-xl mx-auto lg:mx-0 text-center lg:text-left leading-relaxed px-2 lg:px-0">
+        <p className="text-[#666666] text-[15px] md:text-[16px] lg:text-[18px] font-medium mb-7 max-w-xl mx-auto lg:mx-0 text-center lg:text-left leading-relaxed px-2 lg:px-0">
           Clínicas que buscan equipo y colegas que buscan trabajo, en todo el país. Publicar es gratis.
         </p>
         {cantidadAlumnos >= MINIMO_ALUMNOS && (
-          <p className="flex items-center justify-center lg:justify-start gap-2 text-[14px] font-semibold text-rose-500 -mt-3 mb-6">
+          <p className="flex items-center justify-center lg:justify-start gap-2 text-[15px] md:text-[14px] font-semibold text-rose-500 -mt-3 mb-6">
             <GraduationCap className="w-4 h-4" /> Ya hay {cantidadAlumnos} estudiantes en el Portal
           </p>
         )}
         <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
           {/* Visitantes: un solo botón que abre la ventanita de registrarse / iniciar sesión */}
           {!permisos.conSesion && (
-            <button type="button" onClick={() => setCartel('registro-publicar')} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
+            <button type="button" onClick={() => setCartel('registro-publicar')} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
               Registrate o iniciá sesión para publicar
             </button>
           )}
           {permisos.conSesion && esClinica && (
-            <button type="button" onClick={pedirPublicarOferta} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-colors">
+            <button type="button" onClick={pedirPublicarOferta} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
               <Plus className="w-4 h-4" /> Publicar oferta 
             </button>
           )}
           {permisos.conSesion && esProfesional && (
-            <button type="button" onClick={pedirDisponible} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-[14px] font-semibold transition-colors bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white shadow-md">
+            <button type="button" onClick={pedirDisponible} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white shadow-md">
               <CheckCircle2 className="w-4 h-4" /> {miDisponible ? 'Editar mi disponibilidad' : 'Marcarme como disponible'}
             </button>
           )}
           {permisos.conSesion && (esClinica || esProfesional) && (
-            <button type="button" onClick={() => irA('mis')} className="inline-flex items-center gap-2 bg-white border border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A] px-6 py-3.5 rounded-2xl text-[14px] font-semibold transition-colors">
+            <button type="button" onClick={() => irA('mis')} className="inline-flex items-center gap-2 bg-white border border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A] px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
               <ClipboardList className="w-4 h-4" /> Mis publicaciones{tieneMias ? ` · ${misOfertas.length + (miDisponible ? 1 : 0)}` : ''}
             </button>
           )}
@@ -447,7 +447,7 @@ export default function BolsaTrabajo() {
         )}
         <div className="hidden md:inline-flex gap-1 relative z-20 bg-white/60 rounded-t-[16px] px-1.5 overflow-hidden">
           {PESTANAS.map((t) => (
-            <button key={t.id} type="button" onClick={() => cambiarFiltro('tab', t.id === 'todo' ? '' : t.id)} className={`flex items-center gap-1.5 px-6 py-2.5 rounded-t-[14px] text-[14px] font-semibold transition-all ${pestana === t.id ? 'bg-white text-[#1A3D3D]' : 'bg-transparent text-[#666666] hover:text-[#1A3D3D]'}`}>
+            <button key={t.id} type="button" onClick={() => cambiarFiltro('tab', t.id === 'todo' ? '' : t.id)} className={`flex items-center gap-1.5 px-6 py-2.5 rounded-t-[14px] text-[15px] md:text-[14px] font-semibold transition-all ${pestana === t.id ? 'bg-white text-[#1A3D3D]' : 'bg-transparent text-[#666666] hover:text-[#1A3D3D]'}`}>
               <t.icon className="w-4 h-4" /> {t.label}
             </button>
           ))}
@@ -464,18 +464,18 @@ export default function BolsaTrabajo() {
                 <div className="lg:pr-8">
                   <h3 className={claseTituloPanel}><Stethoscope className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#2D6A6A]" /> Especialidad</h3>
                   <div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                    {pastillas.length === 0 && <p className="text-[13px] text-[#666666]">Todavía no hay publicaciones con especialidades.</p>}
+                    {pastillas.length === 0 && <p className="text-[15px] md:text-[13px] text-[#666666]">Todavía no hay publicaciones con especialidades.</p>}
                     {GRUPOS_AREAS.map((g) => {
                       const opciones = g.opciones.filter((o) => cuentaAreas[o] || area === o);
                       if (opciones.length === 0) return null;
                       return (
                         <div key={g.id}>
-                          <p className="text-[11px] font-black text-[#1A3D3D] uppercase tracking-[0.15em] mb-2 opacity-50">{g.grupo}</p>
+                          <p className="text-[15px] md:text-[11px] font-black text-[#1A3D3D] uppercase tracking-[0.15em] mb-2 opacity-50">{g.grupo}</p>
                           <div className="flex flex-wrap gap-2">
                             {opciones.map((o) => (
                               <button key={o} type="button" onClick={() => cambiarFiltro('area', area === o ? '' : o)} className={clasePildora(area === o)}>
                                 {o}
-                                {cuentaAreas[o] > 0 && <span className={`text-[11px] font-bold ${area === o ? 'text-white/70' : 'text-gray-400'}`}>({cuentaAreas[o]})</span>}
+                                {cuentaAreas[o] > 0 && <span className={`text-[15px] md:text-[11px] font-bold ${area === o ? 'text-white/70' : 'text-gray-400'}`}>({cuentaAreas[o]})</span>}
                               </button>
                             ))}
                           </div>
@@ -490,11 +490,11 @@ export default function BolsaTrabajo() {
                   <div>
                     <h3 className={claseTituloPanel}><MapPin className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#2D6A6A]" /> Zona</h3>
                     <div className="flex flex-wrap gap-2">
-                      {pastillasZona.length === 0 && <p className="text-[13px] text-[#666666]">Todavía no hay publicaciones con zona.</p>}
+                      {pastillasZona.length === 0 && <p className="text-[15px] md:text-[13px] text-[#666666]">Todavía no hay publicaciones con zona.</p>}
                       {pastillasZona.map((z) => (
                         <button key={z.id} type="button" onClick={() => cambiarFiltro('prov', provincia === z.id ? '' : z.id)} className={clasePildora(provincia === z.id)}>
                           {z.id === miProvincia ? `${provinciaCorta(z.id)} (tu zona)` : provinciaCorta(z.id)}
-                          <span className={`text-[11px] font-bold ${provincia === z.id ? 'text-white/70' : 'text-gray-400'}`}>({z.cantidad})</span>
+                          <span className={`text-[15px] md:text-[11px] font-bold ${provincia === z.id ? 'text-white/70' : 'text-gray-400'}`}>({z.cantidad})</span>
                         </button>
                       ))}
                     </div>
@@ -507,9 +507,9 @@ export default function BolsaTrabajo() {
               {/* Pie del panel: limpiar y ver resultados */}
               <div className="pt-5 border-t border-gray-100 flex flex-col-reverse sm:flex-row gap-2 sm:justify-center">
                 {cantidadFiltrosVentana > 0 && (
-                  <button type="button" onClick={limpiarFiltros} className="px-6 py-2.5 rounded-xl bg-[#F4F7F7] text-[#1A3D3D] text-[13px] font-semibold hover:bg-gray-200 transition-all duration-300 ease-in-out">Borrar filtros</button>
+                  <button type="button" onClick={limpiarFiltros} className="px-6 py-2.5 rounded-xl bg-[#F4F7F7] text-[#1A3D3D] text-[15px] md:text-[13px] font-semibold hover:bg-gray-200 transition-all duration-300 ease-in-out">Borrar filtros</button>
                 )}
-                <button type="button" onClick={() => setVerFiltros(false)} className="px-6 py-2.5 rounded-xl bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[13px] font-semibold transition-all duration-300 ease-in-out">
+                <button type="button" onClick={() => setVerFiltros(false)} className="px-6 py-2.5 rounded-xl bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[15px] md:text-[13px] font-semibold transition-all duration-300 ease-in-out">
                   Ver {(mostrarOfertas ? ofertasFiltradas.length : 0) + (mostrarDisponibles ? disponiblesFiltrados.length : 0)} resultados
                 </button>
               </div>
@@ -517,7 +517,7 @@ export default function BolsaTrabajo() {
           )}
           <div className="grid grid-cols-3 md:hidden bg-[#F4F7F7] p-1.5 rounded-[20px]">
             {PESTANAS.map((t) => (
-              <button key={t.id} type="button" onClick={() => cambiarFiltro('tab', t.id === 'todo' ? '' : t.id)} className={`flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-2xl text-[13px] font-medium transition-all ${pestana === t.id ? 'bg-white text-[#1A3D3D] shadow-sm' : 'text-[#666666]'}`}>
+              <button key={t.id} type="button" onClick={() => cambiarFiltro('tab', t.id === 'todo' ? '' : t.id)} className={`flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-2xl text-[15px] md:text-[13px] font-medium transition-all ${pestana === t.id ? 'bg-white text-[#1A3D3D] shadow-sm' : 'text-[#666666]'}`}>
                 <t.icon className="w-4 h-4 shrink-0" /> {t.label}
               </button>
             ))}
@@ -525,11 +525,11 @@ export default function BolsaTrabajo() {
 
           <div className="flex-1 relative flex items-center bg-[#F4F7F7] border border-transparent focus-within:border-[#2D6A6A] rounded-[20px] md:rounded-full px-4 py-3 md:py-2.5 transition-all">
             <Search className="text-[#666666] w-4 h-4 shrink-0" />
-            <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Ej: Guardia, ecografía, Morón..." className="w-full bg-transparent pl-3 text-[14px] text-[#1A3D3D] focus:outline-none placeholder:text-gray-400" />
+            <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Ej: Guardia, ecografía, Morón..." className="w-full bg-transparent pl-3 text-[15px] md:text-[14px] text-[#1A3D3D] focus:outline-none placeholder:text-gray-400" />
             {busqueda && <button type="button" onClick={() => setBusqueda('')} aria-label="Borrar búsqueda"><X className="w-4 h-4 text-gray-400" /></button>}
           </div>
 
-          <button type="button" onClick={() => setVerFiltros((v) => !v)} className={`shrink-0 px-6 py-3 md:py-2.5 rounded-[20px] md:rounded-full text-[14px] font-semibold flex items-center justify-center gap-2 transition-all ${cantidadFiltrosVentana ? 'bg-[#1A3D3D] text-white' : 'bg-[#F4F7F7] text-[#1A3D3D] hover:bg-gray-200'}`}>
+          <button type="button" onClick={() => setVerFiltros((v) => !v)} className={`shrink-0 px-6 py-3 md:py-2.5 rounded-[20px] md:rounded-full text-[15px] md:text-[14px] font-semibold flex items-center justify-center gap-2 transition-all ${cantidadFiltrosVentana ? 'bg-[#1A3D3D] text-white' : 'bg-[#F4F7F7] text-[#1A3D3D] hover:bg-gray-200'}`}>
             <SlidersHorizontal className="w-4 h-4" /> Filtros{cantidadFiltrosVentana ? ` · ${cantidadFiltrosVentana}` : ''}
           </button>
         </div>
@@ -540,7 +540,7 @@ export default function BolsaTrabajo() {
       {/* FILTROS ACTIVOS */}
       {hayFiltros && (
         <div className="max-w-6xl mx-auto w-full px-4 flex flex-wrap items-center gap-2">
-          <span className="text-[14px] font-bold text-[#1A3D3D]">{PESTANAS.find((t) => t.id === pestana)?.label}</span>
+          <span className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D]">{PESTANAS.find((t) => t.id === pestana)?.label}</span>
           <ChevronRight className="w-4 h-4 text-gray-300" />
           {busqueda.trim() && <button type="button" onClick={() => setBusqueda('')} className={claseChip}><Search className="w-3.5 h-3.5 text-[#2D6A6A]" /> {busqueda.trim()} <X className="w-3.5 h-3.5 text-gray-400" /></button>}
           {rol && <button type="button" onClick={() => cambiarFiltro('rol', '')} className={claseChip}><Briefcase className="w-3.5 h-3.5 text-[#2D6A6A]" /> Puesto: {ROLES.find((x) => x.id === rol)?.label} <X className="w-3.5 h-3.5 text-gray-400" /></button>}
@@ -549,7 +549,7 @@ export default function BolsaTrabajo() {
           {jornada && <button type="button" onClick={() => cambiarFiltro('jornada', '')} className={claseChip}>{jornada} <X className="w-3.5 h-3.5 text-gray-400" /></button>}
           {horario && <button type="button" onClick={() => cambiarFiltro('horario', '')} className={claseChip}>{horario} <X className="w-3.5 h-3.5 text-gray-400" /></button>}
           {experiencia && <button type="button" onClick={() => cambiarFiltro('exp', '')} className={claseChip}>{experiencia} <X className="w-3.5 h-3.5 text-gray-400" /></button>}
-          <button type="button" onClick={limpiarFiltros} className="text-[13px] font-semibold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D] px-1">Limpiar todo</button>
+          <button type="button" onClick={limpiarFiltros} className="text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D] px-1">Limpiar todo</button>
         </div>
       )}
 
@@ -568,26 +568,26 @@ export default function BolsaTrabajo() {
           <div className="flex flex-col gap-8">
             {mostrarOfertas && (
               <section>
-                <h2 className="text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-3 px-1">Clínicas que buscan · {ofertasFiltradas.length}</h2>
+                <h2 className="text-[15px] md:text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-3 px-1">Clínicas que buscan · {ofertasFiltradas.length}</h2>
                 {ofertasFiltradas.length > 0 ? (
                   <div className={claseGrilla}>
                     {ofertasFiltradas.map((o) => <TarjetaOferta key={o.id} oferta={o} onAbrir={() => { const n = new URLSearchParams(params); n.set('oferta', o.id); setParams(n); window.scrollTo(0, 0); }} />)}
                   </div>
                 ) : (
-                  <p className="bg-white/70 rounded-[24px] border border-gray-100 p-5 text-[14px] text-[#666666]">{ofertas.length === 0 ? 'Todavía no hay ofertas publicadas. Estamos sumando las primeras.' : 'No hay ofertas con estos filtros.'}</p>
+                  <p className="bg-white/70 rounded-[24px] border border-gray-100 p-5 text-[15px] md:text-[14px] text-[#666666]">{ofertas.length === 0 ? 'Todavía no hay ofertas publicadas. Estamos sumando las primeras.' : 'No hay ofertas con estos filtros.'}</p>
                 )}
               </section>
             )}
 
             {mostrarDisponibles && (
               <section>
-                <h2 className="text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-3 px-1">Disponibles para trabajar · {disponiblesFiltrados.length}</h2>
+                <h2 className="text-[15px] md:text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-3 px-1">Disponibles para trabajar · {disponiblesFiltrados.length}</h2>
                 {disponiblesFiltrados.length > 0 ? (
                   <div className={claseGrilla}>
                     {disponiblesFiltrados.map((d) => <TarjetaDisponible key={d.id} disponible={d} onAbrir={() => setDisponibleAbierto(d)} />)}
                   </div>
                 ) : (
-                  <p className="bg-white/70 rounded-[24px] border border-gray-100 p-5 text-[14px] text-[#666666]">{disponibles.length === 0 ? 'Todavía no hay nadie disponible.' : 'No hay nadie disponible con estos filtros.'}</p>
+                  <p className="bg-white/70 rounded-[24px] border border-gray-100 p-5 text-[15px] md:text-[14px] text-[#666666]">{disponibles.length === 0 ? 'Todavía no hay nadie disponible.' : 'No hay nadie disponible con estos filtros.'}</p>
                 )}
               </section>
             )}
@@ -606,7 +606,7 @@ export default function BolsaTrabajo() {
         <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] leading-tight mb-2 pr-10">
           {cartel === 'solo-clinicas' ? 'Publicar ofertas es para clínicas' : 'Marcarse como disponible es para profesionales y estudiantes'}
         </h3>
-        <p className="text-[14px] text-[#666666] leading-relaxed">
+        <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed">
           {cartel === 'solo-clinicas' ? 'Con tu cuenta podés marcarte como disponible y postularte a las ofertas.' : 'Con tu cuenta de clínica podés publicar ofertas y contactar a los profesionales disponibles.'}
         </p>
       </VentanaBolsa>
@@ -618,8 +618,8 @@ export default function BolsaTrabajo() {
 
 
 // Estilos del panel de filtros (los mismos que usa la Cartilla)
-const clasePildora = (activa) => `px-3 py-1.5 text-[13px] font-medium rounded-xl cursor-pointer transition-colors flex items-center gap-1.5 ${activa ? 'bg-[#2D6A6A] text-white shadow-sm' : 'bg-[#F4F7F7] text-[#666666] hover:bg-gray-200'}`;
-const claseTituloPanel = "font-['Montserrat'] font-black text-[#1A3D3D] text-[12px] lg:text-[13px] uppercase tracking-[0.2em] mb-4 flex items-center gap-2";
+const clasePildora = (activa) => `px-3 py-1.5 text-[15px] md:text-[13px] font-medium rounded-xl cursor-pointer transition-colors flex items-center gap-1.5 ${activa ? 'bg-[#2D6A6A] text-white shadow-sm' : 'bg-[#F4F7F7] text-[#666666] hover:bg-gray-200'}`;
+const claseTituloPanel = "font-['Montserrat'] font-black text-[#1A3D3D] text-[15px] md:text-[12px] lg:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] mb-4 flex items-center gap-2";
 
 // Un grupo de pills de una sola opción dentro del panel (tocar de nuevo la saca)
 function GrupoPanel({ titulo, opciones, valor, onCambio }) {
@@ -642,7 +642,7 @@ function GrupoPanel({ titulo, opciones, valor, onCambio }) {
 
 function AvisoExito({ texto }) {
   return (
-    <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[90] bg-[#1A3D3D] text-white px-5 py-3 rounded-2xl shadow-xl text-[14px] font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-top-2 font-['Inter']">
+    <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[90] bg-[#1A3D3D] text-white px-5 py-3 rounded-2xl shadow-xl text-[15px] md:text-[14px] font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-top-2 font-['Inter']">
       <CheckCircle2 className="w-5 h-5 text-[#4DB6AC]" /> {texto}
     </div>
   );
@@ -659,7 +659,7 @@ function ErrorCarga({ codigo, onReintentar }) {
       <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] md:text-[24px] mb-2">No pudimos cargar las publicaciones</h3>
       <p className="text-[#666666] text-[15px] max-w-md mb-6">Hubo un problema al traerlas. Probá de nuevo y, si sigue pasando, avisanos.</p>
       <div className="flex flex-wrap gap-3 justify-center items-center">
-        <button type="button" onClick={onReintentar} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3 rounded-2xl text-[14px] font-semibold transition-colors">
+        <button type="button" onClick={onReintentar} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
           <RotateCcw className="w-4 h-4" /> Reintentar
         </button>
         <BotonAvisarProblema lugar="bolsa" detalle={codigo} />
@@ -677,7 +677,7 @@ function EstadoVacio({ onPublicar }) {
       <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] md:text-[24px] mb-2">Estamos sumando las primeras ofertas</h3>
       <p className="text-[#666666] text-[15px] max-w-md mb-6">¿Tu clínica busca a alguien o estás buscando trabajo? Sé de los primeros en publicar. Es gratis.</p>
       <div className="flex flex-wrap gap-2 justify-center">
-        <button type="button" onClick={onPublicar} className="bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3 rounded-2xl text-[14px] font-semibold transition-colors">Me interesa publicar una búsqueda</button>
+        <button type="button" onClick={onPublicar} className="bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">Me interesa publicar una búsqueda</button>
       </div>
     </div>
   );

@@ -132,26 +132,26 @@ const [currentPage, setCurrentPage] = useState(1);
       {showInfoBox && (
         <div className="relative mt-0 p-4 md:fixed md:top-24 md:right-8 w-full md:w-[280px] bg-white border-b md:border border-[#2D6A6A]/20 md:p-5 md:rounded-2xl shadow-sm md:shadow-2xl z-[100] animate-in fade-in slide-in-from-top-4 md:slide-in-from-right-8">
           <div className="flex items-center justify-between mb-2">
-            <h4 className="text-[#2D6A6A] font-bold uppercase tracking-widest text-[11px] flex items-center gap-2">
+            <h4 className="text-[#2D6A6A] font-bold uppercase tracking-[0.08em] md:tracking-widest text-[15px] md:text-[11px] flex items-center gap-2">
               <BookMarked className="w-3.5 h-3.5" /> Comunidad Veterinaria
             </h4>
             <button onClick={() => setShowInfoBox(false)} className="md:hidden text-gray-400 hover:text-[#666666] font-bold p-1">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
           </div>
-          <p className="text-[#666666] text-[12px] font-medium leading-tight md:leading-relaxed mb-3 md:mb-4">
+          <p className="text-[#666666] text-[15px] md:text-[12px] font-medium leading-tight md:leading-relaxed mb-3 md:mb-4">
             Compartí tus investigaciones subiéndolas desde el editor a tu perfil.
           </p>
           <div className="flex flex-col gap-2">
             <button 
               onClick={() => navigate('/editor-profesional', { state: { tab: 'papers' } })}
-              className="w-full bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] transition-colors py-2 md:py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest"
+              className="w-full bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] transition-colors py-2 md:py-2.5 rounded-xl text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest"
             >
               Agregar Documento
             </button>
             <button 
               onClick={() => setShowInfoBox(false)}
-              className="hidden md:block w-full bg-[#F4F7F7] text-[#1A3D3D] hover:bg-gray-200 transition-colors py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest"
+              className="hidden md:block w-full bg-[#F4F7F7] text-[#1A3D3D] hover:bg-gray-200 transition-colors py-2.5 rounded-xl text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest"
             >
               Cerrar
             </button>
@@ -171,7 +171,7 @@ const [currentPage, setCurrentPage] = useState(1);
           Publicaciones Científicas
         </h1>
         
-        <p className="text-[#666666] text-[14px] md:text-[16px] font-medium mb-8 max-w-lg mx-auto leading-relaxed">
+        <p className="text-[#666666] text-[15px] md:text-[16px] font-medium mb-8 max-w-lg mx-auto leading-relaxed">
           Descubrí publicaciones, papers científicos y reportes de casos para mantenerte informado sobre la medicina veterinaria.
         </p>
 
@@ -194,7 +194,7 @@ const [currentPage, setCurrentPage] = useState(1);
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-32 text-[#2D6A6A]">
             <CirculoCarga className="w-12 h-12 mb-4" />
-            <p className="font-bold uppercase tracking-widest text-[12px]">Buscando documentos...</p>
+            <p className="font-bold uppercase tracking-[0.08em] md:tracking-widest text-[15px] md:text-[12px]">Buscando documentos...</p>
           </div>
         ) : papersFiltrados.length === 0 ? (
           <div className="bg-white border border-gray-100 rounded-[32px] p-12 text-center flex flex-col items-center justify-center shadow-sm">
@@ -202,8 +202,8 @@ const [currentPage, setCurrentPage] = useState(1);
               <BookOpen className="w-8 h-8 text-[#2D6A6A]/50" />
             </div>
             <h3 className="text-[#1A3D3D] text-[18px] font-bold font-['Montserrat'] mb-2">No encontramos documentos</h3>
-            <p className="text-[#666666] text-[14px] font-medium mb-6 max-w-sm">Intentá ajustar los filtros o buscar con otros términos para ver más resultados.</p>
-            <button onClick={limpiarFiltros} className="bg-[#F4F7F7] text-[#1A3D3D] font-bold text-[11px] uppercase tracking-widest px-6 py-3 rounded-xl hover:bg-gray-200 transition-colors">
+            <p className="text-[#666666] text-[15px] md:text-[14px] font-medium mb-6 max-w-sm">Intentá ajustar los filtros o buscar con otros términos para ver más resultados.</p>
+            <button onClick={limpiarFiltros} className="bg-[#F4F7F7] text-[#1A3D3D] font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest px-6 py-3 rounded-xl hover:bg-gray-200 transition-colors">
               Limpiar todos los filtros
             </button>
           </div>
@@ -225,7 +225,7 @@ const [currentPage, setCurrentPage] = useState(1);
                       <BookOpen className="w-10 h-10 text-gray-300" />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent"></div>
-                    <div className={`absolute top-4 left-4 ${getColorCategoria(paper.categoria)} text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-widest shadow-sm backdrop-blur-md bg-white/90`}>
+                    <div className={`absolute top-4 left-4 ${getColorCategoria(paper.categoria)} text-[15px] md:text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-[0.08em] md:tracking-widest shadow-sm backdrop-blur-md bg-white/90`}>
                       {paper.categoria}
                     </div>
                   </div>
@@ -250,22 +250,22 @@ const [currentPage, setCurrentPage] = useState(1);
                         {paper.autorFoto ? <img src={paper.autorFoto} alt={paper.autorNombre} className="w-full h-full object-cover" /> : <User className="w-4 h-4 text-gray-400" />}
                       </div>
                       <div>
-                        <p className="text-[#1A3D3D] font-bold text-[13px] leading-tight hover:text-[#4DB6AC] transition-colors">{paper.autorNombre}</p>
-                        <p className="text-gray-400 font-medium text-[11px] uppercase tracking-wider">{paper.autorEspecialidad}</p>
+                        <p className="text-[#1A3D3D] font-bold text-[15px] md:text-[13px] leading-tight hover:text-[#4DB6AC] transition-colors">{paper.autorNombre}</p>
+                        <p className="text-gray-400 font-medium text-[15px] md:text-[11px] uppercase tracking-wider">{paper.autorEspecialidad}</p>
                       </div>
                     </div>
                     
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-gray-400 font-bold text-[11px] uppercase tracking-widest">Publicado en {paper.anio}</span>
+                      <span className="text-gray-400 font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest">Publicado en {paper.anio}</span>
                     </div>
                     
                     <div className="relative">
-                      <p className={`text-[#666666] text-[14px] leading-relaxed font-medium transition-all duration-500 ${expandedId === paper.id ? '' : 'line-clamp-3'}`}>
+                      <p className={`text-[#666666] text-[15px] md:text-[14px] leading-relaxed font-medium transition-all duration-500 ${expandedId === paper.id ? '' : 'line-clamp-3'}`}>
                         {paper.desc && paper.desc.length > 50 ? paper.desc : "Sin descripción ampliada disponible."}
                       </p>
                       {paper.desc && paper.desc.length > 120 && (
                         <div className="flex justify-end mt-2">
-                          <span className="text-[#4DB6AC] font-bold text-[11px] uppercase tracking-widest flex items-center gap-1">
+                          <span className="text-[#4DB6AC] font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest flex items-center gap-1">
                             {expandedId === paper.id ? 'Ver menos' : 'Leer más'} 
                             {expandedId === paper.id ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                           </span>
@@ -280,7 +280,7 @@ const [currentPage, setCurrentPage] = useState(1);
                         target="_blank" 
                         rel="noreferrer" 
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full bg-white border border-[#2D6A6A]/20 text-[#2D6A6A] font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 hover:bg-[#2D6A6A] hover:text-white transition-colors text-[11px] uppercase tracking-widest shadow-sm"
+                        className="w-full bg-white border border-[#2D6A6A]/20 text-[#2D6A6A] font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 hover:bg-[#2D6A6A] hover:text-white transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest shadow-sm"
                       >
                         <FileDown className="w-4 h-4" /> Abrir Documento PDF
                       </a>
@@ -296,17 +296,17 @@ const [currentPage, setCurrentPage] = useState(1);
                 <button 
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} 
                   disabled={currentPage === 1}
-                  className="px-6 py-2.5 rounded-xl font-bold text-sm bg-white border border-gray-200 text-[#1A3D3D] disabled:opacity-50 hover:bg-gray-50 transition-colors shadow-sm"
+                  className="px-6 py-2.5 rounded-xl font-bold text-[15px] md:text-sm bg-white border border-gray-200 text-[#1A3D3D] disabled:opacity-50 hover:bg-gray-50 transition-colors shadow-sm"
                 >
                   Anterior
                 </button>
-                <span className="text-sm font-bold text-[#666666]">
+                <span className="text-[15px] md:text-sm font-bold text-[#666666]">
                   Página {currentPage} de {totalPages}
                 </span>
                 <button 
                   onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} 
                   disabled={currentPage === totalPages}
-                  className="px-6 py-2.5 rounded-xl font-bold text-sm bg-white border border-gray-200 text-[#1A3D3D] disabled:opacity-50 hover:bg-gray-50 transition-colors shadow-sm"
+                  className="px-6 py-2.5 rounded-xl font-bold text-[15px] md:text-sm bg-white border border-gray-200 text-[#1A3D3D] disabled:opacity-50 hover:bg-gray-50 transition-colors shadow-sm"
                 >
                   Siguiente
                 </button>

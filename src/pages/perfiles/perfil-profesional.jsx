@@ -64,19 +64,19 @@ const ContactoEmail = ({ email, nombre, whatsappActivo, whatsappNum, mostrarWhat
         <>
           <div className="flex items-start gap-3">
             <Mail className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" />
-            <p className="text-[14px] text-[#1A3D3D] font-medium leading-relaxed">
+            <p className="text-[15px] md:text-[14px] text-[#1A3D3D] font-medium leading-relaxed">
               Para contactar a <span className="font-bold">{nombre}</span> por correo electrónico, podés copiar su dirección y escribirle desde el correo que uses habitualmente.
             </p>
           </div>
 
           <div className="bg-white border border-gray-100 rounded-2xl px-5 py-4">
-            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-1">Dirección de correo</p>
+            <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-[0.3em] mb-1">Dirección de correo</p>
             <p className="text-[17px] font-bold text-[#1A3D3D] break-all leading-snug">{email}</p>
           </div>
 
           <button
             onClick={handleCopiar}
-            className={`w-full py-4 rounded-2xl font-bold text-[12px] uppercase tracking-[0.2em] flex items-center justify-center gap-2.5 transition-all duration-300 shadow-sm
+            className={`w-full py-4 rounded-2xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.2em] flex items-center justify-center gap-2.5 transition-all duration-300 shadow-sm
               ${copiado
                 ? 'bg-[#4DB6AC] text-white shadow-md'
                 : 'bg-white border border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A] hover:text-[#2D6A6A] hover:-translate-y-0.5 hover:shadow-md'
@@ -93,7 +93,7 @@ const ContactoEmail = ({ email, nombre, whatsappActivo, whatsappNum, mostrarWhat
       {email && mostrarWp && (
         <div className="flex items-center gap-3">
           <div className="flex-1 h-[1px] bg-gray-200"></div>
-          <span className="text-[11px] font-bold text-gray-300 uppercase tracking-widest">o también</span>
+          <span className="text-[15px] md:text-[11px] font-bold text-gray-300 uppercase tracking-[0.08em] md:tracking-widest">o también</span>
           <div className="flex-1 h-[1px] bg-gray-200"></div>
         </div>
       )}
@@ -102,7 +102,7 @@ const ContactoEmail = ({ email, nombre, whatsappActivo, whatsappNum, mostrarWhat
         <>
           <div className="flex items-start gap-3">
             <Phone className="w-4 h-4 text-[#25D366] shrink-0 mt-0.5" />
-            <p className="text-[14px] text-[#1A3D3D] font-medium leading-relaxed">
+            <p className="text-[15px] md:text-[14px] text-[#1A3D3D] font-medium leading-relaxed">
               {email
                 ? 'También podés hablarle directamente a su número.'
                 : <>Para contactar a <span className="font-bold">{nombre}</span>, escribile directamente por WhatsApp.</>
@@ -114,7 +114,7 @@ const ContactoEmail = ({ email, nombre, whatsappActivo, whatsappNum, mostrarWhat
             href={armarLinkWhatsapp(whatsappNum, `Hola ${nombre}, vi tu perfil en Portal Veterinario y quería hacerte una consulta.`)}
             target="_blank"
             rel="noreferrer"
-            className="w-full py-4 rounded-2xl font-bold text-[12px] uppercase tracking-[0.2em] flex items-center justify-center gap-2.5 bg-[#25D366] text-white hover:bg-[#20b858] hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 shadow-md"
+            className="w-full py-4 rounded-2xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.2em] flex items-center justify-center gap-2.5 bg-[#25D366] text-white hover:bg-[#20b858] hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 shadow-md"
           >
             <Phone className="w-4 h-4" /> Chatear por WhatsApp
           </a>
@@ -347,7 +347,7 @@ setData({
     return (
       <div className="min-h-screen bg-[#F4F7F7] flex flex-col items-center justify-center gap-4">
         <CirculoCarga className="w-10 h-10" marca />
-        <p className="text-[#1A3D3D] font-bold text-sm">Cargando perfil...</p>
+        <p className="text-[#1A3D3D] font-bold text-[15px] md:text-sm">Cargando perfil...</p>
       </div>
     );
   }
@@ -373,13 +373,13 @@ setData({
               <div className="flex flex-col sm:flex-row gap-3 w-full mt-2">
                 <button
                   onClick={() => navigate(-1)}
-                  className="flex-1 px-6 py-3 rounded-xl font-bold text-[13px] border border-gray-200 text-[#666666] hover:bg-gray-50 transition-colors"
+                  className="flex-1 px-6 py-3 rounded-xl font-bold text-[15px] md:text-[13px] border border-gray-200 text-[#666666] hover:bg-gray-50 transition-colors"
                 >
                   Volver atrás
                 </button>
                 <button
                   onClick={() => navigate('/editor-profesional')}
-                  className="flex-1 px-6 py-3 rounded-xl font-bold text-[13px] bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors shadow-md"
+                  className="flex-1 px-6 py-3 rounded-xl font-bold text-[15px] md:text-[13px] bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors shadow-md"
                 >
                   Ir al editor
                 </button>
@@ -395,7 +395,7 @@ setData({
               </p>
               <button
                 onClick={() => navigate(-1)}
-                className="w-full px-6 py-3 rounded-xl font-bold text-[13px] bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors shadow-md"
+                className="w-full px-6 py-3 rounded-xl font-bold text-[15px] md:text-[13px] bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors shadow-md"
               >
                 Volver atrás
               </button>
@@ -537,12 +537,12 @@ const mobileTabs = [
             />
             {/* EPÍGRAFE */}
             {data.galeria[galeriaModal.idx].epigrafe && (
-              <p className="text-white/80 text-sm font-medium text-center max-w-lg">
+              <p className="text-white/80 text-[15px] md:text-sm font-medium text-center max-w-lg">
                 {data.galeria[galeriaModal.idx].epigrafe}
               </p>
             )}
             {/* CONTADOR */}
-            <p className="text-white/40 text-xs font-bold uppercase tracking-widest">
+            <p className="text-white/40 text-[15px] md:text-xs font-bold uppercase tracking-[0.08em] md:tracking-widest">
               {galeriaModal.idx + 1} / {data.galeria.length}
             </p>
             {/* MINIATURAS */}
@@ -586,7 +586,7 @@ const mobileTabs = [
               <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30 hover:bg-white/40 transition-all hover:scale-110 shadow-lg">
                 <ChevronLeft className="w-6 h-6 text-white" />
               </div>
-              <span className="text-white/70 text-[11px] font-bold uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Anterior</span>
+              <span className="text-white/70 text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Anterior</span>
             </button>
           )}
           {data.casos.length > 1 && (
@@ -597,7 +597,7 @@ const mobileTabs = [
               <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30 hover:bg-white/40 transition-all hover:scale-110 shadow-lg">
                 <ChevronRight className="w-6 h-6 text-white" />
               </div>
-              <span className="text-white/70 text-[11px] font-bold uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Siguiente</span>
+              <span className="text-white/70 text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Siguiente</span>
             </button>
           )}
 
@@ -631,7 +631,7 @@ const mobileTabs = [
                 </>
               ) : (
                 <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                  <span className="text-gray-400 text-[14px]">Sin imagen</span>
+                  <span className="text-gray-400 text-[15px] md:text-[14px]">Sin imagen</span>
                 </div>
               )}
               {/* Botón cerrar */}
@@ -642,18 +642,18 @@ const mobileTabs = [
 
             {/* TEXTO — mitad inferior scrolleable */}
             <div className="flex-1 overflow-y-auto p-6 bg-[#F4F7F7]">
-              <span className="bg-[#2D6A6A]/10 text-[#2D6A6A] text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-widest">{selectedCaso.patologia}</span>
+              <span className="bg-[#2D6A6A]/10 text-[#2D6A6A] text-[15px] md:text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-[0.08em] md:tracking-widest">{selectedCaso.patologia}</span>
               <h3 className="text-[22px] font-black font-['Montserrat'] text-[#1A3D3D] mt-3 mb-2 leading-tight uppercase">{selectedCaso.nombre}</h3>
               <div className="w-10 h-[2px] bg-[#2D6A6A] rounded-full mb-4"></div>
-              <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Relato del caso</h4>
+              <h4 className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">Relato del caso</h4>
               <p className="text-[15px] text-[#666666] leading-relaxed font-medium whitespace-pre-wrap">{selectedCaso.desc}</p>
               {data.casos.length > 1 && (
                 <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
-                  <button onClick={(e) => { e.stopPropagation(); const prev = (casoIdx - 1 + data.casos.length) % data.casos.length; setCasoIdx(prev); setSelectedCaso(data.casos[prev]); setFotoIdx(0); }} className="flex items-center gap-1.5 text-[11px] font-bold text-gray-400 uppercase tracking-widest hover:text-[#2D6A6A] transition-colors">
+                  <button onClick={(e) => { e.stopPropagation(); const prev = (casoIdx - 1 + data.casos.length) % data.casos.length; setCasoIdx(prev); setSelectedCaso(data.casos[prev]); setFotoIdx(0); }} className="flex items-center gap-1.5 text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest hover:text-[#2D6A6A] transition-colors">
                     <ChevronLeft className="w-4 h-4" /> Anterior
                   </button>
-                  <span className="text-[11px] font-bold text-gray-400">{casoIdx + 1} / {data.casos.length}</span>
-                  <button onClick={(e) => { e.stopPropagation(); const next = (casoIdx + 1) % data.casos.length; setCasoIdx(next); setSelectedCaso(data.casos[next]); setFotoIdx(0); }} className="flex items-center gap-1.5 text-[11px] font-bold text-gray-400 uppercase tracking-widest hover:text-[#2D6A6A] transition-colors">
+                  <span className="text-[15px] md:text-[11px] font-bold text-gray-400">{casoIdx + 1} / {data.casos.length}</span>
+                  <button onClick={(e) => { e.stopPropagation(); const next = (casoIdx + 1) % data.casos.length; setCasoIdx(next); setSelectedCaso(data.casos[next]); setFotoIdx(0); }} className="flex items-center gap-1.5 text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest hover:text-[#2D6A6A] transition-colors">
                     Siguiente <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -693,17 +693,17 @@ const mobileTabs = [
               </button>
               {data.casos.length > 1 && (
                 <div className="absolute bottom-6 right-6 z-10">
-                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{casoIdx + 1} / {data.casos.length}</span>
+                  <span className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest">{casoIdx + 1} / {data.casos.length}</span>
                 </div>
               )}
               <div className="overflow-y-auto p-8 md:p-10 flex flex-col gap-6 h-full">
                 <div className="pr-10">
-                  <span className="bg-[#2D6A6A]/10 text-[#2D6A6A] text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-widest">{selectedCaso.patologia}</span>
+                  <span className="bg-[#2D6A6A]/10 text-[#2D6A6A] text-[15px] md:text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-[0.08em] md:tracking-widest">{selectedCaso.patologia}</span>
                   <h3 className="text-[28px] font-black font-['Montserrat'] text-[#1A3D3D] mt-4 leading-tight uppercase">{selectedCaso.nombre}</h3>
                 </div>
                 <div className="w-12 h-[2px] bg-[#2D6A6A] rounded-full"></div>
                 <div>
-                  <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">Relato del caso</h4>
+                  <h4 className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-3">Relato del caso</h4>
                   <p className="text-[16px] text-[#666666] leading-relaxed font-medium whitespace-pre-wrap">{selectedCaso.desc}</p>
                 </div>
               </div>
@@ -721,7 +721,7 @@ const mobileTabs = [
         
         {/* BOTÓN VOLVER A La Cartilla - MÓVIL */}
         <div className="px-6 pt-6 pb-2 bg-[#1A3D3D]">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-white/70 hover:text-white font-bold text-[11px] uppercase tracking-[0.3em] transition-colors group">
+          <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-white/70 hover:text-white font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-[0.3em] transition-colors group">
             <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Volver
           </button>
         </div>
@@ -743,16 +743,16 @@ const mobileTabs = [
             </div>
             <div className="flex-1">
               <h1 className="text-[24px] font-extrabold font-['Montserrat'] text-white tracking-tight uppercase leading-tight mb-2">{data.nombre} {data.apellido}</h1>
-              <h2 className="text-[14px] font-black text-[#F4F7F7] uppercase tracking-[0.1em] opacity-80">{data.especialidad}</h2>
+              <h2 className="text-[15px] md:text-[14px] font-black text-[#F4F7F7] uppercase tracking-[0.1em] opacity-80">{data.especialidad}</h2>
               {data.socioVitalicio === true && (
-                <span className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1.5 rounded-full bg-[#FFF6DD] text-[#8a6200] text-[11px] font-extrabold uppercase tracking-[0.08em]">
+                <span className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1.5 rounded-full bg-[#FFF6DD] text-[#8a6200] text-[15px] md:text-[11px] font-extrabold uppercase tracking-[0.08em]">
                   <Star className="w-3 h-3 fill-current" /> {data.numeroFundador ? `Socio fundador n° ${data.numeroFundador}` : 'Socio fundador'}
                 </span>
               )}
              <div className="mt-2 flex flex-col items-center gap-1">
-  <span className="text-white/30 font-bold text-[11px] uppercase tracking-[0.3em]">{data.tipoMatricula || 'MP'}: {data.matricula}</span>
+  <span className="text-white/30 font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-[0.3em]">{data.tipoMatricula || 'MP'}: {data.matricula}</span>
   {data.matricula2 && (
-    <span className="text-white/20 font-bold text-[11px] uppercase tracking-[0.3em]">{data.tipoMatricula2 || 'MP'}: {data.matricula2}</span>
+    <span className="text-white/20 font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-[0.3em]">{data.tipoMatricula2 || 'MP'}: {data.matricula2}</span>
   )}
 </div>
               <div className="flex justify-center mt-3 md:hidden">
@@ -797,7 +797,7 @@ const mobileTabs = [
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex-1 py-4 text-[11px] font-bold uppercase tracking-[0.2em] relative transition-colors ${activeTab === tab ? 'text-[#1A3D3D]' : 'text-gray-400'}`}
+              className={`flex-1 py-4 text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-[0.2em] relative transition-colors ${activeTab === tab ? 'text-[#1A3D3D]' : 'text-gray-400'}`}
             >
               {tab === 'perfil' ? 'Sobre Mí' : tab === 'especialidad' ? 'Carrera' : 'Casos'}
               {activeTab === tab && <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-[#2D6A6A] rounded-t-full"></span>}
@@ -816,20 +816,20 @@ const mobileTabs = [
     <div className="w-8 h-8 rounded-2xl bg-[#F4F7F7] flex items-center justify-center text-[#2D6A6A]">
       <MapPin className="w-4 h-4" />
     </div>
-    <p className="font-bold text-[#1A3D3D] text-[11px] uppercase tracking-wide text-center">{data.provincia}</p>
+    <p className="font-bold text-[#1A3D3D] text-[15px] md:text-[11px] uppercase tracking-wide text-center">{data.provincia}</p>
   </div>
   <div className="flex flex-col items-center gap-1.5 w-[80px]">
     <div className="w-8 h-8 rounded-2xl bg-yellow-50 flex items-center justify-center text-yellow-600 border border-yellow-100">
       <Award className="w-4 h-4" />
     </div>
-    <p className="font-bold text-[#1A3D3D] text-[11px] uppercase tracking-wide text-center">{destacado}</p>
+    <p className="font-bold text-[#1A3D3D] text-[15px] md:text-[11px] uppercase tracking-wide text-center">{destacado}</p>
   </div>
   {data.atiendeDomicilio && (
     <button type="button" onClick={consultarDomicilio} className="flex flex-col items-center gap-1.5 w-[80px] active:scale-95 transition-transform">
       <div className="w-8 h-8 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100">
         <Home className="w-4 h-4" />
       </div>
-      <p className="font-bold text-[#1A3D3D] text-[11px] uppercase tracking-wide text-center">Domicilio</p>
+      <p className="font-bold text-[#1A3D3D] text-[15px] md:text-[11px] uppercase tracking-wide text-center">Domicilio</p>
     </button>
   )}
   {data.urgenciasDomicilio && (
@@ -837,7 +837,7 @@ const mobileTabs = [
       <div className="w-8 h-8 rounded-2xl bg-red-50 flex items-center justify-center text-red-500 border border-red-100">
         <IconoSirena className="w-4 h-4" />
       </div>
-      <p className="font-bold text-[#1A3D3D] text-[11px] uppercase tracking-wide text-center">Urgencias</p>
+      <p className="font-bold text-[#1A3D3D] text-[15px] md:text-[11px] uppercase tracking-wide text-center">Urgencias</p>
     </button>
   )}
   {data.atiendeVirtual && (
@@ -845,7 +845,7 @@ const mobileTabs = [
       <div className="w-8 h-8 rounded-2xl bg-[#2D6A6A]/10 flex items-center justify-center text-[#2D6A6A] border border-[#2D6A6A]/20">
         <IconoVideo className="w-4 h-4" />
       </div>
-      <p className="font-bold text-[#1A3D3D] text-[11px] uppercase tracking-wide text-center">Virtual</p>
+      <p className="font-bold text-[#1A3D3D] text-[15px] md:text-[11px] uppercase tracking-wide text-center">Virtual</p>
     </button>
   )}
 </div>
@@ -857,14 +857,14 @@ const mobileTabs = [
                     <h3 className="font-extrabold text-[16px] text-[#1A3D3D] font-['Montserrat'] uppercase tracking-widest mt-10 text-left flex items-center gap-2">
                       <Building2 size={18} className="text-[#2D6A6A]" /> Zonas de Atención
                     </h3>
-                    <p className="text-[#4DB6AC] font-bold text-[11px] pl-2 mb-3 uppercase tracking-widest text-left">Actualmente en {data.provincia}</p>
+                    <p className="text-[#4DB6AC] font-bold text-[15px] md:text-[11px] pl-2 mb-3 uppercase tracking-[0.08em] md:tracking-widest text-left">Actualmente en {data.provincia}</p>
                   </div>
                   {data.zonas.map((zona) => {
                     const clinicasValidas = (zona.clinicas || []).filter(c => (c.nombrePropio || c.nombre || '').trim() || (c.direccion || '').trim());
                     if (clinicasValidas.length === 0) return null;
                     return (
                     <div key={zona.id} className="bg-white p-5 rounded-[24px] border border-gray-100 shadow-sm text-left">
-                      <h4 className="font-bold text-[14px] text-[#1A3D3D] font-['Montserrat'] uppercase tracking-wider mb-5 text-center max-w-[180px] mx-auto leading-snug">
+                      <h4 className="font-bold text-[15px] md:text-[14px] text-[#1A3D3D] font-['Montserrat'] uppercase tracking-wider mb-5 text-center max-w-[180px] mx-auto leading-snug">
                         {zona.nombre}
                       </h4>
                       <ul className="space-y-0 px-2">
@@ -889,7 +889,7 @@ const mobileTabs = [
 
                                 {/* DIRECCIÓN */}
                                 {c.direccion && (
-                                  <a href={mapsUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="flex items-center gap-1.5 text-[13px] text-[#2D6A6A] font-bold transition-colors active:text-[#1A3D3D]">
+                                  <a href={mapsUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="flex items-center gap-1.5 text-[15px] md:text-[13px] text-[#2D6A6A] font-bold transition-colors active:text-[#1A3D3D]">
                                     <MapPin className="w-3 h-3 text-[#2D6A6A] shrink-0" />
                                     {direccionCorta(c.direccion)}
                                   </a>
@@ -897,7 +897,7 @@ const mobileTabs = [
 
                                 {/* TELÉFONO → WHATSAPP */}
                                 {c.telefono && (
-                                  <a href={waUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-[13px] text-[#25D366] font-bold transition-colors active:text-[#20b858]">
+                                  <a href={waUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-[15px] md:text-[13px] text-[#25D366] font-bold transition-colors active:text-[#20b858]">
                                     <Phone className="w-3 h-3 shrink-0 text-[#25D366]" />
                                     {c.telefono}
                                   </a>
@@ -974,14 +974,14 @@ const mobileTabs = [
                                   return (
                                     <div className="flex items-center gap-2 mb-3">
                                       <IconoGrupo className="w-4 h-4 text-[#2D6A6A] shrink-0" />
-                                      <h4 className="font-bold font-['Montserrat'] text-[12px] text-[#2D6A6A] uppercase tracking-widest opacity-70 leading-tight">
+                                      <h4 className="font-bold font-['Montserrat'] text-[15px] md:text-[12px] text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest opacity-70 leading-tight">
                                         {especialidadesData.find(g => g.id === s.grupoId)?.grupo || s.grupoId}
                                       </h4>
                                     </div>
                                   );
                                 })()}
                                 {s.desc && (
-                                  <p className="text-[#666666] text-[12px] leading-relaxed font-medium italic mb-3 pb-3 border-b border-gray-100">
+                                  <p className="text-[#666666] text-[15px] md:text-[12px] leading-relaxed font-medium italic mb-3 pb-3 border-b border-gray-100">
                                     {s.desc}
                                   </p>
                                 )}
@@ -994,8 +994,8 @@ const mobileTabs = [
                                       <ServicioExplicable key={opcion} nombre={opcion} variante="lista" className="flex items-start gap-2 w-full rounded-lg -mx-1 px-1 py-0.5">
                                         <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A6A] shrink-0 mt-[7px]" />
                                         <span>
-                                          <span className="block text-[14px] font-medium text-[#333333]">{titulo}</span>
-                                          {detalle && <span className="block text-[13px] font-medium text-[#666666] mt-0.5">{detalle}</span>}
+                                          <span className="block text-[15px] md:text-[14px] font-medium text-[#333333]">{titulo}</span>
+                                          {detalle && <span className="block text-[15px] md:text-[13px] font-medium text-[#666666] mt-0.5">{detalle}</span>}
                                         </span>
                                       </ServicioExplicable>
                                     );
@@ -1025,14 +1025,14 @@ const mobileTabs = [
                             </div>
                             <div className="pt-1 pb-1">
                               <h4 className="font-bold text-[#1A3D3D] text-[15px] mb-1 font-['Montserrat'] uppercase tracking-tight leading-tight">{logro.titulo} {logro.desc && <span className="font-medium normal-case tracking-normal opacity-70">— {logro.desc}</span>}</h4>
-                              {logro.extra && <p className="text-[#666666] text-[13px] font-medium italic mt-1">{logro.extra}</p>}
+                              {logro.extra && <p className="text-[#666666] text-[15px] md:text-[13px] font-medium italic mt-1">{logro.extra}</p>}
                             </div>
                           </div>
                         ))}
                       </div>
                       {data.trayectoria.length > 3 && (
                         <div className="mt-8 ml-[44px]">
-                          <button onClick={() => setMostrarTodosLogros(!mostrarTodosLogros)} className="text-[#2D6A6A] font-bold text-[12px] uppercase tracking-[0.2em] flex items-center gap-1.5 focus:outline-none">
+                          <button onClick={() => setMostrarTodosLogros(!mostrarTodosLogros)} className="text-[#2D6A6A] font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.2em] flex items-center gap-1.5 focus:outline-none">
                             {mostrarTodosLogros ? 'Ver menos' : `Ver todo (+${data.trayectoria.length - 3})`}
                             <ChevronDown size={14} className={`transition-transform duration-300 ${mostrarTodosLogros ? 'rotate-180' : ''}`} />
                           </button>
@@ -1065,17 +1065,17 @@ const mobileTabs = [
                           <h4 className="font-bold text-[#1A3D3D] text-[15px] font-['Montserrat'] leading-tight mb-2">{paper.titulo}</h4>
                           
                           <div className="flex items-center gap-2 mb-2">
-                            <span className="text-[#666666] font-bold text-[12px]">{paper.anio}</span>
-                            <span className="bg-[#2D6A6A]/10 text-[#2D6A6A] text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-widest">
+                            <span className="text-[#666666] font-bold text-[15px] md:text-[12px]">{paper.anio}</span>
+                            <span className="bg-[#2D6A6A]/10 text-[#2D6A6A] text-[15px] md:text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-[0.08em] md:tracking-widest">
                               {paper.categoria}
                             </span>
                           </div>
                           
-                          <p className="text-[#666666] text-[12px] leading-relaxed line-clamp-2 mb-3">{paper.desc}</p>
+                          <p className="text-[#666666] text-[15px] md:text-[12px] leading-relaxed line-clamp-2 mb-3">{paper.desc}</p>
                           
                           {/* 3. BOTÓN ÚNICO MODIFICADO */}
                           <div className="mt-auto pt-3 border-t border-gray-50">
-                            <a href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-[#2D6A6A] text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 hover:bg-[#1A3D3D] transition-colors text-[11px] uppercase tracking-widest">
+                            <a href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-[#2D6A6A] text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 hover:bg-[#1A3D3D] transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest">
                               <FileDown className="w-3.5 h-3.5" /> Leer Investigación
                             </a>
                           </div>
@@ -1101,14 +1101,14 @@ const mobileTabs = [
                     {data.casos[0].fotos && data.casos[0].fotos[0] ? (
                       <img src={data.casos[0].fotos[0]} className="w-full h-full object-cover" alt="Caso Clínico" />
                     ) : (
-                      <span className="text-gray-400 text-[14px]">Sin imagen</span>
+                      <span className="text-gray-400 text-[15px] md:text-[14px]">Sin imagen</span>
                     )}
                   </div>
                   <div className="p-5">
-                    <span className="bg-[#2D6A6A]/10 text-[#2D6A6A] text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full">{data.casos[0].patologia}</span>
+                    <span className="bg-[#2D6A6A]/10 text-[#2D6A6A] text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1 rounded-full">{data.casos[0].patologia}</span>
                     <h4 className="text-[#1A3D3D] font-bold font-['Montserrat'] text-[17px] uppercase mt-3 mb-1.5">{data.casos[0].nombre}</h4>
                     <p className="text-[#666666] text-[15px] leading-relaxed mb-4 line-clamp-2">{data.casos[0].desc}</p>
-                    <span className="text-[#4DB6AC] font-bold text-[11px] uppercase tracking-widest flex items-center gap-1">Ver caso completo <ChevronRight className="w-3 h-3" /></span>
+                    <span className="text-[#4DB6AC] font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest flex items-center gap-1">Ver caso completo <ChevronRight className="w-3 h-3" /></span>
                   </div>
                 </div>
               )}
@@ -1117,7 +1117,7 @@ const mobileTabs = [
               {data.casos.length > 1 && (
                 <button
                   onClick={() => { setSelectedCaso(data.casos[0]); setCasoIdx(0); }}
-                  className="w-full py-3 text-[#2D6A6A] text-[11px] font-bold uppercase tracking-widest flex items-center justify-center gap-1.5 group"
+                  className="w-full py-3 text-[#2D6A6A] text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-1.5 group"
                 >
                   Ver todos los casos ({data.casos.length}) <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </button>
@@ -1156,7 +1156,7 @@ const mobileTabs = [
                   {/* BOTÓN VER GALERÍA COMPLETA */}
                   <button
                     onClick={() => setGaleriaModal({ isOpen: true, idx: 0 })}
-                    className="w-full mt-4 py-3 text-[#2D6A6A] text-[11px] font-bold uppercase tracking-widest flex items-center justify-center gap-1.5 group"
+                    className="w-full mt-4 py-3 text-[#2D6A6A] text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-1.5 group"
                   >
                     Ver galería completa <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </button>
@@ -1183,13 +1183,13 @@ return (
               {mostrarEmail && (
   <a href={`mailto:${data.emailContacto}`} target="_blank" rel="noreferrer" className="bg-[#1A3D3D] text-white font-bold rounded-xl flex flex-col items-center justify-center gap-1 py-3 px-2 shadow-lg hover:bg-[#2D6A6A] transition-colors text-center">
     <Mail size={18} />
-    <span className="text-[11px] font-black uppercase tracking-wider leading-tight">Contactar por Email</span>
+    <span className="text-[15px] md:text-[11px] font-black uppercase tracking-wider leading-tight">Contactar por Email</span>
   </a>
 )}
               {mostrarWp && (
                 <a href={armarLinkWhatsapp(data.whatsappNum, `Hola ${data.nombre}, vi tu perfil en Portal Veterinario y quería hacerte una consulta.`)} target="_blank" rel="noreferrer" className="bg-[#25D366] text-white font-bold rounded-xl flex flex-col items-center justify-center gap-1 py-3 px-2 shadow-lg shadow-[#25D366]/20 hover:bg-[#20b858] transition-colors text-center">
                   <Phone size={18} />
-                  <span className="text-[11px] font-black uppercase tracking-wider leading-tight">Chatear por WhatsApp</span>
+                  <span className="text-[15px] md:text-[11px] font-black uppercase tracking-wider leading-tight">Chatear por WhatsApp</span>
                 </a>
               )}
             </div>
@@ -1210,7 +1210,7 @@ return (
           
           {/* BOTÓN VOLVER AL Cartilla - ESCRITORIO */}
           <div className="w-full flex justify-start">
-            <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-gray-400 hover:text-[#1A3D3D] font-bold text-[11px] md:text-[12px] uppercase tracking-[0.3em] mb-8 transition-colors group">
+            <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-gray-400 hover:text-[#1A3D3D] font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.3em] mb-8 transition-colors group">
               <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Volver
             </button>
           </div>
@@ -1269,21 +1269,21 @@ return (
                 <h1 className="text-[24px] md:text-[30px] font-extrabold font-['Montserrat'] text-white tracking-tight mb-2 uppercase leading-tight">{data.nombre} {data.apellido}</h1>
                 <h2 className="text-[16px] md:text-[20px] font-black text-[#F4F7F7] mb-4 uppercase tracking-widest opacity-90">{data.especialidad}</h2>
                 {data.socioVitalicio === true && (
-                  <span className="inline-flex items-center gap-1.5 mb-4 px-3 py-1.5 rounded-full bg-[#FFF6DD] text-[#8a6200] text-[11px] font-extrabold uppercase tracking-[0.08em]">
+                  <span className="inline-flex items-center gap-1.5 mb-4 px-3 py-1.5 rounded-full bg-[#FFF6DD] text-[#8a6200] text-[15px] md:text-[11px] font-extrabold uppercase tracking-[0.08em]">
                     <Star className="w-3.5 h-3.5 fill-current" /> {data.numeroFundador ? `Socio fundador n° ${data.numeroFundador}` : 'Socio fundador'}
                   </span>
                 )}
                 <div className="flex flex-col items-center gap-1 mb-10">
-  <p className="text-white/30 font-semibold text-[12px] uppercase tracking-[0.5em]">{data.tipoMatricula || 'MP'}: {data.matricula}</p>
+  <p className="text-white/30 font-semibold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.5em]">{data.tipoMatricula || 'MP'}: {data.matricula}</p>
   {data.matricula2 && (
-    <p className="text-white/20 font-semibold text-[12px] uppercase tracking-[0.5em]">{data.tipoMatricula2 || 'MP'}: {data.matricula2}</p>
+    <p className="text-white/20 font-semibold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.5em]">{data.tipoMatricula2 || 'MP'}: {data.matricula2}</p>
   )}
 </div>
               </div>
               
               {isPro && data.zonas && data.zonas.length > 0 && (
                 <div className="w-full max-w-[280px] z-10 mb-5">
-                  <a href="#zonas" className="w-full bg-white text-[#1A3D3D] font-bold py-4 rounded-2xl flex items-center justify-center gap-3 shadow-lg hover:-translate-y-1 transition-all text-[12px] uppercase tracking-[0.2em]">
+                  <a href="#zonas" className="w-full bg-white text-[#1A3D3D] font-bold py-4 rounded-2xl flex items-center justify-center gap-3 shadow-lg hover:-translate-y-1 transition-all text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.2em]">
                     <MapPin className="w-4 h-4" /> Donde encontrarme
                   </a>
                 </div>
@@ -1301,14 +1301,14 @@ return (
                 <div className="flex flex-col items-center gap-3">
                   <div className="w-12 h-12 rounded-2xl bg-[#F4F7F7] flex items-center justify-center text-[#2D6A6A] shadow-inner"><MapPin className="w-5 h-5" /></div>
                   <div>
-                    <p className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 leading-none">Ubicación Base</p>
+                    <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-[0.3em] mb-2 leading-none">Ubicación Base</p>
                     <p className="font-bold text-[#1A3D3D] text-[15px] uppercase tracking-wide">{data.provincia}</p>
                   </div>
                 </div>
                 <div className="flex flex-col items-center gap-3">
                   <div className="w-12 h-12 rounded-2xl bg-yellow-50 flex items-center justify-center text-yellow-600 border border-yellow-100"><Award className="w-5 h-5" /></div>
                   <div>
-                    <p className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 leading-none">Reconocimiento</p>
+                    <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-[0.3em] mb-2 leading-none">Reconocimiento</p>
                     <p className="font-bold text-[#1A3D3D] text-[15px] uppercase tracking-wide">Especialista {destacado}</p>
                   </div>
                 </div>
@@ -1316,7 +1316,7 @@ return (
                   <button type="button" onClick={consultarDomicilio} className="flex flex-col items-center gap-3 hover:-translate-y-1 transition-transform cursor-pointer">
                     <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100"><Home className="w-5 h-5" /></div>
                     <div>
-                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 leading-none">Modalidad</p>
+                      <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-[0.3em] mb-2 leading-none">Modalidad</p>
                       <p className="font-bold text-[#1A3D3D] text-[15px] uppercase tracking-wide">Voy a domicilio</p>
                     </div>
                   </button>
@@ -1325,7 +1325,7 @@ return (
                   <button type="button" onClick={consultarUrgencia} className="flex flex-col items-center gap-3 hover:-translate-y-1 transition-transform cursor-pointer">
                     <div className="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center text-red-500 border border-red-100"><IconoSirena className="w-5 h-5" /></div>
                     <div>
-                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 leading-none">Modalidad</p>
+                      <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-[0.3em] mb-2 leading-none">Modalidad</p>
                       <p className="font-bold text-[#1A3D3D] text-[15px] uppercase tracking-wide">Urgencias a domicilio</p>
                     </div>
                   </button>
@@ -1334,7 +1334,7 @@ return (
                   <button type="button" onClick={consultarVirtual} className="flex flex-col items-center gap-3 hover:-translate-y-1 transition-transform cursor-pointer">
                     <div className="w-12 h-12 rounded-2xl bg-[#2D6A6A]/10 flex items-center justify-center text-[#2D6A6A] border border-[#2D6A6A]/20"><IconoVideo className="w-5 h-5" /></div>
                     <div>
-                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 leading-none">Modalidad</p>
+                      <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-[0.3em] mb-2 leading-none">Modalidad</p>
                       <p className="font-bold text-[#1A3D3D] text-[15px] uppercase tracking-wide">Consulta virtual</p>
                     </div>
                   </button>
@@ -1398,14 +1398,14 @@ return (
                                     return (
                                       <div className="flex items-center gap-2 mb-3">
                                         <IconoGrupo className="w-4 h-4 text-[#2D6A6A] shrink-0" />
-                                        <h4 className="font-bold font-['Montserrat'] text-[12px] text-[#2D6A6A] uppercase tracking-widest opacity-70 leading-tight">
+                                        <h4 className="font-bold font-['Montserrat'] text-[15px] md:text-[12px] text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest opacity-70 leading-tight">
                                           {especialidadesData.find(g => g.id === s.grupoId)?.grupo || s.grupoId}
                                         </h4>
                                       </div>
                                     );
                                   })()}
                                   {s.desc && (
-                                    <p className="text-[#666666] text-[14px] leading-relaxed font-medium italic mb-4 pb-4 border-b border-gray-100">
+                                    <p className="text-[#666666] text-[15px] md:text-[14px] leading-relaxed font-medium italic mb-4 pb-4 border-b border-gray-100">
                                       {s.desc}
                                     </p>
                                   )}
@@ -1419,7 +1419,7 @@ return (
                                           <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A6A] shrink-0 mt-[9px]" />
                                           <span>
                                             <span className="block text-[15px] font-medium text-[#333333]">{titulo}</span>
-                                            {detalle && <span className="block text-[14px] font-medium text-[#666666] mt-0.5">{detalle}</span>}
+                                            {detalle && <span className="block text-[15px] md:text-[14px] font-medium text-[#666666] mt-0.5">{detalle}</span>}
                                           </span>
                                         </ServicioExplicable>
                                       );
@@ -1457,7 +1457,7 @@ return (
                       </div>
                       {data.trayectoria.length > 3 && (
                         <div className="mt-12 ml-[54px] md:ml-[63px]">
-                          <button onClick={() => setMostrarTodosLogros(!mostrarTodosLogros)} className="bg-[#1A3D3D] text-white px-7 py-3 rounded-full font-bold text-[11px] uppercase tracking-[0.3em] flex items-center gap-2 hover:-translate-y-1 shadow-lg transition-all">
+                          <button onClick={() => setMostrarTodosLogros(!mostrarTodosLogros)} className="bg-[#1A3D3D] text-white px-7 py-3 rounded-full font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-[0.3em] flex items-center gap-2 hover:-translate-y-1 shadow-lg transition-all">
                             {mostrarTodosLogros ? 'Reducir' : `Ver trayectoria completa (+${data.trayectoria.length - 3})`}
                             <ChevronDown className={`w-4 h-4 transition-transform ${mostrarTodosLogros ? 'rotate-180' : ''}`} />
                           </button>
@@ -1478,15 +1478,15 @@ return (
                      {data.casos.map((caso, index) => (
                         <div key={caso.id} onClick={() => { setSelectedCaso(caso); setCasoIdx(index); }} className="bg-white rounded-[40px] overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl hover:-translate-y-3 transition-all group cursor-pointer">
                           <div className="h-48 relative overflow-hidden bg-gray-100 flex items-center justify-center">
-                            {caso.fotos && caso.fotos[0] ? <img src={caso.fotos[0]} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt={caso.nombre} /> : <span className="text-gray-400 text-[14px]">Sin imagen</span>}
+                            {caso.fotos && caso.fotos[0] ? <img src={caso.fotos[0]} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt={caso.nombre} /> : <span className="text-gray-400 text-[15px] md:text-[14px]">Sin imagen</span>}
                             <div className="absolute top-4 left-4">
-                              <span className="bg-white/95 backdrop-blur-md text-[#2D6A6A] text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm uppercase tracking-widest">{caso.patologia}</span>
+                              <span className="bg-white/95 backdrop-blur-md text-[#2D6A6A] text-[15px] md:text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm uppercase tracking-[0.08em] md:tracking-widest">{caso.patologia}</span>
                             </div>
                           </div>
                           <div className="p-5">
                             <h3 className="text-[20px] font-black font-['Montserrat'] text-[#1A3D3D] mb-2 uppercase">{caso.nombre}</h3>
                             <p className="text-[#666666] text-[17px] leading-relaxed mb-4 font-medium line-clamp-3">{caso.desc}</p>
-                            <span className="text-[#4DB6AC] font-bold text-[12px] uppercase tracking-widest flex items-center gap-1 transition-all group-hover:text-[13px] group-hover:gap-2">Leer caso completo <ChevronRight className="w-4 h-4" /></span>
+                            <span className="text-[#4DB6AC] font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-widest flex items-center gap-1 transition-all group-hover:text-[13px] group-hover:gap-2">Leer caso completo <ChevronRight className="w-4 h-4" /></span>
                           </div>
                         </div>
                       ))}
@@ -1522,16 +1522,16 @@ return (
                             <h3 className="text-[17px] font-black font-['Montserrat'] text-[#1A3D3D] mb-2.5 leading-tight group-hover:text-[#2D6A6A] transition-colors line-clamp-2">{paper.titulo}</h3>
                             
                             <div className="flex items-center gap-2 mb-3">
-                              <span className="text-[#666666] font-bold text-[13px]">{paper.anio}</span>
+                              <span className="text-[#666666] font-bold text-[15px] md:text-[13px]">{paper.anio}</span>
                               <span className="w-1 h-1 rounded-full bg-gray-200"></span>
-                              <span className="bg-[#2D6A6A]/10 text-[#2D6A6A] text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-widest">{paper.categoria}</span>
+                              <span className="bg-[#2D6A6A]/10 text-[#2D6A6A] text-[15px] md:text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-[0.08em] md:tracking-widest">{paper.categoria}</span>
                             </div>
                             
-                            <p className="text-[#666666] text-[14px] leading-relaxed font-medium line-clamp-3 mb-4">{paper.desc}</p>
+                            <p className="text-[#666666] text-[15px] md:text-[14px] leading-relaxed font-medium line-clamp-3 mb-4">{paper.desc}</p>
                             
                             {/* 3. BOTÓN ÚNICO MÁS ELEGANTE */}
                             <div className="mt-auto pt-4 border-t border-gray-50">
-                              <a href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-white border border-[#2D6A6A]/20 text-[#2D6A6A] font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-[#2D6A6A] hover:text-white transition-colors text-[11px] uppercase tracking-widest shadow-sm">
+                              <a href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-white border border-[#2D6A6A]/20 text-[#2D6A6A] font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-[#2D6A6A] hover:text-white transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest shadow-sm">
                                 <FileDown className="w-4 h-4" /> Abrir Documento
                               </a>
                             </div>
@@ -1594,7 +1594,7 @@ return (
 
                                     {/* TELÉFONO → WHATSAPP */}
                                     {clinica.telefono && (
-                                      <a href={armarLinkWhatsapp(clinica.telefono, `Hola, los encontré en el perfil de ${data.nombre} en Portal Veterinario y quería hacerles una consulta.`)} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-[14px] text-[#666666] hover:text-[#25D366] transition-colors font-medium">
+                                      <a href={armarLinkWhatsapp(clinica.telefono, `Hola, los encontré en el perfil de ${data.nombre} en Portal Veterinario y quería hacerles una consulta.`)} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-[15px] md:text-[14px] text-[#666666] hover:text-[#25D366] transition-colors font-medium">
                                         <Phone className="w-3.5 h-3.5 shrink-0 text-[#25D366]" />
                                         {clinica.telefono}
                                       </a>
@@ -1728,7 +1728,7 @@ return (
                         {/* BOTÓN VER GALERÍA COMPLETA */}
                         <button
                           onClick={() => setGaleriaModal({ isOpen: true, idx: 0 })}
-                          className="w-full mt-3 text-[11px] font-black text-[#2D6A6A] uppercase tracking-widest hover:text-[#1A3D3D] transition-colors flex items-center justify-center gap-1.5 group py-2"
+                          className="w-full mt-3 text-[15px] md:text-[11px] font-black text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest hover:text-[#1A3D3D] transition-colors flex items-center justify-center gap-1.5 group py-2"
                         >
                           Ver galería completa <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                         </button>

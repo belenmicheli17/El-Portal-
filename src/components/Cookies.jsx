@@ -72,7 +72,7 @@ export default function Cookies({ isFooterVisible = false }) {
         ${isRendered && !isFooterVisible ? 'translate-y-0' : 'translate-y-full'}
       `}
     >
-      <p className="flex items-center gap-2 text-white/70 text-[12px] md:text-[13px] font-medium">
+      <p className="flex items-center gap-2 text-white/70 text-[15px] md:text-[13px] font-medium">
         <Info size={14} className="text-[#2D6A6A] shrink-0" />
         <span>
           Usamos cookies para mejorar tu experiencia.{' '}
@@ -87,13 +87,13 @@ export default function Cookies({ isFooterVisible = false }) {
       <div className="flex items-center justify-end gap-4 shrink-0">
         <button
           onClick={handleReject}
-          className="text-white/70 hover:text-white text-[12px] md:text-[13px] font-semibold transition-colors"
+          className="text-white/70 hover:text-white text-[15px] md:text-[13px] font-semibold transition-colors"
         >
           Solo las esenciales
         </button>
         <button
           onClick={handleAccept}
-          className="bg-[#2D6A6A] hover:bg-white text-white hover:text-[#1A3D3D] px-5 py-1.5 rounded-xl text-[12px] md:text-[13px] font-semibold transition-all shrink-0"
+          className="bg-[#2D6A6A] hover:bg-white text-white hover:text-[#1A3D3D] px-5 py-1.5 rounded-xl text-[15px] md:text-[13px] font-semibold transition-all shrink-0"
         >
           Aceptar
         </button>

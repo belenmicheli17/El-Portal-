@@ -67,7 +67,7 @@ export default function BotonAvisarProblema({ lugar, detalle = '', className = '
 
   if (estado === 'enviado') {
     return (
-      <p className={`flex items-center gap-2 text-[12px] font-semibold text-[#2D6A6A] ${className}`} role="status">
+      <p className={`flex items-center gap-2 text-[15px] md:text-[12px] font-semibold text-[#2D6A6A] ${className}`} role="status">
         <CheckCircle2 className="w-4 h-4 shrink-0" /> ¡Gracias! Ya nos llegó el aviso.
       </p>
     );
@@ -79,17 +79,17 @@ export default function BotonAvisarProblema({ lugar, detalle = '', className = '
         type="button"
         onClick={enviar}
         disabled={estado === 'enviando'}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-bold bg-white border border-[#2D6A6A]/40 text-[#2D6A6A] hover:bg-[#F4F7F7] hover:border-[#2D6A6A] transition-colors disabled:opacity-60"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[15px] md:text-[12px] font-bold bg-white border border-[#2D6A6A]/40 text-[#2D6A6A] hover:bg-[#F4F7F7] hover:border-[#2D6A6A] transition-colors disabled:opacity-60"
       >
         {estado === 'enviando' ? <CirculoCarga className="w-4 h-4" /> : <BellRing className="w-4 h-4" />}
         Avisar que no funciona
       </button>
       {estado === 'fallo' && (
         <div className="mt-2 flex flex-col items-start gap-2" role="alert">
-          <p className="text-[12px] font-medium text-red-600">No pudimos mandar el aviso. Mandalo por mail, ya va escrito:</p>
+          <p className="text-[15px] md:text-[12px] font-medium text-red-600">No pudimos mandar el aviso. Mandalo por mail, ya va escrito:</p>
           <a
             href={armarLinkMail({ lugar, detalle, pagina: `${location.pathname}${location.search}` })}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-bold bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[15px] md:text-[12px] font-bold bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors"
           >
             <Mail className="w-4 h-4" /> Mandar por mail
           </a>

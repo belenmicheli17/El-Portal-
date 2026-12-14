@@ -83,13 +83,13 @@ const CLASE_INPUT = "w-full bg-[#F4F7F7] border border-transparent rounded-2xl p
 const CLASE_LABEL = "block text-[15px] font-semibold text-[#1A3D3D] mt-5 mb-2";
 // Igual que el input pero SIN ancho completo: para el selector corto de MP / MN
 const CLASE_SELECT_CORTO = "w-24 shrink-0 bg-[#F4F7F7] border border-transparent rounded-2xl px-4 py-4 text-[17px] font-bold text-[#1A3D3D] outline-none transition-all duration-300 ease-in-out focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10";
-const CLASE_AYUDA = "text-sm text-[#666666] mt-2 leading-normal";
+const CLASE_AYUDA = "text-[15px] md:text-sm text-[#666666] mt-2 leading-normal";
 // Asterisco rojo para marcar los campos obligatorios
 const Obligatorio = () => <span className="text-red-500" aria-hidden="true"> *</span>;
-const CLASE_BTN_PRIMARIO = "bg-[#2D6A6A] text-white rounded-xl px-4 md:px-7 py-4 text-[13px] font-bold uppercase tracking-[0.15em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-xl disabled:opacity-60 disabled:hover:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2";
-const CLASE_BTN_VOLVER = "bg-white text-[#666666] border border-gray-200 rounded-xl px-4 md:px-5 py-4 text-[13px] font-bold uppercase tracking-[0.15em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A] hover:text-[#1A3D3D] disabled:opacity-60";
-const CLASE_BTN_TEXTO = "text-[#2D6A6A] text-[12px] font-bold uppercase tracking-[0.12em] px-2 py-3 transition-all duration-300 ease-in-out hover:text-[#1A3D3D] disabled:opacity-60";
-const CLASE_BTN_SECUNDARIO = "bg-white text-[#1A3D3D] border border-gray-200 rounded-xl px-4 py-3 text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A] disabled:opacity-60";
+const CLASE_BTN_PRIMARIO = "bg-[#2D6A6A] text-white rounded-xl px-4 md:px-7 py-4 text-[15px] md:text-[13px] font-bold uppercase tracking-[0.15em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-xl disabled:opacity-60 disabled:hover:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2";
+const CLASE_BTN_VOLVER = "bg-white text-[#666666] border border-gray-200 rounded-xl px-4 md:px-5 py-4 text-[15px] md:text-[13px] font-bold uppercase tracking-[0.15em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A] hover:text-[#1A3D3D] disabled:opacity-60";
+const CLASE_BTN_TEXTO = "text-[#2D6A6A] text-[15px] md:text-[12px] font-bold uppercase tracking-[0.12em] px-2 py-3 transition-all duration-300 ease-in-out hover:text-[#1A3D3D] disabled:opacity-60";
+const CLASE_BTN_SECUNDARIO = "bg-white text-[#1A3D3D] border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A] disabled:opacity-60";
 const CLASE_CHIP = "border rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-all duration-300 ease-in-out";
 
 // TikTok: se guarda la URL completa, igual que Instagram
@@ -288,7 +288,7 @@ function BarraPasos({ paso, onIrAPaso }) {
               >
                 {completado ? <Check className="w-3.5 h-3.5 md:w-4 md:h-4" strokeWidth={3} /> : i + 1}
               </div>
-              <span className={`hidden md:block absolute left-1/2 -translate-x-1/2 w-28 text-center text-[12px] font-bold leading-tight transition-colors duration-300 ${i % 2 === 0 ? 'bottom-full mb-2' : 'top-full mt-2'} ${activo || completado ? 'text-[#1A3D3D]' : 'text-gray-400'}`}>
+              <span className={`hidden md:block absolute left-1/2 -translate-x-1/2 w-28 text-center text-[15px] md:text-[12px] font-bold leading-tight transition-colors duration-300 ${i % 2 === 0 ? 'bottom-full mb-2' : 'top-full mt-2'} ${activo || completado ? 'text-[#1A3D3D]' : 'text-gray-400'}`}>
                 {nombre}
               </span>
             </div>
@@ -345,19 +345,19 @@ function TarjetaViva({ datos, paso }) {
           {nombreCompleto || 'Tu nombre'}
         </p>
         <div className="bg-[#F4F7F7] rounded-xl px-2.5 py-2">
-          <span className={`text-[13px] font-semibold leading-snug ${datos.esp.trim() ? 'text-[#2D6A6A]' : 'text-[#B4BCBC]'}`}>
+          <span className={`text-[15px] md:text-[13px] font-semibold leading-snug ${datos.esp.trim() ? 'text-[#2D6A6A]' : 'text-[#B4BCBC]'}`}>
             {datos.esp.trim() || 'Tu especialidad'}
           </span>
         </div>
         <div className="flex justify-center items-center border-t border-gray-50 mt-2.5 pt-2.5">
-          <span className="flex items-center gap-1 text-[12px] font-bold text-[#1A3D3D]">
+          <span className="flex items-center gap-1 text-[15px] md:text-[12px] font-bold text-[#1A3D3D]">
             <MapPin className="w-3.5 h-3.5 text-[#666666]" strokeWidth={1.5} /> {datos.prov}
           </span>
         </div>
 
         {/* La barra de progreso va adentro de la tarjeta */}
         <div className="border-t border-gray-100 mt-3 pt-3 text-left">
-          <div className="flex justify-between text-[13px] font-semibold text-[#1A3D3D] mb-1.5">
+          <div className="flex justify-between text-[15px] md:text-[13px] font-semibold text-[#1A3D3D] mb-1.5">
             <span>Tu perfil</span><span>{porcentaje}%</span>
           </div>
           <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -366,7 +366,7 @@ function TarjetaViva({ datos, paso }) {
         </div>
       </article>
 
-      <div className="mt-6 bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-xl px-3 py-2.5 text-[13px] font-medium leading-snug flex gap-2">
+      <div className="mt-6 bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-xl px-3 py-2.5 text-[15px] md:text-[13px] font-medium leading-snug flex gap-2">
         <Clock className="w-4 h-4 shrink-0 mt-0.5" />
         <span>{paso >= TOTAL_PASOS ? 'Estamos verificando tu matrícula (24 a 48 hs)' : 'Vas a ver tu perfil público cuando verifiquemos tu matrícula'}</span>
       </div>
@@ -402,7 +402,7 @@ function SelectorVisibilidad({ valor, onCambio }) {
   };
   return (
     <div>
-      <p className="text-[13px] font-semibold text-[#666666] mt-3 mb-2">¿Quién lo puede ver?</p>
+      <p className="text-[15px] md:text-[13px] font-semibold text-[#666666] mt-3 mb-2">¿Quién lo puede ver?</p>
       <div className="flex gap-2 flex-wrap">
         {opciones.map(([clave, texto]) => (
           <button
@@ -441,7 +441,7 @@ function EtiquetaConVisibilidad({ id, texto, valor, onCambio, sinNadie = false }
             key={clave}
             type="button"
             onClick={() => onCambio(clave)}
-            className={`border rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-all duration-300 ease-in-out ${valor === clave ? 'bg-[#2D6A6A] border-[#2D6A6A] text-white' : 'bg-white border-gray-200 text-[#666666] hover:border-[#2D6A6A]'}`}
+            className={`border rounded-lg px-3 py-1.5 text-[15px] md:text-[13px] font-semibold transition-all duration-300 ease-in-out ${valor === clave ? 'bg-[#2D6A6A] border-[#2D6A6A] text-white' : 'bg-white border-gray-200 text-[#666666] hover:border-[#2D6A6A]'}`}
           >
             {nombre}
           </button>
@@ -487,7 +487,7 @@ function BuscadorServicios({ seleccion, onAlternar, onAgregarPropio }) {
       {textoPropio ? (
         <div className="border border-gray-200 rounded-2xl p-4 mt-3">
           <p className="text-[15px] font-semibold text-[#1A3D3D] mb-1">¿En qué grupo va "{textoPropio}"?</p>
-          <p className="text-sm text-[#666666] mb-3">Así los tutores lo encuentran cuando filtran.</p>
+          <p className="text-[15px] md:text-sm text-[#666666] mb-3">Así los tutores lo encuentran cuando filtran.</p>
           <div className="flex flex-wrap gap-2">
             {especialidadesData.map((grupo) => (
               <button
@@ -505,7 +505,7 @@ function BuscadorServicios({ seleccion, onAlternar, onAgregarPropio }) {
       ) : textoBuscado.length >= 2 && (
         <div className="border border-gray-200 rounded-2xl overflow-hidden mt-3">
           {resultados.length === 0 && (
-            <p className="text-sm text-[#666666] px-4 py-3">No encontramos ese servicio entre los predefinidos.</p>
+            <p className="text-[15px] md:text-sm text-[#666666] px-4 py-3">No encontramos ese servicio entre los predefinidos.</p>
           )}
           {resultados.map((o) => {
             const elegido = estaElegido(o.nombre);
@@ -518,7 +518,7 @@ function BuscadorServicios({ seleccion, onAlternar, onAgregarPropio }) {
               >
                 <span>
                   <span className="block text-[15px] font-semibold text-[#1A3D3D]">{o.nombre}</span>
-                  <span className="block text-[13px] text-gray-400 mt-0.5">{o.grupoNombre}</span>
+                  <span className="block text-[15px] md:text-[13px] text-gray-400 mt-0.5">{o.grupoNombre}</span>
                 </span>
                 <span className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${elegido ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'border-gray-300 bg-white'}`}>
                   {elegido && <Check className="w-3 h-3" strokeWidth={3} />}
@@ -529,7 +529,7 @@ function BuscadorServicios({ seleccion, onAlternar, onAgregarPropio }) {
           <button
             type="button"
             onClick={() => setTextoPropio(busqueda.trim().charAt(0).toUpperCase() + busqueda.trim().slice(1))}
-            className="w-full text-left px-4 py-3 text-[14px] font-semibold text-[#2D6A6A] bg-white hover:bg-[#F4F7F7] flex items-center gap-2"
+            className="w-full text-left px-4 py-3 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] bg-white hover:bg-[#F4F7F7] flex items-center gap-2"
           >
             <Plus className="w-4 h-4" /> Agregar "{busqueda.trim()}" como servicio propio
           </button>
@@ -540,7 +540,7 @@ function BuscadorServicios({ seleccion, onAlternar, onAgregarPropio }) {
       <button
         type="button"
         onClick={() => setVerTodos(!verTodos)}
-        className="mt-3 flex items-center gap-1.5 text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors"
+        className="mt-3 flex items-center gap-1.5 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors"
       >
         {verTodos ? 'Ocultar la lista' : 'Ver todos los servicios'}
         <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${verTodos ? 'rotate-180' : ''}`} />
@@ -550,7 +550,7 @@ function BuscadorServicios({ seleccion, onAlternar, onAgregarPropio }) {
         <div className="border border-gray-200 rounded-2xl p-4 mt-3 flex flex-col gap-5 max-h-[420px] overflow-y-auto">
           {especialidadesData.map((grupo) => (
             <div key={grupo.id}>
-              <p className="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-2">{grupo.grupo}</p>
+              <p className="text-[15px] md:text-[12px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">{grupo.grupo}</p>
               <div className="flex flex-wrap gap-2">
                 {grupo.opciones.map((opcion) => {
                   const elegido = estaElegido(opcion);
@@ -651,7 +651,7 @@ function BuscadorLugares({ onElegir, texto, setTexto }) {
         />
       </div>
       {estadoMapa === 'error' ? (
-        <p className="text-sm text-red-500 font-medium mt-2">No pudimos cargar Google Maps. Probá recargar la página; si seguís sin poder, escribinos a portalveterinario.ar@gmail.com y te ayudamos.</p>
+        <p className="text-[15px] md:text-sm text-red-500 font-medium mt-2">No pudimos cargar Google Maps. Probá recargar la página; si seguís sin poder, escribinos a portalveterinario.ar@gmail.com y te ayudamos.</p>
       ) : (
         <p className={CLASE_AYUDA}>Elegí una opción de la lista para confirmar la dirección con Google.</p>
       )}
@@ -738,7 +738,7 @@ function RecortadorFoto({ imagen, onAplicar, onCancelar }) {
       </div>
 
       <div className="mt-8 w-full max-w-[256px]">
-        <label className="text-sm font-bold text-[#666666] uppercase tracking-widest mb-3 flex justify-between">
+        <label className="text-[15px] md:text-sm font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-3 flex justify-between">
           <span>Alejar</span><span>Acercar</span>
         </label>
         <input
@@ -1590,7 +1590,7 @@ export default function Onboarding() {
           <div className="flex items-center justify-between gap-4 bg-[#F4F7F7] rounded-2xl px-5 py-4 mt-5">
             <div>
               <p className="text-[16px] font-semibold text-[#1A3D3D]">Hago consultas virtuales</p>
-              <p className="text-sm text-[#666666] mt-0.5">Los tutores te encuentran con el filtro de consulta virtual.</p>
+              <p className="text-[15px] md:text-sm text-[#666666] mt-0.5">Los tutores te encuentran con el filtro de consulta virtual.</p>
             </div>
             <button
               type="button"
@@ -1611,7 +1611,7 @@ export default function Onboarding() {
           <div className="flex items-center justify-between gap-4 bg-[#F4F7F7] rounded-2xl px-5 py-4 mt-5">
             <div>
               <p className="text-[16px] font-semibold text-[#1A3D3D]">Atiendo a domicilio</p>
-              <p className="text-sm text-[#666666] mt-0.5">Suma una insignia a tu perfil.</p>
+              <p className="text-[15px] md:text-sm text-[#666666] mt-0.5">Suma una insignia a tu perfil.</p>
             </div>
             <button
               type="button"
@@ -1642,7 +1642,7 @@ export default function Onboarding() {
               <div className="flex items-center justify-between gap-4 bg-[#F4F7F7] rounded-2xl px-5 py-4 mt-5">
                 <div>
                   <p className="text-[16px] font-semibold text-[#1A3D3D]">También atiendo urgencias</p>
-                  <p className="text-sm text-[#666666] mt-0.5">Los tutores te encuentran con el filtro de urgencia a domicilio.</p>
+                  <p className="text-[15px] md:text-sm text-[#666666] mt-0.5">Los tutores te encuentran con el filtro de urgencia a domicilio.</p>
                 </div>
                 <button
                   type="button"
@@ -1666,7 +1666,7 @@ export default function Onboarding() {
           <div className="flex items-center justify-between gap-4 bg-[#F4F7F7] rounded-2xl px-5 py-4 mt-5">
             <div>
               <p className="text-[16px] font-semibold text-[#1A3D3D]">Atiendo en consultorio o veterinarias</p>
-              <p className="text-sm text-[#666666] mt-0.5">Los tutores van a ver dónde encontrarte.</p>
+              <p className="text-[15px] md:text-sm text-[#666666] mt-0.5">Los tutores van a ver dónde encontrarte.</p>
             </div>
             <button
               type="button"
@@ -1712,9 +1712,9 @@ export default function Onboarding() {
               <Building2 className="w-[22px] h-[22px] text-[#2D6A6A] mt-0.5 shrink-0" strokeWidth={1.5} />
               <div className="flex-1 min-w-0">
                 <p className="text-[15px] font-bold text-[#1A3D3D]">{clinica.nombrePropio}</p>
-                <p className="text-sm text-[#666666] mt-0.5 leading-snug">{direccionCorta(clinica.direccion)}</p>
-                {clinica.telefono && <p className="text-sm text-[#666666] mt-0.5">{clinica.telefono}</p>}
-                <p className="text-[12px] font-semibold text-[#2D6A6A] mt-2 flex items-center gap-1">
+                <p className="text-[15px] md:text-sm text-[#666666] mt-0.5 leading-snug">{direccionCorta(clinica.direccion)}</p>
+                {clinica.telefono && <p className="text-[15px] md:text-sm text-[#666666] mt-0.5">{clinica.telefono}</p>}
+                <p className="text-[15px] md:text-[12px] font-semibold text-[#2D6A6A] mt-2 flex items-center gap-1">
                   <CheckCircle2 className="w-[15px] h-[15px]" /> Confirmado con Google{clinica.barrio ? ` · Barrio: ${clinica.barrio}` : ''}
                 </p>
               </div>
@@ -1739,7 +1739,7 @@ export default function Onboarding() {
           {(datos.dom || datos.virtual) ? (
             <div className="mt-6 bg-[#F4F7F7] rounded-2xl px-4 py-3.5 flex gap-2.5">
               <MessageCircle className="w-5 h-5 text-[#25D366] shrink-0" strokeWidth={1.5} />
-              <p className="text-[14px] font-medium text-[#1A3D3D] leading-relaxed">Tu WhatsApp ya está cargado y es visible para todos, porque atendés a domicilio o hacés consultas virtuales.</p>
+              <p className="text-[15px] md:text-[14px] font-medium text-[#1A3D3D] leading-relaxed">Tu WhatsApp ya está cargado y es visible para todos, porque atendés a domicilio o hacés consultas virtuales.</p>
             </div>
           ) : (
             <>
@@ -1777,7 +1777,7 @@ export default function Onboarding() {
             placeholder="Soy médica veterinaria y me dedico a la cirugía de pequeños animales hace diez años."
             className={`${CLASE_INPUT} resize-none`}
           />
-          <p className="text-right text-sm text-[#666666] mt-2">{datos.bio.length} / 350</p>
+          <p className="text-right text-[15px] md:text-sm text-[#666666] mt-2">{datos.bio.length} / 350</p>
           {/* Frases guía y ejemplo para quien no sabe qué escribir */}
           <AyudaSobreMi tipo="profesional" valor={datos.bio} onCambio={(v) => cambiar('bio', v)} idCampo="ob-bio" maximo={350} />
         </>
@@ -1797,7 +1797,7 @@ export default function Onboarding() {
                     <img src={item.url} alt={item.epigrafe || 'Foto de la galería'} className="w-full h-full object-cover" />
                     {item.esSensible && (
                       <div className="absolute inset-0 bg-[#1A3D3D]/70 flex items-center justify-center pointer-events-none">
-                        <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[11px] font-black uppercase tracking-widest px-2.5 py-1.5 rounded-full">
+                        <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1.5 rounded-full">
                           <AlertTriangle className="w-3 h-3" /> Sensible
                         </span>
                       </div>
@@ -1827,7 +1827,7 @@ export default function Onboarding() {
                       value={item.epigrafe || ''}
                       maxLength={80}
                       onChange={(e) => actualizarGaleria(item.id, 'epigrafe', e.target.value)}
-                      className="w-full text-[13px] font-medium text-[#666666] bg-transparent outline-none placeholder:text-gray-300 border-b border-gray-200 pb-1 focus:border-[#2D6A6A] transition-colors"
+                      className="w-full text-[15px] md:text-[13px] font-medium text-[#666666] bg-transparent outline-none placeholder:text-gray-300 border-b border-gray-200 pb-1 focus:border-[#2D6A6A] transition-colors"
                     />
                   </div>
                 </div>
@@ -1843,7 +1843,7 @@ export default function Onboarding() {
               <input type="file" accept="image/*" multiple className="hidden" onChange={manejarGaleria} disabled={subiendoGaleria} />
             </label>
           ) : (
-            <p className="mt-4 text-sm font-semibold text-gray-400 text-center">Llegaste al límite de {LIMITE_GALERIA} fotos.</p>
+            <p className="mt-4 text-[15px] md:text-sm font-semibold text-gray-400 text-center">Llegaste al límite de {LIMITE_GALERIA} fotos.</p>
           )}
           <p className={CLASE_AYUDA}>Marcá con el triángulo las imágenes que muestren contenido sensible.</p>
         </>
@@ -1858,7 +1858,7 @@ export default function Onboarding() {
         {datos.casos.map((caso, indice) => (
           <div key={caso.id} className="border border-gray-200 rounded-2xl p-4 mt-4">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-[12px] font-bold text-[#2D6A6A] uppercase tracking-widest">Caso {indice + 1}</p>
+              <p className="text-[15px] md:text-[12px] font-bold text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest">Caso {indice + 1}</p>
               <button type="button" aria-label="Quitar caso" onClick={() => quitarCaso(caso.id)} className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"><Trash2 className="w-[18px] h-[18px]" /></button>
             </div>
 
@@ -1874,7 +1874,7 @@ export default function Onboarding() {
               {caso.fotos.length < LIMITE_FOTOS_CASO && (
                 <label className={`w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] bg-white transition-colors ${subiendoCaso !== null ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
                   {subiendoCaso === caso.id ? <CirculoCarga className="w-5 h-5" /> : <ImageIcon className="w-5 h-5 mb-0.5" />}
-                  <span className="text-[11px] font-black uppercase">{subiendoCaso === caso.id ? '' : 'Foto'}</span>
+                  <span className="text-[15px] md:text-[11px] font-black uppercase">{subiendoCaso === caso.id ? '' : 'Foto'}</span>
                   <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => manejarFotosCaso(e, caso.id)} disabled={subiendoCaso !== null} />
                 </label>
               )}
@@ -1893,7 +1893,7 @@ export default function Onboarding() {
               placeholder="Contá la historia clínica, el tratamiento y la evolución…"
               className={`${CLASE_INPUT} resize-none mt-2.5`}
             />
-            <p className="text-right text-sm text-[#666666] mt-1.5">{caso.desc.length} / 600</p>
+            <p className="text-right text-[15px] md:text-sm text-[#666666] mt-1.5">{caso.desc.length} / 600</p>
           </div>
         ))}
 
@@ -1918,7 +1918,7 @@ export default function Onboarding() {
             <div className="p-6 border-b border-gray-100 flex justify-between items-center">
               <div>
                 <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D]">Encuadre de la foto</h3>
-                <p className="text-sm text-[#666666] mt-1">Arrastrá para mover la imagen o usá el zoom.</p>
+                <p className="text-[15px] md:text-sm text-[#666666] mt-1">Arrastrá para mover la imagen o usá el zoom.</p>
               </div>
               <button onClick={() => setRecorte({ abierto: false, imagen: null })} className="p-2.5 bg-gray-100 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors">
                 <X className="w-6 h-6" />
@@ -1958,7 +1958,7 @@ export default function Onboarding() {
               <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
               <div>
                 <p className="text-[15px] font-bold text-[#1A3D3D]">Estás corrigiendo tu solicitud</p>
-                <p className="text-[14px] font-medium text-[#666666] leading-relaxed mt-1 whitespace-pre-line">
+                <p className="text-[15px] md:text-[14px] font-medium text-[#666666] leading-relaxed mt-1 whitespace-pre-line">
                   {motivoRechazo ? `Motivo: ${motivoRechazo}` : 'Revisá tus datos y volvé a enviarlos.'}
                 </p>
               </div>
@@ -1977,7 +1977,7 @@ export default function Onboarding() {
             />
           ) : paso < TOTAL_PASOS ? (
             <>
-              <p className="text-[13px] font-semibold text-[#2D6A6A] mb-1.5">Paso {paso + 1} de {TOTAL_PASOS}</p>
+              <p className="text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] mb-1.5">Paso {paso + 1} de {TOTAL_PASOS}</p>
               <h1 className="font-['Montserrat'] font-extrabold text-2xl md:text-[28px] leading-tight text-[#1A3D3D] mb-2">{TITULOS[ORDEN[paso]]}</h1>
               <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666]">{SUBTITULOS[ORDEN[paso]]}</p>
 
@@ -2004,7 +2004,7 @@ export default function Onboarding() {
                     type="button"
                     onClick={completarDespues}
                     disabled={guardando || hayAlgoSubiendo}
-                    className="mx-auto mt-1 text-[13px] font-semibold text-[#666666] hover:text-[#1A3D3D] underline underline-offset-4 transition-colors disabled:opacity-50"
+                    className="mx-auto mt-1 text-[15px] md:text-[13px] font-semibold text-[#666666] hover:text-[#1A3D3D] underline underline-offset-4 transition-colors disabled:opacity-50"
                   >
                     Omitir
                   </button>
@@ -2044,7 +2044,7 @@ export default function Onboarding() {
                 texto="Compartir mi perfil"
                 className="w-full"
               />
-              <button type="button" onClick={() => navigate('/ecosistema')} className="mt-4 text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 transition-colors">
+              <button type="button" onClick={() => navigate('/ecosistema')} className="mt-4 text-[15px] md:text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 transition-colors">
                 Ir a mi perfil
               </button>
             </div>

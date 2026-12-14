@@ -118,13 +118,13 @@ const OPCIONES_LLEGADA = [
 const CLASE_INPUT = "w-full bg-[#F4F7F7] border border-transparent rounded-2xl px-5 py-4 text-[17px] font-medium text-[#1A3D3D] outline-none transition-all duration-300 ease-in-out focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 placeholder:text-gray-400";
 const CLASE_LABEL = "block text-[15px] font-semibold text-[#1A3D3D] mt-5 mb-2";
 const CLASE_SELECT_CORTO = "w-24 shrink-0 bg-[#F4F7F7] border border-transparent rounded-2xl px-4 py-4 text-[17px] font-bold text-[#1A3D3D] outline-none transition-all duration-300 ease-in-out focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10";
-const CLASE_AYUDA = "text-sm text-[#666666] mt-2 leading-normal";
+const CLASE_AYUDA = "text-[15px] md:text-sm text-[#666666] mt-2 leading-normal";
 const Obligatorio = () => <span className="text-red-500" aria-hidden="true"> *</span>;
-const CLASE_BTN_PRIMARIO = "bg-[#2D6A6A] text-white rounded-xl px-4 md:px-7 py-4 text-[13px] font-bold uppercase tracking-[0.15em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-xl disabled:opacity-60 disabled:hover:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2";
-const CLASE_BTN_VOLVER = "bg-white text-[#666666] border border-gray-200 rounded-xl px-4 md:px-5 py-4 text-[13px] font-bold uppercase tracking-[0.15em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A] hover:text-[#1A3D3D] disabled:opacity-60";
-const CLASE_BTN_TEXTO = "text-[#2D6A6A] text-[12px] font-bold uppercase tracking-[0.12em] px-2 py-3 transition-all duration-300 ease-in-out hover:text-[#1A3D3D] disabled:opacity-60";
+const CLASE_BTN_PRIMARIO = "bg-[#2D6A6A] text-white rounded-xl px-4 md:px-7 py-4 text-[15px] md:text-[13px] font-bold uppercase tracking-[0.15em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-xl disabled:opacity-60 disabled:hover:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2";
+const CLASE_BTN_VOLVER = "bg-white text-[#666666] border border-gray-200 rounded-xl px-4 md:px-5 py-4 text-[15px] md:text-[13px] font-bold uppercase tracking-[0.15em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A] hover:text-[#1A3D3D] disabled:opacity-60";
+const CLASE_BTN_TEXTO = "text-[#2D6A6A] text-[15px] md:text-[12px] font-bold uppercase tracking-[0.12em] px-2 py-3 transition-all duration-300 ease-in-out hover:text-[#1A3D3D] disabled:opacity-60";
 const CLASE_CHIP = "border rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-all duration-300 ease-in-out";
-const CLASE_BTN_SECUNDARIO = "bg-white text-[#1A3D3D] border border-gray-200 rounded-xl px-4 py-3 text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A] disabled:opacity-60";
+const CLASE_BTN_SECUNDARIO = "bg-white text-[#1A3D3D] border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A] disabled:opacity-60";
 
 // Estado inicial de todo lo que se carga en el cuestionario
 const ESTADO_INICIAL = {
@@ -219,7 +219,7 @@ function BarraPasos({ paso, onIrAPaso }) {
               >
                 {completado ? <Check className="w-3.5 h-3.5 md:w-4 md:h-4" strokeWidth={3} /> : i + 1}
               </div>
-              <span className={`hidden md:block absolute left-1/2 -translate-x-1/2 w-28 text-center text-[12px] font-bold leading-tight transition-colors duration-300 ${i % 2 === 0 ? 'bottom-full mb-2' : 'top-full mt-2'} ${activo || completado ? 'text-[#1A3D3D]' : 'text-gray-400'}`}>
+              <span className={`hidden md:block absolute left-1/2 -translate-x-1/2 w-28 text-center text-[15px] md:text-[12px] font-bold leading-tight transition-colors duration-300 ${i % 2 === 0 ? 'bottom-full mb-2' : 'top-full mt-2'} ${activo || completado ? 'text-[#1A3D3D]' : 'text-gray-400'}`}>
                 {nombre}
               </span>
             </div>
@@ -269,13 +269,13 @@ function TarjetaViva({ datos, paso }) {
           {datos.nombre.trim() || 'Nombre de la clínica'}
         </p>
         <div className="bg-[#F4F7F7] rounded-xl px-2.5 py-2">
-          <span className={`text-[13px] font-semibold leading-snug ${ubicacion ? 'text-[#2D6A6A]' : 'text-[#B4BCBC]'}`}>
+          <span className={`text-[15px] md:text-[13px] font-semibold leading-snug ${ubicacion ? 'text-[#2D6A6A]' : 'text-[#B4BCBC]'}`}>
             {ubicacion || 'Ubicación'}
           </span>
         </div>
 
         <div className="border-t border-gray-100 mt-3 pt-3 text-left">
-          <div className="flex justify-between text-[13px] font-semibold text-[#1A3D3D] mb-1.5">
+          <div className="flex justify-between text-[15px] md:text-[13px] font-semibold text-[#1A3D3D] mb-1.5">
             <span>Tu perfil</span><span>{porcentaje}%</span>
           </div>
           <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -284,7 +284,7 @@ function TarjetaViva({ datos, paso }) {
         </div>
       </article>
 
-      <div className="mt-6 bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-xl px-3 py-2.5 text-[13px] font-medium leading-snug flex gap-2">
+      <div className="mt-6 bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-xl px-3 py-2.5 text-[15px] md:text-[13px] font-medium leading-snug flex gap-2">
         <Clock className="w-4 h-4 shrink-0 mt-0.5" />
         <span>{paso >= TOTAL_PASOS ? 'Estamos verificando la matrícula (24 a 48 hs)' : 'Van a ver el perfil público cuando verifiquemos la matrícula'}</span>
       </div>
@@ -298,7 +298,7 @@ function Interruptor({ titulo, explicacion, encendido, onCambio }) {
     <div className="flex items-center justify-between gap-4 bg-[#F4F7F7] rounded-2xl px-5 py-4 mt-5">
       <div>
         <p className="text-[16px] font-semibold text-[#1A3D3D]">{titulo}</p>
-        {explicacion && <p className="text-sm text-[#666666] mt-0.5">{explicacion}</p>}
+        {explicacion && <p className="text-[15px] md:text-sm text-[#666666] mt-0.5">{explicacion}</p>}
       </div>
       <button
         type="button"
@@ -346,12 +346,12 @@ function SelectorHorario({ desde, hasta, onCambio, conAtajos = false }) {
           <option value="">--</option>
           {HORAS.slice(0, 24).map((h) => <option key={h} value={h}>{h}:00</option>)}
         </select>
-        <span className="text-[12px] font-bold uppercase tracking-widest text-gray-400">hasta</span>
+        <span className="text-[15px] md:text-[12px] font-bold uppercase tracking-[0.08em] md:tracking-widest text-gray-400">hasta</span>
         <select aria-label="Hora de cierre" value={hasta} onChange={(e) => onCambio(desde, e.target.value)} className={claseSelect}>
           <option value="">--</option>
           {HORAS.slice(1).map((h) => <option key={h} value={h}>{h}:00</option>)}
         </select>
-        <span className="text-[12px] font-bold uppercase tracking-widest text-gray-400">hs</span>
+        <span className="text-[15px] md:text-[12px] font-bold uppercase tracking-[0.08em] md:tracking-widest text-gray-400">hs</span>
       </div>
     </div>
   );
@@ -1140,7 +1140,7 @@ export default function OnboardingClinica() {
               ) : datos.foto ? (
                 <>
                   <img src={datos.foto} alt="Logo" className="w-full h-full object-contain" />
-                  <span className="absolute inset-x-0 bottom-0 bg-[#1A3D3D]/70 text-white text-[10px] font-semibold text-center py-0.5">Cambiar</span>
+                  <span className="absolute inset-x-0 bottom-0 bg-[#1A3D3D]/70 text-white text-[15px] md:text-[10px] font-semibold text-center py-0.5">Cambiar</span>
                 </>
               ) : (
                 <Camera className="w-7 h-7" strokeWidth={1.5} />
@@ -1176,7 +1176,7 @@ export default function OnboardingClinica() {
             placeholder="Somos una clínica veterinaria con guardia las 24 hs, internación y cirugía."
             className={`${CLASE_INPUT} resize-none`}
           />
-          <p className="text-right text-sm text-[#666666] mt-2">{datos.desc.length} / 200</p>
+          <p className="text-right text-[15px] md:text-sm text-[#666666] mt-2">{datos.desc.length} / 200</p>
           {/* Frases guía y ejemplo para quien no sabe qué escribir */}
           <AyudaSobreMi tipo="clinica" valor={datos.desc} onCambio={(v) => cambiar('desc', v)} idCampo="ob-desc" maximo={200} />
 
@@ -1254,7 +1254,7 @@ export default function OnboardingClinica() {
             listaProvincias={provincias}
           />
           {datos.placeId ? (
-            <p className="text-[12px] font-semibold text-[#2D6A6A] mt-2 flex items-center gap-1">
+            <p className="text-[15px] md:text-[12px] font-semibold text-[#2D6A6A] mt-2 flex items-center gap-1">
               <CheckCircle2 className="w-[15px] h-[15px]" /> Confirmado con Google{datos.barrio ? ` · Barrio: ${datos.barrio}` : ''}
             </p>
           ) : (
@@ -1267,8 +1267,8 @@ export default function OnboardingClinica() {
                 <Building2 className="w-[22px] h-[22px] text-[#2D6A6A] mt-3 shrink-0" strokeWidth={1.5} />
                 <div className="flex-1 min-w-0 flex flex-col gap-2.5">
                   <input aria-label="Nombre de la sede" value={sede.nombre} maxLength={50} onChange={(e) => actualizarEnLista('sedes', sede.id, 'nombre', e.target.value)} placeholder="Nombre de la sede (ej: Sede Palermo)" autoComplete="off" className={CLASE_INPUT} />
-                  <p className="text-sm text-[#666666] leading-snug">{direccionCorta(sede.direccion)}</p>
-                  <p className="text-[12px] font-semibold text-[#2D6A6A] flex items-center gap-1">
+                  <p className="text-[15px] md:text-sm text-[#666666] leading-snug">{direccionCorta(sede.direccion)}</p>
+                  <p className="text-[15px] md:text-[12px] font-semibold text-[#2D6A6A] flex items-center gap-1">
                     <CheckCircle2 className="w-[15px] h-[15px]" /> Confirmado con Google{sede.barrio ? ` · Barrio: ${sede.barrio}` : ''}
                   </p>
                 </div>
@@ -1322,7 +1322,7 @@ export default function OnboardingClinica() {
               <p className={CLASE_AYUDA}>Con guardia 24 hs, el WhatsApp de la clínica también es el de las urgencias.</p>
               <div className="mt-5 bg-[#F4F7F7] rounded-2xl px-4 py-3.5 flex gap-2.5">
                 <Clock className="w-5 h-5 text-[#2D6A6A] shrink-0" strokeWidth={1.5} />
-                <p className="text-[14px] font-medium text-[#1A3D3D] leading-relaxed">Atienden las 24 horas, todos los días. No hace falta cargar horarios.</p>
+                <p className="text-[15px] md:text-[14px] font-medium text-[#1A3D3D] leading-relaxed">Atienden las 24 horas, todos los días. No hace falta cargar horarios.</p>
               </div>
             </>
           ) : (
@@ -1408,7 +1408,7 @@ export default function OnboardingClinica() {
             placeholder="Cómo nació la clínica, qué los mueve, cómo trabajan…"
             className={`${CLASE_INPUT} resize-none`}
           />
-          <p className="text-right text-sm text-[#666666] mt-2">{datos.historia.length} / 800</p>
+          <p className="text-right text-[15px] md:text-sm text-[#666666] mt-2">{datos.historia.length} / 800</p>
           <AyudaSobreMi tipo="clinica" valor={datos.historia} onCambio={(v) => cambiar('historia', v)} idCampo="ob-historia" maximo={800} />
 
           <label className={CLASE_LABEL} htmlFor="ob-ig">Instagram (opcional)</label>
@@ -1433,7 +1433,7 @@ export default function OnboardingClinica() {
             <div className="bg-[#F4F7F7] rounded-2xl p-6 text-center mt-5">
               <Users className="w-8 h-8 text-gray-400 opacity-60 mx-auto mb-2" />
               <p className="text-[15px] font-semibold text-[#1A3D3D]">Todavía no cargaron a su equipo</p>
-              <p className="text-sm text-[#666666] mt-1">Con al menos un profesional aparece la sección "Equipo médico" en el perfil.</p>
+              <p className="text-[15px] md:text-sm text-[#666666] mt-1">Con al menos un profesional aparece la sección "Equipo médico" en el perfil.</p>
             </div>
           )}
 
@@ -1450,7 +1450,7 @@ export default function OnboardingClinica() {
                     ) : (
                       <>
                         <Camera className="w-6 h-6 text-[#2D6A6A]" />
-                        <span className="text-[11px] font-black uppercase text-[#2D6A6A] mt-0.5">Foto</span>
+                        <span className="text-[15px] md:text-[11px] font-black uppercase text-[#2D6A6A] mt-0.5">Foto</span>
                       </>
                     )}
                     <input type="file" accept="image/*" className="hidden" onChange={(e) => elegirFotoParaRecortar(e, 'staff', m.id)} disabled={!!subiendoFoto} />
@@ -1467,7 +1467,7 @@ export default function OnboardingClinica() {
                     </div>
                     <input aria-label="Especialidad o cargo" value={m.especialidad} maxLength={80} onChange={(e) => actualizarEnLista('staff', m.id, 'especialidad', e.target.value)} placeholder="Especialidad o cargo (ej: Cirujano)" autoComplete="off" className={CLASE_INPUT} />
                     <textarea aria-label="Breve descripción" rows={2} maxLength={150} value={m.bio} onChange={(e) => actualizarEnLista('staff', m.id, 'bio', e.target.value)} placeholder="Breve descripción (opcional)" className={`${CLASE_INPUT} resize-none`} />
-                    <p className="text-right text-sm text-[#666666] -mt-1">{m.bio.length} / 150</p>
+                    <p className="text-right text-[15px] md:text-sm text-[#666666] -mt-1">{m.bio.length} / 150</p>
                   </div>
 
                   <div className="flex flex-col items-center gap-1 shrink-0">
@@ -1500,7 +1500,7 @@ export default function OnboardingClinica() {
                     <img src={item.url} alt={item.epigrafe || 'Foto de la galería'} className="w-full h-full object-cover" />
                     {item.esSensible && (
                       <div className="absolute inset-0 bg-[#1A3D3D]/70 flex items-center justify-center pointer-events-none">
-                        <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[11px] font-black uppercase tracking-widest px-2.5 py-1.5 rounded-full">
+                        <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1.5 rounded-full">
                           <AlertTriangle className="w-3 h-3" /> Sensible
                         </span>
                       </div>
@@ -1530,7 +1530,7 @@ export default function OnboardingClinica() {
                       value={item.epigrafe || ''}
                       maxLength={80}
                       onChange={(e) => actualizarEnLista('galeria', item.id, 'epigrafe', e.target.value)}
-                      className="w-full text-[13px] font-medium text-[#666666] bg-transparent outline-none placeholder:text-gray-300 border-b border-gray-200 pb-1 focus:border-[#2D6A6A] transition-colors"
+                      className="w-full text-[15px] md:text-[13px] font-medium text-[#666666] bg-transparent outline-none placeholder:text-gray-300 border-b border-gray-200 pb-1 focus:border-[#2D6A6A] transition-colors"
                     />
                   </div>
                 </div>
@@ -1546,7 +1546,7 @@ export default function OnboardingClinica() {
               <input type="file" accept="image/*" multiple className="hidden" onChange={manejarGaleria} disabled={subiendoGaleria} />
             </label>
           ) : (
-            <p className="mt-4 text-sm font-semibold text-gray-400 text-center">Llegaron al límite de {LIMITE_GALERIA} fotos.</p>
+            <p className="mt-4 text-[15px] md:text-sm font-semibold text-gray-400 text-center">Llegaron al límite de {LIMITE_GALERIA} fotos.</p>
           )}
           <p className={CLASE_AYUDA}>Marcá con el triángulo las imágenes que muestren contenido sensible.</p>
         </>
@@ -1563,7 +1563,7 @@ export default function OnboardingClinica() {
             return (
               <div key={caso.id} className="border border-gray-200 rounded-2xl p-4 mt-4">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-[12px] font-bold text-[#2D6A6A] uppercase tracking-widest">Caso {indice + 1}</p>
+                  <p className="text-[15px] md:text-[12px] font-bold text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest">Caso {indice + 1}</p>
                   <button type="button" aria-label="Quitar caso" onClick={() => quitarDeLista('casos', caso.id)} className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"><Trash2 className="w-[18px] h-[18px]" /></button>
                 </div>
 
@@ -1579,7 +1579,7 @@ export default function OnboardingClinica() {
                   {caso.fotos.length < LIMITE_FOTOS_CASO && (
                     <label className={`w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] bg-white transition-colors ${subiendoFoto ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
                       {subiendoEste ? <CirculoCarga className="w-5 h-5" /> : <ImageIcon className="w-5 h-5 mb-0.5" />}
-                      {!subiendoEste && <span className="text-[11px] font-black uppercase">Foto</span>}
+                      {!subiendoEste && <span className="text-[15px] md:text-[11px] font-black uppercase">Foto</span>}
                       <input type="file" accept="image/*" className="hidden" onChange={(e) => elegirFotoParaRecortar(e, 'caso', caso.id)} disabled={!!subiendoFoto} />
                     </label>
                   )}
@@ -1598,7 +1598,7 @@ export default function OnboardingClinica() {
                   placeholder="Contá la historia clínica, el tratamiento y la evolución…"
                   className={`${CLASE_INPUT} resize-none mt-2.5`}
                 />
-                <p className="text-right text-sm text-[#666666] mt-1.5">{caso.desc.length} / 600</p>
+                <p className="text-right text-[15px] md:text-sm text-[#666666] mt-1.5">{caso.desc.length} / 600</p>
 
                 <Interruptor
                   titulo="Las fotos muestran contenido sensible"
@@ -1637,7 +1637,7 @@ export default function OnboardingClinica() {
                 <span className="text-[15px] font-semibold text-[#1A3D3D] leading-snug">{faq.pregunta || 'Pregunta propia'}</span>
                 <span className="flex items-center gap-2 shrink-0">
                   {respondida && (
-                    <span className="flex items-center gap-1 text-[13px] font-bold text-[#2D6A6A]">
+                    <span className="flex items-center gap-1 text-[15px] md:text-[13px] font-bold text-[#2D6A6A]">
                       <Check className="w-4 h-4" /> Lista
                     </span>
                   )}
@@ -1664,7 +1664,7 @@ export default function OnboardingClinica() {
                     placeholder="Escribí la respuesta…"
                     className={`${CLASE_INPUT} resize-none`}
                   />
-                  <p className="text-right text-sm text-[#666666] mt-1.5">{faq.respuesta.length} / 400</p>
+                  <p className="text-right text-[15px] md:text-sm text-[#666666] mt-1.5">{faq.respuesta.length} / 400</p>
                 </div>
               )}
             </div>
@@ -1690,7 +1690,7 @@ export default function OnboardingClinica() {
             <div className="p-6 border-b border-gray-100 flex justify-between items-center">
               <div>
                 <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D]">Encuadre de la portada</h3>
-                <p className="text-sm text-[#666666] mt-1">El recuadro es lo que se ve en tu perfil.</p>
+                <p className="text-[15px] md:text-sm text-[#666666] mt-1">El recuadro es lo que se ve en tu perfil.</p>
               </div>
               <button onClick={() => setPortadaParaRecortar(null)} className="p-2.5 bg-gray-100 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors">
                 <X className="w-6 h-6" />
@@ -1710,7 +1710,7 @@ export default function OnboardingClinica() {
             <div className="p-6 border-b border-gray-100 flex justify-between items-center">
               <div>
                 <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D]">Encuadre de imagen</h3>
-                <p className="text-sm text-[#666666] mt-1">Arrastrá para mover la imagen o usá el zoom.</p>
+                <p className="text-[15px] md:text-sm text-[#666666] mt-1">Arrastrá para mover la imagen o usá el zoom.</p>
               </div>
               <button onClick={cerrarRecorte} className="p-2.5 bg-gray-100 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors">
                 <X className="w-6 h-6" />
@@ -1753,7 +1753,7 @@ export default function OnboardingClinica() {
               <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
               <div>
                 <p className="text-[15px] font-bold text-[#1A3D3D]">Estás corrigiendo la solicitud</p>
-                <p className="text-[14px] font-medium text-[#666666] leading-relaxed mt-1 whitespace-pre-line">
+                <p className="text-[15px] md:text-[14px] font-medium text-[#666666] leading-relaxed mt-1 whitespace-pre-line">
                   {motivoRechazo ? `Motivo: ${motivoRechazo}` : 'Revisá los datos y volvé a enviarlos.'}
                 </p>
               </div>
@@ -1772,7 +1772,7 @@ export default function OnboardingClinica() {
             />
           ) : paso < TOTAL_PASOS ? (
             <>
-              <p className="text-[13px] font-semibold text-[#2D6A6A] mb-1.5">Paso {paso + 1} de {TOTAL_PASOS}</p>
+              <p className="text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] mb-1.5">Paso {paso + 1} de {TOTAL_PASOS}</p>
               <h1 className="font-['Montserrat'] font-extrabold text-2xl md:text-[28px] leading-tight text-[#1A3D3D] mb-2">{TITULOS[ORDEN[paso]]}</h1>
               <p className="text-[16px] md:text-[17px] leading-relaxed text-[#666666]">{SUBTITULOS[ORDEN[paso]]}</p>
 
@@ -1799,7 +1799,7 @@ export default function OnboardingClinica() {
                     type="button"
                     onClick={completarDespues}
                     disabled={guardando || hayAlgoSubiendo}
-                    className="mx-auto mt-1 text-[13px] font-semibold text-[#666666] hover:text-[#1A3D3D] underline underline-offset-4 transition-colors disabled:opacity-50"
+                    className="mx-auto mt-1 text-[15px] md:text-[13px] font-semibold text-[#666666] hover:text-[#1A3D3D] underline underline-offset-4 transition-colors disabled:opacity-50"
                   >
                     Omitir
                   </button>
@@ -1840,7 +1840,7 @@ export default function OnboardingClinica() {
                 texto="Compartir la página de la clínica"
                 className="w-full"
               />
-              <button type="button" onClick={() => navigate('/ecosistema')} className="mt-4 text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 transition-colors">
+              <button type="button" onClick={() => navigate('/ecosistema')} className="mt-4 text-[15px] md:text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 transition-colors">
                 Ir a mi perfil
               </button>
             </div>

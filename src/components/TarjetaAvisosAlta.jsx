@@ -143,7 +143,7 @@ export default function TarjetaAvisosAlta({ plural = false, className = 'mb-6' }
   if (estado === 'listo') {
     return (
       <div className={className}>
-        <p className="flex items-center gap-2 text-[14px] font-semibold text-[#2D6A6A]">
+        <p className="flex items-center gap-2 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A]">
           <Check className="w-4 h-4" /> {plural ? 'Listo, les vamos a avisar por acá.' : 'Listo, te vamos a avisar por acá.'}
         </p>
         {/* Android: aprovechamos para ofrecer el acceso directo (solo aparece en el celu y si no está instalada) */}
@@ -166,7 +166,7 @@ export default function TarjetaAvisosAlta({ plural = false, className = 'mb-6' }
               ? 'Sumá el Portal a la pantalla de inicio'
               : plural ? '¿Les avisamos por acá?' : '¿Te avisamos por acá?'}
           </p>
-          <p className="text-[14px] text-[#666666] leading-relaxed mt-0.5">
+          <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mt-0.5">
             {esInstalar
               ? <>Así {plural ? 'les' : 'te'} podemos avisar si falta algo para terminar el perfil y contar{plural ? 'les' : 'te'} las novedades importantes. Es un acceso directo: <strong className="text-[#1A3D3D]">no ocupa espacio</strong> en el celu.</>
               : plural
@@ -177,14 +177,14 @@ export default function TarjetaAvisosAlta({ plural = false, className = 'mb-6' }
           {esInstalar && (
             <>
               <PasosInstalar />
-              <p className="text-[13px] text-[#666666] leading-relaxed mt-2">
+              <p className="text-[15px] md:text-[13px] text-[#666666] leading-relaxed mt-2">
                 Desde el ícono {plural ? 'les' : 'te'} vamos a ofrecer activar los avisos.
               </p>
             </>
           )}
 
           {estado === 'error' && (
-            <p className="text-[13px] text-[#B3261E] mt-1.5" role="alert">No se pudo activar. Probá de nuevo en un rato.</p>
+            <p className="text-[15px] md:text-[13px] text-[#B3261E] mt-1.5" role="alert">No se pudo activar. Probá de nuevo en un rato.</p>
           )}
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3">
@@ -193,12 +193,12 @@ export default function TarjetaAvisosAlta({ plural = false, className = 'mb-6' }
                 type="button"
                 onClick={activar}
                 disabled={estado === 'activando'}
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[14px] font-semibold px-4 py-2 transition-colors disabled:opacity-70"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[15px] md:text-[14px] font-semibold px-4 py-2 transition-colors disabled:opacity-70"
               >
                 {estado === 'activando' ? <CirculoCarga className="w-4 h-4" /> : <Bell className="w-4 h-4" />} Activar avisos
               </button>
             )}
-            <button type="button" onClick={ahoraNo} className="whitespace-nowrap text-[14px] font-semibold text-[#666666] hover:text-[#1A3D3D]">
+            <button type="button" onClick={ahoraNo} className="whitespace-nowrap text-[15px] md:text-[14px] font-semibold text-[#666666] hover:text-[#1A3D3D]">
               Ahora no
             </button>
           </div>

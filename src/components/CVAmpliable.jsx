@@ -77,7 +77,7 @@ function PantallaCompleta({ url, esFoto, textoError, alCerrar }) {
           <button type="button" onClick={() => setZoom((z) => limitar(z - 0.25))} disabled={zoom <= ZOOM_MIN} className={botonRedondo} aria-label="Achicar">
             <ZoomOut className="w-5 h-5" />
           </button>
-          <button type="button" onClick={() => setZoom(1)} className="min-w-[56px] h-11 px-2 rounded-full text-white text-[13px] font-semibold hover:bg-white/10" aria-label="Volver al tamaño normal">
+          <button type="button" onClick={() => setZoom(1)} className="min-w-[56px] h-11 px-2 rounded-full text-white text-[15px] md:text-[13px] font-semibold hover:bg-white/10" aria-label="Volver al tamaño normal">
             {Math.round(zoom * 100)}%
           </button>
           <button type="button" onClick={() => setZoom((z) => limitar(z + 0.25))} disabled={zoom >= ZOOM_MAX} className={botonRedondo} aria-label="Agrandar">
@@ -85,7 +85,7 @@ function PantallaCompleta({ url, esFoto, textoError, alCerrar }) {
           </button>
         </div>
         <button ref={botonCerrar} type="button" onClick={alCerrar}
-          className="inline-flex items-center gap-2 h-11 pl-3 pr-4 rounded-full bg-white text-[#1A3D3D] font-bold text-[14px] hover:bg-[#F4F7F7] transition-colors">
+          className="inline-flex items-center gap-2 h-11 pl-3 pr-4 rounded-full bg-white text-[#1A3D3D] font-bold text-[15px] md:text-[14px] hover:bg-[#F4F7F7] transition-colors">
           <X className="w-5 h-5" /> Cerrar
         </button>
       </div>
@@ -108,7 +108,7 @@ export default function CVAmpliable({ url, esFoto, textoError }) {
   return (
     <div>
       <button type="button" onClick={() => setAbierto(true)}
-        className="w-full mb-3 py-3 rounded-2xl text-[14px] font-semibold flex items-center justify-center gap-2 bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] transition-colors">
+        className="w-full mb-3 py-3 rounded-2xl text-[15px] md:text-[14px] font-semibold flex items-center justify-center gap-2 bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] transition-colors">
         <Maximize2 className="w-4 h-4" /> Ver en grande
       </button>
       {/* La vista chica también se puede tocar para abrirlo en grande */}

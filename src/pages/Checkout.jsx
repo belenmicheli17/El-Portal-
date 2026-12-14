@@ -32,13 +32,13 @@ export default function Checkout({ checkoutData, onCancel, onSuccess }) {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <button 
           onClick={onCancel} 
-          className="flex items-center gap-2 text-gray-400 hover:text-[#1A3D3D] font-bold text-xs md:text-[11px] uppercase tracking-[0.3em] transition-colors group"
+          className="flex items-center gap-2 text-gray-400 hover:text-[#1A3D3D] font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-[0.3em] transition-colors group"
         >
           <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Volver al Formulario
         </button>
         <div className="flex items-center gap-2 text-[#2D6A6A] bg-[#2D6A6A]/10 px-4 py-2 rounded-full self-start md:self-auto">
           <Lock className="w-4 h-4" />
-          <span className="text-[11px] font-bold uppercase tracking-widest">Pago 100% Seguro</span>
+          <span className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest">Pago 100% Seguro</span>
         </div>
       </div>
 
@@ -50,7 +50,7 @@ export default function Checkout({ checkoutData, onCancel, onSuccess }) {
             <form onSubmit={handlePaymentSubmit} className="space-y-6">
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs md:text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Número de Tarjeta</label>
+                  <label className="block text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">Número de Tarjeta</label>
                   <div className="relative">
                     <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                     <input 
@@ -63,7 +63,7 @@ export default function Checkout({ checkoutData, onCancel, onSuccess }) {
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs md:text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Vencimiento</label>
+                    <label className="block text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">Vencimiento</label>
                     <input 
                       type="text" required
                       placeholder="MM/AA" 
@@ -71,7 +71,7 @@ export default function Checkout({ checkoutData, onCancel, onSuccess }) {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs md:text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">CVC</label>
+                    <label className="block text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">CVC</label>
                     <input 
                       type="text" required
                       placeholder="123" 
@@ -81,7 +81,7 @@ export default function Checkout({ checkoutData, onCancel, onSuccess }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs md:text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Nombre en la tarjeta</label>
+                  <label className="block text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">Nombre en la tarjeta</label>
                   <input 
                     type="text" required
                     placeholder="TITULAR DE LA TARJETA" 
@@ -94,7 +94,7 @@ export default function Checkout({ checkoutData, onCancel, onSuccess }) {
                 <button aria-busy={isProcessingPayment} 
                   type="submit"
                   disabled={isProcessingPayment}
-                  className="w-full py-4 bg-[#1A3D3D] text-white font-black text-sm uppercase tracking-widest hover:bg-[#2D6A6A] rounded-xl transition-all shadow-lg flex items-center justify-center gap-3 disabled:opacity-50"
+                  className="w-full py-4 bg-[#1A3D3D] text-white font-black text-[15px] md:text-sm uppercase tracking-[0.08em] md:tracking-widest hover:bg-[#2D6A6A] rounded-xl transition-all shadow-lg flex items-center justify-center gap-3 disabled:opacity-50"
                 >
                   {isProcessingPayment ? (
                     <><CirculoCarga className="w-5 h-5" /> Procesando el pago...</>
@@ -116,38 +116,38 @@ export default function Checkout({ checkoutData, onCancel, onSuccess }) {
             <div className="space-y-4 relative z-10 mb-8">
               <div className="flex justify-between items-start gap-4">
                 <div>
-                  <p className="text-white/60 text-xs uppercase tracking-widest font-bold mb-1">Producto a publicar</p>
+                  <p className="text-white/60 text-[15px] md:text-xs uppercase tracking-[0.08em] md:tracking-widest font-bold mb-1">Producto a publicar</p>
                   <p className="font-medium text-lg leading-tight">{checkoutData?.title}</p>
                 </div>
               </div>
               <div className="flex justify-between items-center pt-4 border-t border-white/10">
-                <p className="text-white/60 text-xs uppercase tracking-widest font-bold">Empresa</p>
+                <p className="text-white/60 text-[15px] md:text-xs uppercase tracking-[0.08em] md:tracking-widest font-bold">Empresa</p>
                 <p className="font-bold">{checkoutData?.empresa}</p>
               </div>
               <div className="flex justify-between items-center pt-4 border-t border-white/10">
-                <p className="text-white/60 text-xs uppercase tracking-widest font-bold">Duración</p>
+                <p className="text-white/60 text-[15px] md:text-xs uppercase tracking-[0.08em] md:tracking-widest font-bold">Duración</p>
                 <p className="font-bold">Anual</p>
               </div>
             </div>
 
             <div className="relative z-10 bg-white/10 rounded-2xl p-6 border border-white/20">
               <div className="flex justify-between items-center mb-2">
-                <span className="text-sm font-medium text-white/80">Subtotal</span>
-                <span className="text-sm font-bold">${checkoutData?.precioPublicacion.toLocaleString('es-AR')}</span>
+                <span className="text-[15px] md:text-sm font-medium text-white/80">Subtotal</span>
+                <span className="text-[15px] md:text-sm font-bold">${checkoutData?.precioPublicacion.toLocaleString('es-AR')}</span>
               </div>
               <div className="flex justify-between items-center mb-4 pb-4 border-b border-white/10">
-                <span className="text-sm font-medium text-white/80">Impuestos (IVA)</span>
-                <span className="text-sm font-bold">Incluido</span>
+                <span className="text-[15px] md:text-sm font-medium text-white/80">Impuestos (IVA)</span>
+                <span className="text-[15px] md:text-sm font-bold">Incluido</span>
               </div>
               <div className="flex justify-between items-end">
-                <span className="text-xs uppercase tracking-widest font-bold text-white/80">Total a pagar</span>
+                <span className="text-[15px] md:text-xs uppercase tracking-[0.08em] md:tracking-widest font-bold text-white/80">Total a pagar</span>
                 <span className="text-3xl font-black font-['Montserrat']">${checkoutData?.precioPublicacion.toLocaleString('es-AR')}</span>
               </div>
             </div>
             
             <div className="mt-6 flex items-start gap-3 relative z-10">
               <ShieldCheck className="w-5 h-5 text-[#4DB6AC] shrink-0" />
-              <p className="text-[11px] text-white/60 leading-tight">Al procesar el pago, tu producto entrará en fase de verificación (24hs). Si no cumple los requisitos, el dinero será devuelto automáticamente.</p>
+              <p className="text-[15px] md:text-[11px] text-white/60 leading-tight">Al procesar el pago, tu producto entrará en fase de verificación (24hs). Si no cumple los requisitos, el dinero será devuelto automáticamente.</p>
             </div>
           </div>
         </div>

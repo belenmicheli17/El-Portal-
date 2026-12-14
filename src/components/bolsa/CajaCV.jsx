@@ -114,13 +114,13 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
             {esFoto ? (
               <img src={cv.url} alt="" className="w-10 h-12 shrink-0 rounded-lg object-cover border border-gray-100" />
             ) : (
-              <div className="w-10 h-12 shrink-0 rounded-lg bg-red-50 text-red-700 flex items-center justify-center text-[11px] font-bold">PDF</div>
+              <div className="w-10 h-12 shrink-0 rounded-lg bg-red-50 text-red-700 flex items-center justify-center text-[15px] md:text-[11px] font-bold">PDF</div>
             )}
             <div className="flex-1 min-w-0">
-              <p className="text-[13px] font-semibold text-[#333333] truncate">{cv.nombre || (esFoto ? 'Mi currículum (foto)' : 'Mi currículum.pdf')}</p>
-              <p className="text-[12px] text-[#666666]">Cargado el {formatearFecha(cv.subidoEn)}{cv.tamano ? ` · ${formatearTamano(cv.tamano)}` : ''}</p>
+              <p className="text-[15px] md:text-[13px] font-semibold text-[#333333] truncate">{cv.nombre || (esFoto ? 'Mi currículum (foto)' : 'Mi currículum.pdf')}</p>
+              <p className="text-[15px] md:text-[12px] text-[#666666]">Cargado el {formatearFecha(cv.subidoEn)}{cv.tamano ? ` · ${formatearTamano(cv.tamano)}` : ''}</p>
             </div>
-            <button type="button" onClick={() => setVerPdf((v) => !v)} className="shrink-0 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] px-2 py-1.5">
+            <button type="button" onClick={() => setVerPdf((v) => !v)} className="shrink-0 inline-flex items-center gap-1.5 text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] px-2 py-1.5">
               {verPdf ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />} {verPdf ? 'Ocultar' : (esFoto ? 'Ver foto' : 'Ver PDF')}
             </button>
           </div>
@@ -132,18 +132,18 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
               ) : (
                 <iframe src={cv.url} title="Tu currículum" className="w-full h-[420px] rounded-xl border border-gray-100 bg-[#F4F7F7]" />
               )}
-              <a href={cv.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#2D6A6A] mt-2">
+              <a href={cv.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[15px] md:text-[12px] font-semibold text-[#2D6A6A] mt-2">
                 <ExternalLink className="w-3.5 h-3.5" /> Abrir en otra pestaña
               </a>
             </div>
           )}
 
           <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-gray-100">
-            <button aria-busy={subiendo} type="button" onClick={elegirArchivo} disabled={subiendo} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]">
+            <button aria-busy={subiendo} type="button" onClick={elegirArchivo} disabled={subiendo} className="inline-flex items-center gap-1.5 text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]">
               {subiendo ? <CirculoCarga className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />} Reemplazar
             </button>
             {!compacta && (
-              <button type="button" onClick={() => { setError(''); setConfirmarBorrar(true); }} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#666666] hover:text-red-600">
+              <button type="button" onClick={() => { setError(''); setConfirmarBorrar(true); }} className="inline-flex items-center gap-1.5 text-[15px] md:text-[13px] font-semibold text-[#666666] hover:text-red-600">
                 <Trash2 className="w-4 h-4" /> Borrar
               </button>
             )}
@@ -160,13 +160,13 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
             {subiendo ? <CirculoCarga className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
           </div>
           <div>
-            <p className="text-[13px] font-semibold text-[#1A3D3D]">{subiendo ? 'Subiendo tu currículum…' : 'Subir mi currículum (PDF o foto)'}</p>
-            <p className="text-[12px] text-[#666666]">Hasta 5 MB. No es público: queda guardado en tu cuenta para la próxima.</p>
+            <p className="text-[15px] md:text-[13px] font-semibold text-[#1A3D3D]">{subiendo ? 'Subiendo tu currículum…' : 'Subir mi currículum (PDF o foto)'}</p>
+            <p className="text-[15px] md:text-[12px] text-[#666666]">Hasta 5 MB. No es público: queda guardado en tu cuenta para la próxima.</p>
           </div>
         </button>
       )}
 
-      {error && !confirmarBorrar && <p className="text-[12px] font-semibold text-red-600 mt-2">{error}</p>}
+      {error && !confirmarBorrar && <p className="text-[15px] md:text-[12px] font-semibold text-red-600 mt-2">{error}</p>}
 
       <VentanaConfirmar
         abierta={confirmarBorrar}

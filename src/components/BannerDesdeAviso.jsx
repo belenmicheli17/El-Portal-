@@ -119,7 +119,7 @@ export default function BannerDesdeAviso() {
 
   // Fijo arriba de todo, finito (36 px); el menú y la página se corren hacia abajo. Se cierra con la X
   return (
-    <div className="fixed top-0 left-0 w-full h-9 z-[105] bg-[#F4F7F7] border-b border-[#2D6A6A]/15 text-[12px] text-[#1A3D3D] print:hidden" role="region" aria-label="Avisos">
+    <div className="fixed top-0 left-0 w-full h-9 z-[105] bg-[#F4F7F7] border-b border-[#2D6A6A]/15 text-[15px] md:text-[12px] text-[#1A3D3D] print:hidden" role="region" aria-label="Avisos">
       <div className="relative h-full max-w-5xl mx-auto flex items-center justify-center gap-3 px-10 text-center whitespace-nowrap overflow-hidden">
         {estado === 'listo' ? (
           <span className="inline-flex items-center gap-1.5 font-semibold text-[#2D6A6A]">

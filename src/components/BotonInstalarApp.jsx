@@ -15,7 +15,7 @@ export function PasosInstalar({ grande = false }) {
   const ios = esIOS();
   const claseLista = grande
     ? 'mt-3 space-y-3 text-[17px] text-[#1A3D3D] leading-relaxed'
-    : 'mt-2 space-y-1.5 text-[14px] text-[#666666] leading-relaxed';
+    : 'mt-2 space-y-1.5 text-[15px] md:text-[14px] text-[#666666] leading-relaxed';
   const claseNumero = grande
     ? 'w-8 h-8 rounded-full bg-[#2D6A6A] text-white font-bold flex items-center justify-center shrink-0'
     : 'font-semibold text-[#1A3D3D]';
@@ -83,15 +83,15 @@ export default function BotonInstalarApp({ className = '' }) {
         type="button"
         onClick={tocar}
         aria-expanded={sePuedeInstalarDirecto() ? undefined : verPasos}
-        className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#F4F7F7] hover:bg-[#E8EFEF] text-[#1A3D3D] text-[14px] font-semibold px-4 py-2 transition-colors"
+        className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#F4F7F7] hover:bg-[#E8EFEF] text-[#1A3D3D] text-[15px] md:text-[14px] font-semibold px-4 py-2 transition-colors"
       >
         <Smartphone className="w-4 h-4 text-[#2D6A6A]" /> Agregar a mi celular
       </button>
       {/* Aclaración siempre visible: lo que más frena es creer que ocupa lugar */}
-      <p className="mt-1.5 text-[13px] text-[#666666]">No ocupa espacio y no hace falta descargar nada.</p>
+      <p className="mt-1.5 text-[15px] md:text-[13px] text-[#666666]">No ocupa espacio y no hace falta descargar nada.</p>
       {verPasos && (
         <div className="mt-2 rounded-2xl border border-[#2D6A6A]/20 bg-white px-4 py-3 text-left">
-          <p className="text-[14px] text-[#666666] leading-relaxed flex items-start gap-2">
+          <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed flex items-start gap-2">
             <Check className="w-4 h-4 mt-0.5 shrink-0 text-[#2D6A6A]" aria-hidden="true" />
             <span>Suma un ícono del Portal a tu pantalla: <strong className="text-[#1A3D3D]">no ocupa espacio</strong> en el celu y entrás con un toque.</span>
           </p>

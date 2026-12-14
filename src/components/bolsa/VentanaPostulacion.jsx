@@ -126,7 +126,7 @@ export default function VentanaPostulacion({ abierta, onCerrar, oferta, contacto
 
   return (
     <VentanaBolsa abierta={abierta} onCerrar={onCerrar} ancho="max-w-4xl">
-      <p className="text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Postulación</p>
+      <p className="text-[15px] md:text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Postulación</p>
       <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] md:text-[24px] leading-tight pr-10">{puesto} en {oferta?.clinicaNombre || 'la clínica'}</h3>
 
       {cargando ? (
@@ -141,7 +141,7 @@ export default function VentanaPostulacion({ abierta, onCerrar, oferta, contacto
               <div className="flex items-center gap-3 mb-3">
                 {marca(opcion === 'cv')}
                 <FileText className="w-4 h-4 text-[#2D6A6A]" />
-                <p className="text-[14px] font-bold text-[#1A3D3D]">Mi currículum</p>
+                <p className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D]">Mi currículum</p>
               </div>
               <div onClick={(e) => e.stopPropagation()}>
                 <CajaCV uid={currentUser?.uid} cv={cv} setCv={(nuevo) => { setCv(nuevo); if (nuevo) setOpcion('cv'); }} compacta />
@@ -152,9 +152,9 @@ export default function VentanaPostulacion({ abierta, onCerrar, oferta, contacto
               <div className="flex items-center gap-3">
                 {marca(opcion === 'perfil')}
                 <UserCircle2 className="w-4 h-4 text-[#2D6A6A]" />
-                <p className="text-[14px] font-bold text-[#1A3D3D]">No tengo currículum: uso mi perfil</p>
+                <p className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D]">No tengo currículum: uso mi perfil</p>
               </div>
-              <p className="text-[13px] text-[#666666] mt-2 pl-8 break-words">
+              <p className="text-[15px] md:text-[13px] text-[#666666] mt-2 pl-8 break-words">
                 {perfilUrl ? 'La clínica ve tu trayectoria en tu perfil del Portal.' : 'Cuando tu perfil esté publicado, vas a poder usarlo como currículum.'}
               </p>
             </button>
@@ -168,27 +168,27 @@ export default function VentanaPostulacion({ abierta, onCerrar, oferta, contacto
               onChange={(e) => setMensaje(e.target.value)}
               rows={4}
               maxLength={600}
-              className="w-full border border-gray-200 focus:border-[#2D6A6A] rounded-2xl px-4 py-3 text-[14px] text-[#333333] focus:outline-none bg-gray-50/50 resize-none"
+              className="w-full border border-gray-200 focus:border-[#2D6A6A] rounded-2xl px-4 py-3 text-[15px] md:text-[14px] text-[#333333] focus:outline-none bg-gray-50/50 resize-none"
             />
-            <p className="text-[12px] text-[#666666] mt-2 mb-1">Al final se suma solo:</p>
-            <p className="text-[13px] text-[#333333] bg-[#F4F7F7] rounded-2xl px-4 py-3 whitespace-pre-line break-words">{cierre}</p>
+            <p className="text-[15px] md:text-[12px] text-[#666666] mt-2 mb-1">Al final se suma solo:</p>
+            <p className="text-[15px] md:text-[13px] text-[#333333] bg-[#F4F7F7] rounded-2xl px-4 py-3 whitespace-pre-line break-words">{cierre}</p>
 
             {yaPostulada && (
               <div className="flex items-start gap-2.5 bg-[#2D6A6A]/10 text-[#1A3D3D] rounded-2xl px-4 py-3 mt-3">
                 <Check className="w-5 h-5 text-[#2D6A6A] shrink-0 mt-0.5" />
-                <p className="text-[14px] font-semibold leading-snug">Ya te postulaste a esta oferta. Si querés, les escribís de nuevo.</p>
+                <p className="text-[15px] md:text-[14px] font-semibold leading-snug">Ya te postulaste a esta oferta. Si querés, les escribís de nuevo.</p>
               </div>
             )}
-            {error && <p className="text-[13px] font-semibold text-red-600 mt-3">{error}</p>}
+            {error && <p className="text-[15px] md:text-[13px] font-semibold text-red-600 mt-3">{error}</p>}
 
             <div className="flex flex-col gap-2 mt-5">
               {tipos.includes('whatsapp') && contacto?.whatsapp && (
-                <button type="button" onClick={enviarWhatsapp} disabled={enviando} className="w-full bg-[#25D366] hover:bg-[#20b858] text-white py-3.5 rounded-2xl text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors">
+                <button type="button" onClick={enviarWhatsapp} disabled={enviando} className="w-full bg-[#25D366] hover:bg-[#20b858] text-white py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors">
                   <MessageCircle className="w-5 h-5" /> Enviar por WhatsApp
                 </button>
               )}
               {tipos.includes('email') && contacto?.email && (
-                <button type="button" onClick={enviarMail} disabled={enviando} className={`w-full py-3.5 rounded-2xl text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors ${tipos.includes('whatsapp') ? 'bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D]' : 'bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white'}`}>
+                <button type="button" onClick={enviarMail} disabled={enviando} className={`w-full py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors ${tipos.includes('whatsapp') ? 'bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D]' : 'bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white'}`}>
                   <Mail className="w-5 h-5" /> Enviar por mail
                 </button>
               )}

@@ -235,7 +235,7 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
 
   return (
     <div className="max-w-3xl mx-auto w-full px-4 pt-6 lg:pt-10 pb-16 font-['Inter'] relative z-10 animate-in fade-in duration-300">
-      <button type="button" onClick={onVolver} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] mb-6">
+      <button type="button" onClick={onVolver} className="inline-flex items-center gap-1.5 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] mb-6">
         <ChevronLeft className="w-4 h-4" /> Volver
       </button>
 
@@ -245,7 +245,7 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
       <p className="text-[15px] text-[#666666] mb-8">El logo y el nombre salen de la página de tu clínica. La oferta se ve 30 días y la podés extender gratis.</p>
 
       {enEspera && (
-        <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-[14px] mb-6">
+        <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-[15px] md:text-[14px] mb-6">
           <strong>Tu cuenta todavía está en revisión.</strong> Podés completar todo ahora: queda guardado y se publica solo apenas verifiquemos tu matrícula.
         </div>
       )}
@@ -313,7 +313,7 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
             placeholder={'Buscamos a alguien con experiencia en…\n\nTareas: …\nDías y horarios: …\nEl equipo: …'}
             className={`${claseInput} resize-none placeholder:text-gray-400`}
           />
-          <p className="text-[12px] text-[#666666] text-right mt-1">{form.descripcion.length}/1500</p>
+          <p className="text-[15px] md:text-[12px] text-[#666666] text-right mt-1">{form.descripcion.length}/1500</p>
         </CampoBolsa>
       </section>
 
@@ -323,7 +323,7 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
           <SelectorPills opciones={[...REQUISITOS, ...form.requisitos.filter((r) => !REQUISITOS.includes(r))]} seleccion={form.requisitos} onCambio={(v) => cambiar('requisitos', v)} />
           <div className="flex gap-2 mt-3">
             <input value={requisitoPropio} onChange={(e) => setRequisitoPropio(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); agregarPropio('requisitos', requisitoPropio, setRequisitoPropio); } }} placeholder="Otro requisito" maxLength={60} className={claseInput} />
-            <button type="button" onClick={() => agregarPropio('requisitos', requisitoPropio, setRequisitoPropio)} className="shrink-0 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-2xl px-4 flex items-center gap-1.5 text-[14px] font-semibold"><Plus className="w-4 h-4" /> Sumar</button>
+            <button type="button" onClick={() => agregarPropio('requisitos', requisitoPropio, setRequisitoPropio)} className="shrink-0 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-2xl px-4 flex items-center gap-1.5 text-[15px] md:text-[14px] font-semibold"><Plus className="w-4 h-4" /> Sumar</button>
           </div>
         </CampoBolsa>
 
@@ -331,7 +331,7 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
           <SelectorPills opciones={[...EQUIPO, ...form.equipo.filter((x) => !EQUIPO.includes(x))]} seleccion={form.equipo} onCambio={(v) => cambiar('equipo', v)} />
           <div className="flex gap-2 mt-3">
             <input value={equipoPropio} onChange={(e) => setEquipoPropio(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); agregarPropio('equipo', equipoPropio, setEquipoPropio); } }} placeholder="Otro equipo" maxLength={60} className={claseInput} />
-            <button type="button" onClick={() => agregarPropio('equipo', equipoPropio, setEquipoPropio)} className="shrink-0 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-2xl px-4 flex items-center gap-1.5 text-[14px] font-semibold"><Plus className="w-4 h-4" /> Sumar</button>
+            <button type="button" onClick={() => agregarPropio('equipo', equipoPropio, setEquipoPropio)} className="shrink-0 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-2xl px-4 flex items-center gap-1.5 text-[15px] md:text-[14px] font-semibold"><Plus className="w-4 h-4" /> Sumar</button>
           </div>
         </CampoBolsa>
       </section>
@@ -348,8 +348,8 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
                     {activo && <Check className="w-3 h-3 text-white" />}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[14px] font-bold text-[#1A3D3D]">{l.nombre}</span>
-                    <span className="block text-[13px] text-[#666666]">{direccionCorta(l.direccion)}</span>
+                    <span className="block text-[15px] md:text-[14px] font-bold text-[#1A3D3D]">{l.nombre}</span>
+                    <span className="block text-[15px] md:text-[13px] text-[#666666]">{direccionCorta(l.direccion)}</span>
                   </span>
                 </button>
               );
@@ -367,7 +367,7 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
                 listaProvincias={provincias}
               />
               {form.otraDireccion?.direccion && (
-                <p className="flex items-center gap-1.5 text-[13px] text-[#2D6A6A] font-semibold mt-2"><MapPin className="w-4 h-4" /> {direccionCorta(form.otraDireccion.direccion)}</p>
+                <p className="flex items-center gap-1.5 text-[15px] md:text-[13px] text-[#2D6A6A] font-semibold mt-2"><MapPin className="w-4 h-4" /> {direccionCorta(form.otraDireccion.direccion)}</p>
               )}
             </div>
           )}
@@ -395,7 +395,7 @@ export default function FormularioOferta({ currentUser, ofertaExistente, onVolve
         )}
         {form.tipoContacto.includes('email') && (
           <div className="scroll-mt-28" data-campo="email">
-            <p className="text-[14px] font-bold text-[#1A3D3D] mb-2">Mail <span className="text-red-500">*</span></p>
+            <p className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D] mb-2">Mail <span className="text-red-500">*</span></p>
             <input type="email" value={form.email} onChange={(e) => cambiar('email', e.target.value)} placeholder="rrhh@tuclinica.com" className={claseInput} />
             <AvisoCampo mensaje={errores.email} className="mt-2" />
           </div>

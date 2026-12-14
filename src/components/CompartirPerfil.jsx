@@ -250,7 +250,7 @@ const generarImagen = async ({ tipo, slug, nombre, subtitulo, foto }) => {
 // ==========================================
 // ESTILOS DE LOS BOTONES
 // ==========================================
-const BASE_BOTON = 'rounded-xl text-[12px] font-black uppercase tracking-[0.15em] transition-all duration-300 ease-in-out flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed';
+const BASE_BOTON = 'rounded-xl text-[15px] md:text-[12px] font-black uppercase tracking-[0.15em] transition-all duration-300 ease-in-out flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed';
 const CLASES_BOTON = {
   principal: 'bg-[#2D6A6A] text-white shadow-md hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-xl',
   secundario: 'bg-white border border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A] hover:text-[#2D6A6A]',
@@ -385,7 +385,7 @@ export default function CompartirPerfil({ abierto, onCerrar, tipo = 'profesional
           <div className="p-6 border-b border-gray-100 flex justify-between items-start gap-4">
             <div>
               <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D]">{esClinica ? 'Compartí la página de tu clínica' : 'Compartí tu perfil'}</h3>
-              <p className="text-sm text-[#666666] mt-1 leading-relaxed">Descargá la imagen para subirla a tus historias o estados. El link se copia solo.</p>
+              <p className="text-[15px] md:text-sm text-[#666666] mt-1 leading-relaxed">Descargá la imagen para subirla a tus historias o estados. El link se copia solo.</p>
             </div>
             <button type="button" onClick={onCerrar} className="p-2.5 bg-gray-100 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors shrink-0" aria-label="Cerrar">
               <X className="w-5 h-5" />
@@ -400,13 +400,13 @@ export default function CompartirPerfil({ abierto, onCerrar, tipo = 'profesional
                 {generando && <CirculoCarga className="w-8 h-8" marca />}
                 {!generando && imagenUrl && <img src={imagenUrl} alt="Imagen para compartir" className="w-full h-full object-cover" />}
                 {!generando && errorImagen && (
-                  <p className="text-sm text-[#666666] text-center px-4">No pudimos armar la imagen. Igual el link ya está listo para pegar.</p>
+                  <p className="text-[15px] md:text-sm text-[#666666] text-center px-4">No pudimos armar la imagen. Igual el link ya está listo para pegar.</p>
                 )}
               </div>
               {slug && fotoFallo && !generando && (
                 <div className="mt-4 flex items-start gap-3 bg-yellow-50 border border-yellow-100 rounded-2xl px-4 py-3.5">
                   <AlertTriangle className="w-4 h-4 text-yellow-700 shrink-0 mt-0.5" />
-                  <p className="text-sm font-medium text-yellow-700 leading-relaxed">No pudimos cargar tu foto en la imagen, así que usamos tus iniciales.</p>
+                  <p className="text-[15px] md:text-sm font-medium text-yellow-700 leading-relaxed">No pudimos cargar tu foto en la imagen, así que usamos tus iniciales.</p>
                 </div>
               )}
             </div>
@@ -416,7 +416,7 @@ export default function CompartirPerfil({ abierto, onCerrar, tipo = 'profesional
               {!slug && (
                 <div className="flex items-start gap-3 bg-yellow-50 border border-yellow-100 rounded-2xl px-4 py-3.5">
                   <AlertTriangle className="w-4 h-4 text-yellow-700 shrink-0 mt-0.5" />
-                  <p className="text-sm font-medium text-yellow-700 leading-relaxed">Todavía no tenés link. Guardá tu perfil por primera vez y vas a poder compartirlo.</p>
+                  <p className="text-[15px] md:text-sm font-medium text-yellow-700 leading-relaxed">Todavía no tenés link. Guardá tu perfil por primera vez y vas a poder compartirlo.</p>
                 </div>
               )}
 
@@ -439,7 +439,7 @@ export default function CompartirPerfil({ abierto, onCerrar, tipo = 'profesional
                   )}
 
                   {linkCopiado && (
-                    <p className="flex items-center gap-1.5 text-[13px] font-bold text-[#2D6A6A]">
+                    <p className="flex items-center gap-1.5 text-[15px] md:text-[13px] font-bold text-[#2D6A6A]">
                       <Check className="w-4 h-4" /> Link de tu perfil copiado
                     </p>
                   )}
@@ -447,13 +447,13 @@ export default function CompartirPerfil({ abierto, onCerrar, tipo = 'profesional
                   {/* GUÍA PARA LA BIO DE INSTAGRAM */}
                   <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
                     <button type="button" onClick={() => setGuiaAbierta(!guiaAbierta)} className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left">
-                      <span className="flex items-center gap-2 text-sm font-bold text-[#1A3D3D]">
+                      <span className="flex items-center gap-2 text-[15px] md:text-sm font-bold text-[#1A3D3D]">
                         <Instagram className="w-4 h-4 text-[#2D6A6A]" /> Sumá el link de tu perfil a tu bio de Instagram
                       </span>
                       <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform duration-300 ${guiaAbierta ? 'rotate-180 text-[#2D6A6A]' : ''}`} />
                     </button>
                     {guiaAbierta && (
-                      <div className="px-4 pb-4 text-sm text-[#666666] leading-relaxed animate-in fade-in duration-200">
+                      <div className="px-4 pb-4 text-[15px] md:text-sm text-[#666666] leading-relaxed animate-in fade-in duration-200">
                         <ol className="list-decimal pl-5 space-y-1.5">
                           <li>Copiá tu link (se copia solo al descargar o compartir): <span className="font-bold text-[#1A3D3D] break-all select-all">{link}</span></li>
                           <li>{esClinica ? 'En el Instagram de la clínica: Editar perfil → Enlaces → Agregar enlace externo.' : 'En Instagram: Editar perfil → Enlaces → Agregar enlace externo.'}</li>
@@ -472,8 +472,8 @@ export default function CompartirPerfil({ abierto, onCerrar, tipo = 'profesional
 
                   {/* MENSAJE PARA MANDAR POR WHATSAPP */}
                   <div className="bg-white border border-gray-200 rounded-2xl p-4">
-                    <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Mensaje listo para mandar</p>
-                    <p className="text-sm text-[#333333] font-medium leading-relaxed whitespace-pre-line break-all mb-3">{mensaje}</p>
+                    <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">Mensaje listo para mandar</p>
+                    <p className="text-[15px] md:text-sm text-[#333333] font-medium leading-relaxed whitespace-pre-line break-all mb-3">{mensaje}</p>
                     <a
                       href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`}
                       target="_blank"

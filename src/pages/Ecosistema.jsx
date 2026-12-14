@@ -31,13 +31,13 @@ const TarjetaDisponible = ({ id, titulo, descripcion, icon: Icon, onClick, disti
     <Icon strokeWidth={1.5} className="w-8 h-8 md:w-10 md:h-10 shrink-0 text-[#2D6A6A] md:mb-3 group-hover:text-[#4DB6AC] md:group-hover:scale-110 md:group-hover:-translate-y-1 transition-all duration-300" />
     <div className="flex-1 min-w-0 flex flex-col md:items-center">
       <h3 className="text-[16px] md:text-[21px] font-black text-[#1A3D3D] font-['Montserrat'] leading-tight mb-1">{titulo}</h3>
-      <p className="text-[#333333]/70 font-medium text-[13px] md:text-[15px] leading-snug md:leading-normal md:px-2">{descripcion}</p>
+      <p className="text-[#333333]/70 font-medium text-[15px] md:text-[15px] leading-snug md:leading-normal md:px-2">{descripcion}</p>
       {distintivo}
     </div>
     {/* Flecha a la derecha: solo celular */}
     <ChevronRight className="w-5 h-5 shrink-0 text-[#2D6A6A] md:hidden transition-transform group-hover:translate-x-0.5" />
     {/* "Ingresar" abajo: solo PC */}
-    <span className="hidden md:flex mt-auto pt-3 text-[13px] font-bold text-[#2D6A6A] group-hover:text-[#4DB6AC] items-center gap-1 transition-colors">
+    <span className="hidden md:flex mt-auto pt-3 text-[15px] md:text-[13px] font-bold text-[#2D6A6A] group-hover:text-[#4DB6AC] items-center gap-1 transition-colors">
       Ingresar <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
     </span>
   </button>
@@ -51,9 +51,9 @@ const TarjetaProximamente = ({ id, titulo, descripcion, icon: Icon, onClick }) =
       <Icon strokeWidth={1.5} className="w-7 h-7 shrink-0 text-[#2D6A6A]/60" />
       <div className="flex-1 min-w-0">
         <h3 className="text-[15px] md:text-[16px] font-black text-[#1A3D3D] font-['Montserrat'] leading-tight">{titulo}</h3>
-        <p className="text-[#666666] font-medium text-[13px] leading-snug mt-0.5">{descripcion}</p>
+        <p className="text-[#666666] font-medium text-[15px] md:text-[13px] leading-snug mt-0.5">{descripcion}</p>
         {onClick && (
-          <span className="inline-flex items-center gap-1 text-[12px] md:text-[13px] font-bold text-[#2D6A6A] mt-1.5">
+          <span className="inline-flex items-center gap-1 text-[15px] md:text-[13px] font-bold text-[#2D6A6A] mt-1.5">
             Ya podés entrar <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
           </span>
         )}
@@ -100,7 +100,7 @@ function TarjetaAvance({ avance, cargando, onEditar, onVerPerfil, onIrA, compart
       </div>
 
       {cargando ? (
-        <div className="flex items-center gap-2 text-[#666666] text-[13px] font-medium mb-4">
+        <div className="flex items-center gap-2 text-[#666666] text-[15px] md:text-[13px] font-medium mb-4">
           <CirculoCarga className="w-4 h-4" marca /> Calculando tu avance...
         </div>
       ) : avance ? (
@@ -111,18 +111,18 @@ function TarjetaAvance({ avance, cargando, onEditar, onVerPerfil, onIrA, compart
           {avance.pendientes?.length > 0 ? (
             <div className="mb-3 md:mb-4">
               {/* Celu: renglón que despliega lo que falta */}
-              <button type="button" onClick={() => setVerPendientes(!verPendientes)} className="md:hidden flex items-center gap-1 text-[13px] text-[#666666] font-medium">
+              <button type="button" onClick={() => setVerPendientes(!verPendientes)} className="md:hidden flex items-center gap-1 text-[15px] md:text-[13px] text-[#666666] font-medium">
                 Te falta completar {avance.pendientes.length} {avance.pendientes.length === 1 ? 'cosa' : 'cosas'}
                 <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${verPendientes ? 'rotate-90' : ''}`} />
               </button>
-              <p className="hidden md:block text-[14px] text-[#666666] font-medium mb-2">Te falta completar:</p>
+              <p className="hidden md:block text-[15px] md:text-[14px] text-[#666666] font-medium mb-2">Te falta completar:</p>
               <div className={`${verPendientes ? 'flex' : 'hidden'} md:flex flex-wrap gap-2 mt-2 md:mt-0`}>
                 {avance.pendientes.map((p) => (
                   <button
                     key={p.clave}
                     type="button"
                     onClick={() => onIrA(p.clave)}
-                    className="pv-anima inline-flex items-center gap-1 bg-[#2D6A6A]/10 text-[#1A3D3D] text-[13px] font-bold px-3 py-1.5 rounded-full transition-all duration-300 ease-in-out hover:bg-[#2D6A6A] hover:text-white"
+                    className="pv-anima inline-flex items-center gap-1 bg-[#2D6A6A]/10 text-[#1A3D3D] text-[15px] md:text-[13px] font-bold px-3 py-1.5 rounded-full transition-all duration-300 ease-in-out hover:bg-[#2D6A6A] hover:text-white"
                   >
                     {/* La flechita se corre un poquito al pasar el mouse o tocar (clases en index.css) */}
                     {p.texto} <ChevronRight className="w-3.5 h-3.5 pv-icono-empuje" />
@@ -131,11 +131,11 @@ function TarjetaAvance({ avance, cargando, onEditar, onVerPerfil, onIrA, compart
               </div>
             </div>
           ) : (
-            <p className="text-[13px] md:text-[14px] text-[#666666] font-medium leading-snug mb-3 md:mb-4">Tu perfil está completo. ¡Muy bien!</p>
+            <p className="text-[15px] md:text-[14px] text-[#666666] font-medium leading-snug mb-3 md:mb-4">Tu perfil está completo. ¡Muy bien!</p>
           )}
         </>
       ) : (
-        <p className="hidden md:block text-[14px] text-[#666666] font-medium leading-snug mb-4">
+        <p className="hidden md:block text-[15px] md:text-[14px] text-[#666666] font-medium leading-snug mb-4">
           Mantené tus datos al día para que te encuentren más fácil.
         </p>
       )}
@@ -144,14 +144,14 @@ function TarjetaAvance({ avance, cargando, onEditar, onVerPerfil, onIrA, compart
         <button
           type="button"
           onClick={onEditar}
-          className="flex-1 bg-[#2D6A6A] text-white rounded-xl px-3 py-2.5 text-[13px] font-bold transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] hover:-translate-y-0.5 hover:shadow-lg"
+          className="flex-1 bg-[#2D6A6A] text-white rounded-xl px-3 py-2.5 text-[15px] md:text-[13px] font-bold transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] hover:-translate-y-0.5 hover:shadow-lg"
         >
           {avance && avance.faltantes.length === 0 ? 'Editar mi información' : 'Seguir editando'}
         </button>
         <button
           type="button"
           onClick={onVerPerfil}
-          className="flex-1 bg-[#F4F7F7] text-[#1A3D3D] rounded-xl px-3 py-2.5 text-[13px] font-bold transition-all duration-300 ease-in-out hover:bg-gray-200 flex items-center justify-center gap-1.5"
+          className="flex-1 bg-[#F4F7F7] text-[#1A3D3D] rounded-xl px-3 py-2.5 text-[15px] md:text-[13px] font-bold transition-all duration-300 ease-in-out hover:bg-gray-200 flex items-center justify-center gap-1.5"
         >
           <Eye className="w-4 h-4 text-[#2D6A6A]" /> Ver mi perfil
         </button>
@@ -189,39 +189,39 @@ function FormMatricula({ currentUser, onGuardado }) {
     <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl p-4">
       <Check className="w-5 h-5 text-green-500 shrink-0" />
       <div>
-        <p className="text-green-700 font-bold text-sm">Datos recibidos</p>
-        <p className="text-green-600 text-xs font-medium">Te avisaremos cuando sea aprobado.</p>
+        <p className="text-green-700 font-bold text-[15px] md:text-sm">Datos recibidos</p>
+        <p className="text-green-600 text-[15px] md:text-xs font-medium">Te avisaremos cuando sea aprobado.</p>
       </div>
     </div>
   );
 
   return (
     <div className="space-y-3">
-      {error && <p className="text-red-500 text-xs font-bold">{error}</p>}
+      {error && <p className="text-red-500 text-[15px] md:text-xs font-bold">{error}</p>}
       <div>
-        <label className="text-[#1A3D3D] text-xs font-bold uppercase tracking-widest block mb-1.5">Número de matrícula</label>
+        <label className="text-[#1A3D3D] text-[15px] md:text-xs font-bold uppercase tracking-[0.08em] md:tracking-widest block mb-1.5">Número de matrícula</label>
         <input
           type="text"
           value={matricula}
           onChange={e => setMatricula(e.target.value)}
           placeholder="Ej: 12345"
-          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
+          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-[15px] md:text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
         />
       </div>
       <div>
-        <label className="text-[#1A3D3D] text-xs font-bold uppercase tracking-widest block mb-1.5">Facultad donde te recibiste</label>
+        <label className="text-[#1A3D3D] text-[15px] md:text-xs font-bold uppercase tracking-[0.08em] md:tracking-widest block mb-1.5">Facultad donde te recibiste</label>
         <input
           type="text"
           value={facultad}
           onChange={e => setFacultad(e.target.value)}
           placeholder="Ej: UBA, UNLP, UNR..."
-          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
+          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-[15px] md:text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
         />
       </div>
       <button aria-busy={guardando}
         onClick={handleGuardar}
         disabled={guardando}
-        className="w-full bg-[#2D6A6A] text-white font-bold py-3 rounded-xl text-sm uppercase tracking-widest hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+        className="w-full bg-[#2D6A6A] text-white font-bold py-3 rounded-xl text-[15px] md:text-sm uppercase tracking-[0.08em] md:tracking-widest hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
       >
         {guardando ? <><CirculoCarga className="w-4 h-4" /> Guardando...</> : <><Check className="w-4 h-4" /> Enviar datos</>}
       </button>
@@ -261,49 +261,49 @@ function FormDirectorTecnico({ currentUser, onGuardado }) {
     <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl p-4">
       <Check className="w-5 h-5 text-green-500 shrink-0" />
       <div>
-        <p className="text-green-700 font-bold text-sm">Datos de director/a técnico/a recibidos</p>
-        <p className="text-green-600 text-xs font-medium">Te avisaremos cuando sea aprobado.</p>
+        <p className="text-green-700 font-bold text-[15px] md:text-sm">Datos de director/a técnico/a recibidos</p>
+        <p className="text-green-600 text-[15px] md:text-xs font-medium">Te avisaremos cuando sea aprobado.</p>
       </div>
     </div>
   );
 
   return (
     <div className="space-y-3">
-      {error && <p className="text-red-500 text-xs font-bold">{error}</p>}
+      {error && <p className="text-red-500 text-[15px] md:text-xs font-bold">{error}</p>}
       <div>
-        <label className="text-[#1A3D3D] text-xs font-bold uppercase tracking-widest block mb-1.5">Nombre completo de director/a técnico/a</label>
+        <label className="text-[#1A3D3D] text-[15px] md:text-xs font-bold uppercase tracking-[0.08em] md:tracking-widest block mb-1.5">Nombre completo de director/a técnico/a</label>
         <input
           type="text"
           value={nombre}
           onChange={e => setNombre(e.target.value)}
           placeholder="Ej: María González"
-          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
+          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-[15px] md:text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
         />
       </div>
       <div>
-        <label className="text-[#1A3D3D] text-xs font-bold uppercase tracking-widest block mb-1.5">Matrícula del director/a técnico/a</label>
+        <label className="text-[#1A3D3D] text-[15px] md:text-xs font-bold uppercase tracking-[0.08em] md:tracking-widest block mb-1.5">Matrícula del director/a técnico/a</label>
         <input
           type="text"
           value={matricula}
           onChange={e => setMatricula(e.target.value)}
           placeholder="Ej: 12345"
-          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
+          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-[15px] md:text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
         />
       </div>
       <div>
-        <label className="text-[#1A3D3D] text-xs font-bold uppercase tracking-widest block mb-1.5">Facultad donde se recibió</label>
+        <label className="text-[#1A3D3D] text-[15px] md:text-xs font-bold uppercase tracking-[0.08em] md:tracking-widest block mb-1.5">Facultad donde se recibió</label>
         <input
           type="text"
           value={facultad}
           onChange={e => setFacultad(e.target.value)}
           placeholder="Ej: UBA, UNLP, UNR..."
-          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
+          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-[15px] md:text-sm text-[#1A3D3D] placeholder-gray-400 focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 outline-none transition-all"
         />
       </div>
       <button aria-busy={guardando}
         onClick={handleGuardar}
         disabled={guardando}
-        className="w-full bg-[#2D6A6A] text-white font-bold py-3 rounded-xl text-sm uppercase tracking-widest hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+        className="w-full bg-[#2D6A6A] text-white font-bold py-3 rounded-xl text-[15px] md:text-sm uppercase tracking-[0.08em] md:tracking-widest hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
       >
         {guardando ? <><CirculoCarga className="w-4 h-4" /> Guardando...</> : <><Check className="w-4 h-4" /> Enviar datos</>}
       </button>
@@ -359,10 +359,10 @@ const PantallaEstado = ({ tipo, currentUser, handleLogout }) => {
             {/* PROFESIONAL: dos opciones */}
             {currentUser.rol === 'profesional' && (
               <>
-                <h3 className="font-bold text-[#1A3D3D] text-sm uppercase tracking-widest mb-3">
+                <h3 className="font-bold text-[#1A3D3D] text-[15px] md:text-sm uppercase tracking-[0.08em] md:tracking-widest mb-3">
                   📄 Acreditá tu identidad profesional
                 </h3>
-                <p className="text-[#666666] text-sm font-medium mb-4 leading-relaxed">
+                <p className="text-[#666666] text-[15px] md:text-sm font-medium mb-4 leading-relaxed">
                   Completá los datos de tu matrícula para que podamos verificarte.
                 </p>
 
@@ -373,10 +373,10 @@ const PantallaEstado = ({ tipo, currentUser, handleLogout }) => {
             {/* CLÍNICA: datos del director técnico */}
             {currentUser.rol === 'clinica' && (
               <>
-                <h3 className="font-bold text-[#1A3D3D] text-sm uppercase tracking-widest mb-3">
+                <h3 className="font-bold text-[#1A3D3D] text-[15px] md:text-sm uppercase tracking-[0.08em] md:tracking-widest mb-3">
                   🏥 Datos de director/a técnico/a
                 </h3>
-                <p className="text-[#666666] text-sm font-medium mb-4 leading-relaxed">
+                <p className="text-[#666666] text-[15px] md:text-sm font-medium mb-4 leading-relaxed">
                   Para verificar tu clínica necesitamos los datos de la persona a cargo del establecimiento.
                 </p>
                 <FormDirectorTecnico currentUser={currentUser} />
@@ -393,15 +393,15 @@ const PantallaEstado = ({ tipo, currentUser, handleLogout }) => {
               <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl p-4 text-left">
                 <Check className="w-5 h-5 text-green-500 shrink-0" />
                 <div>
-                  <p className="text-green-700 font-bold text-sm">Solicitud reenviada</p>
-                  <p className="text-green-600 text-xs font-medium">Vamos a revisarla a la brevedad.</p>
+                  <p className="text-green-700 font-bold text-[15px] md:text-sm">Solicitud reenviada</p>
+                  <p className="text-green-600 text-[15px] md:text-xs font-medium">Vamos a revisarla a la brevedad.</p>
                 </div>
               </div>
             ) : (
               <button aria-busy={reenviando}
                 onClick={handleReenviar}
                 disabled={reenviando}
-                className="w-full bg-[#F4F7F7] border border-[#2D6A6A]/30 text-[#2D6A6A] font-bold py-3.5 rounded-xl text-sm uppercase tracking-widest hover:bg-[#2D6A6A]/10 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full bg-[#F4F7F7] border border-[#2D6A6A]/30 text-[#2D6A6A] font-bold py-3.5 rounded-xl text-[15px] md:text-sm uppercase tracking-[0.08em] md:tracking-widest hover:bg-[#2D6A6A]/10 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {reenviando ? <><CirculoCarga className="w-4 h-4" /> Reenviando...</> : '↩ Reenviar solicitud'}
               </button>
@@ -410,11 +410,11 @@ const PantallaEstado = ({ tipo, currentUser, handleLogout }) => {
         )}
 
         {/* Nota al pie */}
-        <p className="text-[#666666] text-xs font-medium mb-6 bg-[#F4F7F7] rounded-xl p-4">
+        <p className="text-[#666666] text-[15px] md:text-xs font-medium mb-6 bg-[#F4F7F7] rounded-xl p-4">
           Si no tenés el documento a mano, podés cerrar sesión y volver cuando lo tengas. Tu cuenta quedará guardada.
         </p>
 
-        <button onClick={handleLogout} className="text-[#666666] text-sm font-bold hover:text-red-500 transition-colors flex items-center gap-2 mx-auto">
+        <button onClick={handleLogout} className="text-[#666666] text-[15px] md:text-sm font-bold hover:text-red-500 transition-colors flex items-center gap-2 mx-auto">
           <LogOut className="w-4 h-4" /> Cerrar sesión por ahora
         </button>
 
@@ -462,8 +462,8 @@ const TarjetaEstudiante = ({ estudiante: a, onClick, className = '' }) => (
     ) : (
       <span className="w-16 h-16 rounded-full bg-[#E8EFEF] text-[#2D6A6A] flex items-center justify-center"><GraduationCap className="w-7 h-7" /></span>
     )}
-    <span className="text-[14px] font-bold text-[#1A3D3D] leading-tight line-clamp-2">{a.nombreCompleto}</span>
-    {a.universidad && <span className="text-[12px] font-medium text-[#666666] leading-snug line-clamp-2">{a.universidad}</span>}
+    <span className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D] leading-tight line-clamp-2">{a.nombreCompleto}</span>
+    {a.universidad && <span className="text-[15px] md:text-[12px] font-medium text-[#666666] leading-snug line-clamp-2">{a.universidad}</span>}
   </button>
 );
 
@@ -479,7 +479,7 @@ const FuturosColegas = ({ uidPropio, navigate }) => {
     <section className="mb-10 md:mb-12">
       <div className="flex items-end justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-[#2D6A6A] font-bold text-[12px] md:text-[13px] uppercase tracking-[0.2em] mb-1">Estudiantes del Portal</h2>
+          <h2 className="text-[#2D6A6A] font-bold text-[15px] md:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] mb-1">Estudiantes del Portal</h2>
           <p className="text-[#666666] text-[15px] font-medium">Mirá los perfiles de tus futuros colegas.</p>
         </div>
         {/* Flechitas solo en la compu (en el celu se desliza con el dedo) */}
@@ -489,7 +489,7 @@ const FuturosColegas = ({ uidPropio, navigate }) => {
         </div>
       </div>
       {estudiantes === null ? (
-        <p className="flex items-center gap-2 text-[14px] text-[#666666]"><CirculoCarga className="w-4 h-4" /> Cargando…</p>
+        <p className="flex items-center gap-2 text-[15px] md:text-[14px] text-[#666666]"><CirculoCarga className="w-4 h-4" /> Cargando…</p>
       ) : (
         <>
           <div ref={fila} className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-0 pb-2 -mx-4 px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -499,7 +499,7 @@ const FuturosColegas = ({ uidPropio, navigate }) => {
           </div>
           {/* En el celu va a la derecha */}
           <div className="flex justify-end md:justify-start mt-3">
-            <button type="button" onClick={() => navigate('/estudiantes')} className="text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] inline-flex items-center gap-1">
+            <button type="button" onClick={() => navigate('/estudiantes')} className="text-[15px] md:text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] inline-flex items-center gap-1">
               Ver más <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -523,7 +523,7 @@ export function PaginaEstudiantes() {
     <div className="min-h-screen bg-[#F4F7F7] font-['Inter'] text-[#333333] flex flex-col">
       <div className="flex-1 p-4 md:p-10 lg:p-12">
         <div className="max-w-[1200px] mx-auto">
-          <button type="button" onClick={() => navigate(currentUser ? '/ecosistema' : '/')} className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] mb-6">
+          <button type="button" onClick={() => navigate(currentUser ? '/ecosistema' : '/')} className="inline-flex items-center gap-1.5 text-[15px] md:text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] mb-6">
             <ChevronRight className="w-4 h-4 rotate-180" /> Volver
           </button>
           <h1 className="text-3xl md:text-4xl font-black text-[#1A3D3D] font-['Montserrat'] tracking-tight">Estudiantes del Portal</h1>
@@ -536,7 +536,7 @@ export function PaginaEstudiantes() {
             className="w-full md:max-w-md bg-white border border-gray-200 rounded-2xl px-4 py-3 text-[15px] outline-none focus:border-[#2D6A6A] mb-6"
           />
           {estudiantes === null ? (
-            <p className="flex items-center gap-2 text-[14px] text-[#666666]"><CirculoCarga className="w-4 h-4" /> Cargando…</p>
+            <p className="flex items-center gap-2 text-[15px] md:text-[14px] text-[#666666]"><CirculoCarga className="w-4 h-4" /> Cargando…</p>
           ) : filtrados.length === 0 ? (
             <p className="text-[15px] text-[#666666]">{busqueda ? 'No encontramos estudiantes con esa búsqueda.' : 'Todavía no hay otros estudiantes verificados.'}</p>
           ) : (
@@ -579,7 +579,7 @@ function AvisoMeRecibi({ currentUser }) {
     return (
       <div className="w-full mb-10 md:mb-12 -mt-6 md:-mt-8 bg-white/60 backdrop-blur-md border border-white/60 rounded-[20px] md:rounded-[24px] shadow-sm px-4 py-3 flex items-center gap-3">
         <Check className="w-5 h-5 shrink-0 text-[#2D6A6A]" strokeWidth={2.5} />
-        <p className="text-[14px] md:text-[15px] font-medium text-[#1A3D3D]">
+        <p className="text-[15px] md:text-[15px] font-medium text-[#1A3D3D]">
           <span className="font-black font-['Montserrat']">¡Felicitaciones!</span> Recibimos tu aviso: te escribimos para pasar tu cuenta a profesional con tu matrícula.
         </p>
       </div>
@@ -595,25 +595,25 @@ function AvisoMeRecibi({ currentUser }) {
       >
         <GraduationCap strokeWidth={1.5} className="w-5 h-5 shrink-0 text-rose-500" />
         <div className="flex-1 min-w-0">
-          <span className="text-[14px] md:text-[15px] font-black text-[#1A3D3D] font-['Montserrat']">¿Ya te recibiste?</span>
-          <span className="hidden md:inline text-[#666666] font-medium text-[13px] ml-3">Pasá tu cuenta a profesional</span>
+          <span className="text-[15px] md:text-[15px] font-black text-[#1A3D3D] font-['Montserrat']">¿Ya te recibiste?</span>
+          <span className="hidden md:inline text-[#666666] font-medium text-[15px] md:text-[13px] ml-3">Pasá tu cuenta a profesional</span>
         </div>
         <ChevronRight className={`w-4 h-4 shrink-0 text-[#2D6A6A] transition-transform ${abierto ? 'rotate-90' : ''}`} />
       </button>
       {abierto && (
         <div className="px-4 pb-4">
-          <p className="text-[14px] text-[#666666] font-medium leading-relaxed mb-3">
+          <p className="text-[15px] md:text-[14px] text-[#666666] font-medium leading-relaxed mb-3">
             Te pasamos a una cuenta profesional: vas a cargar tu matrícula, la verificamos y aparecés en la Cartilla. Tu perfil de estudiante se oculta.
           </p>
           <button aria-busy={enviando}
             type="button"
             onClick={pedirCambio}
             disabled={enviando}
-            className="bg-[#2D6A6A] text-white rounded-xl px-5 py-3 text-[12px] font-bold uppercase tracking-[0.12em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] disabled:opacity-50 inline-flex items-center gap-2"
+            className="bg-[#2D6A6A] text-white rounded-xl px-5 py-3 text-[15px] md:text-[12px] font-bold uppercase tracking-[0.12em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] disabled:opacity-50 inline-flex items-center gap-2"
           >
             {enviando && <CirculoCarga className="w-4 h-4" />} Ya me recibí
           </button>
-          {error && <p className="text-sm font-medium text-red-500 mt-2" role="alert">{error}</p>}
+          {error && <p className="text-[15px] md:text-sm font-medium text-red-500 mt-2" role="alert">{error}</p>}
         </div>
       )}
     </div>
@@ -652,9 +652,9 @@ const PantallaEspera = ({ verificacion, handleLogout, rol }) => {
           </div>
           <div className="min-w-0">
             <p className="text-[#1A3D3D] font-bold text-[15px]">Recibimos tu solicitud</p>
-            {fechaEnvio && <p className="text-[#666666] text-[14px] font-medium">Enviada el {fechaEnvio}</p>}
+            {fechaEnvio && <p className="text-[#666666] text-[15px] md:text-[14px] font-medium">Enviada el {fechaEnvio}</p>}
           </div>
-          <span className="ml-auto shrink-0 inline-flex items-center gap-2 text-[11px] md:text-[12px] font-bold uppercase tracking-[0.2em] text-[#2D6A6A]">
+          <span className="ml-auto shrink-0 inline-flex items-center gap-2 text-[15px] md:text-[12px] font-bold uppercase tracking-[0.08em] md:tracking-[0.2em] text-[#2D6A6A]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A6A] animate-pulse"></span>
             En revisión
           </span>
@@ -669,12 +669,12 @@ const PantallaEspera = ({ verificacion, handleLogout, rol }) => {
         <button
           type="button"
           onClick={() => navigate(rol === 'clinica' ? '/editor-clinica' : rol === 'alumnx' ? '/onboarding-alumnx' : '/editor-profesional')}
-          className="w-full bg-[#2D6A6A] text-white rounded-xl px-7 py-4 text-[13px] font-bold uppercase tracking-[0.15em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-xl flex items-center justify-center gap-2 mb-6"
+          className="w-full bg-[#2D6A6A] text-white rounded-xl px-7 py-4 text-[15px] md:text-[13px] font-bold uppercase tracking-[0.15em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-xl flex items-center justify-center gap-2 mb-6"
         >
           <User className="w-4 h-4" /> Completar mi perfil
         </button>
 
-        <button onClick={handleLogout} className="text-[#666666] text-sm font-bold hover:text-red-500 transition-colors flex items-center gap-2 mx-auto">
+        <button onClick={handleLogout} className="text-[#666666] text-[15px] md:text-sm font-bold hover:text-red-500 transition-colors flex items-center gap-2 mx-auto">
           <LogOut className="w-4 h-4" /> Cerrar sesión por ahora
         </button>
 
@@ -715,17 +715,17 @@ const PantallaRechazo = ({ verificacion, handleLogout, rol }) => {
         <button
           type="button"
           onClick={() => navigate(rol === 'clinica' ? '/onboarding-clinica' : rol === 'alumnx' ? '/onboarding-alumnx' : '/onboarding', { state: { correccion: true } })}
-          className="w-full bg-[#2D6A6A] text-white rounded-xl px-7 py-4 text-[13px] font-bold uppercase tracking-[0.15em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-xl flex items-center justify-center gap-2 mb-4"
+          className="w-full bg-[#2D6A6A] text-white rounded-xl px-7 py-4 text-[15px] md:text-[13px] font-bold uppercase tracking-[0.15em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] hover:-translate-y-1 hover:shadow-xl flex items-center justify-center gap-2 mb-4"
         >
           Corregir mis datos y volver a enviar
         </button>
 
-        <p className="text-[#666666] text-[14px] font-medium mb-6">
+        <p className="text-[#666666] text-[15px] md:text-[14px] font-medium mb-6">
           ¿Dudas? Escribinos a{' '}
           <a href="mailto:portalveterinario.ar@gmail.com" className="text-[#2D6A6A] font-bold hover:underline">portalveterinario.ar@gmail.com</a>
         </p>
 
-        <button onClick={handleLogout} className="text-[#666666] text-sm font-bold hover:text-red-500 transition-colors flex items-center gap-2 mx-auto">
+        <button onClick={handleLogout} className="text-[#666666] text-[15px] md:text-sm font-bold hover:text-red-500 transition-colors flex items-center gap-2 mx-auto">
           <LogOut className="w-4 h-4" /> Cerrar sesión por ahora
         </button>
 
@@ -907,7 +907,7 @@ export default function Ecosistema() {
           </p>
           <button
             onClick={handleLogout}
-            className="text-[#666666] text-sm font-bold hover:text-red-500 transition-colors flex items-center gap-2 mx-auto"
+            className="text-[#666666] text-[15px] md:text-sm font-bold hover:text-red-500 transition-colors flex items-center gap-2 mx-auto"
           >
             <LogOut className="w-4 h-4" /> Cerrar sesión
           </button>
@@ -935,7 +935,7 @@ export default function Ecosistema() {
 
   // Etiqueta para la Cartilla de colegas: avisa que también la ven los tutores (huella naranja = mundo tutores)
   const distintivoTutores = (
-    <span className="inline-flex items-center gap-1.5 self-start md:self-center mt-2 bg-[#FF9800]/10 text-[#666666] text-[12px] md:text-[13px] font-bold px-2.5 py-1 rounded-full">
+    <span className="inline-flex items-center gap-1.5 self-start md:self-center mt-2 bg-[#FF9800]/10 text-[#666666] text-[15px] md:text-[13px] font-bold px-2.5 py-1 rounded-full">
       <PawPrint className="w-3.5 h-3.5 text-[#FF9800]" /> También la ven los tutores
     </span>
   );
@@ -969,13 +969,13 @@ export default function Ecosistema() {
                   {['veterinaria', 'alumna'].includes(tituloGenero) ? 'Bienvenida' : ['veterinario', 'alumno'].includes(tituloGenero) ? 'Bienvenido' : 'Bienvenido/a'} al ecosistema.
                 </span>
               </h1>
-              <h3 className="text-[#2D6A6A] font-bold text-[12px] md:text-[13px] uppercase tracking-[0.2em] mt-4">
+              <h3 className="text-[#2D6A6A] font-bold text-[15px] md:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] mt-4">
                 ¿Qué te gustaría hacer hoy?
               </h3>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="mt-4 text-[#666666] text-[13px] font-bold hover:text-red-500 transition-colors flex items-center gap-1.5"
+                className="mt-4 text-[#666666] text-[15px] md:text-[13px] font-bold hover:text-red-500 transition-colors flex items-center gap-1.5"
               >
                 <LogOut className="w-4 h-4" /> Cerrar sesión
               </button>
@@ -994,7 +994,7 @@ export default function Ecosistema() {
                     slug={currentUser.slug}
                     variante="secundario"
                     texto={activeRole === 'clinica' ? 'Compartir mi página' : 'Compartir mi perfil'}
-                    className="w-full !py-2.5 !px-3 !text-[13px] !normal-case !tracking-normal"
+                    className="w-full !py-2.5 !px-3 !text-[15px] md:text-[13px] !normal-case !tracking-normal"
                                         {...datosCompartir}
                   />
                 ) : null}
@@ -1003,7 +1003,7 @@ export default function Ecosistema() {
           </div>
 
           {/* BLOQUE 1: TU ESPACIO (lo que ya funciona) */}
-          <h2 className="text-[#2D6A6A] font-bold text-[12px] md:text-[13px] uppercase tracking-[0.2em] mb-4">
+          <h2 className="text-[#2D6A6A] font-bold text-[15px] md:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] mb-4">
             Tu espacio
           </h2>
           <div className={`grid grid-cols-1 ${esAlumnx ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-3 md:gap-6 mb-10 md:mb-12`}>
@@ -1066,8 +1066,8 @@ export default function Ecosistema() {
             >
               <Newspaper strokeWidth={1.5} className="w-5 h-5 shrink-0 text-[#2D6A6A] group-hover:text-[#4DB6AC] transition-colors" />
               <div className="flex-1 min-w-0">
-                <span className="text-[14px] md:text-[15px] font-black text-[#1A3D3D] font-['Montserrat']">Publicaciones científicas</span>
-                <span className="hidden md:inline text-[#666666] font-medium text-[13px] ml-3">Papers y actualizaciones de la comunidad</span>
+                <span className="text-[15px] md:text-[15px] font-black text-[#1A3D3D] font-['Montserrat']">Publicaciones científicas</span>
+                <span className="hidden md:inline text-[#666666] font-medium text-[15px] md:text-[13px] ml-3">Papers y actualizaciones de la comunidad</span>
               </div>
               <ChevronRight className="w-4 h-4 shrink-0 text-[#2D6A6A] transition-transform group-hover:translate-x-0.5" />
             </button>
@@ -1079,12 +1079,12 @@ export default function Ecosistema() {
           {/* BLOQUE 2: PRÓXIMAMENTE (se activa con más usuarios) */}
           <div id="tour-proximamente">
             <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-[#2D6A6A] font-bold text-[12px] md:text-[13px] uppercase tracking-[0.2em] shrink-0">
+              <h2 className="text-[#2D6A6A] font-bold text-[15px] md:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] shrink-0">
                 Próximamente
               </h2>
               <span className="flex-1 h-px bg-[#2D6A6A]/15"></span>
             </div>
-            <p className="text-[#666666] text-[13px] md:text-[14px] font-medium mb-4">
+            <p className="text-[#666666] text-[15px] md:text-[14px] font-medium mb-4">
               Se van a ir activando a medida que se sume más gente a la comunidad.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">

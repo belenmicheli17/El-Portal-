@@ -116,17 +116,17 @@ const Tooltip = ({ text, isSection = false }) => {
             w-[260px] sm:w-[280px] text-left leading-relaxed normal-case tracking-normal font-normal transition-transform duration-200 ease-out
             ${isSection 
               ? 'bg-white border border-gray-100 p-4 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.3)]' 
-              : 'bg-[#1A3D3D] text-white text-sm font-medium p-3 rounded-xl shadow-2xl border border-white/10'
+              : 'bg-[#1A3D3D] text-white text-[15px] md:text-sm font-medium p-3 rounded-xl shadow-2xl border border-white/10'
             }
           `}
         >
           {isSection && (
             <div className="flex items-center gap-2 mb-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-[#2D6A6A]"></div>
-                <span className="text-xs font-black text-[#2D6A6A] tracking-wide uppercase">Importante</span>
+                <span className="text-[15px] md:text-xs font-black text-[#2D6A6A] tracking-wide uppercase">Importante</span>
             </div>
           )}
-          <p className={isSection ? "text-sm text-[#666666] font-medium leading-relaxed" : ""}>{text}</p>
+          <p className={isSection ? "text-[15px] md:text-sm text-[#666666] font-medium leading-relaxed" : ""}>{text}</p>
         </div>
         <div className={`absolute top-full left-1/2 -translate-x-1/2 border-[7px] border-transparent ${isSection ? 'border-t-white' : 'border-t-[#1A3D3D]'}`}></div>
       </div>
@@ -146,17 +146,17 @@ const InputGroup = ({ label, id, type = "text", placeholder, value, onChange, to
   return (
     <div className="mb-6 w-full">
       <div className="flex justify-between items-end mb-2 ml-1">
-        <label htmlFor={id} className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none">
+        <label htmlFor={id} className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none">
           {label} {required && <span className="text-red-400 ml-1">*</span>}
           {tooltip && <Tooltip text={tooltip} />}
         </label>
         {maxLength && (
-          <span className={`text-[11px] font-black tracking-wider leading-none transition-colors ${isNearLimit ? 'text-red-500' : 'text-gray-400'}`}>
+          <span className={`text-[15px] md:text-[11px] font-black tracking-wider leading-none transition-colors ${isNearLimit ? 'text-red-500' : 'text-gray-400'}`}>
             {value?.length || 0} / {maxLength}
           </span>
         )}
         {showMinCounter && (
-          <span className={`text-[11px] font-black tracking-wider leading-none transition-colors ${isBelowMin ? 'text-red-400' : 'text-[#2D6A6A]'}`}>
+          <span className={`text-[15px] md:text-[11px] font-black tracking-wider leading-none transition-colors ${isBelowMin ? 'text-red-400' : 'text-[#2D6A6A]'}`}>
             {currentLength} / mín. {minLength}
           </span>
         )}
@@ -205,7 +205,7 @@ const InputGroup = ({ label, id, type = "text", placeholder, value, onChange, to
 const SelectGroup = ({ label, id, value, onChange, options, tooltip, required }) => (
   <div className="mb-6 w-full">
     <div className="flex justify-between items-end mb-2 ml-1">
-      <label htmlFor={id} className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none">
+      <label htmlFor={id} className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none">
         {label} {required && <span className="text-red-400 ml-1">*</span>}
         {tooltip && <Tooltip text={tooltip} />}
       </label>
@@ -235,7 +235,7 @@ const Accordion = ({ title, icon: Icon, children, isOpen, onToggle, tooltip, has
           <div className={`p-2.5 rounded-xl transition-all duration-300 ease-in-out ${isOpen ? 'bg-[#1A3D3D] text-white' : 'bg-transparent text-[#2D6A6A]'}`}>
             {Icon && <Icon className="w-5 h-5" />}
           </div>
-          <h3 className={`font-black text-sm md:text-base uppercase tracking-wider transition-colors duration-300 ${isOpen ? 'text-[#1A3D3D]' : 'text-[#666666] md:text-[#1A3D3D]'}`}>
+          <h3 className={`font-black text-[15px] md:text-base uppercase tracking-wider transition-colors duration-300 ${isOpen ? 'text-[#1A3D3D]' : 'text-[#666666] md:text-[#1A3D3D]'}`}>
             {title}
           </h3>
           {hasError && !isOpen && (
@@ -334,7 +334,7 @@ const SimpleCropper = ({ imageSrc, onCrop, onCancel, type }) => {
         </div>
       </div>
       <div className="mt-8 w-full max-w-[256px]">
-        <label className="text-sm font-bold text-[#666666] uppercase tracking-widest mb-3 flex justify-between"><span>Alejar</span><span>Acercar</span></label>
+        <label className="text-[15px] md:text-sm font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-3 flex justify-between"><span>Alejar</span><span>Acercar</span></label>
         <input type="range" min="1" max="3" step="0.1" value={zoom} onChange={(e) => setZoom(parseFloat(e.target.value))} className="w-full accent-[#2D6A6A] h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
       </div>
       <div className="flex justify-end gap-3 w-full mt-8 border-t border-gray-100 pt-6">
@@ -883,7 +883,7 @@ const location = useLocation();
               <div className="p-6 border-b border-gray-100 flex justify-between items-center">
                 <div>
                   <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D]">Encuadre de Imagen</h3>
-                  <p className="text-sm text-[#666666] mt-1">Arrastra para mover la imagen o utiliza el zoom.</p>
+                  <p className="text-[15px] md:text-sm text-[#666666] mt-1">Arrastra para mover la imagen o utiliza el zoom.</p>
                 </div>
                 <button onClick={() => setCropModal({ isOpen: false })} className="p-2.5 bg-gray-100 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors"><X className="w-6 h-6" /></button>
               </div>
@@ -926,7 +926,7 @@ const location = useLocation();
           <div className="max-w-[1100px] w-full mx-auto flex justify-between items-center">
             <div className="flex items-center gap-6">
               <button onClick={() => navigate('/')} className="flex items-center gap-2 text-gray-400 hover:text-[#4DB6AC] transition-colors bg-gray-50 hover:bg-gray-100 px-3 py-1.5 rounded-xl border border-gray-200">
-                 <ArrowLeft className="w-4 h-4" /> <span className="text-xs font-bold hidden sm:block">Volver al Portal</span>
+                 <ArrowLeft className="w-4 h-4" /> <span className="text-[15px] md:text-xs font-bold hidden sm:block">Volver al Portal</span>
               </button>
               <div className="w-px h-6 bg-gray-200 hidden sm:block"></div>
               <div className="text-[#1A3D3D] font-['Montserrat'] font-extrabold text-xl tracking-tight">
@@ -936,8 +936,8 @@ const location = useLocation();
 
             <div className="flex items-center gap-3">
               <div className="hidden md:block text-right mr-2">
-                <p className="text-[11px] font-black uppercase tracking-widest text-[#1A3D3D] truncate max-w-[150px]">{formData.nombreEmpresa || 'Proveedor'}</p>
-                <p className="text-[11px] font-bold text-[#4DB6AC]">Proveedor</p>
+                <p className="text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest text-[#1A3D3D] truncate max-w-[150px]">{formData.nombreEmpresa || 'Proveedor'}</p>
+                <p className="text-[15px] md:text-[11px] font-bold text-[#4DB6AC]">Proveedor</p>
               </div>
               <div className="w-9 h-9 rounded-xl overflow-hidden border-2 border-white shadow-sm bg-gray-100 shrink-0 flex items-center justify-center">
                  {formData.foto ? <img src={formData.foto} className="w-full h-full object-cover" alt="Logo" /> : <Building className="w-4 h-4 text-gray-400" />}
@@ -957,12 +957,12 @@ const location = useLocation();
                 </div>
                 <div>
                   <h3 className="font-bold text-red-800 text-base md:text-lg">Cuenta suspendida por falta de pago</h3>
-                  <p className="text-sm text-red-700/90 font-medium mt-0.5 leading-snug">Tu perfil de proveedor no está visible en la Cartilla. Regularizá tu situación para volver a aparecer.</p>
+                  <p className="text-[15px] md:text-sm text-red-700/90 font-medium mt-0.5 leading-snug">Tu perfil de proveedor no está visible en la Cartilla. Regularizá tu situación para volver a aparecer.</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsSubModalOpen(true)}
-                className="shrink-0 w-full md:w-auto px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl transition-colors shadow-md flex items-center justify-center gap-2"
+                className="shrink-0 w-full md:w-auto px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold text-[15px] md:text-sm rounded-xl transition-colors shadow-md flex items-center justify-center gap-2"
               >
                 <CreditCard className="w-4 h-4" /> Regularizar pago
               </button>
@@ -977,13 +977,13 @@ const location = useLocation();
               </div>
               
               <nav className="flex flex-col gap-1.5 pb-2 md:pb-0 bg-white md:bg-transparent p-2 md:p-0 rounded-2xl md:rounded-none border md:border-none border-gray-100 shadow-sm md:shadow-none">
-                <button onClick={() => setActiveTab('cuenta')} className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'cuenta' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
+                <button onClick={() => setActiveTab('cuenta')} className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'cuenta' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
                   <User className={`w-5 h-5 ${activeTab === 'cuenta' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Sobre mi cuenta
                 </button>
-                <button onClick={() => setActiveTab('perfil')} className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'perfil' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
+                <button onClick={() => setActiveTab('perfil')} className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'perfil' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
                   <Building className={`w-5 h-5 ${activeTab === 'perfil' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Mi perfil público
                 </button>
-                <button onClick={() => setActiveTab('catalogo')} className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'catalogo' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
+                <button onClick={() => setActiveTab('catalogo')} className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'catalogo' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
                   <Box className={`w-5 h-5 ${activeTab === 'catalogo' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Catálogo de productos
                 </button>
               </nav>
@@ -1000,7 +1000,7 @@ const location = useLocation();
                  <button aria-busy={saveStatus === 'saving'} 
                    onClick={handleSaveData} 
                    disabled={saveStatus === 'saving' || saveStatus === 'saved'} 
-                   className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[11px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2
+                   className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2
                       ${saveStatus === 'saving' ? 'bg-[#1A3D3D] text-white opacity-70 cursor-not-allowed' : 
                         saveStatus === 'saved' ? 'bg-[#4DB6AC] text-white cursor-default' : 
                         'bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] hover:-translate-y-0.5'}`}
@@ -1022,11 +1022,11 @@ const location = useLocation();
               {activeTab === 'cuenta' && (
                 <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 p-6 md:p-10 min-h-[500px]">
                   <h3 className="text-2xl font-black text-[#1A3D3D] mb-8 font-['Montserrat']">Sobre mi cuenta</h3>
-                  <p className="text-sm text-[#666666] mb-8">Información privada para el acceso a la plataforma y facturación. Esto no será visible para los usuarios.</p>
+                  <p className="text-[15px] md:text-sm text-[#666666] mb-8">Información privada para el acceso a la plataforma y facturación. Esto no será visible para los usuarios.</p>
 
                   <div className="max-w-2xl">
                     <div className="mb-8 pb-8 border-b border-gray-100">
-                       <h4 className="flex items-center gap-2 text-sm font-bold text-[#1A3D3D] uppercase tracking-widest leading-none mb-5">
+                       <h4 className="flex items-center gap-2 text-[15px] md:text-sm font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-5">
                          <CreditCard className="w-5 h-5 text-[#2D6A6A]" /> Estado de la mensualidad
                        </h4>
 
@@ -1038,7 +1038,7 @@ const location = useLocation();
                            </div>
                            <div>
                              <p className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] leading-tight">Socio vitalicio</p>
-                             <p className="text-yellow-700 text-sm font-medium mt-1">Tu cuenta incluye todos los beneficios de la plataforma sin costo mensual.</p>
+                             <p className="text-yellow-700 text-[15px] md:text-sm font-medium mt-1">Tu cuenta incluye todos los beneficios de la plataforma sin costo mensual.</p>
                            </div>
                          </div>
                        ) : (
@@ -1047,10 +1047,10 @@ const location = useLocation();
                             <p className={`font-bold text-lg ${isSubscriptionActive ? 'text-[#1A3D3D]' : 'text-red-800'}`}>Plan Proveedor PRO</p>
                             <div className="flex items-center gap-2 mt-1">
                               <span className={`w-2 h-2 rounded-full ${isSubscriptionActive ? 'bg-[#4DB6AC]' : 'bg-red-500'}`}></span>
-                              <p className={`text-sm font-medium ${isSubscriptionActive ? 'text-[#666666]' : 'text-red-600'}`}>{isSubscriptionActive ? 'Suscripción activa' : 'Suspendida por falta de pago'}</p>
+                              <p className={`text-[15px] md:text-sm font-medium ${isSubscriptionActive ? 'text-[#666666]' : 'text-red-600'}`}>{isSubscriptionActive ? 'Suscripción activa' : 'Suspendida por falta de pago'}</p>
                             </div>
                          </div>
-                         <button onClick={() => setIsSubModalOpen(true)} className={`text-sm font-bold px-4 py-2.5 rounded-xl transition-colors shadow-sm border ${isSubscriptionActive ? 'text-[#666666] hover:text-[#4DB6AC] border-gray-200 bg-white hover:border-[#4DB6AC]' : 'bg-red-600 text-white border-red-600 hover:bg-red-700'}`}>
+                         <button onClick={() => setIsSubModalOpen(true)} className={`text-[15px] md:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors shadow-sm border ${isSubscriptionActive ? 'text-[#666666] hover:text-[#4DB6AC] border-gray-200 bg-white hover:border-[#4DB6AC]' : 'bg-red-600 text-white border-red-600 hover:bg-red-700'}`}>
                            {isSubscriptionActive ? 'Gestionar pagos' : 'Regularizar pago'}
                          </button>
                        </div>
@@ -1081,8 +1081,8 @@ const location = useLocation();
                     <div className="flex-1 text-center md:text-left min-w-0">
                       <h3 className="text-xl font-black font-['Montserrat'] text-[#1A3D3D] truncate leading-tight mb-1">{formData.nombreEmpresa || "Nombre de Empresa"}</h3>
                       <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
-                        <span className="text-[#4DB6AC] bg-[#4DB6AC]/10 px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase tracking-wider">{formData.categoria || "Categoría Principal"}</span>
-                        {formData.cuit && <span className="text-gray-400 text-[11px] font-bold uppercase tracking-wider">CUIT: {formData.cuit}</span>}
+                        <span className="text-[#4DB6AC] bg-[#4DB6AC]/10 px-2.5 py-0.5 rounded-full font-bold text-[15px] md:text-[11px] uppercase tracking-wider">{formData.categoria || "Categoría Principal"}</span>
+                        {formData.cuit && <span className="text-gray-400 text-[15px] md:text-[11px] font-bold uppercase tracking-wider">CUIT: {formData.cuit}</span>}
                       </div>
                     </div>
 
@@ -1090,9 +1090,9 @@ const location = useLocation();
                       <div className="flex justify-between items-center mb-3">
                         <div className="flex items-center gap-2">
                           <div className="p-1 bg-white rounded-md shadow-sm border border-gray-100"><FileCheck className="w-3.5 h-3.5 text-[#4DB6AC]" /></div>
-                          <h4 className="text-[#1A3D3D] text-[11px] font-black uppercase tracking-[0.05em]">Estado del Perfil</h4>
+                          <h4 className="text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.05em]">Estado del Perfil</h4>
                         </div>
-                        <span className="text-[#1A3D3D] font-black text-sm">{progress}%</span>
+                        <span className="text-[#1A3D3D] font-black text-[15px] md:text-sm">{progress}%</span>
                       </div>
                       <div className="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
                         <div className="h-full bg-[#4DB6AC] transition-all duration-1000 ease-in-out" style={{ width: `${progress}%` }} />
@@ -1103,7 +1103,7 @@ const location = useLocation();
                   <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 mb-6">
                     <div className="pt-6 px-6 md:px-10 pb-4">
                       <h3 className="text-xl font-black text-[#1A3D3D] mb-1 font-['Montserrat']">Mi perfil público</h3>
-                      <p className="text-xs text-[#666666] mb-0">Toda la info que cargues aquí será la que las clínicas verán en la Cartilla.</p>
+                      <p className="text-[15px] md:text-xs text-[#666666] mb-0">Toda la info que cargues aquí será la que las clínicas verán en la Cartilla.</p>
                     </div>
 
                     <div className="border-t border-gray-100">
@@ -1111,7 +1111,7 @@ const location = useLocation();
                       <Accordion title="Identidad Visual e Info" icon={Building2} isOpen={openSection === 'identidad'} onToggle={() => setOpenSection(openSection === 'identidad' ? null : 'identidad')} hasError={camposFaltantes.some(f => ['Nombre de la Empresa', 'CUIT', 'Categoría Principal', 'Descripción (mínimo 20 caracteres)'].includes(f))}>
                         <div className="flex flex-col sm:flex-row gap-6 mb-8 mt-2 md:mt-0">
                           <div className="relative shrink-0 text-left">
-                            <label className="text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 block ml-1">Logo Empresa</label>
+                            <label className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 block ml-1">Logo Empresa</label>
                             <div onClick={() => triggerFileInput(logoInputRef)} className="w-32 h-32 rounded-[28px] overflow-hidden border-2 border-dashed border-gray-200 transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]">
                               {formData.foto ? (
                                 <>
@@ -1123,7 +1123,7 @@ const location = useLocation();
                               ) : (
                                 <div className="text-center">
                                   <ImagePlus className="w-8 h-8 text-gray-300 mx-auto mb-1" />
-                                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest leading-tight block px-2">Subir<br/>Logo</span>
+                                  <span className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest leading-tight block px-2">Subir<br/>Logo</span>
                                 </div>
                               )}
                               <div className="absolute inset-0 bg-black/50 opacity-0 md:group-hover/img:opacity-100 flex items-center justify-center transition-opacity pointer-events-none"><Camera className="w-8 h-8 text-white" /></div>
@@ -1132,7 +1132,7 @@ const location = useLocation();
                           </div>
                           
                           <div className="flex-1 relative text-left">
-                            <label className="text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 block ml-1">Banner de Portada</label>
+                            <label className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 block ml-1">Banner de Portada</label>
                             <div onClick={() => triggerFileInput(bannerInputRef)} className="w-full h-32 rounded-[28px] overflow-hidden border-2 border-dashed border-gray-200 transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]">
                               {formData.banner ? (
                                 <>
@@ -1144,7 +1144,7 @@ const location = useLocation();
                               ) : (
                                 <div className="text-center">
                                   <ImagePlus className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Añadir Portada</span>
+                                  <span className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest">Añadir Portada</span>
                                 </div>
                               )}
                             </div>
@@ -1172,7 +1172,7 @@ const location = useLocation();
                         <InputGroup type="textarea" rows="4" label="Descripción Completa" id="descripcion" value={formData.descripcion} onChange={handleChange} required minLength={20} />
 
                         <div className="pt-4 mt-6 border-t border-gray-100">
-                           <h4 className="flex items-center text-xs font-bold text-[#1A3D3D] uppercase tracking-widest leading-none mb-4">Multimedia de Trayectoria</h4>
+                           <h4 className="flex items-center text-[15px] md:text-xs font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4">Multimedia de Trayectoria</h4>
                            <div className="flex flex-col sm:flex-row gap-6 mb-4">
                               <div className="relative w-full sm:w-[220px] h-[150px] shrink-0 text-left">
                                  <div onClick={() => triggerFileInput(imagenNosotrosInputRef)} className="w-full h-full rounded-2xl overflow-hidden border-2 border-dashed border-gray-200 transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]">
@@ -1186,7 +1186,7 @@ const location = useLocation();
                                    ) : (
                                       <div className="text-center">
                                         <ImagePlus className="w-6 h-6 text-gray-300 mx-auto mb-2" />
-                                        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest block px-2 leading-tight">Foto Equipo<br/>o Sede</span>
+                                        <span className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest block px-2 leading-tight">Foto Equipo<br/>o Sede</span>
                                       </div>
                                    )}
                                  </div>
@@ -1219,7 +1219,7 @@ const location = useLocation();
                                   <div className={`w-5 h-5 rounded-[6px] border flex items-center justify-center transition-colors shrink-0 ${formData.logistica[item.id] ? 'bg-[#4DB6AC] border-[#4DB6AC]' : 'bg-white border-gray-300 group-hover:border-[#4DB6AC]'}`}>
                                     {formData.logistica[item.id] && <Check className="w-3.5 h-3.5 text-white" />}
                                   </div>
-                                  <span className={`text-[13px] font-bold ${formData.logistica[item.id] ? 'text-[#1A3D3D]' : 'text-[#666666]'}`}>{item.label}</span>
+                                  <span className={`text-[15px] md:text-[13px] font-bold ${formData.logistica[item.id] ? 'text-[#1A3D3D]' : 'text-[#666666]'}`}>{item.label}</span>
                                 </div>
                               ))}
                             </div>
@@ -1242,7 +1242,7 @@ const location = useLocation();
                                   <div className={`w-5 h-5 rounded-[6px] border flex items-center justify-center transition-colors shrink-0 ${formData.pagos[item.id] ? 'bg-[#4DB6AC] border-[#4DB6AC]' : 'bg-white border-gray-300 group-hover:border-[#4DB6AC]'}`}>
                                     {formData.pagos[item.id] && <Check className="w-3.5 h-3.5 text-white" />}
                                   </div>
-                                  <span className={`text-[13px] font-bold ${formData.pagos[item.id] ? 'text-[#1A3D3D]' : 'text-[#666666]'}`}>{item.label}</span>
+                                  <span className={`text-[15px] md:text-[13px] font-bold ${formData.pagos[item.id] ? 'text-[#1A3D3D]' : 'text-[#666666]'}`}>{item.label}</span>
                                 </div>
                               ))}
                             </div>
@@ -1264,7 +1264,7 @@ const location = useLocation();
                                   <div className={`w-5 h-5 rounded-[6px] border flex items-center justify-center transition-colors shrink-0 ${formData.garantia[item.id] ? 'bg-[#4DB6AC] border-[#4DB6AC]' : 'bg-white border-gray-300 group-hover:border-[#4DB6AC]'}`}>
                                     {formData.garantia[item.id] && <Check className="w-3.5 h-3.5 text-white" />}
                                   </div>
-                                  <span className={`text-[13px] font-bold ${formData.garantia[item.id] ? 'text-[#1A3D3D]' : 'text-[#666666]'}`}>{item.label}</span>
+                                  <span className={`text-[15px] md:text-[13px] font-bold ${formData.garantia[item.id] ? 'text-[#1A3D3D]' : 'text-[#666666]'}`}>{item.label}</span>
                                 </div>
                               ))}
                             </div>
@@ -1275,16 +1275,16 @@ const location = useLocation();
                       {/* CONTACTO Y UBICACIÓN */}
                       <Accordion title="Ubicación, Contacto y Redes" icon={MapPin} isOpen={openSection === 'contacto'} onToggle={() => setOpenSection(openSection === 'contacto' ? null : 'contacto')} hasError={camposFaltantes.some(f => ['Zona de Cobertura', 'Email Comercial'].includes(f))}>
                         <div className="mb-8 w-full">
-                          <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none mb-3">
+                          <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-3">
                             Provincias donde operan <span className="text-red-400 ml-1">*</span>
                           </label>
-                          <p className="text-[13px] text-gray-400 font-medium mb-3">Seleccioná las provincias donde estan presentes.</p>
+                          <p className="text-[15px] md:text-[13px] text-gray-400 font-medium mb-3">Seleccioná las provincias donde estan presentes.</p>
 
                           {/* CHIPS DE PROVINCIAS SELECCIONADAS */}
                           {formData.zonaCobertura.length > 0 && (
                             <div className="flex flex-wrap gap-2 mb-3">
                               {formData.zonaCobertura.map(prov => (
-                                <span key={prov} className="flex items-center gap-1.5 bg-[#1A3D3D] text-white text-[12px] font-bold px-3 py-1.5 rounded-full">
+                                <span key={prov} className="flex items-center gap-1.5 bg-[#1A3D3D] text-white text-[15px] md:text-[12px] font-bold px-3 py-1.5 rounded-full">
                                   {prov}
                                   <button
                                     type="button"
@@ -1322,7 +1322,7 @@ const location = useLocation();
                               <button
                                 type="button"
                                 onClick={toggleTodasProvincias}
-                                className="shrink-0 text-[12px] md:text-[13px] font-bold text-[#4DB6AC] hover:underline bg-[#4DB6AC]/10 px-3 py-3.5 rounded-2xl transition-colors whitespace-nowrap border border-[#4DB6AC]/20"
+                                className="shrink-0 text-[15px] md:text-[13px] font-bold text-[#4DB6AC] hover:underline bg-[#4DB6AC]/10 px-3 py-3.5 rounded-2xl transition-colors whitespace-nowrap border border-[#4DB6AC]/20"
                               >
                                 Todo el país
                               </button>
@@ -1331,7 +1331,7 @@ const location = useLocation();
                               <button
                                 type="button"
                                 onClick={toggleTodasProvincias}
-                                className="shrink-0 text-[12px] md:text-[13px] font-bold text-red-400 hover:underline bg-red-50 px-3 py-3.5 rounded-2xl transition-colors whitespace-nowrap border border-red-100"
+                                className="shrink-0 text-[15px] md:text-[13px] font-bold text-red-400 hover:underline bg-red-50 px-3 py-3.5 rounded-2xl transition-colors whitespace-nowrap border border-red-100"
                               >
                                 Limpiar todo
                               </button>
@@ -1340,10 +1340,10 @@ const location = useLocation();
                         </div>
 
                         <div className="pt-2 border-t border-gray-100">
-                           <h4 className="flex items-center gap-2 text-xs font-bold text-[#1A3D3D] uppercase tracking-widest leading-none mb-5 mt-6"><Building2 className="w-4 h-4 text-[#2D6A6A]" /> Sede Central y Atención</h4>
+                           <h4 className="flex items-center gap-2 text-[15px] md:text-xs font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-5 mt-6"><Building2 className="w-4 h-4 text-[#2D6A6A]" /> Sede Central y Atención</h4>
                            {/* DIRECCIÓN CON AUTOCOMPLETE DE GOOGLE MAPS */}
                            <div className="mb-6 w-full">
-                             <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none mb-2 ml-1">
+                             <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-2 ml-1">
                                Dirección Física <span className="text-gray-400 font-normal normal-case tracking-normal ml-1">(opcional)</span>
                              </label>
                              <div className="relative">
@@ -1382,7 +1382,7 @@ const location = useLocation();
                                  href={formData.mapaUrl}
                                  target="_blank"
                                  rel="noreferrer"
-                                 className="inline-flex items-center gap-1.5 mt-2 text-[12px] md:text-[13px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors bg-[#2D6A6A]/5 px-3 py-1.5 rounded-lg border border-[#2D6A6A]/20"
+                                 className="inline-flex items-center gap-1.5 mt-2 text-[15px] md:text-[13px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors bg-[#2D6A6A]/5 px-3 py-1.5 rounded-lg border border-[#2D6A6A]/20"
                                >
                                  <MapPin className="w-3 h-3" /> Ver en Google Maps
                                </a>
@@ -1392,7 +1392,7 @@ const location = useLocation();
                            <InputGroup label="Horarios de Atención" id="horariosAtencion" value={formData.horariosAtencion} onChange={handleChange} placeholder="Ej: Lunes a Viernes de 9 a 18 hs" />
                            
                            <div className="mt-2 mb-6 flex flex-col gap-4">
-                            <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none ml-1">Modalidad de Atención</label>
+                            <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none ml-1">Modalidad de Atención</label>
                             <ToggleSwitch label="Venta Online" checked={formData.modalidad.ventaOnline} onChange={() => handleNestedChange('modalidad', 'ventaOnline')} />
                             <ToggleSwitch label="Showroom con cita previa" checked={formData.modalidad.showroom} onChange={() => handleNestedChange('modalidad', 'showroom')} />
                             <ToggleSwitch label="Local a la calle" checked={formData.modalidad.local} onChange={() => handleNestedChange('modalidad', 'local')} />
@@ -1400,7 +1400,7 @@ const location = useLocation();
                           </div>
                         
                         <div className="pt-2 border-t border-gray-100">
-                           <h4 className="flex items-center gap-2 text-xs font-bold text-[#1A3D3D] uppercase tracking-widest leading-none mb-5 mt-6"><Mail className="w-4 h-4 text-[#2D6A6A]" /> Canales Comerciales</h4>
+                           <h4 className="flex items-center gap-2 text-[15px] md:text-xs font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-5 mt-6"><Mail className="w-4 h-4 text-[#2D6A6A]" /> Canales Comerciales</h4>
                            <InputGroup label="Email Comercial" id="emailVentas" type="email" value={formData.emailVentas} onChange={handleChange} required />
                            
                            <div className="mt-6 mb-6 bg-gray-50 border border-gray-100 rounded-2xl p-5">
@@ -1416,15 +1416,15 @@ const location = useLocation();
 
                         {/* TELÉFONO COMERCIAL */}
                         <div className="pt-2 border-t border-gray-100">
-                           <h4 className="flex items-center gap-2 text-xs font-bold text-[#1A3D3D] uppercase tracking-widest leading-none mb-5 mt-6">
+                           <h4 className="flex items-center gap-2 text-[15px] md:text-xs font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-5 mt-6">
                              <Phone className="w-4 h-4 text-[#2D6A6A]" /> Teléfono Comercial
                            </h4>
                            <InputGroup label="Teléfono (con código de área, sin 0 ni 15)" id="cuentaTelefono" type="tel" value={formData.cuentaTelefono} onChange={handleChange} required placeholder="Ej: 1162477744" />
                         </div>
 
                         <div className="pt-2 border-t border-gray-100">
-                           <h4 className="flex items-center gap-2 text-xs font-bold text-[#1A3D3D] uppercase tracking-widest leading-none mb-2 mt-6"><Globe className="w-4 h-4 text-[#2D6A6A]" /> Redes Sociales</h4>
-                           <p className="text-[12px] md:text-[13px] text-gray-400 font-medium mb-5">Las redes que no completes no aparecerán en tu perfil público.</p>
+                           <h4 className="flex items-center gap-2 text-[15px] md:text-xs font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-2 mt-6"><Globe className="w-4 h-4 text-[#2D6A6A]" /> Redes Sociales</h4>
+                           <p className="text-[15px] md:text-[13px] text-gray-400 font-medium mb-5">Las redes que no completes no aparecerán en tu perfil público.</p>
                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 items-end">
                               <InputGroup label="Instagram" id="instagram" type="url" value={formData.instagram} onChange={handleChange} canTest placeholder="https://instagram.com/..." />
                               <InputGroup label="Facebook" id="facebook" type="url" value={formData.facebook} onChange={handleChange} canTest placeholder="https://facebook.com/..." />
@@ -1442,7 +1442,7 @@ const location = useLocation();
                 <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 relative custom-scrollbar min-h-[500px]">
                  <div className="pt-6 px-6 md:px-10 pb-4">
                     <h3 className="text-xl font-black text-[#1A3D3D] font-['Montserrat'] mb-1">Catálogo</h3>
-                    <p className="text-xs text-[#666666]">Configurá tu información comercial y los productos que querés mostrar.</p>
+                    <p className="text-[15px] md:text-xs text-[#666666]">Configurá tu información comercial y los productos que querés mostrar.</p>
                   </div>
 
                   <div className="border-t border-gray-100">
@@ -1458,7 +1458,7 @@ const location = useLocation();
                       <InputGroup label="Marcas que representan (Separadas por coma)" id="marcasRepresentadas" value={formData.marcasRepresentadas} onChange={handleChange} placeholder="Ej: Zoetis, Mindray..." />
 
                       <div className="pt-2">
-                        <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none mb-4 ml-1">
+                        <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4 ml-1">
                           Rubros principales que comercializan
                         </label>
                         <div className="flex flex-wrap gap-2.5">
@@ -1474,7 +1474,7 @@ const location = useLocation();
                             return (
                               <button
                                 key={item.id} type="button" onClick={() => handleNestedChange('categorias', item.id)}
-                                className={`px-4 py-2.5 rounded-full text-[13px] font-bold border transition-all flex items-center gap-2 shadow-sm ${isChecked ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#4DB6AC]'}`}
+                                className={`px-4 py-2.5 rounded-full text-[15px] md:text-[13px] font-bold border transition-all flex items-center gap-2 shadow-sm ${isChecked ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#4DB6AC]'}`}
                               >
                                 {isChecked && <Check className="w-3.5 h-3.5" />} {item.label}
                               </button>
@@ -1492,9 +1492,9 @@ const location = useLocation();
                       onToggle={() => setOpenSection(openSection === 'productos-vidriera' ? null : 'productos-vidriera')}
                     >
                       <div className="flex justify-between items-center mb-6">
-                        <p className="text-sm text-[#666666] font-medium">El primer producto de la lista es el que aparece destacado en la Cartilla.</p>
+                        <p className="text-[15px] md:text-sm text-[#666666] font-medium">El primer producto de la lista es el que aparece destacado en la Cartilla.</p>
                         {!productoEnEdicion && (
-                          <button onClick={iniciarNuevoProducto} className="hidden sm:flex bg-[#1A3D3D] text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-[#2D6A6A] transition-all items-center gap-2 shadow-md hover:-translate-y-0.5">
+                          <button onClick={iniciarNuevoProducto} className="hidden sm:flex bg-[#1A3D3D] text-white px-5 py-2.5 rounded-xl font-bold text-[15px] md:text-sm hover:bg-[#2D6A6A] transition-all items-center gap-2 shadow-md hover:-translate-y-0.5">
                             <Plus className="w-4 h-4" /> Añadir Producto
                           </button>
                         )}
@@ -1502,7 +1502,7 @@ const location = useLocation();
 
                   {productoEnEdicion ? (
                     <div className="w-full">
-                      <button onClick={() => setProductoEnEdicion(null)} className="flex items-center gap-2 text-sm font-bold text-[#666666] hover:text-[#4DB6AC] mb-6 transition-colors bg-gray-50 px-4 py-2 rounded-full border border-gray-200 shadow-sm w-fit hover:-translate-x-1">
+                      <button onClick={() => setProductoEnEdicion(null)} className="flex items-center gap-2 text-[15px] md:text-sm font-bold text-[#666666] hover:text-[#4DB6AC] mb-6 transition-colors bg-gray-50 px-4 py-2 rounded-full border border-gray-200 shadow-sm w-fit hover:-translate-x-1">
                         <ArrowLeft className="w-4 h-4" /> Volver al listado
                       </button>
 
@@ -1547,7 +1547,7 @@ const location = useLocation();
                          </div>
 
                          <div className="mb-8 w-full bg-gray-50/50 p-6 rounded-3xl border border-gray-100">
-                            <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none mb-4">Imágenes del Producto (Máx 4)</label>
+                            <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4">Imágenes del Producto (Máx 4)</label>
                             <div className="flex flex-wrap gap-4">
                                {productoEnEdicion.imagenes.map((imgUrl, idx) => (
                                  <div key={idx} className="relative w-24 h-24 rounded-2xl overflow-hidden border border-gray-200 group shadow-sm bg-white">
@@ -1561,7 +1561,7 @@ const location = useLocation();
                                  <div className="relative group cursor-pointer w-24 h-24 shrink-0">
                                    <div onClick={() => triggerFileInput(productoInputRef)} className="w-full h-full rounded-2xl overflow-hidden border-2 border-dashed border-gray-300 transition-all flex flex-col items-center justify-center bg-white hover:border-[#4DB6AC] hover:bg-[#4DB6AC]/5 shadow-sm">
                                       <Plus className="w-8 h-8 text-gray-300 group-hover:text-[#4DB6AC] transition-colors mb-1" />
-                                      <span className="text-[11px] font-bold text-gray-400 group-hover:text-[#4DB6AC] uppercase tracking-widest">Subir</span>
+                                      <span className="text-[15px] md:text-[11px] font-bold text-gray-400 group-hover:text-[#4DB6AC] uppercase tracking-[0.08em] md:tracking-widest">Subir</span>
                                    </div>
                                    <input type="file" ref={productoInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'producto')} />
                                  </div>
@@ -1572,7 +1572,7 @@ const location = useLocation();
                          <InputGroup type="textarea" rows="4" label="Descripción Comercial" id="descripcionLarga" value={productoEnEdicion.descripcionLarga} onChange={handleProductoChange} placeholder="Detallá los beneficios y especificaciones principales..." />
 
                          <div className="mb-8 w-full bg-gray-50 border border-gray-200 rounded-3xl p-6 shadow-sm">
-                            <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none mb-4">Viñetas Destacadas (Características)</label>
+                            <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4">Viñetas Destacadas (Características)</label>
                             
                             <div className="flex items-center gap-2 mb-5">
                               <input 
@@ -1581,7 +1581,7 @@ const location = useLocation();
                                 onChange={(e) => setNuevaCaracteristica(e.target.value)}
                                 onKeyDown={(e) => { if(e.key === 'Enter') { e.preventDefault(); agregarCaracteristica(); } }}
                                 placeholder="Ej: Batería con 90 min de autonomía..."
-                                className="flex-1 bg-white border border-gray-200 focus:border-[#2D6A6A] rounded-xl px-4 py-3 text-sm font-medium focus:outline-none transition-all text-[#1A3D3D] shadow-sm"
+                                className="flex-1 bg-white border border-gray-200 focus:border-[#2D6A6A] rounded-xl px-4 py-3 text-[15px] md:text-sm font-medium focus:outline-none transition-all text-[#1A3D3D] shadow-sm"
                               />
                               <button onClick={agregarCaracteristica} className="bg-[#1A3D3D] text-white p-3 rounded-xl hover:bg-[#2D6A6A] transition-colors shadow-md">
                                 <Plus className="w-5 h-5" />
@@ -1594,7 +1594,7 @@ const location = useLocation();
                                   <div key={caract.id} className="flex justify-between items-start gap-3 bg-white px-4 py-3 rounded-xl border border-gray-100 group shadow-sm">
                                     <div className="flex items-start gap-2 mt-0.5">
                                       <Check className="w-4 h-4 text-[#4DB6AC] shrink-0" />
-                                      <span className="text-sm font-medium text-[#333333] leading-snug">{caract.texto}</span>
+                                      <span className="text-[15px] md:text-sm font-medium text-[#333333] leading-snug">{caract.texto}</span>
                                     </div>
                                     <button onClick={() => eliminarCaracteristica(idx)} className="text-gray-400 hover:text-red-500 transition-colors p-1 opacity-0 group-hover:opacity-100 shrink-0">
                                       <X className="w-4 h-4" />
@@ -1603,13 +1603,13 @@ const location = useLocation();
                                 ))}
                               </div>
                             ) : (
-                              <p className="text-xs text-gray-400 italic text-center py-4 bg-white rounded-xl border border-dashed border-gray-200">Aún no hay características cargadas.</p>
+                              <p className="text-[15px] md:text-xs text-gray-400 italic text-center py-4 bg-white rounded-xl border border-dashed border-gray-200">Aún no hay características cargadas.</p>
                             )}
                          </div>
 
                          <div className="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-100">
-                           <button onClick={() => setProductoEnEdicion(null)} className="px-6 py-3 rounded-xl text-[#666666] font-bold hover:bg-gray-100 transition-colors text-sm">Cancelar</button>
-                           <button onClick={guardarProducto} className="px-8 py-3 rounded-xl bg-[#1A3D3D] text-white font-bold hover:bg-[#2D6A6A] transition-colors shadow-lg text-sm flex items-center gap-2">
+                           <button onClick={() => setProductoEnEdicion(null)} className="px-6 py-3 rounded-xl text-[#666666] font-bold hover:bg-gray-100 transition-colors text-[15px] md:text-sm">Cancelar</button>
+                           <button onClick={guardarProducto} className="px-8 py-3 rounded-xl bg-[#1A3D3D] text-white font-bold hover:bg-[#2D6A6A] transition-colors shadow-lg text-[15px] md:text-sm flex items-center gap-2">
                              <Save className="w-4 h-4" /> Guardar
                            </button>
                          </div>
@@ -1618,7 +1618,7 @@ const location = useLocation();
                   ) : (
                     <div className="w-full">
                       {!productoEnEdicion && (
-                         <button onClick={iniciarNuevoProducto} className="w-full mb-6 sm:hidden bg-[#1A3D3D] text-white px-6 py-4 rounded-xl font-bold text-sm hover:bg-[#2D6A6A] transition-all flex items-center justify-center gap-2 shadow-md">
+                         <button onClick={iniciarNuevoProducto} className="w-full mb-6 sm:hidden bg-[#1A3D3D] text-white px-6 py-4 rounded-xl font-bold text-[15px] md:text-sm hover:bg-[#2D6A6A] transition-all flex items-center justify-center gap-2 shadow-md">
                            <Plus className="w-5 h-5" /> Añadir Nuevo Producto
                          </button>
                       )}
@@ -1629,8 +1629,8 @@ const location = useLocation();
                               <Box className="w-10 h-10 text-gray-300" />
                            </div>
                            <h5 className="font-bold text-[#1A3D3D] text-lg mb-2">Aún no cargaste productos</h5>
-                           <p className="text-sm text-[#666666] mb-6 max-w-sm">El catálogo es la mejor forma de mostrarle a las clínicas qué equipos tenés disponibles.</p>
-                           <button onClick={iniciarNuevoProducto} className="bg-[#1A3D3D] text-white px-8 py-4 rounded-xl font-bold text-sm hover:bg-[#2D6A6A] transition-all flex items-center gap-2 shadow-md">
+                           <p className="text-[15px] md:text-sm text-[#666666] mb-6 max-w-sm">El catálogo es la mejor forma de mostrarle a las clínicas qué equipos tenés disponibles.</p>
+                           <button onClick={iniciarNuevoProducto} className="bg-[#1A3D3D] text-white px-8 py-4 rounded-xl font-bold text-[15px] md:text-sm hover:bg-[#2D6A6A] transition-all flex items-center gap-2 shadow-md">
                              <Plus className="w-4 h-4" /> Empezar a cargar
                            </button>
                         </div>
@@ -1639,13 +1639,13 @@ const location = useLocation();
                           <div className="flex flex-col gap-3 mb-2">
                             <div className="bg-[#4DB6AC]/10 border border-[#4DB6AC]/20 rounded-2xl p-4 flex items-start gap-3">
                               <Info className="w-5 h-5 text-[#4DB6AC] shrink-0 mt-0.5" />
-                              <p className="text-[13px] text-[#666666] font-medium leading-relaxed">
+                              <p className="text-[15px] md:text-[13px] text-[#666666] font-medium leading-relaxed">
                                 <strong className="text-[#1A3D3D]">Tip para tu perfil:</strong> Podés reorganizar los productos arrastrándolos desde los puntitos de la izquierda.
                               </p>
                             </div>
                             <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-4 flex items-start gap-3">
                               <Crown className="w-5 h-5 text-yellow-500 shrink-0 mt-0.5" />
-                              <p className="text-[13px] text-[#666666] font-medium leading-relaxed">
+                              <p className="text-[15px] md:text-[13px] text-[#666666] font-medium leading-relaxed">
                                 <strong className="text-[#1A3D3D]">Producto destacado en la Cartilla:</strong> El primer producto de tu lista es el que aparece en la entrada de la Cartilla de Proveedores. Usá el orden para elegir cuál mostrar.
               </p>
                             </div>
@@ -1692,24 +1692,24 @@ const location = useLocation();
                                   
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 mb-1.5 flex-wrap pointer-events-none">
-                                        <span className="bg-[#4DB6AC]/10 text-[#4DB6AC] text-[11px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">{prod.categoria || 'General'}</span>
+                                        <span className="bg-[#4DB6AC]/10 text-[#4DB6AC] text-[15px] md:text-[11px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">{prod.categoria || 'General'}</span>
                                         {prod.etiqueta && (
-                                          <span className={`text-white text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md ${prod.etiqueta === 'Nuevo' ? 'bg-[#E4405F]' : 'bg-yellow-500'}`}>
+                                          <span className={`text-white text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest px-2 py-0.5 rounded-md ${prod.etiqueta === 'Nuevo' ? 'bg-[#E4405F]' : 'bg-yellow-500'}`}>
                                             {prod.etiqueta}
                                           </span>
                                         )}
                                     </div>
                                     <h4 className="font-black text-[#1A3D3D] text-base leading-tight mb-1 pointer-events-none">{prod.titulo}</h4>
                                     {prod.precio ? (
-                                        <span className="text-[#2D6A6A] font-bold text-sm pointer-events-none">{formatearPrecio(prod.precio)}</span>
+                                        <span className="text-[#2D6A6A] font-bold text-[15px] md:text-sm pointer-events-none">{formatearPrecio(prod.precio)}</span>
                                     ) : (
-                                        <span className="text-gray-400 font-medium text-xs pointer-events-none">Precio a consultar</span>
+                                        <span className="text-gray-400 font-medium text-[15px] md:text-xs pointer-events-none">Precio a consultar</span>
                                     )}
                                     {/* PROVINCIAS: solo se muestran si es el primer producto (el destacado) */}
                                     {formData.zonaCobertura?.length > 0 && formData.productosDestacados[0]?.id === prod.id && (
                                       <div className="flex items-center gap-1.5 mt-1.5 pointer-events-none">
                                         <MapPin className="w-3 h-3 text-[#4DB6AC] shrink-0" />
-                                        <span className="text-[12px] md:text-[13px] text-gray-400 font-medium truncate">
+                                        <span className="text-[15px] md:text-[13px] text-gray-400 font-medium truncate">
                                           {formData.zonaCobertura.length === 24
                                             ? 'Todo el país'
                                             : formData.zonaCobertura.slice(0, 2).join(', ') + (formData.zonaCobertura.length > 2 ? ` +${formData.zonaCobertura.length - 2}` : '')}
@@ -1722,7 +1722,7 @@ const location = useLocation();
                                     <button onClick={() => eliminarProducto(prod.id)} className="p-2.5 bg-gray-50 text-gray-400 rounded-xl hover:bg-red-50 hover:text-red-500 transition-colors border border-transparent hover:border-red-100">
                                       <Trash2 className="w-4 h-4" />
                                     </button>
-                                    <button onClick={() => editarProducto(prod)} className="px-4 py-2.5 flex-1 md:flex-none text-center bg-gray-50 text-[#1A3D3D] text-sm font-bold rounded-xl hover:bg-[#1A3D3D] hover:text-white transition-colors border border-gray-100">
+                                    <button onClick={() => editarProducto(prod)} className="px-4 py-2.5 flex-1 md:flex-none text-center bg-gray-50 text-[#1A3D3D] text-[15px] md:text-sm font-bold rounded-xl hover:bg-[#1A3D3D] hover:text-white transition-colors border border-gray-100">
                                       Editar Producto
                                     </button>
                                   </div>
@@ -1746,7 +1746,7 @@ const location = useLocation();
                     const slugActual = generarSlug(nombreSeguro);
                     navigate(`/proveedor/${slugActual}`);
                   }} 
-                  className="text-center block text-gray-400 font-bold text-xs uppercase tracking-[0.2em] hover:text-[#4DB6AC] transition-colors flex items-center justify-center gap-2 group bg-white px-6 py-3 rounded-full border border-gray-200 shadow-sm"
+                  className="text-center block text-gray-400 font-bold text-[15px] md:text-xs uppercase tracking-[0.08em] md:tracking-[0.2em] hover:text-[#4DB6AC] transition-colors flex items-center justify-center gap-2 group bg-white px-6 py-3 rounded-full border border-gray-200 shadow-sm"
                 >
                   Ver mi perfil público <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>

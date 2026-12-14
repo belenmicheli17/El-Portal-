@@ -177,7 +177,7 @@ export default function Navbar() {
     <>
       {/* ── Banner superior ─────────────────────────────────────────────────── */}
       {bannerVisible && (
-        <div style={{ top: 'var(--pv-alto-aviso, 0px)' }} className="fixed left-0 w-full z-[110] bg-[#1A3D3D] text-white text-center py-2 px-4 text-[12px] font-bold tracking-wide">
+        <div style={{ top: 'var(--pv-alto-aviso, 0px)' }} className="fixed left-0 w-full z-[110] bg-[#1A3D3D] text-white text-center py-2 px-4 text-[15px] md:text-[12px] font-bold tracking-wide">
           {banner.texto}
         </div>
       )}
@@ -216,7 +216,7 @@ export default function Navbar() {
             {!enCartilla && (
               <button
                 onClick={() => navigate('/Cartilla')}
-                className="hidden md:flex items-center gap-2 bg-white text-[#1A3D3D] border border-[#1A3D3D]/10 rounded-2xl px-5 py-2.5 text-[13px] font-bold shadow-sm hover:bg-[#F4F7F7] hover:border-[#2D6A6A] transition-all"
+                className="hidden md:flex items-center gap-2 bg-white text-[#1A3D3D] border border-[#1A3D3D]/10 rounded-2xl px-5 py-2.5 text-[15px] md:text-[13px] font-bold shadow-sm hover:bg-[#F4F7F7] hover:border-[#2D6A6A] transition-all"
               >
                 <Search className="w-4 h-4" /> Buscar Profesionales
               </button>
@@ -226,7 +226,7 @@ export default function Navbar() {
             {esPerfil && (
               <button
                 onClick={handleContactar}
-                className="hidden md:block bg-[#2D6A6A] text-white rounded-2xl px-6 py-2.5 text-[13px] font-bold shadow-[0_4px_15px_rgba(45,106,106,0.2)] hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all"
+                className="hidden md:block bg-[#2D6A6A] text-white rounded-2xl px-6 py-2.5 text-[15px] md:text-[13px] font-bold shadow-[0_4px_15px_rgba(45,106,106,0.2)] hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all"
               >
                 Contactar
               </button>
@@ -306,7 +306,7 @@ export default function Navbar() {
                                 <Icon className="w-5 h-5 text-gray-300 shrink-0" />
                                 <span className="text-[16px] font-bold text-gray-400 leading-snug">{label}</span>
                               </div>
-                              <span className="text-[10px] font-bold uppercase tracking-[0.05em] text-gray-400 bg-gray-100 rounded-full px-2 py-1 shrink-0">Próximamente</span>
+                              <span className="text-[15px] md:text-[10px] font-bold uppercase tracking-[0.05em] text-gray-400 bg-gray-100 rounded-full px-2 py-1 shrink-0">Próximamente</span>
                             </div>
                           ) : (
                             <button

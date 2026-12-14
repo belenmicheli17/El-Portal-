@@ -70,7 +70,7 @@ const StrategicCard = ({ data, isMobile, index, onSelectRole }) => {
 
       {/* --- ETIQUETA NARANJA POR ENCIMA DE TODO --- */}
       {badge && (
-        <h4 className="text-[#FF9800] font-bold text-[13px] md:text-[13px] leading-[1.6] mb-3 relative z-10">
+        <h4 className="text-[#FF9800] font-bold text-[15px] md:text-[13px] leading-[1.6] mb-3 relative z-10">
           {badge}
         </h4>
       )}
@@ -81,11 +81,11 @@ const StrategicCard = ({ data, isMobile, index, onSelectRole }) => {
         <h3 className="text-xl md:text-2xl font-black text-[#1A3D3D] font-['Montserrat'] leading-tight">{title}</h3>
       </div>
 
-      <h4 className="text-[#2D6A6A] font-bold text-[14px] leading-[1.6] mb-6 relative z-10">{subtitle}</h4>
+      <h4 className="text-[#2D6A6A] font-bold text-[15px] md:text-[14px] leading-[1.6] mb-6 relative z-10">{subtitle}</h4>
       <ul className="flex flex-col gap-4 flex-1 relative z-10 w-full">
         {features.map((feature, idx) => (
           <li key={idx} className="block">
-            <p className="text-[#333333]/90 text-[14px] md:text-[15px] leading-[1.6] font-medium">
+            <p className="text-[#333333]/90 text-[15px] md:text-[15px] leading-[1.6] font-medium">
               <feature.icon className="w-[18px] h-[18px] text-[#2D6A6A] inline-block mr-2 relative -top-[2px]" />
               <strong className="text-[#1A3D3D] font-bold">{feature.title}</strong> {feature.desc}
             </p>
@@ -95,7 +95,7 @@ const StrategicCard = ({ data, isMobile, index, onSelectRole }) => {
       
       <button 
   onClick={() => onSelectRole(roleKey)}
-  className={`mt-8 w-full font-bold py-3.5 rounded-xl transition-all duration-300 text-[14px] flex justify-center items-center gap-2 relative z-10 
+  className={`mt-8 w-full font-bold py-3.5 rounded-xl transition-all duration-300 text-[15px] md:text-[14px] flex justify-center items-center gap-2 relative z-10 
     ${roleKey === 'proveedor' 
       ? 'bg-[#FF9800] hover:bg-[#FFB74D] text-white shadow-[0_4px_15px_rgba(255,152,0,0.2)] hover:shadow-[0_6px_20px_rgba(255,152,0,0.35)]' 
       : 'bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white shadow-[0_4px_15px_rgba(26,61,61,0.15)] hover:shadow-[0_6px_20px_rgba(26,61,61,0.25)]'
@@ -117,7 +117,7 @@ const StackedMockups = ({ navigate }) => {
       content: (
         <div className="bg-white border border-[#1A3D3D]/10 rounded-[32px] md:rounded-[40px] p-6 shadow-[0_12px_32px_rgba(0,0,0,0.06)] h-[400px] w-full flex flex-col items-center text-center">
           <div className="w-full flex items-center justify-start mb-5">
-            <span className="text-[13px] font-black text-[#2D6A6A] uppercase tracking-widest flex items-center gap-2">
+            <span className="text-[15px] md:text-[13px] font-black text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest flex items-center gap-2">
               <User className="w-4 h-4" /> Profesionales
             </span>
           </div>
@@ -129,18 +129,18 @@ const StackedMockups = ({ navigate }) => {
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
-          <div className="bg-yellow-50 text-yellow-700 text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 mb-3 border border-yellow-200/50 uppercase tracking-widest">
+          <div className="bg-yellow-50 text-yellow-700 text-[15px] md:text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 mb-3 border border-yellow-200/50 uppercase tracking-[0.08em] md:tracking-widest">
               <Award className="w-3.5 h-3.5 fill-current" /> Referente Destacada
           </div>
           <h3 className="text-[18px] font-black text-[#1A3D3D] font-['Montserrat'] leading-tight mb-1">Dra. Mercedes Arenas</h3>
-          <p className="text-[#2D6A6A] text-[12px] font-semibold uppercase tracking-widest mb-5">Cirujana Traumatóloga</p>
+          <p className="text-[#2D6A6A] text-[15px] md:text-[12px] font-semibold uppercase tracking-[0.08em] md:tracking-widest mb-5">Cirujana Traumatóloga</p>
           
           <div className="flex flex-col gap-3 w-full mt-auto mb-5">
             <div className="bg-[#F4F7F7] px-4 py-3 rounded-2xl border border-[#1A3D3D]/5 flex items-center gap-3">
               <Stethoscope className="w-6 h-6 text-[#2D6A6A] shrink-0" />
               <div className="text-left">
-                <p className="text-[11px] font-semibold text-[#1A3D3D]/60 uppercase tracking-widest leading-none mb-1">Modalidad</p>
-                <p className="text-[14px] font-bold text-[#1A3D3D] leading-none">Derivaciones y Quirófano</p>
+                <p className="text-[15px] md:text-[11px] font-semibold text-[#1A3D3D]/60 uppercase tracking-[0.08em] md:tracking-widest leading-none mb-1">Modalidad</p>
+                <p className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D] leading-none">Derivaciones y Quirófano</p>
               </div>
             </div>
           </div>
@@ -153,10 +153,10 @@ const StackedMockups = ({ navigate }) => {
       content: (
         <div className="bg-white border border-[#1A3D3D]/10 rounded-[32px] md:rounded-[40px] p-6 shadow-[0_12px_32px_rgba(0,0,0,0.06)] h-[400px] w-full flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <span className="text-[13px] font-black text-[#2D6A6A] uppercase tracking-widest flex items-center gap-2">
+            <span className="text-[15px] md:text-[13px] font-black text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest flex items-center gap-2">
               <Building2 className="w-4 h-4" /> Clínicas
             </span>
-            <span className="flex items-center gap-1.5 bg-red-50 text-red-700 px-2.5 py-1 rounded-full text-[11px] md:text-[11px] font-bold border border-red-200/50">
+            <span className="flex items-center gap-1.5 bg-red-50 text-red-700 px-2.5 py-1 rounded-full text-[15px] md:text-[11px] font-bold border border-red-200/50">
               <span className="flex h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse"></span>GUARDIA 24HS
             </span>
           </div>
@@ -171,7 +171,7 @@ const StackedMockups = ({ navigate }) => {
           </div>
           <div className="pl-1 mb-4 text-left">
             <h3 className="text-[18px] font-black text-[#1A3D3D] font-['Montserrat'] leading-tight mb-2">Hospital San Roque</h3>
-            <p className="text-[#1A3D3D]/70 text-[13px] font-bold flex items-center gap-1">
+            <p className="text-[#1A3D3D]/70 text-[15px] md:text-[13px] font-bold flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-[#2D6A6A]" /> CABA y GBA Norte
             </p>
           </div>
@@ -179,8 +179,8 @@ const StackedMockups = ({ navigate }) => {
             <div className="bg-[#F4F7F7] px-4 py-3 rounded-2xl border border-[#1A3D3D]/5 flex items-center gap-3">
               <Building className="w-6 h-6 text-[#2D6A6A] shrink-0" />
               <div className="text-left">
-                <p className="text-[11px] font-semibold text-[#1A3D3D]/60 uppercase tracking-widest leading-none mb-1">Infraestructura</p>
-                <p className="text-[14px] font-bold text-[#1A3D3D] leading-none">Tomógrafo y Quirófano</p>
+                <p className="text-[15px] md:text-[11px] font-semibold text-[#1A3D3D]/60 uppercase tracking-[0.08em] md:tracking-widest leading-none mb-1">Infraestructura</p>
+                <p className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D] leading-none">Tomógrafo y Quirófano</p>
               </div>
             </div>
           </div>
@@ -193,7 +193,7 @@ const StackedMockups = ({ navigate }) => {
       content: (
         <div className="bg-white border border-[#1A3D3D]/10 rounded-[32px] md:rounded-[40px] p-6 shadow-[0_12px_32px_rgba(0,0,0,0.06)] h-[400px] w-full flex flex-col items-center text-center">
           <div className="w-full flex items-center justify-start mb-5">
-            <span className="text-[13px] font-black text-[#2D6A6A] uppercase tracking-widest flex items-center gap-2">
+            <span className="text-[15px] md:text-[13px] font-black text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest flex items-center gap-2">
               <Package className="w-4 h-4" /> Cartilla de Proveedores
             </span>
           </div>
@@ -205,19 +205,19 @@ const StackedMockups = ({ navigate }) => {
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
-          <div className="bg-[#4DB6AC]/10 text-[#4DB6AC] text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 mb-3 border border-[#4DB6AC]/30 uppercase tracking-widest">
+          <div className="bg-[#4DB6AC]/10 text-[#4DB6AC] text-[15px] md:text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 mb-3 border border-[#4DB6AC]/30 uppercase tracking-[0.08em] md:tracking-widest">
               <Tag className="w-3.5 h-3.5 fill-current" /> Distribuidor Oficial
           </div>
           <h3 className="text-[18px] font-black text-[#1A3D3D] font-['Montserrat'] leading-tight mb-1">Mindray Argentina</h3>
-          <p className="text-[#2D6A6A] text-[12px] font-semibold uppercase tracking-widest mb-5">Catálogo Mayorista</p>
+          <p className="text-[#2D6A6A] text-[15px] md:text-[12px] font-semibold uppercase tracking-[0.08em] md:tracking-widest mb-5">Catálogo Mayorista</p>
           
           <div className="flex flex-col gap-3 w-full mt-auto mb-5">
             <div className="bg-[#F4F7F7] px-4 py-3 rounded-2xl border border-[#1A3D3D]/5 flex items-center gap-3 relative">
-              <div className="absolute -top-2 -right-2 bg-red-500 text-white text-[11px] font-black px-2 py-1 rounded uppercase tracking-wider shadow-sm z-10">Oferta</div>
+              <div className="absolute -top-2 -right-2 bg-red-500 text-white text-[15px] md:text-[11px] font-black px-2 py-1 rounded uppercase tracking-wider shadow-sm z-10">Oferta</div>
               <ShoppingCart className="w-6 h-6 text-[#2D6A6A] shrink-0" />
               <div className="text-left">
-                <p className="text-[11px] font-semibold text-[#1A3D3D]/60 uppercase tracking-widest leading-none mb-1">Aparatología</p>
-                <p className="text-[14px] font-bold text-[#1A3D3D] leading-none">Ecógrafo Doppler</p>
+                <p className="text-[15px] md:text-[11px] font-semibold text-[#1A3D3D]/60 uppercase tracking-[0.08em] md:tracking-widest leading-none mb-1">Aparatología</p>
+                <p className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D] leading-none">Ecógrafo Doppler</p>
               </div>
             </div>
           </div>
@@ -243,7 +243,7 @@ const StackedMockups = ({ navigate }) => {
   return (
     <div className="w-full flex flex-col items-center">
      
-     <div className="text-[#1A3D3D] text-[11px] md:text-[12px] font-black uppercase tracking-[0.2em] mt-30 mb-6 text-center px-4 leading-relaxed">
+     <div className="text-[#1A3D3D] text-[15px] md:text-[12px] font-black uppercase tracking-[0.08em] md:tracking-[0.2em] mt-30 mb-6 text-center px-4 leading-relaxed">
   <span>Presioná la tarjeta para ver un ejemplo real</span>
   <ArrowDown className="w-4 h-4 text-[#1A3D3D] inline-block ml-1 align-middle" />
 </div>
@@ -303,7 +303,7 @@ const ZigZagSection = ({ title, subtitle, text, image, customMockup, isReversed,
         <div className={`flex flex-col gap-8 lg:gap-16 items-center ${isReversed ? 'lg:flex-row-reverse' : 'lg:flex-row'}`}>
           <div className="flex-1 flex flex-col items-start text-left relative z-20">
             <Icon className={`w-6 h-6 mb-4 md:mb-5 ${isDark ? 'text-white' : 'text-[#2D6A6A]'} shrink-0`} />
-            <h3 className={`${isDark ? 'text-white/60' : 'text-[#2D6A6A]'} font-bold text-[13px] uppercase tracking-[0.2em] mb-3`}>{subtitle}</h3>
+            <h3 className={`${isDark ? 'text-white/60' : 'text-[#2D6A6A]'} font-bold text-[15px] md:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] mb-3`}>{subtitle}</h3>
             <h2 className={`text-3xl md:text-4xl lg:text-5xl font-black mb-5 tracking-tighter font-['Montserrat'] leading-[1.1] ${isDark ? 'text-white' : 'text-[#1A3D3D]'}`}>
               {title}
             </h2>
@@ -514,7 +514,7 @@ export default function LandingPage() {
               <div className="flex flex-col items-start text-left">
               <div className="mb-6 inline-flex items-center gap-2 bg-white/60 backdrop-blur-md border border-white/50 px-4 py-2 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
                 <span className="flex h-2 w-2 rounded-full bg-[#2D6A6A] animate-pulse"></span>
-                <span className="text-[#2D6A6A] font-bold text-[12px] uppercase leading-none mt-0.5 flex items-center gap-2">
+                <span className="text-[#2D6A6A] font-bold text-[15px] md:text-[12px] uppercase leading-none mt-0.5 flex items-center gap-2">
   <span className="tracking-[0.2em]">Primera Cartilla veterinaria Argentina</span>
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" className="w-4 h-3 shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.1)] ">
@@ -534,13 +534,13 @@ export default function LandingPage() {
                 <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mb-2 md:mb-0 relative z-10">
                   <button 
                     onClick={() => scrollToSection('registro-final')} 
-                    className="bg-[#1A3D3D] text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest text-[13px] hover:bg-[#2D6A6A] hover:-translate-y-1 transition-all duration-300 shadow-[0_10px_20px_rgba(26,61,61,0.2)] text-center w-full sm:w-auto"
+                    className="bg-[#1A3D3D] text-white px-8 py-4 rounded-2xl font-black uppercase tracking-[0.08em] md:tracking-widest text-[15px] md:text-[13px] hover:bg-[#2D6A6A] hover:-translate-y-1 transition-all duration-300 shadow-[0_10px_20px_rgba(26,61,61,0.2)] text-center w-full sm:w-auto"
                   >
                     Crear Cuenta Gratis
                   </button>
                   <button 
                     onClick={() => scrollToSection('ecosistema-completo')} 
-                    className="bg-white text-[#1A3D3D] border border-[#1A3D3D]/10 px-8 py-4 rounded-2xl font-black uppercase tracking-widest text-[13px] hover:bg-[#F4F7F7] hover:-translate-y-1 transition-all duration-300 shadow-sm flex items-center justify-center gap-2 w-full sm:w-auto"
+                    className="bg-white text-[#1A3D3D] border border-[#1A3D3D]/10 px-8 py-4 rounded-2xl font-black uppercase tracking-[0.08em] md:tracking-widest text-[15px] md:text-[13px] hover:bg-[#F4F7F7] hover:-translate-y-1 transition-all duration-300 shadow-sm flex items-center justify-center gap-2 w-full sm:w-auto"
                   >
                     Beneficios de ser parte <ChevronRight className="w-4 h-4" />
                   </button>
@@ -595,10 +595,10 @@ export default function LandingPage() {
             badge={
               <div className="bg-white/10 backdrop-blur-md p-4 rounded-[24px] shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex items-center gap-4 border border-white/10 text-left">
                 <div className="flex -space-x-3">
-                  <div className="w-10 h-10 rounded-full border-2 border-white/20 bg-white/20 backdrop-blur-md flex items-center justify-center text-[13px] font-bold text-white shadow-sm">+100</div>
+                  <div className="w-10 h-10 rounded-full border-2 border-white/20 bg-white/20 backdrop-blur-md flex items-center justify-center text-[15px] md:text-[13px] font-bold text-white shadow-sm">+100</div>
                 </div>
                 <div className="pr-2">
-                  <p className="text-[13px] text-white/60 font-semibold uppercase tracking-widest leading-none mb-1">Networking</p>
+                  <p className="text-[15px] md:text-[13px] text-white/60 font-semibold uppercase tracking-[0.08em] md:tracking-widest leading-none mb-1">Networking</p>
                   <p className="text-[15px] font-black text-white leading-tight">Comunidad Activa</p>
                 </div>
               </div>
@@ -624,7 +624,7 @@ export default function LandingPage() {
             <h2 className="text-3xl md:text-5xl font-black text-white font-['Montserrat'] leading-[1.1] tracking-normal drop-shadow-lg">
               Un ecosistema donde<br/>todos crecen
             </h2>
-            <h3 className="text-[#4DB6AC] font-bold text-[13px] uppercase tracking-[0.2em] mb-3 drop-shadow-md">Cuando busquen tu nombre, tu perfil será <br/> lo primero que aparezca en la búsqueda de Google. </h3>
+            <h3 className="text-[#4DB6AC] font-bold text-[15px] md:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.2em] mb-3 drop-shadow-md">Cuando busquen tu nombre, tu perfil será <br/> lo primero que aparezca en la búsqueda de Google. </h3>
           
           </div>
           
@@ -674,7 +674,7 @@ export default function LandingPage() {
         <section id="ecosistema" className="py-12 md:py-20 bg-transparent relative overflow-hidden border-t border-white/30">
           <div className="max-w-[1100px] mx-auto px-8 md:px-10 relative z-10 text-center">
             <div className="text-center mb-10 md:mb-16">
-              <h3 className="text-[#2D6A6A] font-bold text-[13px] uppercase tracking-[0.3em] mb-4 text-center">Áreas privadas para usuarios registrados la plataforma</h3>
+              <h3 className="text-[#2D6A6A] font-bold text-[15px] md:text-[13px] uppercase tracking-[0.08em] md:tracking-[0.3em] mb-4 text-center">Áreas privadas para usuarios registrados la plataforma</h3>
               <h2 className="text-3xl md:text-5xl font-black text-[#1A3D3D] font-['Montserrat'] leading-[1.1] tracking-tighter text-center">
                 Espacios diseñados para<br/>agilizar tu práctica diaria.
               </h2>
@@ -683,7 +683,7 @@ export default function LandingPage() {
               
               {/* Tarjeta Principal: Bolsa de Trabajo */}
               <div className="md:col-span-2 bg-white border border-[#1A3D3D]/10 p-8 md:p-10 rounded-[32px] md:rounded-[40px] hover:shadow-[0_15px_40px_rgba(45,106,106,0.1)] transition-all duration-300 group flex flex-col justify-between shadow-[0_8px_32px_rgba(0,0,0,0.04)] relative">
-                <div className="absolute top-8 right-8 bg-[#F4F7F7] text-[#1A3D3D]/60 text-[11px] font-bold px-3 py-1.5 rounded-lg uppercase tracking-wider hidden md:block">
+                <div className="absolute top-8 right-8 bg-[#F4F7F7] text-[#1A3D3D]/60 text-[15px] md:text-[11px] font-bold px-3 py-1.5 rounded-lg uppercase tracking-wider hidden md:block">
                   Para Clínicas y Profesionales
                 </div>
                 <div>
@@ -700,18 +700,18 @@ export default function LandingPage() {
                     <div className="flex gap-3 items-center text-left">
                       <Building2 className="w-6 h-6 text-[#2D6A6A] shrink-0" />
                       <div className="text-left">
-                        <p className="font-bold text-[14px] text-[#1A3D3D]">Clínica San Marcos</p>
-                        <p className="text-[11px] text-[#1A3D3D]/50 uppercase tracking-widest font-semibold">Busca Especialista</p>
+                        <p className="font-bold text-[15px] md:text-[14px] text-[#1A3D3D]">Clínica San Marcos</p>
+                        <p className="text-[15px] md:text-[11px] text-[#1A3D3D]/50 uppercase tracking-[0.08em] md:tracking-widest font-semibold">Busca Especialista</p>
                       </div>
                     </div>
-                    <span className="bg-[#2D6A6A] text-white text-[11px] font-black px-2 py-1 rounded-lg uppercase tracking-wider text-left border border-[#2D6A6A]">NUEVO</span>
+                    <span className="bg-[#2D6A6A] text-white text-[15px] md:text-[11px] font-black px-2 py-1 rounded-lg uppercase tracking-wider text-left border border-[#2D6A6A]">NUEVO</span>
                   </div>
                   <div className="flex flex-col sm:flex-row justify-between items-end gap-4 text-left">
                     <div className="flex gap-2 text-left">
-                      <span className="bg-white border border-[#1A3D3D]/10 text-[11px] px-3 py-1 rounded-full text-[#333333] font-bold text-left shadow-sm">Cardiología</span>
-                      <span className="bg-white border border-[#1A3D3D]/10 text-[11px] px-3 py-1 rounded-full text-[#333333] font-bold text-left shadow-sm">Part-Time</span>
+                      <span className="bg-white border border-[#1A3D3D]/10 text-[15px] md:text-[11px] px-3 py-1 rounded-full text-[#333333] font-bold text-left shadow-sm">Cardiología</span>
+                      <span className="bg-white border border-[#1A3D3D]/10 text-[15px] md:text-[11px] px-3 py-1 rounded-full text-[#333333] font-bold text-left shadow-sm">Part-Time</span>
                     </div>
-                    <button className="bg-white border-2 border-[#1A3D3D] text-[#1A3D3D] px-6 py-2.5 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all duration-300 ease-in-out hover:bg-[#F4F7F7] hover:translate-y-0.5 whitespace-nowrap text-left shadow-sm">
+                    <button className="bg-white border-2 border-[#1A3D3D] text-[#1A3D3D] px-6 py-2.5 rounded-2xl text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest transition-all duration-300 ease-in-out hover:bg-[#F4F7F7] hover:translate-y-0.5 whitespace-nowrap text-left shadow-sm">
                       Postularme
                     </button>
                   </div>
@@ -721,7 +721,7 @@ export default function LandingPage() {
               {/* Tarjeta Vertical: Servicios Holísticos */}
               <div className="md:col-span-1 md:row-span-2 bg-[#1A3D3D] border border-white/10 p-8 rounded-[32px] md:rounded-[40px] hover:shadow-[0_15px_40px_rgba(0,0,0,0.3)] transition-all duration-300 flex flex-col group relative overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.2)]">
                 <div className="mb-4 text-left">
-                  <span className="bg-gradient-to-r from-[#FFB74D] to-[#FF9800] text-[#1A3D3D] text-[11px] font-black px-3 py-1.5 rounded-lg uppercase tracking-wider inline-block mb-4 shadow-sm">
+                  <span className="bg-gradient-to-r from-[#FFB74D] to-[#FF9800] text-[#1A3D3D] text-[15px] md:text-[11px] font-black px-3 py-1.5 rounded-lg uppercase tracking-wider inline-block mb-4 shadow-sm">
                     ¡Próximamente!
                   </span>
                   <div className="flex items-center gap-3 mb-4">
@@ -741,7 +741,7 @@ export default function LandingPage() {
 
               {/* Tarjeta: Cursos */}
               <div className="md:col-span-1 bg-white border border-[#1A3D3D]/10 p-8 rounded-[32px] md:rounded-[40px] hover:shadow-[0_15px_40px_rgba(45,106,106,0.1)] transition-all duration-300 group text-left shadow-[0_8px_32px_rgba(0,0,0,0.04)] relative">
-                <span className="absolute top-6 right-6 bg-[#F4F7F7] text-[#1A3D3D]/60 text-[11px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider">Capacitación</span>
+                <span className="absolute top-6 right-6 bg-[#F4F7F7] text-[#1A3D3D]/60 text-[15px] md:text-[11px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider">Capacitación</span>
                 <div className="flex items-center gap-3 mb-4">
                   <BookOpen className="w-6 h-6 text-[#2D6A6A]" />
                   <h3 className="text-2xl font-bold font-['Montserrat'] text-[#1A3D3D]">Cursos</h3>
@@ -749,16 +749,16 @@ export default function LandingPage() {
                 <div className="w-full bg-[#F4F7F7] border border-[#1A3D3D]/10 rounded-[24px] p-5 mb-6 transform group-hover:scale-[1.02] transition-transform duration-300 relative">
                   <div className="absolute top-0 right-0 p-2 opacity-10"><Bell className="w-10 h-10 text-[#1A3D3D]" /></div>
                   <p className="text-[#1A3D3D] font-bold text-[15px] leading-tight mb-2">Ecografía Doppler Avanzada</p>
-                  <p className="text-[#1A3D3D]/60 text-[13px] font-semibold italic">Inicia el 15 de Abril</p>
+                  <p className="text-[#1A3D3D]/60 text-[15px] md:text-[13px] font-semibold italic">Inicia el 15 de Abril</p>
                 </div>
-                <p className="text-[#333333]/90 leading-[1.6] font-medium text-[14px] text-left">
+                <p className="text-[#333333]/90 leading-[1.6] font-medium text-[15px] md:text-[14px] text-left">
                   Usá este espacio para publicitar y también mantenerte al tanto de las ultimas novedades sobre cursos y charlas. Encontrá fácilmente que disertantes estarán presentes, fechas y modalidades. 
                 </p>
               </div>
 
               {/* Tarjeta: Insumos */}
               <div className="md:col-span-1 bg-white border border-[#1A3D3D]/10 p-8 rounded-[32px] md:rounded-[40px] hover:shadow-[0_15px_40px_rgba(45,106,106,0.1)] transition-all duration-300 group text-left shadow-[0_8px_32px_rgba(0,0,0,0.04)] relative">
-                <span className="absolute top-6 right-6 bg-[#F4F7F7] text-[#1A3D3D]/60 text-[11px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider">Empresas</span>
+                <span className="absolute top-6 right-6 bg-[#F4F7F7] text-[#1A3D3D]/60 text-[15px] md:text-[11px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider">Empresas</span>
                 <div className="flex items-center gap-3 mb-4">
                   <Package className="w-6 h-6 text-[#2D6A6A]" />
                   <h3 className="text-2xl font-bold font-['Montserrat'] text-[#1A3D3D]">Insumos</h3>
@@ -766,11 +766,11 @@ export default function LandingPage() {
                 <div className="bg-[#F4F7F7] border border-[#1A3D3D]/10 rounded-[24px] p-5 mb-6 flex items-center gap-4 shadow-sm">
                   <Truck className="w-6 h-6 text-[#2D6A6A] shrink-0" />
                   <div className="flex-1">
-                         <p className="text-[11px] font-bold text-[#1A3D3D]/50 uppercase tracking-widest text-left">En camino • Prótesis</p>
+                         <p className="text-[15px] md:text-[11px] font-bold text-[#1A3D3D]/50 uppercase tracking-[0.08em] md:tracking-widest text-left">En camino • Prótesis</p>
                     <div className="h-2 w-full bg-white rounded-full overflow-hidden border border-[#1A3D3D]/5"><div className="h-full w-[70%] bg-[#2D6A6A]"></div></div>
                   </div>
                 </div>
-                <p className="text-[#333333]/90 leading-[1.6] font-medium text-[14px] text-left">
+                <p className="text-[#333333]/90 leading-[1.6] font-medium text-[15px] md:text-[14px] text-left">
                   Cartilla optimizada para contactar proveedores de insumos médicos de todo tipo.
                   <br></br>Unicamente disponible para usuarios registrados*
                 </p>
@@ -783,20 +783,20 @@ export default function LandingPage() {
                     <Globe className="w-6 h-6 text-[#4DB6AC]" />
                     <h3 className="text-2xl font-bold font-['Montserrat'] text-white">Grandes Animales</h3>
                   </div>
-                  <p className="text-white/70 leading-[1.6] font-medium text-[14px] text-left">
+                  <p className="text-white/70 leading-[1.6] font-medium text-[15px] md:text-[14px] text-left">
                     Encontrá especialistas en medicina rural, equinos y bovinos. Conectamos talento equipado para el trabajo en campo donde la distancia ya no es un límite.
                   </p>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 text-left">
-                  <span className="bg-white/5 text-white px-4 py-2 rounded-xl text-[13px] font-bold uppercase tracking-wider border border-white/10 shadow-sm">Rural</span>
-                  <span className="bg-white/5 text-white px-4 py-2 rounded-xl text-[13px] font-bold uppercase tracking-wider border border-white/10 shadow-sm">Equinos</span>
+                  <span className="bg-white/5 text-white px-4 py-2 rounded-xl text-[15px] md:text-[13px] font-bold uppercase tracking-wider border border-white/10 shadow-sm">Rural</span>
+                  <span className="bg-white/5 text-white px-4 py-2 rounded-xl text-[15px] md:text-[13px] font-bold uppercase tracking-wider border border-white/10 shadow-sm">Equinos</span>
                 </div>
               </div>
 
               {/* Tarjeta Inferior: Novedades */}
               <div className="md:col-span-2 bg-[#E8EFEF] border border-[#2D6A6A]/20 p-8 md:p-10 rounded-[32px] hover:bg-[#DCE7E7] transition-all duration-300 flex flex-col md:flex-row gap-8 items-center text-left overflow-hidden group shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
                 <div className="flex-1 text-left">
-                  <span className="bg-gradient-to-r from-[#FFB74D] to-[#FF9800] text-[#1A3D3D] text-[11px] font-black px-3 py-1.5 rounded-lg uppercase tracking-wider inline-block mb-4 shadow-sm">
+                  <span className="bg-gradient-to-r from-[#FFB74D] to-[#FF9800] text-[#1A3D3D] text-[15px] md:text-[11px] font-black px-3 py-1.5 rounded-lg uppercase tracking-wider inline-block mb-4 shadow-sm">
                     ¡Próximamente!
                   </span>
                   <div className="flex items-center gap-3 mb-4">
@@ -811,7 +811,7 @@ export default function LandingPage() {
                   <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#1A3D3D]/5 transform group-hover:-translate-y-1 transition-transform duration-300 w-full">
                     <div className="flex gap-2 items-center mb-2">
                       <div className="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></div>
-                      <span className="text-[13px] text-[#2D6A6A] uppercase tracking-widest font-black">Nuevo</span>
+                      <span className="text-[15px] md:text-[13px] text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest font-black">Nuevo</span>
                     </div>
                     <p className="font-bold text-[15px] leading-tight text-[#1A3D3D]">Nueva técnica en cirugía de tejidos blandos. Casos de éxito.</p>
                   </div>
@@ -844,25 +844,25 @@ export default function LandingPage() {
             <div className="w-full max-w-[480px] lg:w-[500px]">
               <div className={`relative bg-white border border-[#1A3D3D]/10 rounded-[32px] p-6 md:px-8 md:py-8 flex flex-col items-center w-full transition-all duration-700 ease-out z-20 ${highlightForm ? 'scale-[1.03] shadow-[0_0_80px_rgba(45,106,106,0.3)] ring-4 ring-[#4DB6AC]/50 ring-offset-4 ring-offset-white' : 'scale-100 shadow-[0_15px_50px_rgba(0,0,0,0.08)]'}`}>
                 <h2 className="text-[24px] font-black text-[#1A3D3D] mb-2 font-['Montserrat'] text-center leading-tight">Crear tu cuenta, es gratis.</h2>
-                <p className="text-[#1A3D3D]/60 text-[14px] font-medium mb-6 text-center">{getRoleSubtext()}</p>
+                <p className="text-[#1A3D3D]/60 text-[15px] md:text-[14px] font-medium mb-6 text-center">{getRoleSubtext()}</p>
                 
                 {/* TABS DE ROLES */}
                 <div className="w-full bg-[#F4F7F7] p-1.5 rounded-[16px] flex items-center mb-6 border border-[#1A3D3D]/5">
                   <button 
                     onClick={() => setActiveRole('profesional')}
-                    className={`flex-1 py-2 text-[13px] font-bold uppercase tracking-wider rounded-xl transition-all duration-300 ${activeRole === 'profesional' ? 'bg-white text-[#1A3D3D] shadow-sm' : 'text-[#1A3D3D]/50 hover:text-[#1A3D3D]'}`}
+                    className={`flex-1 py-2 text-[15px] md:text-[13px] font-bold uppercase tracking-wider rounded-xl transition-all duration-300 ${activeRole === 'profesional' ? 'bg-white text-[#1A3D3D] shadow-sm' : 'text-[#1A3D3D]/50 hover:text-[#1A3D3D]'}`}
                   >
                     Profesional
                   </button>
                   <button 
                     onClick={() => setActiveRole('clinica')}
-                    className={`flex-1 py-2 text-[13px] font-bold uppercase tracking-wider rounded-xl transition-all duration-300 ${activeRole === 'clinica' ? 'bg-white text-[#1A3D3D] shadow-sm' : 'text-[#1A3D3D]/50 hover:text-[#1A3D3D]'}`}
+                    className={`flex-1 py-2 text-[15px] md:text-[13px] font-bold uppercase tracking-wider rounded-xl transition-all duration-300 ${activeRole === 'clinica' ? 'bg-white text-[#1A3D3D] shadow-sm' : 'text-[#1A3D3D]/50 hover:text-[#1A3D3D]'}`}
                   >
                     Clínica
                   </button>
                   <button 
                     onClick={() => setActiveRole('proveedor')}
-                    className={`flex-1 py-2 text-[13px] font-bold uppercase tracking-wider rounded-xl transition-all duration-300 ${activeRole === 'proveedor' ? 'bg-white text-[#1A3D3D] shadow-sm' : 'text-[#1A3D3D]/50 hover:text-[#1A3D3D]'}`}
+                    className={`flex-1 py-2 text-[15px] md:text-[13px] font-bold uppercase tracking-wider rounded-xl transition-all duration-300 ${activeRole === 'proveedor' ? 'bg-white text-[#1A3D3D] shadow-sm' : 'text-[#1A3D3D]/50 hover:text-[#1A3D3D]'}`}
                   >
                     Empresa
                   </button>
@@ -876,7 +876,7 @@ export default function LandingPage() {
                   
                   <div className="flex items-center gap-3 w-full mb-5 text-[#1A3D3D]/50">
                     <div className="h-px bg-black/5 flex-1"></div>
-                    <span className="text-[12px] font-bold uppercase tracking-widest">o con tu email</span>
+                    <span className="text-[15px] md:text-[12px] font-bold uppercase tracking-[0.08em] md:tracking-widest">o con tu email</span>
                     <div className="h-px bg-black/5 flex-1"></div>
                   </div>
 
@@ -916,12 +916,12 @@ export default function LandingPage() {
 
                   <button 
                     onClick={() => handleNav(activeRole === 'profesional' ? 'editor' : activeRole === 'clinica' ? 'editor-clinica' : 'editor-proveedores')} 
-                    className="w-full bg-[#2D6A6A] text-white px-6 py-4 rounded-2xl font-black uppercase tracking-widest text-[14px] transition-all duration-300 hover:bg-[#1A3D3D] hover:-translate-y-1 shadow-[0_8px_20px_rgba(45,106,106,0.3)] flex items-center justify-center gap-2"
+                    className="w-full bg-[#2D6A6A] text-white px-6 py-4 rounded-2xl font-black uppercase tracking-[0.08em] md:tracking-widest text-[15px] md:text-[14px] transition-all duration-300 hover:bg-[#1A3D3D] hover:-translate-y-1 shadow-[0_8px_20px_rgba(45,106,106,0.3)] flex items-center justify-center gap-2"
                   >
                     Crear cuenta de {activeRole} <ChevronRight className="w-4 h-4" />
                   </button>
                   
-                  <p className="text-[#1A3D3D]/60 text-[12px] font-medium text-center mt-4 w-full">
+                  <p className="text-[#1A3D3D]/60 text-[15px] md:text-[12px] font-medium text-center mt-4 w-full">
                     Al registrarte, aceptás nuestros <span onClick={() => navigate('/terminos-y-condiciones')} className="font-bold underline cursor-pointer hover:text-[#2D6A6A]">Términos</span> y la <span onClick={() => navigate('/politica-de-privacidad')} className="font-bold underline cursor-pointer hover:text-[#2D6A6A]">Política de Privacidad</span>.
                   </p>
                 </div>

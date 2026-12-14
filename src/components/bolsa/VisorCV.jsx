@@ -33,7 +33,7 @@ export default function VisorCV({ link }) {
     return () => { cancelado = true; };
   }, [ruta]);
 
-  const aviso = (texto) => <p className="text-[14px] text-[#666666] bg-[#F4F7F7] rounded-2xl p-4">{texto}</p>;
+  const aviso = (texto) => <p className="text-[15px] md:text-[14px] text-[#666666] bg-[#F4F7F7] rounded-2xl p-4">{texto}</p>;
   if (!ruta) return aviso('No encontramos el currículum.');
   if (estado === 'cargando') return <div className="flex justify-center py-10"><CirculoCarga className="w-6 h-6" marca /></div>;
   if (estado === 'sin-permiso') return aviso('Este currículum lo ven solo las clínicas con la cuenta verificada.');

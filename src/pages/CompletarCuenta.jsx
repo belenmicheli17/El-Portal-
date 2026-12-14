@@ -127,7 +127,7 @@ export default function CompletarCuenta() {
         {estado === 'verificando' && (
           <div className="flex items-center justify-center gap-3 py-10 text-[#2D6A6A]">
             <CirculoCarga className="w-6 h-6" />
-            <span className="text-[14px] font-medium">Revisando tu cuenta…</span>
+            <span className="text-[15px] md:text-[14px] font-medium">Revisando tu cuenta…</span>
           </div>
         )}
 
@@ -135,13 +135,13 @@ export default function CompletarCuenta() {
           <div className="space-y-5">
             <div className="p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2" role="alert">
               <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-              <p className="text-red-600 text-[12px] font-semibold">{errorMsg}</p>
+              <p className="text-red-600 text-[15px] md:text-[12px] font-semibold">{errorMsg}</p>
             </div>
             <BotonAvisarProblema lugar="completar-cuenta" detalle={detalleError} />
             <button
               type="button"
               onClick={handleSalir}
-              className="w-full text-center text-[12px] font-bold uppercase tracking-widest text-[#1A3D3D] hover:text-[#2D6A6A] transition-colors"
+              className="w-full text-center text-[15px] md:text-[12px] font-bold uppercase tracking-[0.08em] md:tracking-widest text-[#1A3D3D] hover:text-[#2D6A6A] transition-colors"
             >
               Salir
             </button>
@@ -150,7 +150,7 @@ export default function CompletarCuenta() {
 
         {estado === 'elegir' && (
           <>
-            <p className="text-center text-[#666666] text-[13px] leading-relaxed mb-5">
+            <p className="text-center text-[#666666] text-[15px] md:text-[13px] leading-relaxed mb-5">
               Tu cuenta{email ? <> <strong className="text-[#1A3D3D]">{email}</strong></> : ''} ya existe, pero no pudimos guardar tus datos cuando te registraste.
               Elegí qué tipo de cuenta sos y seguí con tu cuestionario.
             </p>
@@ -158,7 +158,7 @@ export default function CompletarCuenta() {
             {errorMsg && (
               <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2" role="alert">
                 <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-                <p className="text-red-600 text-[12px] font-semibold">{errorMsg}</p>
+                <p className="text-red-600 text-[15px] md:text-[12px] font-semibold">{errorMsg}</p>
               </div>
             )}
             {/* Solo cuando falló el guardado (no cuando falta elegir una opción o tildar la casilla) */}
@@ -183,8 +183,8 @@ export default function CompletarCuenta() {
                       <Icono size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-[14px] text-[#1A3D3D]">{label}</h4>
-                      <p className="text-gray-400 text-[13px] leading-tight mt-0.5">{sub}</p>
+                      <h4 className="font-bold text-[15px] md:text-[14px] text-[#1A3D3D]">{label}</h4>
+                      <p className="text-gray-400 text-[15px] md:text-[13px] leading-tight mt-0.5">{sub}</p>
                     </div>
                   </button>
                 );
@@ -198,7 +198,7 @@ export default function CompletarCuenta() {
                 onChange={(e) => { setAceptaTerminos(e.target.checked); setErrorMsg(''); }}
                 className="mt-0.5 w-4 h-4 shrink-0 accent-[#2D6A6A] cursor-pointer"
               />
-              <span className="text-[12px] text-[#666666] leading-relaxed">
+              <span className="text-[15px] md:text-[12px] text-[#666666] leading-relaxed">
                 Acepto los{' '}
                 <a href="/terminos-y-condiciones" target="_blank" rel="noreferrer" className="font-bold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D]">Términos y Condiciones</a>
                 {' '}y la{' '}
@@ -210,7 +210,7 @@ export default function CompletarCuenta() {
               type="button"
               onClick={handleContinuar}
               disabled={guardando}
-              className="w-full mt-5 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full mt-5 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[15px] md:text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {guardando ? (
                 <><CirculoCarga className="w-4 h-4" /> Guardando...</>
@@ -222,7 +222,7 @@ export default function CompletarCuenta() {
             <button
               type="button"
               onClick={handleSalir}
-              className="w-full mt-4 text-center text-[11px] font-semibold text-gray-400 hover:text-[#1A3D3D] transition-colors"
+              className="w-full mt-4 text-center text-[15px] md:text-[11px] font-semibold text-gray-400 hover:text-[#1A3D3D] transition-colors"
             >
               Salir
             </button>

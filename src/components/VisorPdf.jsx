@@ -45,8 +45,8 @@ export default function VisorPdf({ url, textoError = 'No pudimos mostrar el PDF 
   }, [url, nitidezExtra]);
   return (
     <div className="w-full self-start">
-      {estado === 'cargando' && <p className={`flex items-center justify-center gap-2 text-[14px] font-medium py-10 ${oscuro ? 'text-white/80' : 'text-[#666666]'}`}><CirculoCarga className="w-5 h-5" /> Cargando el PDF…</p>}
-      {estado === 'error' && <p className={`text-center text-[14px] font-medium py-10 ${oscuro ? 'text-white/80' : 'text-[#666666]'}`}>{textoError}</p>}
+      {estado === 'cargando' && <p className={`flex items-center justify-center gap-2 text-[15px] md:text-[14px] font-medium py-10 ${oscuro ? 'text-white/80' : 'text-[#666666]'}`}><CirculoCarga className="w-5 h-5" /> Cargando el PDF…</p>}
+      {estado === 'error' && <p className={`text-center text-[15px] md:text-[14px] font-medium py-10 ${oscuro ? 'text-white/80' : 'text-[#666666]'}`}>{textoError}</p>}
       <div ref={contenedor} className="w-full" />
     </div>
   );

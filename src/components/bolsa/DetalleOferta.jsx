@@ -7,13 +7,13 @@ import { etiquetaRol, publicadoHace, linkOferta, zonaTexto } from '../../utils/b
 import VentanaPostulacion from './VentanaPostulacion';
 
 import CirculoCarga from '../CirculoCarga';
-const claseEtiqueta = "bg-[#F4F7F7] text-[#1A3D3D] text-[13px] font-semibold px-3.5 py-1.5 rounded-full";
+const claseEtiqueta = "bg-[#F4F7F7] text-[#1A3D3D] text-[15px] md:text-[13px] font-semibold px-3.5 py-1.5 rounded-full";
 
 // Una sección dentro de la hoja de la oferta (separadas por una línea, no como cajas sueltas)
 function Seccion({ titulo, children }) {
   return (
     <section className="px-6 md:px-8 py-6 border-t border-gray-100">
-      <h2 className="text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-3">{titulo}</h2>
+      <h2 className="text-[15px] md:text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-3">{titulo}</h2>
       {children}
     </section>
   );
@@ -24,9 +24,9 @@ function Dato({ titulo, valores, nota }) {
   if (!valores?.length && !nota) return null;
   return (
     <div className="min-w-0">
-      <p className="text-[12px] font-semibold text-[#666666] mb-1">{titulo}</p>
+      <p className="text-[15px] md:text-[12px] font-semibold text-[#666666] mb-1">{titulo}</p>
       {valores?.length > 0 && <p className="text-[15px] font-semibold text-[#1A3D3D] leading-snug">{valores.join(' · ')}</p>}
-      {nota && <p className="text-[13px] text-[#666666] mt-1 leading-relaxed">{nota}</p>}
+      {nota && <p className="text-[15px] md:text-[13px] text-[#666666] mt-1 leading-relaxed">{nota}</p>}
     </div>
   );
 }
@@ -84,45 +84,45 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
 
   // Botón principal de la caja oscura: blanco, y al pasar el mouse se pinta de verde agua y se levanta
   const clasePrincipal = "group w-full bg-white text-[#1A3D3D] py-3.5 rounded-2xl text-[15px] font-bold shadow-md flex items-center justify-center gap-2 transition-all duration-300 hover:bg-[#4DB6AC] hover:shadow-lg hover:-translate-y-0.5";
-  const claseSecundario = "w-full bg-white/10 hover:bg-white/20 text-white py-3.5 rounded-2xl text-[14px] font-semibold transition-colors";
+  const claseSecundario = "w-full bg-white/10 hover:bg-white/20 text-white py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors";
 
   const cajaPostulacion = () => {
     if (!permisos.conSesion) {
       return (
         <>
-          <p className="text-white/70 text-[14px] leading-relaxed mb-5">Para ver el contacto y postularte, creá tu perfil en 5 minutos. Es gratis.</p>
+          <p className="text-white/70 text-[15px] md:text-[14px] leading-relaxed mb-5">Para ver el contacto y postularte, creá tu perfil en 5 minutos. Es gratis.</p>
           <button type="button" onClick={() => navigate('/login', { state: { registro: true } })} className={`${clasePrincipal} mb-2`}>Crear mi perfil</button>
           <button type="button" onClick={() => navigate('/login')} className={claseSecundario}>Ya tengo cuenta</button>
         </>
       );
     }
     if (esMia) {
-      return <p className="text-white/70 text-[14px] leading-relaxed">Es tu publicación. La podés editar, extender o borrar desde «Mis publicaciones».</p>;
+      return <p className="text-white/70 text-[15px] md:text-[14px] leading-relaxed">Es tu publicación. La podés editar, extender o borrar desde «Mis publicaciones».</p>;
     }
     if (!['profesional', 'alumnx'].includes(currentUser?.rol)) {
-      return <p className="text-white/70 text-[14px] leading-relaxed">Las postulaciones son para profesionales y estudiantes de veterinaria registrados.</p>;
+      return <p className="text-white/70 text-[15px] md:text-[14px] leading-relaxed">Las postulaciones son para profesionales y estudiantes de veterinaria registrados.</p>;
     }
     if (currentUser.rol === 'alumnx' && oferta.rol !== 'asistente') {
-      return <p className="text-white/70 text-[14px] leading-relaxed">Esta búsqueda es para profesionales. Como estudiante podés postularte a las búsquedas de asistente.</p>;
+      return <p className="text-white/70 text-[15px] md:text-[14px] leading-relaxed">Esta búsqueda es para profesionales. Como estudiante podés postularte a las búsquedas de asistente.</p>;
     }
     if (currentUser.rol === 'profesional' && oferta.rol === 'asistente') {
-      return <p className="text-white/70 text-[14px] leading-relaxed">Esta búsqueda es para estudiantes de veterinaria (asistente).</p>;
+      return <p className="text-white/70 text-[15px] md:text-[14px] leading-relaxed">Esta búsqueda es para estudiantes de veterinaria (asistente).</p>;
     }
     if (!permisos.puedePostularse) {
       return (
         <>
-          <p className="text-white/70 text-[14px] leading-relaxed mb-5">Vas a poder postularte apenas verifiquemos tu {currentUser?.rol === 'alumnx' ? 'comprobante de cursada' : 'matrícula'}.</p>
+          <p className="text-white/70 text-[15px] md:text-[14px] leading-relaxed mb-5">Vas a poder postularte apenas verifiquemos tu {currentUser?.rol === 'alumnx' ? 'comprobante de cursada' : 'matrícula'}.</p>
           <button type="button" onClick={onPedirVerificacion} className={claseSecundario}>Ver estado de mi cuenta</button>
         </>
       );
     }
     if (cargandoContacto) return <div className="flex justify-center py-4"><CirculoCarga className="w-6 h-6 text-white" /></div>;
-    if (!contacto) return <p className="text-white/70 text-[14px] leading-relaxed">Esta publicación no tiene un contacto cargado.</p>;
+    if (!contacto) return <p className="text-white/70 text-[15px] md:text-[14px] leading-relaxed">Esta publicación no tiene un contacto cargado.</p>;
     const tipos = contacto.tipoContacto || [];
     const via = tipos.includes('whatsapp') && tipos.includes('email') ? 'WhatsApp o mail' : tipos.includes('whatsapp') ? 'WhatsApp' : 'mail';
     return (
       <>
-        <p className="text-white/70 text-[14px] leading-relaxed mb-5">La clínica recibe postulaciones por {via}. Elegí si te postulás con tu currículum o con tu perfil.</p>
+        <p className="text-white/70 text-[15px] md:text-[14px] leading-relaxed mb-5">La clínica recibe postulaciones por {via}. Elegí si te postulás con tu currículum o con tu perfil.</p>
         <button type="button" onClick={() => setPostulando(true)} className={clasePrincipal}>
           Postularme ahora <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
         </button>
@@ -134,7 +134,7 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
 
   return (
     <article className="max-w-6xl mx-auto w-full px-4 pt-6 lg:pt-10 pb-16 font-['Inter'] relative z-10 animate-in fade-in duration-300">
-      <button type="button" onClick={onVolver} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] mb-6">
+      <button type="button" onClick={onVolver} className="inline-flex items-center gap-1.5 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] mb-6">
         <ChevronLeft className="w-4 h-4" /> Volver a la Bolsa
       </button>
 
@@ -144,7 +144,7 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
           {/* Encabezado */}
           <header className="p-6 md:p-8 relative">
             {/* Compartir búsqueda: esquina superior derecha de la hoja */}
-            <button type="button" onClick={copiarLink} className="absolute top-4 right-4 md:top-5 md:right-5 inline-flex items-center gap-1.5 bg-white border border-gray-200 hover:border-[#2D6A6A] text-[#2D6A6A] hover:text-[#1A3D3D] text-[13px] font-semibold rounded-full px-3.5 py-2 shadow-sm transition-colors">
+            <button type="button" onClick={copiarLink} className="absolute top-4 right-4 md:top-5 md:right-5 inline-flex items-center gap-1.5 bg-white border border-gray-200 hover:border-[#2D6A6A] text-[#2D6A6A] hover:text-[#1A3D3D] text-[15px] md:text-[13px] font-semibold rounded-full px-3.5 py-2 shadow-sm transition-colors">
               {copiado ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />} {copiado ? 'Link copiado' : 'Compartir búsqueda'}
             </button>
             <div className="flex items-start gap-4 pt-10 md:pt-0 md:pr-44">
@@ -156,7 +156,7 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Buscan</p>
+                <p className="text-[15px] md:text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Buscan</p>
                 <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[24px] md:text-[32px] leading-tight tracking-tight">{oferta.puestoTexto?.trim() || etiquetaRol(oferta.rol)}</h1>
                 {oferta.clinicaSlug ? (
                   <button type="button" onClick={() => navigate(`/clinica/${oferta.clinicaSlug}`)} className="flex w-fit items-center gap-1.5 text-[#2D6A6A] text-[15px] font-semibold mt-1 hover:underline underline-offset-2 text-left">
@@ -168,7 +168,7 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
 
                 {/* Ubicación corta (sin calle ni código postal); al tocarla abre el mapa */}
                 {zona && (
-                  <p className="flex items-center gap-1.5 text-[#333333] text-[14px] font-semibold mt-2"><MapPin className="w-4 h-4 shrink-0 text-[#2D6A6A]" /> {zona}</p>
+                  <p className="flex items-center gap-1.5 text-[#333333] text-[15px] md:text-[14px] font-semibold mt-2"><MapPin className="w-4 h-4 shrink-0 text-[#2D6A6A]" /> {zona}</p>
                 )}
               </div>
             </div>
@@ -213,7 +213,7 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
 
           {/* Pie de la hoja: cuándo se publicó */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 md:px-8 py-4 border-t border-gray-100 bg-[#F4F7F7]/60">
-            <span className="inline-flex items-center gap-1 text-[13px] text-[#666666] font-medium ml-auto">
+            <span className="inline-flex items-center gap-1 text-[15px] md:text-[13px] text-[#666666] font-medium ml-auto">
               <Clock className="w-3.5 h-3.5" /> {publicadoHace(oferta.publicadaEn)}
             </span>
           </div>
@@ -227,15 +227,15 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
             </h2>
             {cajaPostulacion()}
             <div className="mt-6 pt-5 border-t border-white/10">
-              <p className="text-white/50 text-[12px] font-semibold mb-2 flex items-center gap-1.5"><Info className="w-3.5 h-3.5" /> Condiciones</p>
-              <p className="text-white/70 text-[13px] leading-relaxed">Las condiciones económicas y contractuales se arreglan en privado entre el profesional y la clínica.</p>
+              <p className="text-white/50 text-[15px] md:text-[12px] font-semibold mb-2 flex items-center gap-1.5"><Info className="w-3.5 h-3.5" /> Condiciones</p>
+              <p className="text-white/70 text-[15px] md:text-[13px] leading-relaxed">Las condiciones económicas y contractuales se arreglan en privado entre el profesional y la clínica.</p>
             </div>
           </div>
         </aside>
       </div>
 
       {/* Aviso legal: chiquito, sin caja */}
-      <p className="text-[12px] text-[#666666] leading-relaxed mt-8 max-w-3xl">
+      <p className="text-[15px] md:text-[12px] text-[#666666] leading-relaxed mt-8 max-w-3xl">
         <strong className="text-[#1A3D3D]">Aviso legal:</strong> Portal Veterinario es un canal de difusión gratuito de búsquedas laborales de terceros. No interviene en la selección, la contratación ni las condiciones acordadas. Cada postulación queda bajo la responsabilidad del profesional y de la institución.
       </p>
 

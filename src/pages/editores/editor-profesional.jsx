@@ -102,17 +102,17 @@ const Tooltip = ({ text, isSection = false }) => {
             w-[260px] sm:w-[280px] text-left leading-relaxed normal-case tracking-normal font-normal transition-transform duration-200 ease-out
             ${isSection 
               ? 'bg-white border border-gray-100 p-4 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.3)]' 
-              : 'bg-[#1A3D3D] text-white text-sm font-medium p-3 rounded-xl shadow-2xl border border-white/10'
+              : 'bg-[#1A3D3D] text-white text-[15px] md:text-sm font-medium p-3 rounded-xl shadow-2xl border border-white/10'
             }
           `}
         >
           {isSection && (
             <div className="flex items-center gap-2 mb-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-[#2D6A6A]"></div>
-                <span className="text-xs font-black text-[#2D6A6A] tracking-wide uppercase">Importante</span>
+                <span className="text-[15px] md:text-xs font-black text-[#2D6A6A] tracking-wide uppercase">Importante</span>
             </div>
           )}
-          <p className={isSection ? "text-sm text-[#666666] font-medium leading-relaxed" : ""}>{text}</p>
+          <p className={isSection ? "text-[15px] md:text-sm text-[#666666] font-medium leading-relaxed" : ""}>{text}</p>
         </div>
 
         {/* Triangulito inferior (Fuera de la caja de texto para que no se mueva) */}
@@ -132,12 +132,12 @@ const InputGroup = ({ label, id, type = "text", placeholder, value, onChange, to
   return (
     <div className="mb-6 w-full">
       <div className="flex justify-between items-end mb-2 ml-1">
-        <label htmlFor={id} className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none">
+        <label htmlFor={id} className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none">
           {label} {required && <span className="text-red-400 ml-1">*</span>}
           {tooltip && <Tooltip text={tooltip} />}
         </label>
         {maxLength && (
-          <span className={`text-[11px] font-black tracking-wider leading-none transition-colors ${isNearLimit ? 'text-red-500' : 'text-gray-400'}`}>
+          <span className={`text-[15px] md:text-[11px] font-black tracking-wider leading-none transition-colors ${isNearLimit ? 'text-red-500' : 'text-gray-400'}`}>
             {value?.length || 0} / {maxLength}
           </span>
         )}
@@ -190,7 +190,7 @@ className={`w-full border ${error ? 'border-red-300 focus:border-red-500' : 'bor
 const ToggleSwitch = ({ label, checked, onChange, tooltip, className = "" }) => (
   <div className={`flex items-center justify-between gap-4 ${className}`}>
     <div className="flex items-center flex-1">
-      <span className="text-sm font-bold text-[#1A3D3D]">{label}</span>
+      <span className="text-[15px] md:text-sm font-bold text-[#1A3D3D]">{label}</span>
       {tooltip && <Tooltip text={tooltip} />}
     </div>
     <button
@@ -215,7 +215,7 @@ const Accordion = ({ title, icon: Icon, children, isOpen, onToggle, tooltip, isB
           <div className={`p-2.5 rounded-xl transition-all duration-300 ease-in-out ${isOpen ? 'bg-[#1A3D3D] text-white' : 'bg-transparent text-[#2D6A6A]'}`}>
             {Icon && <Icon className="w-5 h-5" />}
           </div>
-          <h3 className={`font-black text-sm md:text-base uppercase tracking-wider transition-colors duration-300 flex items-center gap-2 ${isOpen ? 'text-[#1A3D3D]' : 'text-[#666666] md:text-[#1A3D3D]'}`}>
+          <h3 className={`font-black text-[15px] md:text-base uppercase tracking-wider transition-colors duration-300 flex items-center gap-2 ${isOpen ? 'text-[#1A3D3D]' : 'text-[#666666] md:text-[#1A3D3D]'}`}>
   {title}
   {alerta && !isOpen && <span className="w-2 h-2 rounded-full bg-[#FF9800] shrink-0 animate-pulse" />}
 </h3>
@@ -225,14 +225,14 @@ const Accordion = ({ title, icon: Icon, children, isOpen, onToggle, tooltip, isB
             </div>
           )}
           {avisoTexto && isOpen && (
-            <span className="inline text-[13px] font-bold text-[#FF9800] normal-case tracking-normal animate-in fade-in duration-300">
+            <span className="inline text-[15px] md:text-[13px] font-bold text-[#FF9800] normal-case tracking-normal animate-in fade-in duration-300">
               {avisoTexto}
             </span>
           )}
         </div>
         <div className="flex items-center gap-4">
           {bioLength !== undefined && (
-            <span className={`text-xs font-bold transition-all ${isBioWarning ? 'text-red-500 animate-pulse' : 'text-gray-400'} ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
+            <span className={`text-[15px] md:text-xs font-bold transition-all ${isBioWarning ? 'text-red-500 animate-pulse' : 'text-gray-400'} ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
               {bioLength} / 350
             </span>
           )}
@@ -339,7 +339,7 @@ const SimpleCropper = ({ imageSrc, onCrop, onCancel, type }) => {
         </div>
       </div>
       <div className="mt-8 w-full max-w-[256px]">
-        <label className="text-sm font-bold text-[#666666] uppercase tracking-widest mb-3 flex justify-between">
+        <label className="text-[15px] md:text-sm font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-3 flex justify-between">
           <span>Alejar</span><span>Acercar</span>
         </label>
         <input
@@ -427,7 +427,7 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
         <div className="fixed inset-0 bg-[#1A3D3D]/40 backdrop-blur-md z-[300] flex items-center justify-center p-4">
           <div className="bg-white rounded-[28px] w-full max-w-sm p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
             <h3 className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] mb-1">¿A qué grupo pertenece?</h3>
-            <p className="text-sm text-[#666666] mb-5">
+            <p className="text-[15px] md:text-sm text-[#666666] mb-5">
               Vas a agregar: <span className="font-bold text-[#1A3D3D]">"{modalAgregar.texto}"</span>
             </p>
             <div className="flex flex-col gap-2 max-h-[50vh] overflow-y-auto pr-1">
@@ -436,7 +436,7 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
                   key={grupo.id}
                   type="button"
                   onClick={() => setGrupoElegido(grupo.id)}
-                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-bold border transition-colors ${grupoElegido === grupo.id ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
+                  className={`w-full text-left px-4 py-3 rounded-xl text-[15px] md:text-sm font-bold border transition-colors ${grupoElegido === grupo.id ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
                 >
                   {grupo.grupo}
                 </button>
@@ -446,7 +446,7 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
               <button
                 type="button"
                 onClick={() => { setModalAgregar({ abierto: false, texto: '' }); setGrupoElegido(''); }}
-                className="flex-1 px-4 py-3 rounded-xl text-sm font-bold text-[#666666] hover:bg-gray-100 transition-colors border border-gray-200"
+                className="flex-1 px-4 py-3 rounded-xl text-[15px] md:text-sm font-bold text-[#666666] hover:bg-gray-100 transition-colors border border-gray-200"
               >
                 Cancelar
               </button>
@@ -454,7 +454,7 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
                 type="button"
                 onClick={confirmarAgregarPersonalizado}
                 disabled={!grupoElegido}
-                className="flex-1 px-4 py-3 rounded-xl text-sm font-bold bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors disabled:opacity-40"
+                className="flex-1 px-4 py-3 rounded-xl text-[15px] md:text-sm font-bold bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors disabled:opacity-40"
               >
                 Agregar
               </button>
@@ -473,7 +473,7 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar especialidad... (ej: oncología, ecografía)"
-          className="w-full pl-11 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-medium text-[#1A3D3D] focus:outline-none focus:border-[#2D6A6A] focus:bg-white transition-all"
+          className="w-full pl-11 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl text-[15px] md:text-sm font-medium text-[#1A3D3D] focus:outline-none focus:border-[#2D6A6A] focus:bg-white transition-all"
         />
         {busqueda && (
           <button
@@ -491,7 +491,7 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
         <div className="mb-6 bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden">
           {resultados.length > 0 ? (
             <>
-              <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest px-4 pt-3 pb-2">
+              <p className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest px-4 pt-3 pb-2">
                 {resultados.length} resultado{resultados.length !== 1 ? 's' : ''}
               </p>
               <div className="flex flex-col divide-y divide-gray-100">
@@ -505,8 +505,8 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
                       className={`w-full flex items-center justify-between px-4 py-3.5 text-left transition-colors ${seleccionada ? 'bg-[#1A3D3D]/5' : 'hover:bg-white'}`}
                     >
                       <div>
-                        <p className={`text-sm font-bold ${seleccionada ? 'text-[#1A3D3D]' : 'text-[#333333]'}`}>{opcion}</p>
-                        <p className="text-[11px] text-gray-400 font-medium mt-0.5">{grupoNombre}</p>
+                        <p className={`text-[15px] md:text-sm font-bold ${seleccionada ? 'text-[#1A3D3D]' : 'text-[#333333]'}`}>{opcion}</p>
+                        <p className="text-[15px] md:text-[11px] text-gray-400 font-medium mt-0.5">{grupoNombre}</p>
                       </div>
                       <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ml-4 transition-colors ${seleccionada ? 'bg-[#1A3D3D] border-[#1A3D3D]' : 'border-gray-300'}`}>
                         {seleccionada && <Check className="w-3 h-3 text-white" />}
@@ -518,7 +518,7 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
               <button
                 type="button"
                 onClick={() => setModalAgregar({ abierto: true, texto: busqueda.trim() })}
-                className="w-full px-4 py-3.5 flex items-center gap-2 text-[#2D6A6A] text-sm font-bold hover:bg-white transition-colors border-t border-gray-100"
+                className="w-full px-4 py-3.5 flex items-center gap-2 text-[#2D6A6A] text-[15px] md:text-sm font-bold hover:bg-white transition-colors border-t border-gray-100"
               >
                 <Plus className="w-4 h-4 shrink-0" />
                 Agregar "{busqueda.trim()}" como especialidad propia
@@ -526,13 +526,13 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
             </>
           ) : (
             <div className="px-4 py-5 flex flex-col gap-3">
-              <p className="text-sm text-[#666666] font-medium">
+              <p className="text-[15px] md:text-sm text-[#666666] font-medium">
                 No encontramos "<span className="font-bold text-[#1A3D3D]">{busqueda}</span>" entre las especialidades predefinidas.
               </p>
               <button
                 type="button"
                 onClick={() => setModalAgregar({ abierto: true, texto: busqueda.trim() })}
-                className="w-full py-3 bg-[#2D6A6A] text-white text-sm font-bold rounded-xl hover:bg-[#1A3D3D] transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 bg-[#2D6A6A] text-white text-[15px] md:text-sm font-bold rounded-xl hover:bg-[#1A3D3D] transition-colors flex items-center justify-center gap-2"
               >
                 <Plus className="w-4 h-4" /> Agregar como especialidad propia
               </button>
@@ -572,13 +572,13 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
 
         return (
           <div className="mb-6 bg-[#F4F7F7] border border-gray-100 rounded-2xl px-4 py-3.5">
-            <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-2.5">Tus servicios ({elegidos.length})</p>
+            <p className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2.5">Tus servicios ({elegidos.length})</p>
             <div className="flex flex-wrap gap-2">
               {elegidos.map(item => (
                 <span
                   key={`${item.grupoId}-${item.propio ? 'propio' : 'oficial'}-${item.texto}`}
                   title={item.grupoNombre}
-                  className={`inline-flex items-center gap-1.5 text-[13px] font-medium pl-3 pr-1.5 py-1 rounded-full border bg-white ${item.propio ? 'text-[#666666] border-gray-200' : 'text-[#2D6A6A] border-[#2D6A6A]/20'}`}
+                  className={`inline-flex items-center gap-1.5 text-[15px] md:text-[13px] font-medium pl-3 pr-1.5 py-1 rounded-full border bg-white ${item.propio ? 'text-[#666666] border-gray-200' : 'text-[#2D6A6A] border-[#2D6A6A]/20'}`}
                 >
                   {item.texto}
                   <button
@@ -1259,7 +1259,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               <AlertTriangle className="w-8 h-8 text-yellow-500" />
             </div>
             <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D] mb-2">Tenés cambios sin guardar</h3>
-            <p className="text-sm text-[#666666] mb-8 leading-relaxed">Si salís ahora, los cambios que hiciste se van a perder.</p>
+            <p className="text-[15px] md:text-sm text-[#666666] mb-8 leading-relaxed">Si salís ahora, los cambios que hiciste se van a perder.</p>
             <div className="flex flex-col gap-3">
               <button
                 onClick={async () => {
@@ -1269,19 +1269,19 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
   if (pendingNavigation) navigate(pendingNavigation);
 }}
 
-                className="w-full px-8 py-3.5 rounded-xl font-bold text-white bg-[#1A3D3D] hover:bg-[#2D6A6A] transition-colors shadow-lg text-sm flex items-center justify-center gap-2"
+                className="w-full px-8 py-3.5 rounded-xl font-bold text-white bg-[#1A3D3D] hover:bg-[#2D6A6A] transition-colors shadow-lg text-[15px] md:text-sm flex items-center justify-center gap-2"
               >
                 <Save className="w-4 h-4" /> Guardar y salir
               </button>
               <button
                 onClick={() => { setExitModalOpen(false); if (pendingNavigation) navigate(pendingNavigation); }}
-                className="w-full px-8 py-3.5 rounded-xl font-bold text-red-500 hover:bg-red-50 transition-colors text-sm border border-red-100"
+                className="w-full px-8 py-3.5 rounded-xl font-bold text-red-500 hover:bg-red-50 transition-colors text-[15px] md:text-sm border border-red-100"
               >
                 Descartar cambios y salir
               </button>
               <button
                 onClick={() => { setExitModalOpen(false); setPendingNavigation(null); }}
-                className="w-full px-8 py-3.5 rounded-xl font-bold text-gray-400 hover:bg-gray-50 transition-colors text-sm"
+                className="w-full px-8 py-3.5 rounded-xl font-bold text-gray-400 hover:bg-gray-50 transition-colors text-[15px] md:text-sm"
               >
                 Seguir editando
               </button>
@@ -1321,7 +1321,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               <div className="p-6 border-b border-gray-100 flex justify-between items-center">
                 <div>
                   <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D]">Encuadre de Imagen</h3>
-                  <p className="text-sm text-[#666666] mt-1">Arrastra para mover la imagen o utiliza el zoom.</p>
+                  <p className="text-[15px] md:text-sm text-[#666666] mt-1">Arrastra para mover la imagen o utiliza el zoom.</p>
                 </div>
                 <button onClick={() => setCropModal({ isOpen: false })} className="p-2.5 bg-gray-100 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors"><X className="w-6 h-6" /></button>
               </div>
@@ -1345,7 +1345,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 shrink-0">
                 <div>
                   <h3 className="font-bold font-['Montserrat'] text-2xl text-[#1A3D3D]">Elegí tu Plan</h3>
-                  <p className="text-sm text-[#666666] mt-1">Podés mejorar o pausar tu suscripción en cualquier momento.</p>
+                  <p className="text-[15px] md:text-sm text-[#666666] mt-1">Podés mejorar o pausar tu suscripción en cualquier momento.</p>
                 </div>
                 <button onClick={() => setIsPlanModalOpen(false)} className="p-2.5 bg-white rounded-full hover:bg-red-50 hover:text-red-500 transition-colors border border-gray-200"><X className="w-5 h-5 text-[#666666]" /></button>
               </div>
@@ -1364,14 +1364,14 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                         </div>
                       )}
                       <h4 className="text-xl font-black text-[#333333] font-['Montserrat'] mb-1">Plan Básico</h4>
-                      <p className="text-3xl font-black text-[#1A3D3D] font-['Montserrat'] my-4">$0 <span className="text-sm text-gray-400 font-medium">/mes</span></p>
-                      <p className="text-sm text-[#666666] mb-6 flex-1">Ideal para tener presencia en la Cartilla y que te encuentren fácilmente.</p>
+                      <p className="text-3xl font-black text-[#1A3D3D] font-['Montserrat'] my-4">$0 <span className="text-[15px] md:text-sm text-gray-400 font-medium">/mes</span></p>
+                      <p className="text-[15px] md:text-sm text-[#666666] mb-6 flex-1">Ideal para tener presencia en la Cartilla y que te encuentren fácilmente.</p>
                       
                       <ul className="space-y-3 mb-6">
-                        <li className="flex items-start gap-2 text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Perfil profesional básico</li>
-                        <li className="flex items-start gap-2 text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Biografía y Trayectoria</li>
-                        <li className="flex items-start gap-2 text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Listado de Servicios</li>
-                        <li className="flex items-start gap-2 text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Casos Clínicos con fotos</li>
+                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Perfil profesional básico</li>
+                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Biografía y Trayectoria</li>
+                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Listado de Servicios</li>
+                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Casos Clínicos con fotos</li>
                       </ul>
                    </div>
 
@@ -1388,14 +1388,14 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                       <h4 className="text-xl font-black text-[#1A3D3D] font-['Montserrat'] mb-1 flex items-center gap-2">
                          Profesional PRO <Zap className="w-5 h-5 text-[#4DB6AC] fill-[#4DB6AC]" />
                       </h4>
-                      <p className="text-3xl font-black text-[#1A3D3D] font-['Montserrat'] my-4">$8.500 <span className="text-sm text-gray-400 font-medium">/mes</span></p>
-                      <p className="text-sm text-[#666666] mb-6 flex-1">Generá confianza mostrando tus servicios y el éxito de tus casos clínicos.</p>
+                      <p className="text-3xl font-black text-[#1A3D3D] font-['Montserrat'] my-4">$8.500 <span className="text-[15px] md:text-sm text-gray-400 font-medium">/mes</span></p>
+                      <p className="text-[15px] md:text-sm text-[#666666] mb-6 flex-1">Generá confianza mostrando tus servicios y el éxito de tus casos clínicos.</p>
                       
                       <ul className="space-y-3 mb-6">
-                        <li className="flex items-start gap-2 text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Todo lo del Plan Básico</li>
-                        <li className="flex items-start gap-2 text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Listado de Servicios Médicos</li>
-                        <li className="flex items-start gap-2 text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Galería de Casos de Éxito</li>
-                        <li className="flex items-start gap-2 text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Soporte prioritario</li>
+                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Todo lo del Plan Básico</li>
+                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Listado de Servicios Médicos</li>
+                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Galería de Casos de Éxito</li>
+                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Soporte prioritario</li>
                       </ul>
                    </div>
 
@@ -1403,8 +1403,8 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               </div>
 
               <div className="p-6 border-t border-gray-100 bg-white flex justify-end gap-3 shrink-0">
-                 <button onClick={() => setIsPlanModalOpen(false)} className="px-6 py-3 rounded-xl text-sm font-bold text-[#666666] hover:bg-gray-100 transition-colors">Cancelar</button>
-                 <button onClick={handleConfirmChangePlan} className="px-8 py-3 rounded-xl text-sm font-bold bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] shadow-md transition-all flex items-center gap-2">Confirmar Cambio <ArrowRight className="w-4 h-4" /></button>
+                 <button onClick={() => setIsPlanModalOpen(false)} className="px-6 py-3 rounded-xl text-[15px] md:text-sm font-bold text-[#666666] hover:bg-gray-100 transition-colors">Cancelar</button>
+                 <button onClick={handleConfirmChangePlan} className="px-8 py-3 rounded-xl text-[15px] md:text-sm font-bold bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] shadow-md transition-all flex items-center gap-2">Confirmar Cambio <ArrowRight className="w-4 h-4" /></button>
               </div>
             </div>
           </div>
@@ -1431,7 +1431,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               }}
               className="flex items-center gap-2 text-gray-400 hover:text-[#4DB6AC] transition-colors bg-gray-50 hover:bg-gray-100 px-3 py-1.5 rounded-xl border border-gray-200"
             >
-              <ArrowLeft className="w-4 h-4" /> <span className="text-xs font-bold hidden sm:block">Volver al Ecosistema</span>
+              <ArrowLeft className="w-4 h-4" /> <span className="text-[15px] md:text-xs font-bold hidden sm:block">Volver al Ecosistema</span>
             </button>
             <div className="w-px h-6 bg-gray-200 hidden sm:block"></div>
             <div
@@ -1451,8 +1451,8 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
 
           <div className="flex items-center gap-3">
             <div className="hidden md:block text-right mr-2">
-              <p className="text-[11px] font-black uppercase tracking-widest text-[#1A3D3D] truncate max-w-[150px]">{formData.nombre || 'Profesional'}</p>
-              <p className="text-[11px] font-bold text-[#4DB6AC]">Profesional</p>
+              <p className="text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest text-[#1A3D3D] truncate max-w-[150px]">{formData.nombre || 'Profesional'}</p>
+              <p className="text-[15px] md:text-[11px] font-bold text-[#4DB6AC]">Profesional</p>
             </div>
             <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-white shadow-sm bg-gray-100 shrink-0 flex items-center justify-center">
                {formData.foto ? <img src={formData.foto} className="w-full h-full object-cover" alt="Perfil" /> : <User className="w-4 h-4 text-gray-400" />}
@@ -1474,10 +1474,10 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               </div>
               <div>
                 <h3 className="font-bold text-red-800 text-base md:text-lg">Cuenta suspendida por falta de pago</h3>
-                <p className="text-sm text-red-700/90 font-medium mt-0.5 leading-snug">Tu perfil profesional no está visible en la Cartilla. Regularizá tu situación para volver a aparecer.</p>
+                <p className="text-[15px] md:text-sm text-red-700/90 font-medium mt-0.5 leading-snug">Tu perfil profesional no está visible en la Cartilla. Regularizá tu situación para volver a aparecer.</p>
               </div>
             </div>
-            <button onClick={() => setIsSubModalOpen(true)} className="shrink-0 w-full md:w-auto px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl transition-colors shadow-md flex items-center justify-center gap-2">
+            <button onClick={() => setIsSubModalOpen(true)} className="shrink-0 w-full md:w-auto px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold text-[15px] md:text-sm rounded-xl transition-colors shadow-md flex items-center justify-center gap-2">
               <CreditCard className="w-4 h-4" /> Regularizar pago
             </button>
           </div>
@@ -1496,11 +1496,11 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
             
             <nav className="flex flex-col gap-1.5 pb-2 md:pb-0 bg-white md:bg-transparent p-2 md:p-0 rounded-2xl md:rounded-none border md:border-none border-gray-100 shadow-sm md:shadow-none">
               
-              <button onClick={() => setActiveTab('cuenta')} className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'cuenta' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
+              <button onClick={() => setActiveTab('cuenta')} className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'cuenta' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
                 <div className="flex items-center gap-3"><User className={`w-5 h-5 ${activeTab === 'cuenta' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Sobre mi plan</div>
               </button>
               
-              <button onClick={() => setActiveTab('perfil')} className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'perfil' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
+              <button onClick={() => setActiveTab('perfil')} className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'perfil' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
   <div className="flex items-center gap-3"><LayoutGrid className={`w-5 h-5 ${activeTab === 'perfil' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Mi perfil público</div>
   {(() => {
     const inc = seccionesIncompletas();
@@ -1518,7 +1518,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
 
               <button 
                 onClick={() => isPro && setActiveTab('casos')} disabled={!isPro}
-                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none
+                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none
                   ${!isPro ? 'opacity-50 grayscale cursor-not-allowed text-gray-400' : activeTab === 'casos' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}
               >
                 <div className="flex items-center gap-3"><Camera className={`w-5 h-5 ${activeTab === 'casos' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Casos Clínicos</div>
@@ -1527,7 +1527,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
 
               <button 
                 onClick={() => isPro && setActiveTab('papers')} disabled={!isPro}
-                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none
+                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none
                   ${!isPro ? 'opacity-50 grayscale cursor-not-allowed text-gray-400' : activeTab === 'papers' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}
               >
                 <div className="flex items-center gap-3"><BookOpen className={`w-5 h-5 ${activeTab === 'papers' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Investigaciones</div>
@@ -1551,7 +1551,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               
                <button aria-busy={saveStatus === 'saving'} 
                  onClick={handleSaveData} disabled={saveStatus === 'saving' || saveStatus === 'saved'} 
-                 className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[11px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2
+                 className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2
                     ${saveStatus === 'saving' ? 'bg-[#1A3D3D] text-white opacity-70 cursor-not-allowed' : 
                       saveStatus === 'saved' ? 'bg-[#4DB6AC] text-white cursor-default' : 
                       'bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] hover:-translate-y-0.5'}`}
@@ -1573,13 +1573,13 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 p-6 md:p-10 animate-in fade-in duration-300">
                 
                 <h3 className="text-2xl font-black text-[#1A3D3D] mb-2 font-['Montserrat']">Sobre mi plan</h3>
-                <p className="text-sm text-[#666666] mb-6">Información privada para la facturación.</p>
+                <p className="text-[15px] md:text-sm text-[#666666] mb-6">Información privada para la facturación.</p>
 
                 <div className="max-w-2xl">
                   
                   {/* ESTADO DE MENSUALIDAD DINÁMICO */}
                   <div>
-                     <h4 className="flex items-center gap-2 text-sm font-bold text-[#1A3D3D] uppercase tracking-widest leading-none mb-4">
+                     <h4 className="flex items-center gap-2 text-[15px] md:text-sm font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4">
                        <CreditCard className="w-5 h-5 text-[#2D6A6A]" /> Estado de la suscripción
                      </h4>
 
@@ -1587,7 +1587,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                      {!planCargado ? (
                        <div className="bg-gray-50 border border-gray-100 rounded-2xl p-6 flex items-center gap-3 text-gray-400">
                          <CirculoCarga className="w-5 h-5" />
-                         <p className="text-sm font-medium">Cargando tu información...</p>
+                         <p className="text-[15px] md:text-sm font-medium">Cargando tu información...</p>
                        </div>
                      ) : formData.socioVitalicio ? (
                        <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border border-yellow-200 rounded-2xl p-6 flex items-center gap-5">
@@ -1596,7 +1596,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                          </div>
                          <div>
                            <p className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] leading-tight">Socio vitalicio</p>
-                           <p className="text-yellow-700 text-sm font-medium mt-1">Tu cuenta incluye todos los beneficios de la plataforma sin costo mensual.</p>
+                           <p className="text-yellow-700 text-[15px] md:text-sm font-medium mt-1">Tu cuenta incluye todos los beneficios de la plataforma sin costo mensual.</p>
                          </div>
                        </div>
                      ) : (
@@ -1611,13 +1611,13 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                              <p className={`font-bold text-xl ${isPro && !isSubscriptionActive ? 'text-red-800' : 'text-[#1A3D3D]'}`}>
                                {isPro ? 'Plan Profesional PRO' : 'Plan Básico'}
                              </p>
-                             <span className={`text-white text-[11px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${isPro ? 'bg-[#1A3D3D]' : 'bg-gray-400'}`}>
+                             <span className={`text-white text-[15px] md:text-[11px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${isPro ? 'bg-[#1A3D3D]' : 'bg-gray-400'}`}>
                                {isPro ? 'Premium' : 'Gratis'}
                              </span>
                            </div>
                            <div className="flex items-center gap-2 mt-2">
                              <span className={`w-2 h-2 rounded-full ${isPro && !isSubscriptionActive ? 'bg-red-500' : 'bg-[#4DB6AC]'}`}></span>
-                             <p className={`text-sm font-medium ${isPro && !isSubscriptionActive ? 'text-red-600' : 'text-[#666666]'}`}>
+                             <p className={`text-[15px] md:text-sm font-medium ${isPro && !isSubscriptionActive ? 'text-red-600' : 'text-[#666666]'}`}>
                                {isPro ? (isSubscriptionActive ? 'Suscripción activa y al día' : 'Suspendida por falta de pago') : 'Suscripción activa (Gratuita)'}
                              </p>
                            </div>
@@ -1625,14 +1625,14 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                          
                          <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
                             {/* Botón de pagos oculto hasta tener pagos reales */}
-                            <button onClick={openPlanModal} className="px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm border bg-white border-gray-200 text-[#333333] hover:border-[#4DB6AC] hover:text-[#4DB6AC] w-full sm:w-auto text-center">
+                            <button onClick={openPlanModal} className="px-5 py-2.5 rounded-xl text-[15px] md:text-sm font-bold transition-all shadow-sm border bg-white border-gray-200 text-[#333333] hover:border-[#4DB6AC] hover:text-[#4DB6AC] w-full sm:w-auto text-center">
                               Cambiar de plan
                             </button>
                          </div>
                        </div>
 
                         {/*<div className="pt-4 border-t border-gray-200/60 flex justify-start">
-                         <button className="text-xs font-bold text-red-500 hover:text-red-700 transition-colors underline decoration-red-200 underline-offset-4">
+                         <button className="text-[15px] md:text-xs font-bold text-red-500 hover:text-red-700 transition-colors underline decoration-red-200 underline-offset-4">
                            Suspender mi cuenta temporalmente 
                          </button>
                        </div>*/}
@@ -1668,12 +1668,12 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                   <div className="flex-1 text-center md:text-left min-w-0">
                     <h3 className="text-xl font-black font-['Montserrat'] text-[#1A3D3D] truncate leading-tight mb-1">{formData.nombre || "Nombre Profesional"}</h3>
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
-                      {formData.especialidad && <span className="text-[#666666] bg-gray-100 border border-gray-200 px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase tracking-wider">{formData.especialidad}</span>}
-                      {formData.atiendeDomicilio && <span className="text-white bg-blue-500 px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase tracking-wider flex items-center gap-1"><Home className="w-3 h-3" /> A Domicilio</span>}
-                      {formData.urgenciasDomicilio && <span className="text-white bg-red-500 px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase tracking-wider flex items-center gap-1"><Siren className="w-3 h-3" /> Urgencias a domicilio</span>}
-                      {formData.atiendeVirtual && <span className="text-white bg-[#2D6A6A] px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase tracking-wider flex items-center gap-1"><Video className="w-3 h-3" /> Consulta virtual</span>}
+                      {formData.especialidad && <span className="text-[#666666] bg-gray-100 border border-gray-200 px-2.5 py-0.5 rounded-full font-bold text-[15px] md:text-[11px] uppercase tracking-wider">{formData.especialidad}</span>}
+                      {formData.atiendeDomicilio && <span className="text-white bg-blue-500 px-2.5 py-0.5 rounded-full font-bold text-[15px] md:text-[11px] uppercase tracking-wider flex items-center gap-1"><Home className="w-3 h-3" /> A Domicilio</span>}
+                      {formData.urgenciasDomicilio && <span className="text-white bg-red-500 px-2.5 py-0.5 rounded-full font-bold text-[15px] md:text-[11px] uppercase tracking-wider flex items-center gap-1"><Siren className="w-3 h-3" /> Urgencias a domicilio</span>}
+                      {formData.atiendeVirtual && <span className="text-white bg-[#2D6A6A] px-2.5 py-0.5 rounded-full font-bold text-[15px] md:text-[11px] uppercase tracking-wider flex items-center gap-1"><Video className="w-3 h-3" /> Consulta virtual</span>}
                     </div>
-                    <div className="flex items-center justify-center md:justify-start gap-3 text-xs font-medium text-[#666666]">
+                    <div className="flex items-center justify-center md:justify-start gap-3 text-[15px] md:text-xs font-medium text-[#666666]">
                       <span className="flex items-center gap-1.5 truncate"><MapPin className="w-3.5 h-3.5 text-[#2D6A6A] shrink-0" /> {formData.provincia || "Provincia"}</span>
                     </div>
                   </div>
@@ -1683,9 +1683,9 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                     <div className="flex justify-between items-center mb-3">
                       <div className="flex items-center gap-2">
                         <div className="p-1 bg-white rounded-md shadow-sm border border-gray-100"><FileCheck className="w-3.5 h-3.5 text-[#4DB6AC]" /></div>
-                        <h4 className="text-[#1A3D3D] text-[11px] font-black uppercase tracking-[0.05em]">Estado del Perfil</h4>
+                        <h4 className="text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.05em]">Estado del Perfil</h4>
                       </div>
-                      <span className="text-[#1A3D3D] font-black text-sm">{progress}%</span>
+                      <span className="text-[#1A3D3D] font-black text-[15px] md:text-sm">{progress}%</span>
                     </div>
                     <div className="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
                       <div className="h-full bg-[#4DB6AC] transition-all duration-1000 ease-in-out" style={{ width: `${progress}%` }} />
@@ -1698,7 +1698,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                   
                   <div className="pt-6 px-6 md:px-10 pb-4">
                     <h3 className="text-xl font-black text-[#1A3D3D] mb-1 font-['Montserrat']">Mi perfil público</h3>
-                    <p className="text-xs text-[#666666] mb-0">Toda la info que cargues aquí será la que tus clientes verán en la Cartilla.</p>
+                    <p className="text-[15px] md:text-xs text-[#666666] mb-0">Toda la info que cargues aquí será la que tus clientes verán en la Cartilla.</p>
                   </div>
 
                   <div className="border-t border-gray-100">
@@ -1718,8 +1718,8 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
       <Info className="w-4 h-4 text-[#2D6A6A]" />
     </div>
     <div className="flex-1 min-w-0">
-      <p className="text-sm font-bold text-[#1A3D3D] mb-0.5">¿Ves los íconos <span className="inline-flex items-center justify-center w-4 h-4 bg-[#2D6A6A]/15 rounded-full text-[#2D6A6A] text-[11px] font-black">i</span> junto a cada campo?</p>
-      <p className="text-sm text-[#666666] font-medium leading-relaxed">Tocálos para ver consejos y explicaciones sobre cada dato. Te ayudan a completar tu perfil de la mejor manera.</p>
+      <p className="text-[15px] md:text-sm font-bold text-[#1A3D3D] mb-0.5">¿Ves los íconos <span className="inline-flex items-center justify-center w-4 h-4 bg-[#2D6A6A]/15 rounded-full text-[#2D6A6A] text-[11px] font-black">i</span> junto a cada campo?</p>
+      <p className="text-[15px] md:text-sm text-[#666666] font-medium leading-relaxed">Tocálos para ver consejos y explicaciones sobre cada dato. Te ayudan a completar tu perfil de la mejor manera.</p>
     </div>
   </div>
   <button
@@ -1732,7 +1732,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
         console.error("Error guardando hint:", e);
       }
     }}
-    className="w-full text-[11px] font-black text-[#2D6A6A] uppercase tracking-widest hover:text-[#1A3D3D] transition-colors bg-white border border-[#2D6A6A]/20 px-3 py-2.5 rounded-xl shadow-sm"
+    className="w-full text-[15px] md:text-[11px] font-black text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest hover:text-[#1A3D3D] transition-colors bg-white border border-[#2D6A6A]/20 px-3 py-2.5 rounded-xl shadow-sm"
   >
     Entendido
   </button>
@@ -1774,11 +1774,11 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                         </div>
 
                         <div className="flex-1 text-left flex flex-col justify-center">
-                          <h3 className="text-sm font-bold text-[#1A3D3D] mb-2 uppercase tracking-wide flex items-center">
-                            Fotografía de Perfil <span className="text-gray-400 ml-1 font-medium normal-case tracking-normal text-[11px]">(opcional)</span>
+                          <h3 className="text-[15px] md:text-sm font-bold text-[#1A3D3D] mb-2 uppercase tracking-wide flex items-center">
+                            Fotografía de Perfil <span className="text-gray-400 ml-1 font-medium normal-case tracking-normal text-[15px] md:text-[11px]">(opcional)</span>
                             <Tooltip text="Usa una foto vertical o cuadrada. Tener ambo y una buena iluminación transmite más confianza a los tutores y colegas." />
                           </h3>
-                          <p className="text-xs text-[#666666] mb-4 leading-relaxed">Sube una imagen profesional. Formatos PNG o JPG. Máx 2MB.</p>
+                          <p className="text-[15px] md:text-xs text-[#666666] mb-4 leading-relaxed">Sube una imagen profesional. Formatos PNG o JPG. Máx 2MB.</p>
                           
                           {/* MINI GALERÍA DE FOTOS PREVIAS */}
                           <div className="flex flex-wrap gap-2">
@@ -1808,7 +1808,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
 <InputGroup label="Apellido" id="apellido" value={formData.apellido || ''} onChange={handleChange} required />
 <InputGroup label="Especialidad Principal" id="especialidad" value={formData.especialidad} onChange={handleChange} required tooltip="Tu título tal como querés que aparezca bajo tu nombre. No se usa para filtrar: para que te encuentren en los filtros de la Cartilla, marcá tus servicios en la sección Servicios Médicos." />
                         <div className="mb-6 w-full">
-  <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 ml-1">
+  <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 ml-1">
     Matrícula <span className="text-red-400 ml-1">*</span>
     <Tooltip text="Ingresá únicamente los números de tu matrícula profesional." />
   </label>
@@ -1875,7 +1875,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
         matricula2: '',
         tipoMatricula2: (p.tipoMatricula || 'MP') === 'MP' ? 'MN' : 'MP'
       }))}
-      className="text-[11px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors uppercase tracking-widest flex items-center gap-1.5 mt-2 ml-1"
+      className="text-[15px] md:text-[11px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center gap-1.5 mt-2 ml-1"
     >
       <Plus className="w-3.5 h-3.5" /> Agregar segunda matrícula
     </button>
@@ -1883,13 +1883,13 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
 </div>
 </div>
                         <div className="mb-6 text-left">
-                          <label className="text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 block ml-1">Provincia Base</label>
+                          <label className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 block ml-1">Provincia Base</label>
                           <select id="provincia" value={formData.provincia} onChange={handleChange} className="w-full bg-gray-50/50 border border-gray-200 rounded-2xl px-5 py-3.5 text-base font-medium focus:outline-none focus:border-[#2D6A6A] text-[#1A3D3D] shadow-sm transition-colors">
                             {provincias.map(p => <option key={p} value={p}>{p}</option>)}
                           </select>
                         </div>
                         <div className="mb-6 text-left">
-                          <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 ml-1">
+                          <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 ml-1">
                             Cómo te identificas
                             <Tooltip text="Elegí cómo querés que se lea tu título en Google y en tu perfil. Si no especificás, aparece como Veterinaria/o." />
                           </label>
@@ -1903,7 +1903,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                                 key={op.valor || 'ninguno'}
                                 type="button"
                                 onClick={() => setFormData(prev => ({ ...prev, tituloGenero: op.valor }))}
-                                className={`px-2 py-3.5 rounded-2xl border text-[13px] font-bold transition-colors ${(formData.tituloGenero || '') === op.valor ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-gray-50/50 text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
+                                className={`px-2 py-3.5 rounded-2xl border text-[15px] md:text-[13px] font-bold transition-colors ${(formData.tituloGenero || '') === op.valor ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-gray-50/50 text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
                               >
                                 {op.texto}
                               </button>
@@ -1938,7 +1938,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                       >
                         <div className="flex items-start gap-3 bg-[#2D6A6A]/5 border border-[#2D6A6A]/15 rounded-2xl px-4 py-3.5 mb-6">
                           <Info className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" />
-                          <div className="text-[13px] font-medium text-[#1A3D3D] leading-relaxed">
+                          <div className="text-[15px] md:text-[13px] font-medium text-[#1A3D3D] leading-relaxed">
                             <p className="font-black mb-1">Cómo completar esta sección</p>
                             <p>1. Tocá un grupo y marcá lo que hacés.</p>
                             <p>2. Si falta algo, usá “Agregar otro servicio” dentro del grupo.</p>
@@ -2011,29 +2011,29 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                               <div key={grupo.id} className={`rounded-[20px] border transition-all duration-300 overflow-hidden ${isActive ? 'border-[#2D6A6A] bg-white shadow-sm' : 'border-gray-200 bg-white hover:border-[#2D6A6A]/50 hover:shadow-sm'}`}>
                                 <div className="p-4 flex items-center gap-3 cursor-pointer select-none" onClick={toggleGrupo}>
                                   <IconoGrupo className={`w-5 h-5 shrink-0 transition-colors duration-300 text-[#2D6A6A]`} />
-                                  <span className={`flex-1 text-sm font-black text-[#1A3D3D]`}>{grupo.grupo}</span>
+                                  <span className={`flex-1 text-[15px] md:text-sm font-black text-[#1A3D3D]`}>{grupo.grupo}</span>
                                   {isActive && !expandido && totalSeleccionadas > 0 && (
-                                    <span className="text-[11px] font-bold text-[#2D6A6A] bg-[#2D6A6A]/10 px-2.5 py-1 rounded-full shrink-0">{totalSeleccionadas} seleccionada{totalSeleccionadas !== 1 ? 's' : ''}</span>
+                                    <span className="text-[15px] md:text-[11px] font-bold text-[#2D6A6A] bg-[#2D6A6A]/10 px-2.5 py-1 rounded-full shrink-0">{totalSeleccionadas} seleccionada{totalSeleccionadas !== 1 ? 's' : ''}</span>
                                   )}
                                   {!expandido && totalSeleccionadas === 0 && (
-                                    <span className="text-[11px] font-bold text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full shrink-0">0 seleccionadas</span>
+                                    <span className="text-[15px] md:text-[11px] font-bold text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full shrink-0">0 seleccionadas</span>
                                   )}
                                   <ChevronDown strokeWidth={2} className={`w-5 h-5 transition-transform duration-300 shrink-0 ${expandido && isActive ? 'rotate-180 text-[#2D6A6A]' : 'text-[#666666]'}`} />
                                 </div>
                                 {isActive && !expandido && totalSeleccionadas > 0 && (
                                   <div className="px-4 pb-3 flex flex-wrap gap-1.5">
-                                    {seleccionadas.map(s => <span key={s} className="text-[11px] font-medium bg-[#F4F7F7] text-[#2D6A6A] border border-[#2D6A6A]/20 px-2.5 py-1 rounded-full">{s}</span>)}
-                                    {personalizados.map(s => <span key={s} className="text-[11px] font-medium bg-[#F4F7F7] text-[#666666] border border-gray-200 px-2.5 py-1 rounded-full">{s}</span>)}
+                                    {seleccionadas.map(s => <span key={s} className="text-[15px] md:text-[11px] font-medium bg-[#F4F7F7] text-[#2D6A6A] border border-[#2D6A6A]/20 px-2.5 py-1 rounded-full">{s}</span>)}
+                                    {personalizados.map(s => <span key={s} className="text-[15px] md:text-[11px] font-medium bg-[#F4F7F7] text-[#666666] border border-gray-200 px-2.5 py-1 rounded-full">{s}</span>)}
                                   </div>
                                 )}
                                 {expandido && (
                                   <div className="px-4 pb-5 border-t border-gray-100 pt-4 animate-in fade-in slide-in-from-top-2 duration-200">
-                                    <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-2">Marcá lo que hacés</p>
+                                    <p className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">Marcá lo que hacés</p>
                                     <div className="flex flex-col gap-2 mb-4">
                                       {grupo.opciones.map(opcion => {
                                         const isChecked = seleccionadas.includes(opcion);
                                         return (
-                                          <button key={opcion} type="button" onClick={() => { const nuevas = isChecked ? seleccionadas.filter(o => o !== opcion) : [...seleccionadas, opcion]; setFormData(prev => ({ ...prev, servicios: { ...prev.servicios, [grupo.id]: { ...grupoActual, subOpcionesSeleccionadas: nuevas } } })); }} className={`w-full justify-start px-4 py-2.5 rounded-xl text-[13px] font-bold border transition-colors flex items-center gap-3 ${isChecked ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}>
+                                          <button key={opcion} type="button" onClick={() => { const nuevas = isChecked ? seleccionadas.filter(o => o !== opcion) : [...seleccionadas, opcion]; setFormData(prev => ({ ...prev, servicios: { ...prev.servicios, [grupo.id]: { ...grupoActual, subOpcionesSeleccionadas: nuevas } } })); }} className={`w-full justify-start px-4 py-2.5 rounded-xl text-[15px] md:text-[13px] font-bold border transition-colors flex items-center gap-3 ${isChecked ? 'bg-[#1A3D3D] text-white border-[#1A3D3D]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}>
                                             <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 ${isChecked ? 'bg-white border-white' : 'border-gray-300'}`}>{isChecked && <Check className="w-3 h-3 text-[#1A3D3D]" />}</div>
                                             <span className="text-left">{opcion}</span>
                                           </button>
@@ -2047,7 +2047,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                                       const elegidos = formData[campoForm] || [];
                                       return (
                                         <div key={clave} className="mb-4 bg-[#F4F7F7] rounded-xl px-4 py-3">
-                                          <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-2">{datosAnimales.titulo} (opcional)</p>
+                                          <p className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">{datosAnimales.titulo} (opcional)</p>
                                           <div className="flex flex-wrap gap-2">
                                             {datosAnimales.opciones.map(animal => {
                                               const activo = elegidos.includes(animal);
@@ -2056,7 +2056,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                                                   key={animal}
                                                   type="button"
                                                   onClick={() => setFormData(prev => ({ ...prev, [campoForm]: activo ? (prev[campoForm] || []).filter(a => a !== animal) : [...(prev[campoForm] || []), animal] }))}
-                                                  className={`px-3 py-1.5 rounded-full text-[13px] font-medium border transition-colors ${activo ? 'bg-[#2D6A6A] text-white border-[#2D6A6A]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
+                                                  className={`px-3 py-1.5 rounded-full text-[15px] md:text-[13px] font-medium border transition-colors ${activo ? 'bg-[#2D6A6A] text-white border-[#2D6A6A]' : 'bg-white text-[#666666] border-gray-200 hover:border-[#2D6A6A]'}`}
                                                 >
                                                   {animal}
                                                 </button>
@@ -2069,29 +2069,29 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                                     {personalizados.length > 0 && (
                                       <div className="flex flex-col gap-2 mb-4">
                                         {personalizados.map(srv => (
-                                          <div key={srv} className="w-full justify-start px-4 py-2.5 rounded-xl text-[13px] font-bold border bg-[#1A3D3D] text-white border-[#1A3D3D] flex items-center gap-3">
+                                          <div key={srv} className="w-full justify-start px-4 py-2.5 rounded-xl text-[15px] md:text-[13px] font-bold border bg-[#1A3D3D] text-white border-[#1A3D3D] flex items-center gap-3">
                                             <div className="w-4 h-4 rounded-[4px] bg-white border-white border flex items-center justify-center shrink-0"><Check className="w-3 h-3 text-[#1A3D3D]" /></div>
                                             <span className="flex-1 text-left">{srv}</span>
-                                            <span className="text-[12px] font-medium text-white/70 shrink-0">Propio · no aparece en filtros</span>
+                                            <span className="text-[15px] md:text-[12px] font-medium text-white/70 shrink-0">Propio · no aparece en filtros</span>
                                             <button type="button" onClick={() => quitarPersonalizado(srv)} className="shrink-0 opacity-60 hover:opacity-100 transition-opacity"><X className="w-3.5 h-3.5" /></button>
                                           </div>
                                         ))}
                                       </div>
                                     )}
                                     <div className="mt-4 border-t border-gray-100 pt-4">
-                                      <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-1.5 block">Nota sobre cómo trabajás en esta área (opcional)</label>
-                                      <textarea placeholder="Ej: cirugías complejas de columna y cadera..." value={grupoActual.desc || ''} maxLength={200} rows={2} onChange={(e) => { setFormData(prev => ({ ...prev, servicios: { ...prev.servicios, [grupo.id]: { ...grupoActual, desc: e.target.value } } })); }} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm resize-none focus:border-[#2D6A6A] outline-none text-[#1A3D3D] font-medium" />
-                                      <p className={`text-right text-[11px] font-bold mt-1 ${(grupoActual.desc?.length || 0) >= 180 ? 'text-red-400' : 'text-gray-300'}`}>{grupoActual.desc?.length || 0} / 200</p>
+                                      <label className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block">Nota sobre cómo trabajás en esta área (opcional)</label>
+                                      <textarea placeholder="Ej: cirugías complejas de columna y cadera..." value={grupoActual.desc || ''} maxLength={200} rows={2} onChange={(e) => { setFormData(prev => ({ ...prev, servicios: { ...prev.servicios, [grupo.id]: { ...grupoActual, desc: e.target.value } } })); }} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm resize-none focus:border-[#2D6A6A] outline-none text-[#1A3D3D] font-medium" />
+                                      <p className={`text-right text-[15px] md:text-[11px] font-bold mt-1 ${(grupoActual.desc?.length || 0) >= 180 ? 'text-red-400' : 'text-gray-300'}`}>{grupoActual.desc?.length || 0} / 200</p>
                                     </div>
                                     <div className="border-t border-gray-100 pt-4 mt-2">
-                                      <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-2">¿Falta algo? Agregá otro servicio</p>
+                                      <p className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-2">¿Falta algo? Agregá otro servicio</p>
                                       <div className="flex gap-2">
-                                        <input type="text" value={nuevoServicio} placeholder="Ej: Cirugía de columna" onChange={(e) => setNuevoServicio(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); agregarPersonalizado(); } }} className="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:border-[#2D6A6A] outline-none text-[#1A3D3D]" />
+                                        <input type="text" value={nuevoServicio} placeholder="Ej: Cirugía de columna" onChange={(e) => setNuevoServicio(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); agregarPersonalizado(); } }} className="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-[15px] md:text-sm font-medium focus:border-[#2D6A6A] outline-none text-[#1A3D3D]" />
                                         <button type="button" onClick={agregarPersonalizado} className="bg-[#2D6A6A] text-white p-2.5 rounded-xl hover:bg-[#1A3D3D] transition-colors shrink-0"><Plus className="w-4 h-4" /></button>
                                       </div>
-                                      <p className="text-[13px] text-gray-400 font-medium mt-2 leading-snug">Los servicios que agregues se ven en tu perfil, pero no aparecen en los filtros de la Cartilla.</p>
+                                      <p className="text-[15px] md:text-[13px] text-gray-400 font-medium mt-2 leading-snug">Los servicios que agregues se ven en tu perfil, pero no aparecen en los filtros de la Cartilla.</p>
                                     </div>
-                                    <button type="button" onClick={cerrarGrupo} className="w-full mt-5 py-3 rounded-xl bg-[#1A3D3D] text-white text-[13px] font-bold hover:bg-[#2D6A6A] transition-colors flex items-center justify-center gap-2">
+                                    <button type="button" onClick={cerrarGrupo} className="w-full mt-5 py-3 rounded-xl bg-[#1A3D3D] text-white text-[15px] md:text-[13px] font-bold hover:bg-[#2D6A6A] transition-colors flex items-center justify-center gap-2">
                                       <Check className="w-4 h-4" /> Listo
                                     </button>
                                   </div>
@@ -2122,15 +2122,15 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                               </div>
                               <div className="flex-1 space-y-3">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                  <input type="text" placeholder="Título (Ej: Especialista)" value={item.titulo} onChange={(e) => handleArrayUpdate('trayectoria', item.id, 'titulo', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-bold focus:border-[#2D6A6A] outline-none" />
-                                  <input type="text" placeholder="Entidad / Año" value={item.desc} onChange={(e) => handleArrayUpdate('trayectoria', item.id, 'desc', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-[#2D6A6A] outline-none" />
+                                  <input type="text" placeholder="Título (Ej: Especialista)" value={item.titulo} onChange={(e) => handleArrayUpdate('trayectoria', item.id, 'titulo', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm font-bold focus:border-[#2D6A6A] outline-none" />
+                                  <input type="text" placeholder="Entidad / Año" value={item.desc} onChange={(e) => handleArrayUpdate('trayectoria', item.id, 'desc', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm focus:border-[#2D6A6A] outline-none" />
                                 </div>
-                                <input type="text" placeholder="Dato extra (opcional)" value={item.extra || ""} onChange={(e) => handleArrayUpdate('trayectoria', item.id, 'extra', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-xs italic focus:border-[#2D6A6A] outline-none" />
+                                <input type="text" placeholder="Dato extra (opcional)" value={item.extra || ""} onChange={(e) => handleArrayUpdate('trayectoria', item.id, 'extra', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-xs italic focus:border-[#2D6A6A] outline-none" />
                               </div>
                               <button onClick={() => handleArrayRemove('trayectoria', item.id)} className="text-gray-300 hover:text-red-500 shrink-0"><Trash2 className="w-5 h-5" /></button>
                             </div>
                           ))}
-                          <button onClick={() => handleArrayAdd('trayectoria', { titulo: "", desc: "", extra: "" })} className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-widest flex items-center justify-center gap-2">
+                          <button onClick={() => handleArrayAdd('trayectoria', { titulo: "", desc: "", extra: "" })} className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2">
                             <Plus className="w-4 h-4" /> Agregar Logro Académico
                           </button>
                         </div>
@@ -2146,14 +2146,14 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
 
       {formData.atiendeVirtual && (
         <div className="mt-4 pl-4 border-l-2 border-[#2D6A6A]/20">
-          <p className="text-sm font-bold text-[#1A3D3D] mb-2">¿Cómo sacan turno los tutores?</p>
+          <p className="text-[15px] md:text-sm font-bold text-[#1A3D3D] mb-2">¿Cómo sacan turno los tutores?</p>
           <div className="flex flex-wrap gap-2 mb-3">
             {[{ valor: 'whatsapp', texto: 'Por mi WhatsApp' }, { valor: 'link', texto: 'Con un link' }].map((op) => (
               <button
                 key={op.valor}
                 type="button"
                 onClick={() => setFormData(p => ({ ...p, turnoVirtualTipo: op.valor }))}
-                className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 ease-in-out ${
+                className={`px-4 py-2.5 rounded-xl text-[15px] md:text-sm font-bold transition-all duration-300 ease-in-out ${
                   (formData.turnoVirtualTipo || 'whatsapp') === op.valor
                     ? 'bg-[#2D6A6A] text-white shadow-md'
                     : 'bg-[#F4F7F7] text-[#1A3D3D] hover:bg-gray-200'
@@ -2172,10 +2172,10 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                 placeholder="Pegá el link de tu calendario o de tu página"
                 className="w-full bg-[#F4F7F7] rounded-2xl px-5 py-4 text-[#333333] outline-none border border-transparent focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 transition-all duration-300 ease-in-out"
               />
-              <p className="text-sm text-[#666666] mt-2">Puede ser Calendly, Google Calendar, tu página o lo que uses. Si lo dejás vacío, los tutores te escriben por WhatsApp.</p>
+              <p className="text-[15px] md:text-sm text-[#666666] mt-2">Puede ser Calendly, Google Calendar, tu página o lo que uses. Si lo dejás vacío, los tutores te escriben por WhatsApp.</p>
             </>
           ) : (
-            <p className="text-sm text-[#666666]">Los tutores te escriben por tu WhatsApp para coordinar la consulta.</p>
+            <p className="text-[15px] md:text-sm text-[#666666]">Los tutores te escriben por tu WhatsApp para coordinar la consulta.</p>
           )}
         </div>
       )}
@@ -2205,12 +2205,12 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
   <div className="mt-5 animate-in fade-in slide-in-from-top-2 duration-300">
     <div className="flex items-start gap-3 bg-[#25D366]/8 border border-[#25D366]/20 rounded-2xl px-4 py-3.5 mb-4">
       <Phone className="w-4 h-4 text-[#25D366] shrink-0 mt-0.5" />
-      <p className="text-xs font-medium text-[#1A3D3D] leading-relaxed">
+      <p className="text-[15px] md:text-xs font-medium text-[#1A3D3D] leading-relaxed">
         Como {formData.atiendeDomicilio ? 'ofrecés consultas a domicilio' : 'hacés consultas virtuales'}, tu WhatsApp es <span className="font-black">obligatorio y visible para todo el público</span> para que los tutores puedan coordinar con vos.
       </p>
     </div>
     <div className="mb-6 w-full">
-      <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 ml-1">
+      <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 ml-1">
         Tu número de WhatsApp <span className="text-red-400 ml-1">*</span>
       </label>
       <div className="flex items-center border border-gray-200 rounded-2xl bg-gray-50/50 focus-within:border-[#2D6A6A] transition-all overflow-hidden">
@@ -2259,7 +2259,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
     {/* AVISO EXPLICATIVO */}
     <div className="flex items-start gap-3 bg-[#2D6A6A]/5 border border-[#2D6A6A]/15 rounded-2xl px-4 py-3.5 mb-6">
       <MapPin className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" />
-      <p className="text-xs font-medium text-[#1A3D3D] leading-relaxed">
+      <p className="text-[15px] md:text-xs font-medium text-[#1A3D3D] leading-relaxed">
         Agrupá las clínicas por zona geográfica. Ej: <span className="font-black">Zona Norte</span> con todas las clínicas de esa zona, y otra tarjeta para <span className="font-black">Zona Sur</span>.
       </p>
     </div>
@@ -2278,7 +2278,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               placeholder="Nombre de la zona (Ej: Zona Oeste)"
               value={z.nombre}
               onChange={(e) => handleArrayUpdate('zonas', z.id, 'nombre', e.target.value)}
-              className="flex-1 bg-transparent text-sm font-black text-[#1A3D3D] uppercase tracking-wide outline-none placeholder:text-gray-400 placeholder:font-medium placeholder:normal-case placeholder:tracking-normal"
+              className="flex-1 bg-transparent text-[15px] md:text-sm font-black text-[#1A3D3D] uppercase tracking-wide outline-none placeholder:text-gray-400 placeholder:font-medium placeholder:normal-case placeholder:tracking-normal"
             />
             <button
               onClick={() => handleArrayRemove('zonas', z.id)}
@@ -2317,7 +2317,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                         el.dataset.clinicaId = c.id;
                         el.dataset.tipo = 'nombre';
                       }}
-                      className="flex-1 text-sm font-bold text-[#1A3D3D] outline-none placeholder:font-medium placeholder:text-gray-300 min-w-0"
+                      className="flex-1 text-[15px] md:text-sm font-bold text-[#1A3D3D] outline-none placeholder:font-medium placeholder:text-gray-300 min-w-0"
                     />
                     <button
                       onClick={() => {
@@ -2336,11 +2336,11 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                       placeholder="Barrio (opcional)"
                       value={c.barrio || ''}
                       onChange={(e) => updateClinica(z.id, c.id, 'barrio', e.target.value)}
-                      className="flex-1 text-xs text-gray-400 outline-none placeholder:text-gray-300 min-w-0"
+                      className="flex-1 text-[15px] md:text-xs text-gray-400 outline-none placeholder:text-gray-300 min-w-0"
                     />
                   </div>
                   {(c.nombrePropio || '').trim() && !c.placeId && (
-                    <p className="px-4 pb-3 -mt-1 text-[11px] font-bold text-[#FF9800] flex items-center gap-1.5">
+                    <p className="px-4 pb-3 -mt-1 text-[15px] md:text-[11px] font-bold text-[#FF9800] flex items-center gap-1.5">
                       <AlertTriangle className="w-3 h-3 shrink-0" /> Elegí una sugerencia de Google al escribir el nombre
                     </p>
                   )}
@@ -2367,7 +2367,7 @@ ref={(el) => {
   el.dataset.zonaId = z.id;
   el.dataset.clinicaId = c.id;
 }}
-                      className="flex-1 text-sm text-[#666666] outline-none placeholder:text-gray-300"
+                      className="flex-1 text-[15px] md:text-sm text-[#666666] outline-none placeholder:text-gray-300"
                     />
                     {(c.placeId || c.direccion) && (
   <a 
@@ -2377,14 +2377,14 @@ ref={(el) => {
     } 
     target="_blank" 
     rel="noreferrer" 
-    className="shrink-0 text-[11px] font-bold text-[#2D6A6A] bg-white px-2.5 py-1.5 rounded-lg border border-[#2D6A6A]/20 hover:text-[#1A3D3D] transition-colors"
+    className="shrink-0 text-[15px] md:text-[11px] font-bold text-[#2D6A6A] bg-white px-2.5 py-1.5 rounded-lg border border-[#2D6A6A]/20 hover:text-[#1A3D3D] transition-colors"
   >
     Ver
   </a>
 )}
                   </div>
                   {!c.placeId && ((c.nombrePropio || '').trim() || (c.direccion || '').trim()) && (
-                    <p className="px-4 pb-3 -mt-1 text-[11px] font-bold text-[#FF9800] flex items-center gap-1.5">
+                    <p className="px-4 pb-3 -mt-1 text-[15px] md:text-[11px] font-bold text-[#FF9800] flex items-center gap-1.5">
                       <AlertTriangle className="w-3 h-3 shrink-0" />
                       {c.direccion?.trim() ? 'Elegí una opción de la lista que aparece al escribir' : 'Falta cargar y confirmar la dirección'}
                     </p>
@@ -2399,7 +2399,7 @@ ref={(el) => {
                     placeholder="Teléfono o WhatsApp (opcional)"
                     value={c.telefono || ''}
                     onChange={(e) => updateClinica(z.id, c.id, 'telefono', e.target.value)}
-                    className="flex-1 text-sm text-[#666666] outline-none placeholder:text-gray-300"
+                    className="flex-1 text-[15px] md:text-sm text-[#666666] outline-none placeholder:text-gray-300"
                   />
                 </div>
               </div>
@@ -2410,7 +2410,7 @@ ref={(el) => {
                 const newClinicas = [...z.clinicas, { id: Date.now(), nombre: "", direccion: "", placeId: "" }];
                 handleArrayUpdate('zonas', z.id, 'clinicas', newClinicas);
               }}
-              className="w-full py-3 border-2 border-dashed border-[#2D6A6A]/20 rounded-xl text-[11px] font-bold text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]/40 transition-colors flex items-center justify-center gap-1.5 uppercase tracking-widest"
+              className="w-full py-3 border-2 border-dashed border-[#2D6A6A]/20 rounded-xl text-[15px] md:text-[11px] font-bold text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]/40 transition-colors flex items-center justify-center gap-1.5 uppercase tracking-[0.08em] md:tracking-widest"
             >
               <Plus className="w-3.5 h-3.5" /> Añadir clínica en {z.nombre || 'esta zona'}
             </button>
@@ -2420,7 +2420,7 @@ ref={(el) => {
 
       <button
         onClick={() => handleArrayAdd('zonas', { nombre: "", clinicas: [] })}
-        className="w-full py-4 bg-[#1A3D3D] text-white rounded-xl text-[11px] font-bold uppercase tracking-widest hover:bg-[#2D6A6A] transition-all flex items-center justify-center gap-2 shadow-md"
+        className="w-full py-4 bg-[#1A3D3D] text-white rounded-xl text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest hover:bg-[#2D6A6A] transition-all flex items-center justify-center gap-2 shadow-md"
       >
         <Plus className="w-4 h-4" /> Crear nueva zona geográfica
       </button>
@@ -2452,7 +2452,7 @@ ref={(el) => {
                             {!isPro && (
                               <div className="flex items-start gap-3 bg-yellow-50 border border-yellow-100 rounded-2xl px-4 py-3.5">
                                 <Lock className="w-4 h-4 text-yellow-500 shrink-0 mt-0.5" />
-                                <p className="text-xs font-medium text-yellow-800 leading-relaxed">
+                                <p className="text-[15px] md:text-xs font-medium text-yellow-800 leading-relaxed">
                                   Con el plan Básico podés subir hasta <span className="font-black">4 fotos</span>. Actualizá a PRO para llegar a 15.
                                 </p>
                               </div>
@@ -2473,7 +2473,7 @@ ref={(el) => {
                                       />
                                       {item.esSensible && (
                                         <div className="absolute inset-0 bg-[#1A3D3D]/70 flex items-center justify-center pointer-events-none">
-                                          <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[11px] font-black uppercase tracking-widest px-2.5 py-1.5 rounded-full">
+                                          <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1.5 rounded-full">
                                             <AlertTriangle className="w-3 h-3" /> Sensible
                                           </span>
                                         </div>
@@ -2526,7 +2526,7 @@ ref={(el) => {
                                             )
                                           }));
                                         }}
-                                        className="w-full text-[11px] font-medium text-[#666666] bg-transparent outline-none placeholder:text-gray-300 border-b border-gray-100 pb-1 focus:border-[#2D6A6A] transition-colors"
+                                        className="w-full text-[15px] md:text-[11px] font-medium text-[#666666] bg-transparent outline-none placeholder:text-gray-300 border-b border-gray-100 pb-1 focus:border-[#2D6A6A] transition-colors"
                                       />
                                     </div>
                                   </div>
@@ -2539,7 +2539,7 @@ ref={(el) => {
                               <>
                                 <label
                                   htmlFor="galeria-upload"
-                                  className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
+                                  className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                   <Plus className="w-4 h-4" />
                                   Agregar foto ({cantActual}/{limite})
@@ -2584,7 +2584,7 @@ ref={(el) => {
                                 />
                               </>
                             ) : (
-                              <div className="w-full py-4 border-2 border-dashed border-gray-200 bg-gray-50 rounded-xl text-gray-400 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-not-allowed">
+                              <div className="w-full py-4 border-2 border-dashed border-gray-200 bg-gray-50 rounded-xl text-gray-400 text-[15px] md:text-xs font-bold uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2 cursor-not-allowed">
                                 <Lock className="w-4 h-4" />
                                 Límite alcanzado ({limite}/{limite})
                               </div>
@@ -2608,7 +2608,7 @@ ref={(el) => {
                       <InputGroup label="Email de contacto" id="emailContacto" type="email" value={formData.emailContacto} onChange={handleChange} required tooltip="El email para que te escriban desde tu perfil. Abajo elegís quién lo puede ver." />
                       {/* Quién lo va a ver, según la opción elegida (PV-028) */}
                       {formData.emailContacto && (
-                        <p className="text-[13px] font-medium text-[#2D6A6A] -mt-4 mb-4 ml-1">
+                        <p className="text-[15px] md:text-[13px] font-medium text-[#2D6A6A] -mt-4 mb-4 ml-1">
                           {visibilidadEmail(formData.emailVisibilidad) === 'registrados'
                             ? 'Lo van a ver solo colegas con cuenta verificada.'
                             : 'Lo va a ver cualquier persona que entre a tu perfil.'}
@@ -2618,7 +2618,7 @@ ref={(el) => {
 {/* VISIBILIDAD DEL EMAIL */}
 {formData.emailContacto && (
   <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4 -mt-2 mb-6">
-    <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">¿Quién puede ver tu email?</p>
+    <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-3">¿Quién puede ver tu email?</p>
     <div className="flex flex-col gap-2">
       <label className="flex items-center gap-3 cursor-pointer group">
         <input
@@ -2630,8 +2630,8 @@ ref={(el) => {
           className="accent-[#2D6A6A] w-4 h-4"
         />
         <div>
-          <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Todo público</p>
-          <p className="text-xs text-gray-400 font-medium">Cualquier visitante puede ver tu email de contacto.</p>
+          <p className="text-[15px] md:text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Todo público</p>
+          <p className="text-[15px] md:text-xs text-gray-400 font-medium">Cualquier visitante puede ver tu email de contacto.</p>
         </div>
       </label>
       <div className="w-full h-px bg-gray-200 my-1"></div>
@@ -2645,8 +2645,8 @@ ref={(el) => {
           className="accent-[#2D6A6A] w-4 h-4"
         />
         <div>
-          <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Solo colegas</p>
-          <p className="text-xs text-gray-400 font-medium">Solo lo ven colegas con cuenta verificada.</p>
+          <p className="text-[15px] md:text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Solo colegas</p>
+          <p className="text-[15px] md:text-xs text-gray-400 font-medium">Solo lo ven colegas con cuenta verificada.</p>
         </div>
       </label>
     </div>
@@ -2656,7 +2656,7 @@ ref={(el) => {
   {(formData.atiendeDomicilio || formData.atiendeVirtual) ? (
     <div className="flex items-start gap-3 bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3.5">
       <Phone className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-      <p className="text-[13px] font-medium text-[#666666] leading-relaxed">
+      <p className="text-[15px] md:text-[13px] font-medium text-[#666666] leading-relaxed">
         <span className="font-black text-[#1A3D3D]">Tu WhatsApp es visible para todos</span>, porque {formData.atiendeDomicilio ? 'atendés a domicilio' : 'hacés consultas virtuales'} y así te contactan los tutores. El número se carga en <span className="font-black text-[#1A3D3D]">Cómo y dónde atendés</span>.
       </p>
     </div>
@@ -2666,7 +2666,7 @@ ref={(el) => {
       {formData.whatsappActivo && (
     <div className="mt-4 space-y-4 animate-in slide-in-from-top-2 duration-300">
       <div className="mb-6 w-full">
-        <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 ml-1">
+        <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 ml-1">
           Tu número de WhatsApp
         </label>
         <div className="flex items-center border border-gray-200 rounded-2xl bg-gray-50/50 focus-within:border-[#2D6A6A] transition-all overflow-hidden">
@@ -2687,7 +2687,7 @@ ref={(el) => {
       
 {/* VISIBILIDAD DEL WHATSAPP */}
       <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4">
-        <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">¿Quién puede ver tu WhatsApp?</p>
+        <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-3">¿Quién puede ver tu WhatsApp?</p>
         <div className="flex flex-col gap-2">
           <label className="flex items-center gap-3 cursor-pointer group">
             <input
@@ -2699,8 +2699,8 @@ ref={(el) => {
               className="accent-[#2D6A6A] w-4 h-4"
             />
             <div>
-              <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Todo público</p>
-              <p className="text-xs text-gray-400 font-medium">Cualquier visitante puede contactarte por WhatsApp, incluso usuarios sin cuenta.</p>
+              <p className="text-[15px] md:text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Todo público</p>
+              <p className="text-[15px] md:text-xs text-gray-400 font-medium">Cualquier visitante puede contactarte por WhatsApp, incluso usuarios sin cuenta.</p>
             
             </div>
           </label>
@@ -2715,8 +2715,8 @@ ref={(el) => {
               className="accent-[#2D6A6A] w-4 h-4"
             />
             <div>
-              <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Solo colegas</p>
-              <p className="text-xs text-gray-400 font-medium">El botón de WhatsApp solo aparece para colegas con cuenta verificada.</p>
+              <p className="text-[15px] md:text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Solo colegas</p>
+              <p className="text-[15px] md:text-xs text-gray-400 font-medium">El botón de WhatsApp solo aparece para colegas con cuenta verificada.</p>
             </div>
           </label>
           <div className="w-full h-px bg-gray-200 my-1"></div>
@@ -2730,8 +2730,8 @@ ref={(el) => {
               className="accent-[#2D6A6A] w-4 h-4"
             />
             <div>
-              <p className="text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Nadie</p>
-              <p className="text-xs text-gray-400 font-medium">El botón de WhatsApp no se muestra en tu perfil.</p>
+              <p className="text-[15px] md:text-sm font-bold text-[#1A3D3D] group-hover:text-[#2D6A6A] transition-colors">Nadie</p>
+              <p className="text-[15px] md:text-xs text-gray-400 font-medium">El botón de WhatsApp no se muestra en tu perfil.</p>
             </div>
           </label>
         </div>
@@ -2746,12 +2746,12 @@ ref={(el) => {
                       <div className="w-full h-px bg-gray-100 my-6"></div>
 
                       <div className="flex items-center gap-2 mb-4 text-left">
-                        <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Redes Sociales (Opcional)</h3>
+                        <h3 className="text-[15px] md:text-xs font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest ml-1">Redes Sociales (Opcional)</h3>
                         <Tooltip text="Copia el link (URL) de tu perfil y pégalo aquí. Si dejas el campo vacío, el ícono correspondiente no aparecerá en tu perfil público." />
                       </div>
                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
   <div className="mb-6 w-full">
-    <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 ml-1">
+    <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 ml-1">
       Instagram — usuario
     </label>
     <div className="relative flex items-center border border-gray-200 rounded-2xl bg-gray-50/50 focus-within:border-[#2D6A6A] transition-all px-5 py-3.5">
@@ -2767,7 +2767,7 @@ ref={(el) => {
     </div>
   </div>
   <div className="mb-6 w-full">
-    <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 ml-1">
+    <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 ml-1">
       TikTok — usuario
     </label>
     <div className="relative flex items-center border border-gray-200 rounded-2xl bg-gray-50/50 focus-within:border-[#2D6A6A] transition-all px-5 py-3.5">
@@ -2810,7 +2810,7 @@ ref={(el) => {
                 <div className="mb-8 flex justify-between items-end">
                    <div>
                      <h3 className="text-2xl font-black text-[#1A3D3D] font-['Montserrat'] flex items-center gap-2">Casos Clínicos </h3>
-                     <p className="text-sm text-[#666666] mt-1">Sube fotos del antes y después para generar confianza en tu trabajo.</p>
+                     <p className="text-[15px] md:text-sm text-[#666666] mt-1">Sube fotos del antes y después para generar confianza en tu trabajo.</p>
                    </div>
                 </div>
 
@@ -2833,7 +2833,7 @@ ref={(el) => {
                           ))}
                           <label htmlFor={`c-img-${item.id}`} className="w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] cursor-pointer transition-colors bg-white">
                             <ImageIcon className="w-5 h-5 mb-0.5" />
-                            <span className="text-[11px] font-black uppercase">Foto</span>
+                            <span className="text-[15px] md:text-[11px] font-black uppercase">Foto</span>
                           </label>
                           <input type="file" id={`c-img-${item.id}`} className="hidden" accept="image/*" multiple onChange={(e) => {
   const files = Array.from(e.target.files);
@@ -2852,16 +2852,16 @@ ref={(el) => {
                         <div className="flex-1 space-y-3">
                           <div className="flex gap-3">
                             <div className="w-1/3">
-                              <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Paciente</label>
-                              <input type="text" placeholder="Ej: Firulais" value={item.nombre} onChange={(e) => handleArrayUpdate('casos', item.id, 'nombre', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-bold focus:border-[#2D6A6A] outline-none" />
+                              <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Paciente</label>
+                              <input type="text" placeholder="Ej: Firulais" value={item.nombre} onChange={(e) => handleArrayUpdate('casos', item.id, 'nombre', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm font-bold focus:border-[#2D6A6A] outline-none" />
                             </div>
                             <div className="w-2/3">
-                              <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Patología o Motivo</label>
-                              <input type="text" placeholder="Ej: Corrección de luxación patelar" value={item.patologia} onChange={(e) => handleArrayUpdate('casos', item.id, 'patologia', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm text-[#2D6A6A] font-medium focus:border-[#2D6A6A] outline-none" />
+                              <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Patología o Motivo</label>
+                              <input type="text" placeholder="Ej: Corrección de luxación patelar" value={item.patologia} onChange={(e) => handleArrayUpdate('casos', item.id, 'patologia', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm text-[#2D6A6A] font-medium focus:border-[#2D6A6A] outline-none" />
                             </div>
                           </div>
                           <div>
-                            <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Relato del caso</label>
+                            <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Relato del caso</label>
                             <div>
   <textarea 
   placeholder="Cuenta la historia clínica, tratamiento aplicado y la evolución..." 
@@ -2877,9 +2877,9 @@ ref={(el) => {
     e.target.style.height = `${e.target.scrollHeight}px`;
   }}
   rows={4}
-  className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm resize-none focus:border-[#2D6A6A] outline-none text-[#1A3D3D] overflow-hidden"
+  className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm resize-none focus:border-[#2D6A6A] outline-none text-[#1A3D3D] overflow-hidden"
 />
-  <p className={`text-right text-[11px] font-bold mt-1 mr-1 ${(item.desc?.length || 0) >= 550 ? 'text-red-400' : 'text-gray-400'}`}>
+  <p className={`text-right text-[15px] md:text-[11px] font-bold mt-1 mr-1 ${(item.desc?.length || 0) >= 550 ? 'text-red-400' : 'text-gray-400'}`}>
     {item.desc?.length || 0} / 600
   </p>
 </div>
@@ -2888,7 +2888,7 @@ ref={(el) => {
                       </div>
                     </div>
                   ))}
-                  <button onClick={() => handleArrayAdd('casos', { nombre: "", patologia: "", desc: "", fotos: [] })} className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-widest flex items-center justify-center gap-2">
+                  <button onClick={() => handleArrayAdd('casos', { nombre: "", patologia: "", desc: "", fotos: [] })} className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2">
                     <Plus className="w-4 h-4" /> Publicar Nuevo Caso
                   </button>
                 </div>
@@ -2901,7 +2901,7 @@ ref={(el) => {
                    <h3 className="text-2xl font-black text-[#1A3D3D] font-['Montserrat'] flex items-center gap-2">Publicaciones y Papers</h3>
                   
                    <p className="text-m text-[#666666] mt-1">Compartí tus investigaciones científicas en formato PDF de forma directa.</p>
-                   <p className="text-sm text-[#666666] mt-1">Se verán publicados en la sección de Publicaciones Cientificas para que tus colegas puedan verlos.</p>
+                   <p className="text-[15px] md:text-sm text-[#666666] mt-1">Se verán publicados en la sección de Publicaciones Cientificas para que tus colegas puedan verlos.</p>
                 </div>
 
                 <div className="space-y-6">
@@ -2941,11 +2941,11 @@ ref={(el) => {
                                 {item.portada ? <img src={item.portada} alt="Portada" className="w-full h-full object-cover" /> : <BookOpen className="w-6 h-6" />}
                               </div>
                               <div className="min-w-0 flex-1">
-                                <h4 className="font-bold text-[#1A3D3D] text-sm md:text-base truncate">{item.titulo}</h4>
-                                <p className="text-xs text-[#666666] font-medium mt-0.5">{item.categoria} • {item.anio} • 📎 PDF Adjunto</p>
+                                <h4 className="font-bold text-[#1A3D3D] text-[15px] md:text-base truncate">{item.titulo}</h4>
+                                <p className="text-[15px] md:text-xs text-[#666666] font-medium mt-0.5">{item.categoria} • {item.anio} • 📎 PDF Adjunto</p>
                               </div>
                             </div>
-                            <button onClick={() => handleArrayUpdate('papers', item.id, 'isEditing', true)} className="text-sm font-bold text-[#4DB6AC] hover:text-[#2D6A6A] transition-colors bg-white px-4 py-2 rounded-xl shadow-sm border border-gray-100">
+                            <button onClick={() => handleArrayUpdate('papers', item.id, 'isEditing', true)} className="text-[15px] md:text-sm font-bold text-[#4DB6AC] hover:text-[#2D6A6A] transition-colors bg-white px-4 py-2 rounded-xl shadow-sm border border-gray-100">
                               Editar
                             </button>
                           </div>
@@ -2958,7 +2958,7 @@ ref={(el) => {
                                 
                                 {/* 1. PORTADA */}
                                 <div>
-                                  <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Portada (Opcional)</label>
+                                  <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Portada (Opcional)</label>
                                   <div className="relative w-full aspect-square rounded-xl overflow-hidden border-2 border-gray-200 group/img shadow-sm bg-white">
                                     {item.portada ? (
                                       <>
@@ -2971,7 +2971,7 @@ ref={(el) => {
                                       <>
                                         <label htmlFor={`portada-${item.id}`} className="w-full h-full flex flex-col items-center justify-center text-gray-400 hover:bg-gray-50 hover:text-[#2D6A6A] cursor-pointer transition-colors border-dashed border-2 border-transparent hover:border-[#2D6A6A]/40">
                                           <ImageIcon className="w-6 h-6 mb-1" />
-                                          <span className="text-[11px] font-black uppercase text-center px-2">Subir<br/>Imagen</span>
+                                          <span className="text-[15px] md:text-[11px] font-black uppercase text-center px-2">Subir<br/>Imagen</span>
                                         </label>
                                         <input type="file" id={`portada-${item.id}`} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'paper', item.id)} />
                                       </>
@@ -2981,11 +2981,11 @@ ref={(el) => {
 
                                 {/* 2. PDF CON DRAG & DROP */}
                                 <div>
-                                  <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Archivo <span className="text-red-400 ml-1">*</span></label>
+                                  <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Archivo <span className="text-red-400 ml-1">*</span></label>
                                   {item.pdfUrl ? (
                                     <div className="relative w-full py-4 bg-[#4DB6AC]/10 border-2 border-[#4DB6AC] rounded-xl flex flex-col items-center justify-center text-center gap-1 shadow-sm">
                                       <FileDown className="w-6 h-6 text-[#2D6A6A]" />
-                                      <span className="text-[11px] font-bold text-[#1A3D3D] max-w-[120px] truncate block px-2" title={item.fileName}>{item.fileName}</span>
+                                      <span className="text-[15px] md:text-[11px] font-bold text-[#1A3D3D] max-w-[120px] truncate block px-2" title={item.fileName}>{item.fileName}</span>
                                       <button 
                                         onClick={(e) => { e.preventDefault(); handlePdfRemove(item.id, item.storagePath); }} 
                                         className="absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full shadow-md hover:bg-red-600"
@@ -3015,12 +3015,12 @@ ref={(el) => {
                                       {isUploadingPdf ? (
                                         <>
                                           <CirculoCarga className="w-5 h-5 mb-1 text-[#4DB6AC]" />
-                                          <span className="text-[11px] font-black uppercase text-[#2D6A6A]">{pdfUploadProgress}%</span>
+                                          <span className="text-[15px] md:text-[11px] font-black uppercase text-[#2D6A6A]">{pdfUploadProgress}%</span>
                                         </>
                                       ) : (
                                         <>
                                           <UploadCloud className="w-6 h-6 mb-1" />
-                                          <span className="text-[11px] font-black uppercase tracking-widest leading-tight">Arrastrá o<br/>Subí PDF</span>
+                                          <span className="text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest leading-tight">Arrastrá o<br/>Subí PDF</span>
                                         </>
                                       )}
                                     </label>
@@ -3032,17 +3032,17 @@ ref={(el) => {
                               {/* CAMPOS DE TEXTO */}
                               <div className="flex-1 space-y-4">
                                 <div>
-                                  <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Título de la Investigación <span className="text-red-400 ml-1">*</span></label>
-                                  <input type="text" placeholder="Ej: Efectos de la dieta BARF en caninos..." value={item.titulo} onChange={(e) => handleArrayUpdate('papers', item.id, 'titulo', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-bold focus:border-[#2D6A6A] outline-none shadow-sm" />
+                                  <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Título de la Investigación <span className="text-red-400 ml-1">*</span></label>
+                                  <input type="text" placeholder="Ej: Efectos de la dieta BARF en caninos..." value={item.titulo} onChange={(e) => handleArrayUpdate('papers', item.id, 'titulo', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm font-bold focus:border-[#2D6A6A] outline-none shadow-sm" />
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   <div>
-                                    <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Año de Publicación <span className="text-red-400 ml-1">*</span></label>
-                                    <input type="number" max={new Date().getFullYear()} min="1950" placeholder="Ej: 2025" value={item.anio} onChange={(e) => handleArrayUpdate('papers', item.id, 'anio', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-[#2D6A6A] outline-none shadow-sm" />
+                                    <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Año de Publicación <span className="text-red-400 ml-1">*</span></label>
+                                    <input type="number" max={new Date().getFullYear()} min="1950" placeholder="Ej: 2025" value={item.anio} onChange={(e) => handleArrayUpdate('papers', item.id, 'anio', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm focus:border-[#2D6A6A] outline-none shadow-sm" />
                                   </div>
                                   <div>
-                                    <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Categoría / Etiqueta <span className="text-red-400 ml-1">*</span></label>
-                                    <select value={item.categoria} onChange={(e) => handleArrayUpdate('papers', item.id, 'categoria', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium focus:border-[#2D6A6A] outline-none text-[#1A3D3D] shadow-sm">
+                                    <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Categoría / Etiqueta <span className="text-red-400 ml-1">*</span></label>
+                                    <select value={item.categoria} onChange={(e) => handleArrayUpdate('papers', item.id, 'categoria', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm font-medium focus:border-[#2D6A6A] outline-none text-[#1A3D3D] shadow-sm">
                                       <option value="">Seleccionar...</option>
                                       <option value="Clínica Médica">Clínica Médica</option>
                                       <option value="Cirugía">Cirugía</option>
@@ -3057,8 +3057,8 @@ ref={(el) => {
                                 </div>
                                 <div>
                                   <div className="flex justify-between items-end mb-1.5 ml-1">
-                                    <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest block">Resumen (Abstract) <span className="text-red-400 ml-1">*</span></label>
-                                    <span className={`text-[11px] font-bold transition-colors ${(item.desc?.length || 0) < 150 || (item.desc?.length || 0) > 1500 ? 'text-red-400' : 'text-gray-400'}`}>
+                                    <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest block">Resumen (Abstract) <span className="text-red-400 ml-1">*</span></label>
+                                    <span className={`text-[15px] md:text-[11px] font-bold transition-colors ${(item.desc?.length || 0) < 150 || (item.desc?.length || 0) > 1500 ? 'text-red-400' : 'text-gray-400'}`}>
                                       {item.desc?.length || 0} / 1500
                                     </span>
                                   </div>
@@ -3071,14 +3071,14 @@ ref={(el) => {
                                       e.target.style.height = 'auto';
                                       e.target.style.height = `${e.target.scrollHeight}px`;
                                     }} 
-                                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm min-h-[96px] overflow-hidden resize-none focus:border-[#2D6A6A] outline-none text-[#1A3D3D] shadow-sm transition-all" 
+                                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm min-h-[96px] overflow-hidden resize-none focus:border-[#2D6A6A] outline-none text-[#1A3D3D] shadow-sm transition-all" 
                                   />
                                 </div>
                               </div>
                             </div>
 
                             <div className="flex justify-end pt-4 border-t border-gray-200/50 mt-2">
-                              <button onClick={handleCollapse} className="px-6 py-2.5 bg-[#1A3D3D] text-white text-sm font-bold rounded-xl shadow-md hover:bg-[#2D6A6A] transition-colors">
+                              <button onClick={handleCollapse} className="px-6 py-2.5 bg-[#1A3D3D] text-white text-[15px] md:text-sm font-bold rounded-xl shadow-md hover:bg-[#2D6A6A] transition-colors">
                                 Guardar y Colapsar
                               </button>
                             </div>
@@ -3089,7 +3089,7 @@ ref={(el) => {
                   })}
                   
                   
-                  <button onClick={() => handleArrayAdd('papers', { titulo: "", desc: "", anio: "", categoria: "", pdfUrl: "", fileName: "", storagePath: "", isEditing: true })} className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[11px] font-black hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-widest flex items-center justify-center gap-2">
+                  <button onClick={() => handleArrayAdd('papers', { titulo: "", desc: "", anio: "", categoria: "", pdfUrl: "", fileName: "", storagePath: "", isEditing: true })} className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-[11px] font-black hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2">
                     <Plus className="w-4 h-4" /> Cargar Nueva Investigación
                   </button>
                 </div>
@@ -3110,7 +3110,7 @@ ref={(el) => {
               <button aria-busy={saveStatus === 'saving'}
                 onClick={handleSaveData}
                 disabled={saveStatus === 'saving' || saveStatus === 'saved'}
-                className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[11px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2 w-full md:w-auto
+                className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2 w-full md:w-auto
                   ${saveStatus === 'saving' ? 'bg-[#1A3D3D] text-white opacity-70 cursor-not-allowed' :
                     saveStatus === 'saved' ? 'bg-[#4DB6AC] text-white cursor-default' :
                     'bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] hover:-translate-y-0.5'}`}
@@ -3136,7 +3136,7 @@ ref={(el) => {
     navigate(`/profesional/${slugActual}`);
   }
 }}
-                className="text-center text-gray-400 font-bold text-xs uppercase tracking-[0.2em] hover:text-[#4DB6AC] transition-colors flex items-center justify-center gap-2 group bg-white px-6 py-3 rounded-full border border-gray-200 shadow-sm w-full md:w-auto"
+                className="text-center text-gray-400 font-bold text-[15px] md:text-xs uppercase tracking-[0.08em] md:tracking-[0.2em] hover:text-[#4DB6AC] transition-colors flex items-center justify-center gap-2 group bg-white px-6 py-3 rounded-full border border-gray-200 shadow-sm w-full md:w-auto"
               >
                 Ver mi perfil público <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>

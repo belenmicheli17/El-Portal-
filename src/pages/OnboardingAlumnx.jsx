@@ -80,11 +80,11 @@ const OPCIONES_LLEGADA = [
 // Estilos (los mismos de los otros cuestionarios)
 const CLASE_INPUT = "w-full bg-[#F4F7F7] border border-transparent rounded-2xl px-5 py-4 text-[17px] font-medium text-[#1A3D3D] outline-none transition-all duration-300 ease-in-out focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 placeholder:text-gray-400";
 const CLASE_LABEL = "block text-[15px] font-semibold text-[#1A3D3D] mt-5 mb-2";
-const CLASE_AYUDA = "text-sm text-[#666666] mt-2 leading-normal";
+const CLASE_AYUDA = "text-[15px] md:text-sm text-[#666666] mt-2 leading-normal";
 const CLASE_CHIP = "border rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-all duration-300 ease-in-out";
-const CLASE_BTN_PRIMARIO = "bg-[#2D6A6A] text-white rounded-xl px-4 md:px-7 py-4 text-[13px] font-bold uppercase tracking-[0.15em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] disabled:opacity-50 flex items-center justify-center gap-2";
-const CLASE_BTN_VOLVER = "bg-white text-[#666666] border border-gray-200 rounded-xl px-4 md:px-5 py-4 text-[13px] font-bold uppercase tracking-[0.15em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A] hover:text-[#1A3D3D] disabled:opacity-50";
-const CLASE_BTN_SECUNDARIO = "bg-white text-[#1A3D3D] border border-gray-200 rounded-xl px-4 py-3 text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A]";
+const CLASE_BTN_PRIMARIO = "bg-[#2D6A6A] text-white rounded-xl px-4 md:px-7 py-4 text-[15px] md:text-[13px] font-bold uppercase tracking-[0.15em] shadow-md transition-all duration-300 ease-in-out hover:bg-[#1A3D3D] disabled:opacity-50 flex items-center justify-center gap-2";
+const CLASE_BTN_VOLVER = "bg-white text-[#666666] border border-gray-200 rounded-xl px-4 md:px-5 py-4 text-[15px] md:text-[13px] font-bold uppercase tracking-[0.15em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A] hover:text-[#1A3D3D] disabled:opacity-50";
+const CLASE_BTN_SECUNDARIO = "bg-white text-[#1A3D3D] border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-300 ease-in-out hover:border-[#2D6A6A]";
 const chip = (activo) => `${CLASE_CHIP} ${activo ? 'bg-[#2D6A6A] border-[#2D6A6A] text-white' : 'bg-white border-gray-200 text-[#666666] hover:border-[#2D6A6A]'}`;
 const Obligatorio = () => <span className="text-red-500" aria-hidden="true"> *</span>;
 
@@ -138,7 +138,7 @@ function BarraPasos({ paso, onIrAPaso }) {
               }`}>
                 {completado && !activo ? <Check className="w-3.5 h-3.5 md:w-4 md:h-4" strokeWidth={3} /> : i + 1}
               </div>
-              <span className={`hidden md:block absolute left-1/2 -translate-x-1/2 w-28 text-center text-[12px] font-bold leading-tight bottom-full mb-2 ${activo || completado ? 'text-[#1A3D3D]' : 'text-gray-400'}`}>
+              <span className={`hidden md:block absolute left-1/2 -translate-x-1/2 w-28 text-center text-[15px] md:text-[12px] font-bold leading-tight bottom-full mb-2 ${activo || completado ? 'text-[#1A3D3D]' : 'text-gray-400'}`}>
                 {nombre}
               </span>
             </div>
@@ -173,17 +173,17 @@ function TarjetaViva({ datos, verificado }) {
         <p className={`font-['Montserrat'] font-extrabold text-[15px] leading-tight mt-2.5 break-words ${nombre ? 'text-[#1A3D3D]' : 'text-[#B4BCBC]'}`}>
           {nombre || 'Tu nombre'}
         </p>
-        <span className="inline-block mt-2 bg-rose-50 text-rose-500 text-[12px] font-bold uppercase tracking-[0.1em] rounded-full px-3 py-1">
+        <span className="inline-block mt-2 bg-rose-50 text-rose-500 text-[15px] md:text-[12px] font-bold uppercase tracking-[0.1em] rounded-full px-3 py-1">
           Estudiante
         </span>
         <div className="bg-[#F4F7F7] rounded-xl px-2.5 py-2 mt-3">
-          <span className={`text-[13px] font-semibold leading-snug ${datos.universidad ? 'text-[#2D6A6A]' : 'text-[#B4BCBC]'}`}>
+          <span className={`text-[15px] md:text-[13px] font-semibold leading-snug ${datos.universidad ? 'text-[#2D6A6A]' : 'text-[#B4BCBC]'}`}>
             {datos.universidad || 'Tu facultad'}
           </span>
         </div>
       </article>
       {!verificado && (
-        <div className="mt-6 bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-xl px-3 py-2.5 text-[13px] font-medium leading-snug flex gap-2">
+        <div className="mt-6 bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-xl px-3 py-2.5 text-[15px] md:text-[13px] font-medium leading-snug flex gap-2">
           <Clock className="w-4 h-4 shrink-0 mt-0.5" />
           <span>Podés postularte en la Bolsa cuando verifiquemos tu comprobante.</span>
         </div>
@@ -699,7 +699,7 @@ export default function OnboardingAlumnx() {
             placeholder="Estoy en 4.º año, me interesa la clínica de pequeños animales y busco mis primeras guardias como asistente."
             className={`${CLASE_INPUT} resize-none`}
           />
-          <p className="text-right text-sm text-[#666666] mt-2">{datos.presentacion.length} / 400</p>
+          <p className="text-right text-[15px] md:text-sm text-[#666666] mt-2">{datos.presentacion.length} / 400</p>
           {/* Frases guía y ejemplo para quien no sabe qué escribir */}
           <AyudaSobreMi tipo="alumnx" valor={datos.presentacion} onCambio={(v) => cambiar('presentacion', v)} idCampo="al-presentacion" maximo={400} />
 
@@ -716,7 +716,7 @@ export default function OnboardingAlumnx() {
                   <input aria-label="Qué hiciste" value={item.titulo} maxLength={100} onChange={(e) => cambiarExperiencia(item.id, 'titulo', e.target.value)} placeholder="Qué hiciste (ej: Pasantía en guardia)" autoComplete="off" className={CLASE_INPUT} />
                   <input aria-label="Dónde y cuándo" value={item.desc} maxLength={100} onChange={(e) => cambiarExperiencia(item.id, 'desc', e.target.value)} placeholder="Dónde y cuándo (ej: Clínica del Parque, 2025)" autoComplete="off" className={CLASE_INPUT} />
                   <textarea aria-label="Qué hacías" rows={3} value={item.detalle} maxLength={MAX_DETALLE} onChange={(e) => cambiarExperiencia(item.id, 'detalle', e.target.value)} placeholder="Qué hacías o qué aprendiste (opcional). Ej: Asistía en cirugías y en la internación." className={`${CLASE_INPUT} resize-none`} />
-                  <p className="text-right text-sm text-[#666666] -mt-1">{item.detalle.length} / {MAX_DETALLE}</p>
+                  <p className="text-right text-[15px] md:text-sm text-[#666666] -mt-1">{item.detalle.length} / {MAX_DETALLE}</p>
                 </div>
                 <button type="button" aria-label="Quitar" onClick={() => quitarExperiencia(item.id)} className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"><Trash2 className="w-[18px] h-[18px]" /></button>
               </div>
@@ -745,7 +745,7 @@ export default function OnboardingAlumnx() {
             <div key={l.id} className="mt-3 flex items-start gap-3 bg-[#F4F7F7] rounded-2xl px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-bold text-[#1A3D3D] leading-snug">{l.nombre}</p>
-                <p className="text-[13px] font-medium text-[#666666] leading-snug mt-0.5">{l.direccion}</p>
+                <p className="text-[15px] md:text-[13px] font-medium text-[#666666] leading-snug mt-0.5">{l.direccion}</p>
               </div>
               <button type="button" aria-label="Quitar lugar" onClick={() => quitarLugar(l.id)} className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
             </div>
@@ -759,11 +759,11 @@ export default function OnboardingAlumnx() {
                   <img src={f.url} alt="Foto de tu galería" className="w-full h-full object-cover" />
                   <button type="button" aria-label="Quitar foto" onClick={() => quitarFotoGaleria(f.url)} className="absolute top-1.5 right-1.5 p-1.5 bg-white/90 rounded-full text-red-500 shadow hover:bg-white"><Trash2 className="w-4 h-4" /></button>
                 </div>
-                <input value={f.texto} maxLength={100} onChange={(e) => cambiarTextoFoto(f.url, e.target.value)} placeholder="Comentario (opcional)" aria-label="Comentario de la foto" autoComplete="off" className={`${CLASE_INPUT} mt-2 !py-2.5 !px-3.5 !text-[14px]`} />
+                <input value={f.texto} maxLength={100} onChange={(e) => cambiarTextoFoto(f.url, e.target.value)} placeholder="Comentario (opcional)" aria-label="Comentario de la foto" autoComplete="off" className={`${CLASE_INPUT} mt-2 !py-2.5 !px-3.5 !text-[15px] md:text-[14px]`} />
               </div>
             ))}
             {datos.galeria.length < MAX_FOTOS && (
-              <label className={`aspect-square rounded-2xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center gap-1 text-[#2D6A6A] text-[13px] font-bold cursor-pointer hover:bg-[#2D6A6A]/5 transition-all ${subiendoGaleria ? 'opacity-60 pointer-events-none' : ''}`}>
+              <label className={`aspect-square rounded-2xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center gap-1 text-[#2D6A6A] text-[15px] md:text-[13px] font-bold cursor-pointer hover:bg-[#2D6A6A]/5 transition-all ${subiendoGaleria ? 'opacity-60 pointer-events-none' : ''}`}>
                 {subiendoGaleria ? <CirculoCarga className="w-6 h-6" /> : <Camera className="w-6 h-6" strokeWidth={1.5} />}
                 {subiendoGaleria ? 'Subiendo…' : 'Agregar fotos'}
                 <input type="file" accept="image/*" multiple className="hidden" onChange={subirFotosGaleria} disabled={subiendoGaleria} />
@@ -829,7 +829,7 @@ export default function OnboardingAlumnx() {
             <div className="p-6 border-b border-gray-100 flex justify-between items-center">
               <div>
                 <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D]">Encuadre de la foto</h3>
-                <p className="text-sm text-[#666666] mt-1">Arrastrá para mover la imagen o usá el zoom.</p>
+                <p className="text-[15px] md:text-sm text-[#666666] mt-1">Arrastrá para mover la imagen o usá el zoom.</p>
               </div>
               <button type="button" onClick={() => setRecorte(null)} className="p-2.5 bg-gray-100 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors">
                 <X className="w-6 h-6" />
@@ -850,11 +850,11 @@ export default function OnboardingAlumnx() {
           {modo === 'edicion' && (
             <div className="flex items-center gap-5">
               {slugGuardado.current && (
-                <button type="button" onClick={() => navigate(`/alumno/${slugGuardado.current}`)} className="text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">
+                <button type="button" onClick={() => navigate(`/alumno/${slugGuardado.current}`)} className="text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">
                   Ver mi perfil
                 </button>
               )}
-              <button type="button" onClick={() => navigate('/ecosistema')} className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]">
+              <button type="button" onClick={() => navigate('/ecosistema')} className="inline-flex items-center gap-1 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]">
                 <ChevronLeft className="w-4 h-4" /> Volver al inicio
               </button>
             </div>
@@ -873,7 +873,7 @@ export default function OnboardingAlumnx() {
               <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
               <div>
                 <p className="text-[15px] font-bold text-[#1A3D3D]">Estás corrigiendo la solicitud</p>
-                <p className="text-[14px] font-medium text-[#666666] leading-relaxed mt-1 whitespace-pre-line">
+                <p className="text-[15px] md:text-[14px] font-medium text-[#666666] leading-relaxed mt-1 whitespace-pre-line">
                   {motivoRechazo ? `Motivo: ${motivoRechazo}` : 'Revisá los datos y volvé a enviarlos.'}
                 </p>
               </div>
@@ -904,7 +904,7 @@ export default function OnboardingAlumnx() {
             </>
           ) : paso < TOTAL_PASOS ? (
             <>
-              <p className="text-[13px] font-semibold text-[#2D6A6A] mb-1.5">
+              <p className="text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] mb-1.5">
                 {modo === 'edicion' ? 'Editar perfil' : `Paso ${paso + 1} de ${TOTAL_PASOS}`}
               </p>
               <h1 className="font-['Montserrat'] font-extrabold text-2xl md:text-[28px] leading-tight text-[#1A3D3D] mb-2">{TITULOS[paso]}</h1>
@@ -917,7 +917,7 @@ export default function OnboardingAlumnx() {
               {renderPaso()}
 
               <AvisoCampo mensaje={error} />
-              {aviso && <p className="text-sm font-semibold text-[#2D6A6A] flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> {aviso}</p>}
+              {aviso && <p className="text-[15px] md:text-sm font-semibold text-[#2D6A6A] flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> {aviso}</p>}
 
               <div className={`grid gap-3 mt-6 ${(paso > 0 && modo !== 'edicion') || (modo === 'edicion' && slugGuardado.current) ? 'grid-cols-2' : 'grid-cols-1'}`}>
                 {modo === 'edicion' && slugGuardado.current && (
@@ -932,7 +932,7 @@ export default function OnboardingAlumnx() {
                 </button>
               </div>
               {modo === 'edicion' && (
-                <p className="text-[13px] font-medium text-[#666666] leading-relaxed mt-4">
+                <p className="text-[15px] md:text-[13px] font-medium text-[#666666] leading-relaxed mt-4">
                   Tu perfil es público: lo puede ver cualquiera que tenga tu link. No aparece en la Cartilla hasta que pases a perfil profesional.
                 </p>
               )}
@@ -955,13 +955,13 @@ export default function OnboardingAlumnx() {
                   ? 'Ya podés ir armando tu publicación. Apenas verifiquemos tu cuenta, se publica sola.'
                   : 'Cuando te verifiquemos vas a poder postularte a las búsquedas de asistente de la Bolsa de Trabajo.'}
               </div>
-              <p className="text-[13px] font-medium text-[#666666] leading-relaxed -mt-3 mb-6">
+              <p className="text-[15px] md:text-[13px] font-medium text-[#666666] leading-relaxed -mt-3 mb-6">
                 Tu perfil es público: lo puede ver cualquiera que tenga tu link. No aparece en la Cartilla hasta que pases a perfil profesional.
               </p>
               {deBolsa ? (
                 <>
                   <button type="button" onClick={irALaBolsa} className={`${CLASE_BTN_PRIMARIO} w-full`}>Marcarme como disponible</button>
-                  <button type="button" onClick={() => { olvidarVieneDeBolsa(); navigate('/ecosistema'); }} className="mt-4 text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">Ir al inicio</button>
+                  <button type="button" onClick={() => { olvidarVieneDeBolsa(); navigate('/ecosistema'); }} className="mt-4 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">Ir al inicio</button>
                 </>
               ) : (
                 <button type="button" onClick={() => navigate('/ecosistema')} className={`${CLASE_BTN_PRIMARIO} w-full`}>Ir al inicio</button>

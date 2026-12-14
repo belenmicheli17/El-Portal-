@@ -61,7 +61,7 @@ export default function Footer() {
             <button onClick={() => handleNavClick('/')} className="text-white font-['Montserrat'] font-bold text-2xl mb-4 text-left leading-none cursor-pointer block hover:opacity-80 transition-opacity">
               Portal Veterinario<span className="text-white/40">.</span>
             </button>
-            <p className="text-white/50 text-sm md:text-[13px] leading-relaxed font-medium text-left">
+            <p className="text-white/50 text-[15px] md:text-[13px] leading-relaxed font-medium text-left">
               La red profesional exclusiva para medicina veterinaria. Conectando talento con vocación.
             </p>
           </div>
@@ -71,8 +71,8 @@ export default function Footer() {
             
             {/* COLUMNA 2: Repertorio */}
             <div>
-              <h4 className="text-white font-bold text-[11px] md:text-[11px] uppercase tracking-[0.3em] mb-4 font-['Montserrat']">Ecosistema</h4>
-              <ul className="space-y-2 text-white/40 text-sm">
+              <h4 className="text-white font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-[0.3em] mb-4 font-['Montserrat']">Ecosistema</h4>
+              <ul className="space-y-2 text-white/40 text-[15px] md:text-sm">
                 
                 <li><button onClick={() => handleNavClick('/cartilla-proveedores')} className="hover:text-white transition-colors">Proveedores</button></li>
                 <li><button onClick={() => handleNavClick('/bolsa-de-trabajo')} className="hover:text-white transition-colors">Bolsa de Trabajo</button></li>
@@ -82,8 +82,8 @@ export default function Footer() {
 
             {/* COLUMNA 3: Comunidad */}
             <div>
-              <h4 className="text-white font-bold text-[11px] md:text-[11px] uppercase tracking-[0.3em] mb-4 font-['Montserrat']">Comunidad</h4>
-              <ul className="space-y-2 text-white/40 text-sm">
+              <h4 className="text-white font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-[0.3em] mb-4 font-['Montserrat']">Comunidad</h4>
+              <ul className="space-y-2 text-white/40 text-[15px] md:text-sm">
                 <li><button onClick={() => handleNavClick('/Cartilla?vista=especialistas')} className="hover:text-white transition-colors">Profesionales</button></li>
                 <li><button onClick={() => handleNavClick('/Cartilla?vista=clinicas')} className="hover:text-white transition-colors">Clínicas</button></li>
                 <li><button onClick={() => handleNavClick('/nosotros')} className="hover:text-white transition-colors">Quiénes somos</button></li>
@@ -95,16 +95,16 @@ export default function Footer() {
 
           {/* COLUMNA 4: Contacto */}
           <div className="md:col-span-1">
-            <h4 className="text-white font-bold text-[11px] md:text-[11px] uppercase tracking-[0.3em] mb-4 font-['Montserrat']">Soporte</h4>
-            <ul className="space-y-3 text-white/40 text-sm leading-none">
+            <h4 className="text-white font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-[0.3em] mb-4 font-['Montserrat']">Soporte</h4>
+            <ul className="space-y-3 text-white/40 text-[15px] md:text-sm leading-none">
               <li>
                 <a href={`mailto:${contacto.email}`} className="flex items-start gap-3 hover:text-white transition-colors">
                   <Mail className="w-4 h-4 shrink-0 mt-0.5" /> 
-                  <span className="break-all leading-snug text-[13px]">{contacto.email}</span>
+                  <span className="break-all leading-snug text-[15px] md:text-[13px]">{contacto.email}</span>
                 </a>
               </li>
               <li>
-                <LinkSugerencias className="flex items-center gap-3 hover:text-white transition-colors text-left text-[13px]" texto="💡 Mandanos tu sugerencia" />
+                <LinkSugerencias className="flex items-center gap-3 hover:text-white transition-colors text-left text-[15px] md:text-[13px]" texto="💡 Mandanos tu sugerencia" />
               </li>
             </ul>
           </div>
@@ -127,17 +127,17 @@ export default function Footer() {
           </div>
           
           {/* Copyright */}
-          <div className="text-white/40 text-[11px] md:text-xs font-medium leading-relaxed text-center">
+          <div className="text-white/40 text-[15px] md:text-xs font-medium leading-relaxed text-center">
             <p>&copy; {new Date().getFullYear()} Portal Veterinario. Todos los derechos reservados.</p>
             {location.pathname.toLowerCase() === '/cartilla' && (
-              <p className="text-white/25 text-[11px] mt-1">
+              <p className="text-white/25 text-[15px] md:text-[11px] mt-1">
                 Ilustración de <a href="https://www.freepik.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-white/40">Magnific</a>
               </p>
             )}
           </div>
 
           {/* Legales */}
-          <div className="text-white/40 text-[11px] md:text-xs font-medium flex items-center justify-center gap-2">
+          <div className="text-white/40 text-[15px] md:text-xs font-medium flex items-center justify-center gap-2">
             <button onClick={() => handleNavClick('/terminos-y-condiciones')} className="underline hover:text-white transition-colors">Términos</button>
             <span className="opacity-20">•</span>
             <button onClick={() => handleNavClick('/politica-de-privacidad')} className="underline hover:text-white transition-colors">Privacidad</button>
@@ -148,9 +148,9 @@ export default function Footer() {
         <div className="pt-6 border-t border-white/5 flex flex-col items-center gap-y-1.5 text-center md:flex-row md:justify-between md:gap-x-4 md:text-left">
           
           {/* Las tres frases llevan a Quiénes somos */}
-          <button type="button" onClick={() => handleNavClick('/nosotros')} className="text-white font-bold text-[11px] md:text-[11px] uppercase tracking-[0.1em] font-['Montserrat'] md:leading-none hover:opacity-80 transition-opacity">creado por Belén M. Arenas</button>
+          <button type="button" onClick={() => handleNavClick('/nosotros')} className="text-white font-bold text-[15px] md:text-[11px] uppercase tracking-[0.1em] font-['Montserrat'] md:leading-none hover:opacity-80 transition-opacity">creado por Belén M. Arenas</button>
           
-          <button type="button" onClick={() => handleNavClick('/nosotros')} className="text-white text-[11px] md:text-[11px] uppercase tracking-[0.1em] font-bold flex items-center justify-center md:justify-start gap-1.5 group font-['Montserrat'] hover:opacity-80 transition-opacity">
+          <button type="button" onClick={() => handleNavClick('/nosotros')} className="text-white text-[15px] md:text-[11px] uppercase tracking-[0.1em] font-bold flex items-center justify-center md:justify-start gap-1.5 group font-['Montserrat'] hover:opacity-80 transition-opacity">
             <span>Hecho con</span>
             <Heart className="w-3 h-3 text-red-400/80 group-hover:text-red-400 group-hover:scale-110 transition-all duration-300 fill-current" aria-hidden="true" />
             <span>en Argentina.</span>
@@ -158,7 +158,7 @@ export default function Footer() {
           
           <button type="button" onClick={() => handleNavClick('/nosotros')} className="flex items-center justify-center md:justify-start gap-2 text-white hover:opacity-80 transition-opacity">
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="text-[11px] md:text-[11px] font-bold uppercase tracking-[0.1em] leading-tight md:leading-none font-['Montserrat']">Única plataforma veterinaria</span>
+            <span className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.1em] leading-tight md:leading-none font-['Montserrat']">Única plataforma veterinaria</span>
           </button>
           
         </div>

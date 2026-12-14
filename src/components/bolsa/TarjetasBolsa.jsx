@@ -3,8 +3,8 @@ import { MapPin, ChevronRight, Clock, Briefcase } from 'lucide-react';
 import { etiquetaRol, publicadoHace, zonaTexto, provinciaCorta, etiquetaAlumnx } from '../../utils/bolsa';
 
 const claseTarjeta = "group bg-white rounded-[24px] p-4 border border-gray-100 shadow-sm hover:border-[#2D6A6A]/30 hover:shadow-[0_15px_30px_rgba(45,106,106,0.08)] hover:-translate-y-0.5 transition-all duration-300 ease-in-out cursor-pointer flex items-start gap-4 h-full text-left w-full";
-const clasePill = "bg-[#2D6A6A]/10 text-[#1A3D3D] text-[12px] lg:text-[13px] font-semibold px-2.5 py-0.5 rounded-full";
-const claseEtiqueta = "bg-[#F4F7F7] text-[#666666] text-[12px] lg:text-[13px] font-medium px-2 py-0.5 rounded-lg";
+const clasePill = "bg-[#2D6A6A]/10 text-[#1A3D3D] text-[15px] md:text-[12px] lg:text-[13px] font-semibold px-2.5 py-0.5 rounded-full";
+const claseEtiqueta = "bg-[#F4F7F7] text-[#666666] text-[15px] md:text-[12px] lg:text-[13px] font-medium px-2 py-0.5 rounded-lg";
 
 const iniciales = (texto) => String(texto || '').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'PV';
 
@@ -26,11 +26,11 @@ export function TarjetaOferta({ oferta, onAbrir }) {
         <div className="flex-1 min-w-0">
           <h2 className="font-['Montserrat'] font-extrabold text-[#1A3D3D] text-[15px] leading-tight line-clamp-2">{oferta.clinicaNombre || 'Clínica veterinaria'}</h2>
           {zona && (
-            <p className="flex items-center gap-1 text-[#666666] text-[13px] font-medium mt-1 min-w-0">
+            <p className="flex items-center gap-1 text-[#666666] text-[15px] md:text-[13px] font-medium mt-1 min-w-0">
               <MapPin className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{zona}</span>
             </p>
           )}
-          <p className="flex items-center gap-1 text-[#2D6A6A] text-[13px] font-semibold mt-1">
+          <p className="flex items-center gap-1 text-[#2D6A6A] text-[15px] md:text-[13px] font-semibold mt-1">
             <Briefcase className="w-3.5 h-3.5 shrink-0" /> Puesto: {oferta.puestoTexto?.trim() || etiquetaRol(oferta.rol)}
           </p>
         </div>
@@ -48,7 +48,7 @@ export function TarjetaOferta({ oferta, onAbrir }) {
       <div className="flex flex-wrap items-end gap-1.5 w-full mt-auto pt-1">
         {jornadas.slice(0, 2).map((j) => <span key={j} className={clasePill}>{j}</span>)}
         {oferta.experiencia && <span className={claseEtiqueta}>{oferta.experiencia}</span>}
-        <span className="ml-auto inline-flex items-center gap-1 text-[12px] text-[#666666] font-medium shrink-0 pl-2"><Clock className="w-3 h-3" /> {publicadoHace(oferta.publicadaEn)}</span>
+        <span className="ml-auto inline-flex items-center gap-1 text-[15px] md:text-[12px] text-[#666666] font-medium shrink-0 pl-2"><Clock className="w-3 h-3" /> {publicadoHace(oferta.publicadaEn)}</span>
       </div>
     </button>
   );
@@ -72,10 +72,10 @@ export function TarjetaDisponible({ disponible, onAbrir }) {
       <div className="flex-1 min-w-0">
         <h2 className="font-['Montserrat'] font-extrabold text-[#1A3D3D] text-[15px] leading-tight truncate">{disponible.nombre}</h2>
         {disponible.puesto === 'asistente' ? (
-          <p className="text-rose-500 text-[13px] font-semibold leading-snug mt-0.5 line-clamp-1">Asistente · {etiquetaAlumnx(disponible.tituloGenero)} de Veterinaria</p>
-        ) : areas.length > 0 && <p className="text-[#2D6A6A] text-[13px] font-semibold leading-snug mt-0.5 line-clamp-1">{areas.join(' · ')}</p>}
+          <p className="text-rose-500 text-[15px] md:text-[13px] font-semibold leading-snug mt-0.5 line-clamp-1">Asistente · {etiquetaAlumnx(disponible.tituloGenero)} de Veterinaria</p>
+        ) : areas.length > 0 && <p className="text-[#2D6A6A] text-[15px] md:text-[13px] font-semibold leading-snug mt-0.5 line-clamp-1">{areas.join(' · ')}</p>}
         {lugar && (
-          <p className="flex items-center gap-1 text-[#666666] text-[13px] font-medium mt-0.5 min-w-0">
+          <p className="flex items-center gap-1 text-[#666666] text-[15px] md:text-[13px] font-medium mt-0.5 min-w-0">
             <MapPin className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{lugar}</span>
           </p>
         )}

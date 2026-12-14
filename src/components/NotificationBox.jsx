@@ -22,7 +22,7 @@ export default function NotificationBox({ isNotifOpen, setIsNotifOpen, userRole,
       <div className={`px-5 md:px-6 flex flex-col gap-3 transition-all duration-500 ease-in-out overflow-hidden ${isNotifOpen ? 'max-h-[400px] overflow-y-auto pb-4 hide-scrollbar' : 'max-h-[170px]'}`}>
         
         {cargando ? (
-          <p className="text-center text-[#1A3D3D]/50 text-[13px] font-medium py-4 animate-pulse">
+          <p className="text-center text-[#1A3D3D]/50 text-[15px] md:text-[13px] font-medium py-4 animate-pulse">
             Buscando novedades...
           </p>
         ) : notificaciones.length > 0 ? (
@@ -35,18 +35,18 @@ export default function NotificationBox({ isNotifOpen, setIsNotifOpen, userRole,
   className="bg-white/80 backdrop-blur-md p-4 rounded-2xl shadow-[0_4px_15px_rgba(0,0,0,0.02)] border border-white hover:border-[#2D6A6A]/30 transition-colors cursor-pointer group shrink-0"
 >
                 <div className="flex justify-between items-start mb-2">
-                  <span className={`text-[11px] font-bold uppercase tracking-widest flex items-center gap-1 ${notif.colorEtiq}`}>
+                  <span className={`text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest flex items-center gap-1 ${notif.colorEtiq}`}>
                     <IconoActivo className="w-3 h-3" /> {notif.etiqueta}
                   </span>
-                  <span className="text-[11px] text-[#1A3D3D]/50 font-medium flex items-center gap-1">
+                  <span className="text-[15px] md:text-[11px] text-[#1A3D3D]/50 font-medium flex items-center gap-1">
                     <Clock className="w-3 h-3" /> {notif.tiempo}
                   </span>
                 </div>
-                <p className={`text-[#1A3D3D] font-semibold text-[13px] leading-snug transition-colors ${notif.accion ? 'mb-2 ' + notif.colorHover : ''}`}>
+                <p className={`text-[#1A3D3D] font-semibold text-[15px] md:text-[13px] leading-snug transition-colors ${notif.accion ? 'mb-2 ' + notif.colorHover : ''}`}>
                   {notif.texto}
                 </p>
                 {notif.accion && (
-                  <div className="flex items-center gap-1 text-[12px] font-bold text-[#2D6A6A]">
+                  <div className="flex items-center gap-1 text-[15px] md:text-[12px] font-bold text-[#2D6A6A]">
                     {notif.accion} <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                   </div>
                 )}
@@ -54,7 +54,7 @@ export default function NotificationBox({ isNotifOpen, setIsNotifOpen, userRole,
             );
           })
         ) : (
-          <p className="text-center text-[#1A3D3D]/50 text-[13px] font-medium py-4">
+          <p className="text-center text-[#1A3D3D]/50 text-[15px] md:text-[13px] font-medium py-4">
             No tenés notificaciones nuevas.
           </p>
         )}

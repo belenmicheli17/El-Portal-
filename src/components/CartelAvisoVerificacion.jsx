@@ -46,7 +46,7 @@ export default function CartelAvisoVerificacion({ plural = false, textos = null,
 
   if (estado === 'listo') {
     return (
-      <p className="flex items-center justify-center gap-2 text-[14px] font-semibold text-[#2D6A6A] mt-4">
+      <p className="flex items-center justify-center gap-2 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] mt-4">
         <Check className="w-4 h-4" /> {textos?.listo || (plural ? 'Les vamos a avisar acá también.' : 'Te vamos a avisar acá también.')}
       </p>
     );
@@ -64,7 +64,7 @@ export default function CartelAvisoVerificacion({ plural = false, textos = null,
               ? 'No activaste los avisos'
               : textos?.pregunta || (plural ? '¿Les avisamos también por el navegador?' : '¿Te avisamos también por el navegador?')}
           </p>
-          <p className="text-[14px] text-[#666666] leading-relaxed mt-0.5">
+          <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mt-0.5">
             {estado === 'rechazado'
               ? bloqueado
                 ? 'El navegador los tiene bloqueados. Tocá el candadito al lado de la dirección, en Notificaciones elegí "Permitir" y después tocá Volver a intentar.'
@@ -72,18 +72,18 @@ export default function CartelAvisoVerificacion({ plural = false, textos = null,
               : textos?.explicacion || (plural ? 'Les llega una notificación apenas verifiquemos la cuenta.' : 'Te llega una notificación apenas verifiquemos tu cuenta.')}
           </p>
           {estado === 'error' && (
-            <p className="text-[13px] text-[#B3261E] mt-1.5" role="alert">No se pudo activar. Probá de nuevo en un rato.</p>
+            <p className="text-[15px] md:text-[13px] text-[#B3261E] mt-1.5" role="alert">No se pudo activar. Probá de nuevo en un rato.</p>
           )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3">
             <button aria-busy={estado === 'activando'}
               type="button"
               onClick={activar}
               disabled={estado === 'activando'}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[14px] font-semibold px-4 py-2 transition-colors disabled:opacity-70"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[15px] md:text-[14px] font-semibold px-4 py-2 transition-colors disabled:opacity-70"
             >
               {estado === 'activando' ? <CirculoCarga className="w-4 h-4" /> : <Bell className="w-4 h-4" />} {estado === 'rechazado' ? 'Volver a intentar' : 'Activar avisos'}
             </button>
-            <button type="button" onClick={() => setEstado('oculto')} className="whitespace-nowrap text-[14px] font-semibold text-[#666666] hover:text-[#1A3D3D]">
+            <button type="button" onClick={() => setEstado('oculto')} className="whitespace-nowrap text-[15px] md:text-[14px] font-semibold text-[#666666] hover:text-[#1A3D3D]">
               Ahora no
             </button>
           </div>

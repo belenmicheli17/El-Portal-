@@ -85,14 +85,14 @@ export default function VerPostulacion() {
     }
   };
 
-  const claseBoton = 'inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold shadow-md transition-all duration-300 hover:-translate-y-0.5';
-  const claseSecundario = 'inline-flex items-center justify-center gap-2 bg-white border border-gray-200 hover:border-[#2D6A6A] text-[#1A3D3D] px-5 py-3 rounded-2xl text-[14px] font-semibold transition-colors';
+  const claseBoton = 'inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-all duration-300 hover:-translate-y-0.5';
+  const claseSecundario = 'inline-flex items-center justify-center gap-2 bg-white border border-gray-200 hover:border-[#2D6A6A] text-[#1A3D3D] px-5 py-3 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors';
 
   const mensajeCentrado = (icono, titulo, texto, boton) => (
     <div className="max-w-md mx-auto bg-white rounded-[28px] border border-gray-100 shadow-[0_8px_30px_rgba(26,61,61,0.06)] p-8 text-center">
       {icono}
       <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] mb-2">{titulo}</h1>
-      <p className="text-[14px] text-[#666666] leading-relaxed mb-6">{texto}</p>
+      <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mb-6">{texto}</p>
       {boton}
     </div>
   );
@@ -112,11 +112,11 @@ export default function VerPostulacion() {
 
     return (
       <div className="max-w-3xl mx-auto">
-        <button type="button" onClick={() => navigate(esClinicaDuena ? `/bolsa-de-trabajo?v=mis&postulantes=${post.ofertaId}` : '/bolsa-de-trabajo?v=mis')} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] mb-5">
+        <button type="button" onClick={() => navigate(esClinicaDuena ? `/bolsa-de-trabajo?v=mis&postulantes=${post.ofertaId}` : '/bolsa-de-trabajo?v=mis')} className="inline-flex items-center gap-1.5 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] mb-5">
           <ChevronLeft className="w-4 h-4" /> {esClinicaDuena ? 'Volver a la lista de postulantes' : 'Volver a mis publicaciones'}
         </button>
         <div className="bg-white rounded-[28px] border border-gray-100 shadow-[0_8px_30px_rgba(26,61,61,0.06)] p-6 md:p-8">
-          <p className="text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Postulación · {post.puesto}</p>
+          <p className="text-[15px] md:text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Postulación · {post.puesto}</p>
           <div className="flex items-center gap-4">
             {perfil?.foto ? (
               <img src={perfil.foto} alt={nombreCompleto} className="w-16 h-16 shrink-0 rounded-full object-cover border border-gray-100" />
@@ -124,35 +124,35 @@ export default function VerPostulacion() {
               <div className="w-16 h-16 shrink-0 rounded-full bg-[#F4F7F7] text-[#2D6A6A] flex items-center justify-center"><User className="w-7 h-7" /></div>
             )}
             <div className="min-w-0">
-              {perfil?.esAlumnx && <span className="inline-block mb-1 bg-rose-50 text-rose-500 text-[12px] font-bold uppercase tracking-[0.1em] rounded-full px-3 py-1">{etiquetaAlumnx(perfil.tituloGenero)} de Veterinaria</span>}
+              {perfil?.esAlumnx && <span className="inline-block mb-1 bg-rose-50 text-rose-500 text-[15px] md:text-[12px] font-bold uppercase tracking-[0.1em] rounded-full px-3 py-1">{etiquetaAlumnx(perfil.tituloGenero)} de Veterinaria</span>}
               <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] md:text-[32px] leading-tight">{nombreCompleto}</h1>
-              {perfil?.esAlumnx && perfil.universidad && <p className="text-[14px] font-semibold text-[#2D6A6A] mt-0.5">{perfil.universidad}</p>}
+              {perfil?.esAlumnx && perfil.universidad && <p className="text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] mt-0.5">{perfil.universidad}</p>}
             </div>
           </div>
-          <p className="text-[13px] text-[#666666] mt-1">Se postuló el {fechaLarga(post.creadaEn)}{post.clinicaNombre ? ` a la oferta de ${post.clinicaNombre}` : ''}</p>
+          <p className="text-[15px] md:text-[13px] text-[#666666] mt-1">Se postuló el {fechaLarga(post.creadaEn)}{post.clinicaNombre ? ` a la oferta de ${post.clinicaNombre}` : ''}</p>
 
           {post.mensaje && <p className="text-[15px] text-[#333333] leading-relaxed whitespace-pre-line bg-[#F4F7F7] rounded-2xl px-4 py-3 mt-5">{post.mensaje}</p>}
 
           {esClinicaDuena && (
             <div className="mt-6">
-              <p className="text-[13px] font-bold text-[#1A3D3D] mb-2">Estado</p>
+              <p className="text-[15px] md:text-[13px] font-bold text-[#1A3D3D] mb-2">Estado</p>
               <div className="flex flex-wrap gap-2">
                 {ESTADOS.map((e) => (
                   <button key={e.id} type="button" onClick={() => cambiarEstado(e.id)} disabled={guardando}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold rounded-xl transition-colors ${post.estado === e.id ? `${e.activo} shadow-sm` : 'bg-white border border-gray-200 text-[#666666] hover:bg-gray-50'}`}>
+                    className={`inline-flex items-center gap-1.5 px-4 py-2 text-[15px] md:text-[13px] font-semibold rounded-xl transition-colors ${post.estado === e.id ? `${e.activo} shadow-sm` : 'bg-white border border-gray-200 text-[#666666] hover:bg-gray-50'}`}>
                     {post.estado === e.id && <Check className="w-3.5 h-3.5" />} {e.label}
                   </button>
                 ))}
               </div>
-              <p className="text-[12px] text-[#666666] mt-2">{ESTADOS.find((e) => e.id === post.estado)?.ayuda}</p>
-              {errorEstado && <p className="text-[13px] font-semibold text-red-600 mt-2">{errorEstado}</p>}
+              <p className="text-[15px] md:text-[12px] text-[#666666] mt-2">{ESTADOS.find((e) => e.id === post.estado)?.ayuda}</p>
+              {errorEstado && <p className="text-[15px] md:text-[13px] font-semibold text-red-600 mt-2">{errorEstado}</p>}
             </div>
           )}
 
           {esClinicaDuena && (perfil?.whatsappNum || perfil?.emailContacto) && (
             <div className="flex flex-wrap gap-2 mt-6">
               {perfil.whatsappNum && (
-                <a href={linkWhatsapp(perfil.whatsappNum, mensajeContacto)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20b858] text-white px-6 py-3.5 rounded-2xl text-[14px] font-semibold transition-colors">
+                <a href={linkWhatsapp(perfil.whatsappNum, mensajeContacto)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20b858] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
                   <MessageCircle className="w-5 h-5" /> Contactar por WhatsApp
                 </a>
               )}
@@ -175,10 +175,10 @@ export default function VerPostulacion() {
           <div className="bg-white rounded-[28px] border border-gray-100 shadow-[0_8px_30px_rgba(26,61,61,0.06)] p-6 md:p-8 mt-5">
             <div className="flex items-center justify-between gap-3 mb-4">
               <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[18px] flex items-center gap-2"><FileText className="w-5 h-5 text-[#2D6A6A]" /> Currículum</h2>
-              {cvUrl && <a href={cvUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]"><ExternalLink className="w-4 h-4" /> Abrir en otra pestaña</a>}
+              {cvUrl && <a href={cvUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]"><ExternalLink className="w-4 h-4" /> Abrir en otra pestaña</a>}
             </div>
             {cvError ? (
-              <p className="text-[14px] text-[#666666] bg-[#F4F7F7] rounded-2xl p-4">No pudimos mostrar el currículum. Puede que la persona lo haya reemplazado por uno nuevo.</p>
+              <p className="text-[15px] md:text-[14px] text-[#666666] bg-[#F4F7F7] rounded-2xl p-4">No pudimos mostrar el currículum. Puede que la persona lo haya reemplazado por uno nuevo.</p>
             ) : !cvUrl ? (
               <div className="flex justify-center py-10"><CirculoCarga className="w-6 h-6" marca /></div>
             ) : (

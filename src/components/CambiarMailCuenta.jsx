@@ -80,21 +80,21 @@ export default function CambiarMailCuenta({ sinSeparador = false }) {
 
   return (
     <div className={sinSeparador ? '' : 'mt-10 pt-8 border-t border-gray-100'}>
-      <h4 className="flex items-center gap-2 text-sm font-bold text-[#1A3D3D] uppercase tracking-widest leading-none mb-4">
+      <h4 className="flex items-center gap-2 text-[15px] md:text-sm font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4">
         <Mail className="w-5 h-5 text-[#2D6A6A]" /> Mail de acceso
       </h4>
 
       <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 md:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs font-bold text-[#666666] uppercase tracking-widest mb-1">Con este mail entrás al Portal</p>
+            <p className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1">Con este mail entrás al Portal</p>
             <p className="font-bold text-[#1A3D3D] text-base break-all">{emailActual || '—'}</p>
           </div>
           {!abierto && (
             <button
               type="button"
               onClick={() => { setAbierto(true); setEnviadoA(''); }}
-              className="px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm border bg-white border-gray-200 text-[#333333] hover:border-[#4DB6AC] hover:text-[#4DB6AC] w-full sm:w-auto text-center shrink-0"
+              className="px-5 py-2.5 rounded-xl text-[15px] md:text-sm font-bold transition-all shadow-sm border bg-white border-gray-200 text-[#333333] hover:border-[#4DB6AC] hover:text-[#4DB6AC] w-full sm:w-auto text-center shrink-0"
             >
               Cambiar mi mail
             </button>
@@ -105,7 +105,7 @@ export default function CambiarMailCuenta({ sinSeparador = false }) {
         {enviadoA && !abierto && (
           <div className="mt-5 p-4 bg-green-50 border border-green-100 rounded-xl flex items-start gap-3">
             <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
-            <p className="text-sm text-green-700 font-medium leading-relaxed">
+            <p className="text-[15px] md:text-sm text-green-700 font-medium leading-relaxed">
               Te mandamos un mail a <strong className="break-all">{enviadoA}</strong>. Abrí el link que trae para confirmar el cambio. Hasta entonces seguís entrando con tu mail de siempre.
             </p>
           </div>
@@ -130,14 +130,14 @@ export default function CambiarMailCuenta({ sinSeparador = false }) {
               onChange={(e) => { setPassword(e.target.value); if (error) setError(''); }}
               tooltip="Te la pedimos para confirmar que sos vos."
             />
-            <p className="text-xs text-[#666666] font-medium leading-relaxed mb-5 -mt-3 ml-1">
+            <p className="text-[15px] md:text-xs text-[#666666] font-medium leading-relaxed mb-5 -mt-3 ml-1">
               Te mandamos un mail al mail nuevo para que lo confirmes. Después entrás con él y con la misma contraseña.
             </p>
 
             {error && (
               <div role="alert" className="mb-5 p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-                <p className="text-red-600 text-xs font-semibold">{error}</p>
+                <p className="text-red-600 text-[15px] md:text-xs font-semibold">{error}</p>
               </div>
             )}
 
@@ -146,7 +146,7 @@ export default function CambiarMailCuenta({ sinSeparador = false }) {
                 type="submit"
                 disabled={enviando}
                 aria-busy={enviando}
-                className="px-6 py-3 rounded-xl text-sm font-bold bg-[#2D6A6A] text-white shadow-sm hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="px-6 py-3 rounded-xl text-[15px] md:text-sm font-bold bg-[#2D6A6A] text-white shadow-sm hover:bg-[#1A3D3D] transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {enviando ? <><CirculoCarga className="w-4 h-4" /> Enviando...</> : 'Enviar mail de confirmación'}
               </button>
@@ -154,7 +154,7 @@ export default function CambiarMailCuenta({ sinSeparador = false }) {
                 type="button"
                 onClick={cerrar}
                 disabled={enviando}
-                className="px-6 py-3 rounded-xl text-sm font-bold bg-white border border-gray-200 text-[#666666] hover:border-gray-300 transition-all"
+                className="px-6 py-3 rounded-xl text-[15px] md:text-sm font-bold bg-white border border-gray-200 text-[#666666] hover:border-gray-300 transition-all"
               >
                 Cancelar
               </button>

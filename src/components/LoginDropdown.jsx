@@ -104,7 +104,7 @@ export default function LoginDropdown({ onClose }) {
         <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[16px] leading-tight">
           {loginView === 'login' ? 'Bienvenido/a de vuelta' : loginView === 'forgot' ? 'Recuperar contraseña' : '¡Listo!'}
         </h3>
-        <p className="text-gray-400 text-[12px] font-medium mt-0.5">
+        <p className="text-gray-400 text-[15px] md:text-[12px] font-medium mt-0.5">
           {loginView === 'login' ? 'Ingresá con tu cuenta' : loginView === 'forgot' ? 'Te mandamos un link a tu correo' : 'Revisá tu bandeja de entrada'}
         </p>
       </div>
@@ -113,7 +113,7 @@ export default function LoginDropdown({ onClose }) {
       {loginError && (
         <div className="bg-red-50 border border-red-100 rounded-xl px-3 py-2.5 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-          <p className="text-red-600 text-[12px] font-medium">{loginError}</p>
+          <p className="text-red-600 text-[15px] md:text-[12px] font-medium">{loginError}</p>
         </div>
       )}
       {/* Si la contraseña estaba bien pero no cargaron sus datos, puede avisarnos con un toque */}
@@ -124,13 +124,13 @@ export default function LoginDropdown({ onClose }) {
       {loginView === 'sent' ? (
         <div className="flex flex-col items-center text-center gap-3 py-2">
           <CheckCircle className="w-10 h-10 text-[#2D6A6A]" strokeWidth={2} />
-          <p className="text-[#666666] text-[13px] leading-relaxed">
+          <p className="text-[#666666] text-[15px] md:text-[13px] leading-relaxed">
             Te enviamos un link a<br />
             <span className="font-bold text-[#1A3D3D]">{loginEmail}</span>
           </p>
           <button
             onClick={() => { setLoginView('login'); setLoginError(''); }}
-            className="mt-1 text-[#2D6A6A] text-[12px] font-bold hover:text-[#1A3D3D] transition-colors underline underline-offset-2"
+            className="mt-1 text-[#2D6A6A] text-[15px] md:text-[12px] font-bold hover:text-[#1A3D3D] transition-colors underline underline-offset-2"
           >
             Volver a iniciar sesión
           </button>
@@ -140,7 +140,7 @@ export default function LoginDropdown({ onClose }) {
           {/* FORMULARIO */}
           <div className="flex flex-col gap-2.5">
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest ml-0.5">Email</label>
+              <label className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest ml-0.5">Email</label>
               <input
                 ref={loginEmailRef}
                 type="email"
@@ -151,12 +151,12 @@ export default function LoginDropdown({ onClose }) {
                 autoComplete="username"
                 {...ATRIBUTOS_CAMPO_LOGIN}
                 name="login-email"
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-[14px] font-medium text-[#1A3D3D] focus:outline-none focus:border-[#2D6A6A] focus:bg-white transition-colors"
+                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-[14px] font-medium text-[#1A3D3D] focus:outline-none focus:border-[#2D6A6A] focus:bg-white transition-colors"
               />
             </div>
             {loginView === 'login' && (
               <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest ml-0.5">Contraseña</label>
+                <label className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest ml-0.5">Contraseña</label>
                 <div className="relative">
                   <input
                     ref={loginPasswordRef}
@@ -168,7 +168,7 @@ export default function LoginDropdown({ onClose }) {
                     autoComplete="current-password"
                     {...ATRIBUTOS_CAMPO_LOGIN}
                     name="login-password"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 pr-11 text-[14px] font-medium text-[#1A3D3D] focus:outline-none focus:border-[#2D6A6A] focus:bg-white transition-colors"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 pr-11 text-[15px] md:text-[14px] font-medium text-[#1A3D3D] focus:outline-none focus:border-[#2D6A6A] focus:bg-white transition-colors"
                   />
                   <button
                     type="button"
@@ -181,7 +181,7 @@ export default function LoginDropdown({ onClose }) {
                 <button
                   type="button"
                   onClick={() => { setLoginView('forgot'); setLoginError(''); }}
-                  className="self-end mt-1 text-[11px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors"
+                  className="self-end mt-1 text-[15px] md:text-[11px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors"
                 >
                   ¿Olvidaste tu contraseña?
                 </button>
@@ -193,7 +193,7 @@ export default function LoginDropdown({ onClose }) {
           <button aria-busy={recuperando || loginLoading}
             onClick={loginView === 'forgot' ? handleForgotPassword : handleLogin}
             disabled={loginView === 'forgot' ? recuperando : loginLoading}
-            className="w-full bg-[#1A3D3D] text-white font-bold text-[12px] uppercase tracking-widest py-3.5 rounded-xl hover:bg-[#2D6A6A] transition-colors shadow-md flex items-center justify-center gap-2 disabled:opacity-70"
+            className="w-full bg-[#1A3D3D] text-white font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-widest py-3.5 rounded-xl hover:bg-[#2D6A6A] transition-colors shadow-md flex items-center justify-center gap-2 disabled:opacity-70"
           >
             {loginView === 'forgot'
               ? (recuperando ? <><CirculoCarga className="w-4 h-4" /> Enviando...</> : 'Enviar link')
@@ -205,7 +205,7 @@ export default function LoginDropdown({ onClose }) {
             <button
               type="button"
               onClick={() => { setLoginView('login'); setLoginError(''); }}
-              className="text-center text-[11px] font-semibold text-gray-400 hover:text-[#1A3D3D] transition-colors"
+              className="text-center text-[15px] md:text-[11px] font-semibold text-gray-400 hover:text-[#1A3D3D] transition-colors"
             >
               Volver a iniciar sesión
             </button>

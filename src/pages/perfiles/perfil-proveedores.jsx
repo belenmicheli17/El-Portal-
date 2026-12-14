@@ -195,7 +195,7 @@ export default function PerfilProveedor() {
            <Building2 className="w-16 h-16 text-gray-300 mx-auto mb-6" />
            <h2 className="text-2xl font-black text-[#1A3D3D] font-['Montserrat'] mb-3">Perfil no encontrado</h2>
            <p className="text-[#666666] mb-8 leading-relaxed">Parece que este proveedor aún no ha guardado sus datos o la URL es incorrecta.</p>
-           <button onClick={() => navigate('/Cartilla')} className="bg-[#1A3D3D] text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-[#2D6A6A] transition-colors">Volver a la Cartilla</button>
+           <button onClick={() => navigate('/Cartilla')} className="bg-[#1A3D3D] text-white px-6 py-3 rounded-xl font-bold text-[15px] md:text-sm hover:bg-[#2D6A6A] transition-colors">Volver a la Cartilla</button>
         </div>
       </div>
     );
@@ -208,13 +208,13 @@ export default function PerfilProveedor() {
     <article onClick={() => abrirModalProducto(prod)} className="bg-white border border-gray-200 rounded-[24px] hover:border-[#2D6A6A]/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 group flex flex-col text-left cursor-pointer overflow-hidden h-full">
       <div className="w-full h-48 relative overflow-hidden bg-white shrink-0 border-b border-gray-100">
         <div className="absolute top-4 left-4 z-10">
-          <span className="bg-[#1A3D3D]/90 backdrop-blur-sm text-white text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-lg shadow-sm">
+          <span className="bg-[#1A3D3D]/90 backdrop-blur-sm text-white text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1 rounded-lg shadow-sm">
             {prod.categoria || 'General'}
           </span>
         </div>
         {prod.etiqueta && (
           <div className="absolute top-4 right-4 z-10">
-            <span className={`text-white text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-lg shadow-sm ${prod.etiqueta === 'Nuevo' ? 'bg-[#E4405F]' : 'bg-yellow-500'}`}>
+            <span className={`text-white text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1 rounded-lg shadow-sm ${prod.etiqueta === 'Nuevo' ? 'bg-[#E4405F]' : 'bg-yellow-500'}`}>
               {prod.etiqueta}
             </span>
           </div>
@@ -231,7 +231,7 @@ export default function PerfilProveedor() {
         </h3>
         <div className="mt-auto flex items-end justify-between border-t border-gray-50 pt-4">
           <div>
-            <span className="text-[11px] text-gray-400 font-bold uppercase tracking-widest mb-0.5 block">Precio ARS</span>
+            <span className="text-[15px] md:text-[11px] text-gray-400 font-bold uppercase tracking-[0.08em] md:tracking-widest mb-0.5 block">Precio ARS</span>
             <span className="font-black text-[#2D6A6A] text-lg">{prod.precio ? `$${prod.precio}` : 'Consultar'}</span>
           </div>
           <div className="w-9 h-9 bg-[#F4F7F7] rounded-xl flex items-center justify-center text-[#2D6A6A] group-hover:bg-[#2D6A6A] group-hover:text-white transition-colors shadow-inner">
@@ -246,7 +246,7 @@ export default function PerfilProveedor() {
     <article onClick={() => abrirModalProducto(prod)} className="bg-white rounded-[16px] shadow-sm border border-gray-100 flex flex-col overflow-hidden cursor-pointer relative h-full">
       {prod.etiqueta && (
         <div className="absolute top-2 right-2 z-10">
-          <span className={`text-white text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded shadow-sm ${prod.etiqueta === 'Nuevo' ? 'bg-[#E4405F]' : 'bg-yellow-500'}`}>
+          <span className={`text-white text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest px-2 py-0.5 rounded shadow-sm ${prod.etiqueta === 'Nuevo' ? 'bg-[#E4405F]' : 'bg-yellow-500'}`}>
             {prod.etiqueta}
           </span>
         </div>
@@ -259,8 +259,8 @@ export default function PerfilProveedor() {
         )}
       </div>
       <div className="p-3 flex flex-col flex-1 justify-between">
-        <h3 className="text-[12px] font-bold text-[#1A3D3D] leading-snug mb-2 limit-text-2">{prod.titulo}</h3>
-        <span className="font-black text-[#2D6A6A] text-[14px] mt-auto pt-1">{prod.precio ? `$${prod.precio}` : 'Consultar'}</span>
+        <h3 className="text-[15px] md:text-[12px] font-bold text-[#1A3D3D] leading-snug mb-2 limit-text-2">{prod.titulo}</h3>
+        <span className="font-black text-[#2D6A6A] text-[15px] md:text-[14px] mt-auto pt-1">{prod.precio ? `$${prod.precio}` : 'Consultar'}</span>
       </div>
     </article>
   );
@@ -279,7 +279,7 @@ export default function PerfilProveedor() {
         <div className="max-w-[1100px] mx-auto px-4 md:px-10 pb-16">
 
           {/* Breadcrumbs */}
-          <div className="pt-8 pb-2 flex flex-wrap items-center gap-2 text-xs md:text-[11px] uppercase tracking-[0.2em] font-bold text-gray-400">
+          <div className="pt-8 pb-2 flex flex-wrap items-center gap-2 text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-[0.2em] font-bold text-gray-400">
              <button onClick={() => { navigate('/'); window.scrollTo(0,0); }} className="hover:text-[#2D6A6A] transition-colors">Inicio</button>
              <ChevronRight className="w-3 h-3 text-gray-300" />
              <button onClick={() => { navigate('/Cartilla'); window.scrollTo(0,0); }} className="hover:text-[#2D6A6A] transition-colors">Cartilla</button>
@@ -314,11 +314,11 @@ export default function PerfilProveedor() {
                   <div className="flex items-center gap-3 mb-3 flex-wrap">
                     {/* CORREGIDO: proveedor.verificado */}
                     {proveedor.verificado && (
-                      <div className="flex items-center gap-1.5 text-[#2D6A6A] bg-[#F4F7F7] border border-[#2D6A6A]/10 px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest shadow-sm">
+                      <div className="flex items-center gap-1.5 text-[#2D6A6A] bg-[#F4F7F7] border border-[#2D6A6A]/10 px-3 py-1.5 rounded-lg text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest shadow-sm">
                         <ShieldCheck className="w-3.5 h-3.5" /> Verificado
                       </div>
                     )}
-                    <span className="text-[#666666] font-bold text-[11px] uppercase tracking-widest bg-gray-100 px-3 py-1.5 rounded-lg">{proveedor.categoria}</span>
+                    <span className="text-[#666666] font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest bg-gray-100 px-3 py-1.5 rounded-lg">{proveedor.categoria}</span>
                   </div>
                   <h1 className="text-3xl md:text-[46px] font-black text-[#1A3D3D] leading-tight md:leading-none tracking-tight font-['Montserrat'] break-words">
                     {proveedor.nombre}
@@ -333,12 +333,12 @@ export default function PerfilProveedor() {
                   {proveedor.bioCorta}
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <button onClick={scrollToCatalogo} className="inline-flex items-center justify-center gap-2.5 bg-[#1A3D3D] text-white px-8 py-4 rounded-2xl font-black uppercase text-[11px] shadow-lg hover:bg-[#2D6A6A] hover:-translate-y-0.5 transition-all active:scale-95 tracking-widest w-full sm:w-auto">
+                  <button onClick={scrollToCatalogo} className="inline-flex items-center justify-center gap-2.5 bg-[#1A3D3D] text-white px-8 py-4 rounded-2xl font-black uppercase text-[15px] md:text-[11px] shadow-lg hover:bg-[#2D6A6A] hover:-translate-y-0.5 transition-all active:scale-95 tracking-[0.08em] md:tracking-widest w-full sm:w-auto">
                     <PackageSearch className="w-4 h-4" /> Ver Catálogo
                   </button>
                   {/* CORREGIDO: proveedor.linkCatalogo */}
                   {proveedor.linkCatalogo && (
-                    <a href={proveedor.linkCatalogo} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2.5 bg-white border border-gray-200 text-[#1A3D3D] px-8 py-4 rounded-2xl font-black uppercase text-[11px] shadow-sm hover:bg-gray-50 hover:-translate-y-0.5 transition-all active:scale-95 tracking-widest w-full sm:w-auto">
+                    <a href={proveedor.linkCatalogo} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2.5 bg-white border border-gray-200 text-[#1A3D3D] px-8 py-4 rounded-2xl font-black uppercase text-[15px] md:text-[11px] shadow-sm hover:bg-gray-50 hover:-translate-y-0.5 transition-all active:scale-95 tracking-[0.08em] md:tracking-widest w-full sm:w-auto">
                       <FileText className="w-4 h-4 text-[#2D6A6A]" /> Lista de Precios
                     </a>
                   )}
@@ -350,7 +350,7 @@ export default function PerfilProveedor() {
               {/* Sección Sobre Nosotros */}
               <section id="nosotros" className="w-full text-left reveal-on-scroll">
                 <div className="mb-6">
-                  <h3 className="text-[#2D6A6A] font-bold text-[11px] uppercase tracking-widest mb-1 text-left">Trayectoria y Compromiso</h3>
+                  <h3 className="text-[#2D6A6A] font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest mb-1 text-left">Trayectoria y Compromiso</h3>
                   <h2 className="text-3xl md:text-4xl font-black text-[#1A3D3D] font-['Montserrat'] tracking-tight text-left">Sobre la Empresa</h2>
                 </div>
                 {/* CORREGIDO: proveedor.bioLarga */}
@@ -397,7 +397,7 @@ export default function PerfilProveedor() {
                   
                   {/* WhatsApp (CORREGIDO: whatsappActivo y whatsappVentas) */}
                   {proveedor.whatsappActivo && proveedor.whatsappVentas && (
-                    <a href={`https://wa.me/${proveedor.whatsappVentas.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2.5 bg-[#25D366] text-white px-8 py-4 rounded-2xl font-black uppercase text-[11px] shadow-sm tracking-widest hover:bg-[#20b858] transition-colors w-full mb-2 active:scale-95">
+                    <a href={`https://wa.me/${proveedor.whatsappVentas.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2.5 bg-[#25D366] text-white px-8 py-4 rounded-2xl font-black uppercase text-[15px] md:text-[11px] shadow-sm tracking-[0.08em] md:tracking-widest hover:bg-[#20b858] transition-colors w-full mb-2 active:scale-95">
                       <Phone className="w-4 h-4" /> Hablar por WhatsApp
                     </a>
                   )}
@@ -410,7 +410,7 @@ export default function PerfilProveedor() {
                           <div className="w-10 h-10 bg-[#2D6A6A]/10 rounded-xl flex items-center justify-center text-[#2D6A6A] group-hover:bg-[#2D6A6A] group-hover:text-white transition-colors shrink-0">
                             <MapPin className="w-5 h-5" />
                           </div>
-                          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest leading-none">Sede Central</p>
+                          <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest leading-none">Sede Central</p>
                         </div>
                         {proveedor.mapaUrl && <ArrowUpRight className="w-4 h-4 text-gray-300 group-hover:text-[#2D6A6A] transition-colors" />}
                       </div>
@@ -419,10 +419,10 @@ export default function PerfilProveedor() {
                       
                       {(proveedor.modalidadTexto || proveedor.horariosAtencion) && (
                         <div className="pt-4 border-t border-gray-100/60">
-                           <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-3">Atención al cliente</p>
-                           {proveedor.modalidadTexto && <p className="text-[#1A3D3D] font-medium text-[13px] leading-relaxed mb-3">{proveedor.modalidadTexto}</p>}
+                           <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest leading-none mb-3">Atención al cliente</p>
+                           {proveedor.modalidadTexto && <p className="text-[#1A3D3D] font-medium text-[15px] md:text-[13px] leading-relaxed mb-3">{proveedor.modalidadTexto}</p>}
                            {proveedor.horariosAtencion && (
-                             <p className="text-[#666666] font-semibold text-[13px] leading-relaxed flex items-center gap-2">
+                             <p className="text-[#666666] font-semibold text-[15px] md:text-[13px] leading-relaxed flex items-center gap-2">
                                  <Clock className="w-4 h-4 text-[#2D6A6A]" /> {proveedor.horariosAtencion}
                              </p>
                            )}
@@ -438,8 +438,8 @@ export default function PerfilProveedor() {
                         <Globe className="w-5 h-5" />
                       </div>
                       <div className="text-left flex-1 min-w-0">
-                        <p className="text-[11px] font-bold text-gray-400 uppercase leading-none mb-1.5">Sitio Web</p>
-                        <p className="text-[#1A3D3D] font-bold text-[13px] truncate">{proveedor.web.replace(/^https?:\/\//, '')}</p>
+                        <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase leading-none mb-1.5">Sitio Web</p>
+                        <p className="text-[#1A3D3D] font-bold text-[15px] md:text-[13px] truncate">{proveedor.web.replace(/^https?:\/\//, '')}</p>
                       </div>
                       <ArrowUpRight className="w-4 h-4 text-gray-300 group-hover:text-[#2D6A6A] transition-colors shrink-0" />
                     </a>
@@ -452,7 +452,7 @@ export default function PerfilProveedor() {
                         <Globe className="w-5 h-5" />
                       </div>
                       <div className="text-left flex-1">
-                        <p className="text-[11px] font-bold text-gray-400 uppercase leading-none mb-2.5">Redes Sociales</p>
+                        <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase leading-none mb-2.5">Redes Sociales</p>
                         <div className="flex gap-2.5">
                            {proveedor.instagram && (
                              <a href={proveedor.instagram} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-[#F4F7F7] flex items-center justify-center text-gray-400 hover:bg-[#E4405F] hover:text-white transition-all shadow-sm active:scale-90">
@@ -476,8 +476,8 @@ export default function PerfilProveedor() {
                         <Mail className="w-5 h-5" />
                       </div>
                       <div className="text-left flex-1 min-w-0">
-                        <p className="text-[11px] font-bold text-gray-400 uppercase leading-none mb-1.5">Email Comercial</p>
-                        <p className="text-[#1A3D3D] font-bold text-[13px] leading-snug break-words">{proveedor.emailVentas}</p>
+                        <p className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase leading-none mb-1.5">Email Comercial</p>
+                        <p className="text-[#1A3D3D] font-bold text-[15px] md:text-[13px] leading-snug break-words">{proveedor.emailVentas}</p>
                       </div>
                     </div>
                   )}
@@ -500,7 +500,7 @@ export default function PerfilProveedor() {
             {/* Header Catálogo, Buscador y Filtro */}
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 relative">
               <div className="flex-1">
-                <h3 className="text-[#2D6A6A] font-bold text-[11px] uppercase tracking-widest mb-1 text-left">Vitrina de Productos</h3>
+                <h3 className="text-[#2D6A6A] font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest mb-1 text-left">Vitrina de Productos</h3>
                 <h2 className="text-3xl md:text-4xl font-black text-[#1A3D3D] font-['Montserrat'] tracking-tight text-left">Catálogo Destacado</h2>
               </div>
               
@@ -515,7 +515,7 @@ export default function PerfilProveedor() {
                     placeholder="Buscar producto..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full sm:w-56 lg:w-64 pl-10 pr-4 py-3 rounded-xl text-[13px] font-bold bg-white border border-gray-200 focus:outline-none focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A] shadow-sm transition-all"
+                    className="w-full sm:w-56 lg:w-64 pl-10 pr-4 py-3 rounded-xl text-[15px] md:text-[13px] font-bold bg-white border border-gray-200 focus:outline-none focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A] shadow-sm transition-all"
                   />
                 </div>
 
@@ -523,7 +523,7 @@ export default function PerfilProveedor() {
                 <div className="relative">
                   <button 
                     onClick={() => setIsFilterMenuOpen(!isFilterMenuOpen)}
-                    className="w-full sm:w-auto px-5 py-3 rounded-xl text-[13px] font-bold bg-gray-50 text-[#1A3D3D] hover:bg-gray-100 border border-gray-200 transition-all flex items-center justify-between sm:justify-start gap-2 shadow-sm"
+                    className="w-full sm:w-auto px-5 py-3 rounded-xl text-[15px] md:text-[13px] font-bold bg-gray-50 text-[#1A3D3D] hover:bg-gray-100 border border-gray-200 transition-all flex items-center justify-between sm:justify-start gap-2 shadow-sm"
                   >
                     <span className="flex items-center gap-2">
                       <Filter className="w-4 h-4" />
@@ -539,7 +539,7 @@ export default function PerfilProveedor() {
                         <button 
                           key={cat}
                           onClick={() => { setCategoriaFiltro(cat); setIsFilterMenuOpen(false); }}
-                          className={`w-full text-left px-5 py-3 text-[13px] font-bold transition-colors ${categoriaFiltro === cat ? 'text-[#2D6A6A] bg-[#2D6A6A]/5' : 'text-[#666666] hover:bg-gray-50'}`}
+                          className={`w-full text-left px-5 py-3 text-[15px] md:text-[13px] font-bold transition-colors ${categoriaFiltro === cat ? 'text-[#2D6A6A] bg-[#2D6A6A]/5' : 'text-[#666666] hover:bg-gray-50'}`}
                         >
                           {cat}
                         </button>
@@ -553,7 +553,7 @@ export default function PerfilProveedor() {
             {/* Renderizado de Productos (Desktop) */}
             <div className="hidden md:block">
               {productosFiltrados.length === 0 ? (
-                <div className="py-16 text-center text-[#666666] font-medium text-[14px] bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+                <div className="py-16 text-center text-[#666666] font-medium text-[15px] md:text-[14px] bg-gray-50 rounded-2xl border border-dashed border-gray-200">
                     <PackageSearch className="w-12 h-12 text-gray-300 mx-auto mb-4" />
                    No se encontraron productos que coincidan con la búsqueda o filtro.
                 </div>
@@ -606,7 +606,7 @@ export default function PerfilProveedor() {
                 <div className="mt-6 pt-6 border-t border-gray-100 flex justify-center">
                   <button 
                     onClick={() => setIsDesktopExpanded(!isDesktopExpanded)} 
-                    className="px-10 py-4 bg-white border border-gray-200 rounded-2xl font-black uppercase tracking-widest text-[11px] text-[#1A3D3D] shadow-sm hover:border-[#2D6A6A] hover:bg-gray-50 transition-all flex items-center gap-2 active:scale-95"
+                    className="px-10 py-4 bg-white border border-gray-200 rounded-2xl font-black uppercase tracking-[0.08em] md:tracking-widest text-[15px] md:text-[11px] text-[#1A3D3D] shadow-sm hover:border-[#2D6A6A] hover:bg-gray-50 transition-all flex items-center gap-2 active:scale-95"
                   >
                     <PackageSearch className="w-4 h-4" />
                     {isDesktopExpanded ? 'Ver menos' : `Ver catálogo completo (${totalItems})`}
@@ -618,7 +618,7 @@ export default function PerfilProveedor() {
             {/* Renderizado de Productos (Móvil) */}
             <div className="md:hidden flex flex-col mt-4">
               {productosFiltrados.length === 0 ? (
-                  <div className="py-12 text-center text-[#666666] font-medium text-[13px] bg-gray-50 rounded-2xl border border-dashed border-gray-200">No hay resultados.</div>
+                  <div className="py-12 text-center text-[#666666] font-medium text-[15px] md:text-[13px] bg-gray-50 rounded-2xl border border-dashed border-gray-200">No hay resultados.</div>
               ) : (
                 <div className="grid grid-cols-2 gap-3 mb-5">
                   {productosFiltrados.slice(0, 4).map(prod => (
@@ -630,7 +630,7 @@ export default function PerfilProveedor() {
               {totalItems > 4 && (
                 <button 
                   onClick={() => setIsMobileCatalogOpen(true)}
-                  className="w-full py-4 bg-gray-50 border border-gray-200 rounded-2xl font-black uppercase tracking-widest text-[11px] text-[#1A3D3D] flex items-center justify-center gap-2 hover:bg-gray-100 transition-colors shadow-sm active:scale-95"
+                  className="w-full py-4 bg-gray-50 border border-gray-200 rounded-2xl font-black uppercase tracking-[0.08em] md:tracking-widest text-[15px] md:text-[11px] text-[#1A3D3D] flex items-center justify-center gap-2 hover:bg-gray-100 transition-colors shadow-sm active:scale-95"
                 >
                   <PackageSearch className="w-4 h-4" />
                   Ver catálogo completo ({totalItems})
@@ -642,7 +642,7 @@ export default function PerfilProveedor() {
           {/* SECCIÓN CONDICIONES COMERCIALES (CORREGIDO: Mapeo directo de arrays) */}
           <section id="condiciones" className="w-full bg-white rounded-[32px] p-8 md:p-12 shadow-sm border border-gray-100 text-left reveal-on-scroll">
             <div className="mb-8 border-b border-gray-100 pb-6">
-              <h3 className="text-[#2D6A6A] font-bold text-[11px] uppercase tracking-widest mb-1 text-left">Términos Comerciales</h3>
+              <h3 className="text-[#2D6A6A] font-bold text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest mb-1 text-left">Términos Comerciales</h3>
               <h2 className="text-3xl md:text-4xl font-black text-[#1A3D3D] font-['Montserrat'] tracking-tight text-left">Condiciones de Venta</h2>
             </div>
             
@@ -650,7 +650,7 @@ export default function PerfilProveedor() {
               
               {/* Logística (CORREGIDO: proveedor.envios) */}
               <div className="flex flex-col bg-gray-50/50 p-6 rounded-2xl border border-gray-100">
-                <h4 className="text-[13px] text-[#666666] font-bold uppercase tracking-widest mb-6 flex items-center gap-3 border-b border-gray-200 pb-4">
+                <h4 className="text-[15px] md:text-[13px] text-[#666666] font-bold uppercase tracking-[0.08em] md:tracking-widest mb-6 flex items-center gap-3 border-b border-gray-200 pb-4">
                   <div className="w-9 h-9 rounded-xl bg-[#2D6A6A]/10 flex items-center justify-center text-[#2D6A6A] shrink-0 shadow-inner border border-[#2D6A6A]/10">
                     <Truck className="w-4 h-4" />
                   </div>
@@ -665,12 +665,12 @@ export default function PerfilProveedor() {
                       </li>
                     ))}
                   </ul>
-                ) : <p className="text-sm text-gray-400 italic text-center py-4">No especificado.</p>}
+                ) : <p className="text-[15px] md:text-sm text-gray-400 italic text-center py-4">No especificado.</p>}
               </div>
 
               {/* Pagos (CORREGIDO: proveedor.pagos) */}
               <div className="flex flex-col bg-gray-50/50 p-6 rounded-2xl border border-gray-100">
-                <h4 className="text-[13px] text-[#666666] font-bold uppercase tracking-widest mb-6 flex items-center gap-3 border-b border-gray-200 pb-4">
+                <h4 className="text-[15px] md:text-[13px] text-[#666666] font-bold uppercase tracking-[0.08em] md:tracking-widest mb-6 flex items-center gap-3 border-b border-gray-200 pb-4">
                   <div className="w-9 h-9 rounded-xl bg-[#2D6A6A]/10 flex items-center justify-center text-[#2D6A6A] shrink-0 shadow-inner border border-[#2D6A6A]/10">
                     <CreditCard className="w-4 h-4" />
                   </div>
@@ -685,12 +685,12 @@ export default function PerfilProveedor() {
                       </li>
                     ))}
                   </ul>
-                ) : <p className="text-sm text-gray-400 italic text-center py-4">No especificado.</p>}
+                ) : <p className="text-[15px] md:text-sm text-gray-400 italic text-center py-4">No especificado.</p>}
               </div>
 
               {/* Garantía (CORREGIDO: proveedor.garantia) */}
               <div className="flex flex-col bg-gray-50/50 p-6 rounded-2xl border border-gray-100">
-                <h4 className="text-[13px] text-[#666666] font-bold uppercase tracking-widest mb-6 flex items-center gap-3 border-b border-gray-200 pb-4">
+                <h4 className="text-[15px] md:text-[13px] text-[#666666] font-bold uppercase tracking-[0.08em] md:tracking-widest mb-6 flex items-center gap-3 border-b border-gray-200 pb-4">
                   <div className="w-9 h-9 rounded-xl bg-[#2D6A6A]/10 flex items-center justify-center text-[#2D6A6A] shrink-0 shadow-inner border border-[#2D6A6A]/10">
                     <Wrench className="w-4 h-4" />
                   </div>
@@ -705,7 +705,7 @@ export default function PerfilProveedor() {
                       </li>
                     ))}
                   </ul>
-                ) : <p className="text-sm text-gray-400 italic text-center py-4">No especificado.</p>}
+                ) : <p className="text-[15px] md:text-sm text-gray-400 italic text-center py-4">No especificado.</p>}
               </div>
             </div>
           </section>
@@ -727,7 +727,7 @@ export default function PerfilProveedor() {
         >
           {/* Header Modal */}
           <div className="sticky top-0 z-[410] bg-white border-b border-gray-100 px-4 py-4 flex items-center justify-between shadow-sm">
-              <button onClick={() => setIsMobileCatalogOpen(false)} className="flex items-center gap-2 text-[#2D6A6A] font-bold text-[14px] active:scale-95">
+              <button onClick={() => setIsMobileCatalogOpen(false)} className="flex items-center gap-2 text-[#2D6A6A] font-bold text-[15px] md:text-[14px] active:scale-95">
                 <ChevronLeft className="w-5 h-5" /> Volver
               </button>
               <span className="font-['Montserrat'] font-black text-[#1A3D3D] text-[15px]">Catálogo Completo</span>
@@ -747,13 +747,13 @@ export default function PerfilProveedor() {
                     placeholder="Buscar producto..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl text-[13px] font-bold bg-white border border-gray-200 focus:outline-none focus:border-[#2D6A6A] shadow-sm"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl text-[15px] md:text-[13px] font-bold bg-white border border-gray-200 focus:outline-none focus:border-[#2D6A6A] shadow-sm"
                   />
                 </div>
 
                 <button 
                   onClick={() => setIsFilterMenuOpen(!isFilterMenuOpen)}
-                  className="w-full px-5 py-3 rounded-xl text-[13px] font-bold bg-white text-[#1A3D3D] border border-gray-200 flex items-center justify-between shadow-sm active:bg-gray-50"
+                  className="w-full px-5 py-3 rounded-xl text-[15px] md:text-[13px] font-bold bg-white text-[#1A3D3D] border border-gray-200 flex items-center justify-between shadow-sm active:bg-gray-50"
                 >
                   <span className="flex items-center gap-2"><Filter className="w-4 h-4" /> Filtrar: {categoriaFiltro}</span>
                   <ChevronRight className={`w-4 h-4 transition-transform ${isFilterMenuOpen ? 'rotate-90' : ''}`} />
@@ -765,7 +765,7 @@ export default function PerfilProveedor() {
                       <button 
                         key={cat}
                         onClick={() => { setCategoriaFiltro(cat); setIsFilterMenuOpen(false); }}
-                        className={`w-full text-left px-5 py-3 text-[13px] font-bold transition-colors ${categoriaFiltro === cat ? 'text-[#2D6A6A] bg-[#2D6A6A]/5' : 'text-[#666666] hover:bg-gray-50'}`}
+                        className={`w-full text-left px-5 py-3 text-[15px] md:text-[13px] font-bold transition-colors ${categoriaFiltro === cat ? 'text-[#2D6A6A] bg-[#2D6A6A]/5' : 'text-[#666666] hover:bg-gray-50'}`}
                       >
                         {cat}
                       </button>
@@ -776,7 +776,7 @@ export default function PerfilProveedor() {
 
               {/* Grid de Productos Móvil */}
              {productosFiltrados.length === 0 ? (
-                <div className="py-16 text-center text-[#666666] font-medium text-[14px] bg-white rounded-2xl border border-dashed border-gray-200">No se encontraron productos.</div>
+                <div className="py-16 text-center text-[#666666] font-medium text-[15px] md:text-[14px] bg-white rounded-2xl border border-dashed border-gray-200">No se encontraron productos.</div>
              ) : (
                <div className="grid grid-cols-2 gap-3">
                  {productosFiltrados.map(prod => (
@@ -829,11 +829,11 @@ export default function PerfilProveedor() {
                 <div className="w-full h-full relative flex items-center justify-center">
                   {/* Etiquetas en imagen */}
                   <div className="absolute top-0 left-0 z-10 flex flex-col gap-2">
-                    <span className="bg-[#1A3D3D] text-white text-[11px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg shadow-sm">
+                    <span className="bg-[#1A3D3D] text-white text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest px-3 py-1.5 rounded-lg shadow-sm">
                       {productoSeleccionado.categoria || 'General'}
                     </span>
                     {productoSeleccionado.etiqueta && (
-                      <span className={`text-white text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-lg shadow-sm w-fit ${productoSeleccionado.etiqueta === 'Nuevo' ? 'bg-[#E4405F]' : 'bg-yellow-500'}`}>
+                      <span className={`text-white text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1 rounded-lg shadow-sm w-fit ${productoSeleccionado.etiqueta === 'Nuevo' ? 'bg-[#E4405F]' : 'bg-yellow-500'}`}>
                         {productoSeleccionado.etiqueta}
                       </span>
                     )}
@@ -891,7 +891,7 @@ export default function PerfilProveedor() {
                 
                 {/* Caja de Precio */}
                 <div className="mb-8 p-5 bg-[#F4F7F7] rounded-2xl border border-gray-100 flex flex-col shadow-inner">
-                  <span className="text-[11px] text-[#666666] font-bold uppercase tracking-widest block mb-1">Precio Referencial (ARS)</span>
+                  <span className="text-[15px] md:text-[11px] text-[#666666] font-bold uppercase tracking-[0.08em] md:tracking-widest block mb-1">Precio Referencial (ARS)</span>
                   <span className="font-black text-[#2D6A6A] text-3xl">{productoSeleccionado.precio ? `$${productoSeleccionado.precio}` : 'Consultar'}</span>
                 </div>
 
@@ -905,12 +905,12 @@ export default function PerfilProveedor() {
                 {/* Viñetas de Características (CORREGIDO: Mapeo directo array strings) */}
                 {productoSeleccionado.caracteristicas && productoSeleccionado.caracteristicas.length > 0 && (
                   <div className="mb-10">
-                    <h4 className="text-[11px] font-bold uppercase tracking-widest text-[#666666] mb-5 border-b border-gray-100 pb-3">
+                    <h4 className="text-[15px] md:text-[11px] font-bold uppercase tracking-[0.08em] md:tracking-widest text-[#666666] mb-5 border-b border-gray-100 pb-3">
                       Características principales
                     </h4>
                     <ul className="space-y-4">
                       {productoSeleccionado.caracteristicas.map((caracTexto, i) => (
-                        <li key={i} className="flex items-start gap-3 text-[14px] text-[#333333] font-medium leading-snug">
+                        <li key={i} className="flex items-start gap-3 text-[15px] md:text-[14px] text-[#333333] font-medium leading-snug">
                           <div className="w-5 h-5 rounded-full bg-[#25D366]/10 flex items-center justify-center shrink-0 mt-0.5 border border-[#25D366]/15">
                             <Check className="w-3.5 h-3.5 text-[#25D366]" />
                           </div>
@@ -927,11 +927,11 @@ export default function PerfilProveedor() {
                     href={(proveedor.whatsappActivo && proveedor.whatsappVentas) ? `https://wa.me/${proveedor.whatsappVentas.replace(/[^0-9]/g, '')}?text=Hola, vi el producto "${productoSeleccionado.titulo}" en tu perfil de Portal Veterinario y me interesa recibir más información.` : '#'}
                     target="_blank" 
                     rel="noreferrer"
-                    className={`w-full py-4 bg-[#25D366] text-white rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-lg hover:bg-[#20b858] transition-all flex items-center justify-center gap-3 active:scale-95 ${!(proveedor.whatsappActivo && proveedor.whatsappVentas) ? 'opacity-50 pointer-events-none' : ''}`}
+                    className={`w-full py-4 bg-[#25D366] text-white rounded-2xl font-black uppercase tracking-[0.08em] md:tracking-widest text-[15px] md:text-[11px] shadow-lg hover:bg-[#20b858] transition-all flex items-center justify-center gap-3 active:scale-95 ${!(proveedor.whatsappActivo && proveedor.whatsappVentas) ? 'opacity-50 pointer-events-none' : ''}`}
                   >
                     <MessageCircle className="w-5 h-5" /> Consultar disponibilidad
                   </a>
-                  <p className="text-center text-[12px] font-medium text-[#666666] mt-4 leading-relaxed">
+                  <p className="text-center text-[15px] md:text-[12px] font-medium text-[#666666] mt-4 leading-relaxed">
                     Serás redirigido a WhatsApp para hablar directamente con el proveedor.
                   </p>
                 </div>

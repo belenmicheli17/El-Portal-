@@ -79,7 +79,7 @@ export default function PerfilAlumnx() {
         <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm p-8 max-w-md w-full text-center flex flex-col items-center gap-4">
           <h2 className="text-[22px] font-black text-[#1A3D3D] font-['Montserrat'] leading-tight">Perfil no encontrado</h2>
           <p className="text-[#666666] text-[15px] leading-relaxed font-medium">El perfil que buscás no existe o el enlace es incorrecto.</p>
-          <button type="button" onClick={() => navigate(-1)} className="w-full px-6 py-3 rounded-xl font-bold text-[13px] bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors shadow-md">
+          <button type="button" onClick={() => navigate(-1)} className="w-full px-6 py-3 rounded-xl font-bold text-[15px] md:text-[13px] bg-[#2D6A6A] text-white hover:bg-[#1A3D3D] transition-colors shadow-md">
             Volver atrás
           </button>
         </div>
@@ -103,14 +103,14 @@ export default function PerfilAlumnx() {
         <button
           type="button"
           onClick={() => (location.key !== 'default' ? navigate(-1) : navigate(currentUser ? '/ecosistema' : '/'))}
-          className="self-start inline-flex items-center gap-1 text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] -mt-4"
+          className="self-start inline-flex items-center gap-1 text-[15px] md:text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] -mt-4"
         >
           <ChevronLeft className="w-4 h-4" /> Volver
         </button>
 
         {/* Aviso para la dueña mientras espera la verificación */}
         {esDuena && data.visible === false && (
-          <div className="bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-2xl px-4 py-3 text-[14px] font-medium leading-snug flex gap-2">
+          <div className="bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-2xl px-4 py-3 text-[15px] md:text-[14px] font-medium leading-snug flex gap-2">
             <Clock className="w-4 h-4 shrink-0 mt-0.5" />
             <span>Estamos verificando tu comprobante. Cuando te aprobemos vas a poder postularte en la Bolsa.</span>
           </div>
@@ -125,7 +125,7 @@ export default function PerfilAlumnx() {
               <GraduationCap className="w-12 h-12" strokeWidth={1.5} />
             </div>
           )}
-          <span className="inline-block mt-5 bg-rose-50 text-rose-500 text-[12px] font-bold uppercase tracking-[0.12em] rounded-full px-3.5 py-1.5">
+          <span className="inline-block mt-5 bg-rose-50 text-rose-500 text-[15px] md:text-[12px] font-bold uppercase tracking-[0.12em] rounded-full px-3.5 py-1.5">
             Estudiante de Veterinaria
           </span>
           <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] md:text-[34px] leading-tight tracking-tight mt-3 break-words">
@@ -155,7 +155,7 @@ export default function PerfilAlumnx() {
 
           {esDuena && (
             <div className="flex flex-col sm:flex-row gap-3 justify-center mt-7">
-              <button type="button" onClick={() => navigate('/onboarding-alumnx')} className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border border-gray-200 rounded-xl px-5 py-3.5 text-[12px] font-bold uppercase tracking-[0.12em] transition-all hover:border-[#2D6A6A]">
+              <button type="button" onClick={() => navigate('/onboarding-alumnx')} className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border border-gray-200 rounded-xl px-5 py-3.5 text-[15px] md:text-[12px] font-bold uppercase tracking-[0.12em] transition-all hover:border-[#2D6A6A]">
                 <Pencil className="w-4 h-4" /> Editar mi perfil
               </button>
               {data.visible !== false && (
@@ -170,20 +170,20 @@ export default function PerfilAlumnx() {
           <section className="bg-white rounded-[32px] border border-gray-100 shadow-sm p-6 md:p-10">
             {data.presentacion && (
               <>
-                <h2 className="text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-3">Sobre mí</h2>
+                <h2 className="text-[15px] md:text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-3">Sobre mí</h2>
                 <p className="text-[16px] md:text-[17px] leading-relaxed text-[#333333] whitespace-pre-line">{data.presentacion}</p>
               </>
             )}
             {experiencias.length > 0 && (
               <div className={data.presentacion ? 'mt-8 pt-8 border-t border-gray-100' : ''}>
-                <h2 className="text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-4">Experiencia</h2>
+                <h2 className="text-[15px] md:text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-4">Experiencia</h2>
                 <ul className="flex flex-col gap-4">
                   {experiencias.map((t) => (
                     <li key={t.id || t.titulo} className="flex gap-3">
                       <span className="w-9 h-9 rounded-xl bg-[#F4F7F7] text-[#2D6A6A] flex items-center justify-center shrink-0"><Briefcase className="w-4 h-4" /></span>
                       <div className="min-w-0">
                         <p className="text-[16px] font-bold text-[#1A3D3D] leading-snug">{t.titulo}</p>
-                        {t.desc && <p className="text-[14px] font-medium text-[#666666] mt-0.5">{t.desc}</p>}
+                        {t.desc && <p className="text-[15px] md:text-[14px] font-medium text-[#666666] mt-0.5">{t.desc}</p>}
                         {t.detalle && <p className="text-[15px] text-[#333333] leading-relaxed mt-1.5 whitespace-pre-line">{t.detalle}</p>}
                       </div>
                     </li>
@@ -197,15 +197,15 @@ export default function PerfilAlumnx() {
         {/* Referencias laborales: dónde trabajó (nombre + dirección, elegido de Google Maps) */}
         {lugares.length > 0 && (
           <section className="bg-white rounded-[32px] border border-gray-100 shadow-sm p-6 md:p-10">
-            <h2 className="text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Referencias laborales</h2>
-            <p className="text-[14px] font-medium text-[#666666] mb-4">Dónde trabajé</p>
+            <h2 className="text-[15px] md:text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Referencias laborales</h2>
+            <p className="text-[15px] md:text-[14px] font-medium text-[#666666] mb-4">Dónde trabajé</p>
             <ul className="flex flex-col gap-4">
               {lugares.map((l) => (
                 <li key={l.id || l.placeId || l.nombre} className="flex gap-3">
                   <span className="w-9 h-9 rounded-xl bg-[#F4F7F7] text-[#2D6A6A] flex items-center justify-center shrink-0"><MapPin className="w-4 h-4" /></span>
                   <div className="min-w-0">
                     <p className="text-[16px] font-bold text-[#1A3D3D] leading-snug">{l.nombre}</p>
-                    {l.direccion && <p className="text-[14px] font-medium text-[#666666] mt-0.5">{l.direccion}</p>}
+                    {l.direccion && <p className="text-[15px] md:text-[14px] font-medium text-[#666666] mt-0.5">{l.direccion}</p>}
                   </div>
                 </li>
               ))}
@@ -216,21 +216,21 @@ export default function PerfilAlumnx() {
         {/* Fotos */}
         {fotos.length > 0 && (
           <section className="bg-white rounded-[32px] border border-gray-100 shadow-sm p-6 md:p-10">
-            <h2 className="text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-4">Fotos</h2>
+            <h2 className="text-[15px] md:text-[13px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-4">Fotos</h2>
             <div className="grid grid-cols-2 gap-3">
               {fotos.map((f) => (
                 <figure key={f.url}>
                   <button type="button" onClick={() => setVisor(fotos.indexOf(f))} className="aspect-square w-full rounded-2xl overflow-hidden bg-[#F4F7F7] block">
                     <img src={f.url} alt={f.texto || `Foto de ${data.nombreCompleto || 'estudiante'}`} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
                   </button>
-                  {f.texto && <figcaption className="text-[13px] font-medium text-[#666666] leading-snug mt-2">{f.texto}</figcaption>}
+                  {f.texto && <figcaption className="text-[15px] md:text-[13px] font-medium text-[#666666] leading-snug mt-2">{f.texto}</figcaption>}
                 </figure>
               ))}
             </div>
           </section>
         )}
 
-        <p className="text-center text-[13px] font-medium text-[#666666] mt-2">
+        <p className="text-center text-[15px] md:text-[13px] font-medium text-[#666666] mt-2">
           Perfil de estudiante del Portal Veterinario
         </p>
       </div>
@@ -249,7 +249,7 @@ export default function PerfilAlumnx() {
                 <button type="button" onClick={() => setVisor((visor + 1) % fotos.length)} aria-label="Siguiente" className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 rounded-full flex items-center justify-center shadow-md"><ChevronRight className="w-5 h-5 text-[#1A3D3D]" /></button>
               </>
             )}
-            {fotos[visor].texto && <p className="text-center text-white text-[14px] font-medium mt-3">{fotos[visor].texto}</p>}
+            {fotos[visor].texto && <p className="text-center text-white text-[15px] md:text-[14px] font-medium mt-3">{fotos[visor].texto}</p>}
           </div>
         </div>
       )}

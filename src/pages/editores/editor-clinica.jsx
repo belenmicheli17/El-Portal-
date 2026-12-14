@@ -878,7 +878,7 @@ export default function EditorClinico() {
     return (
       <div className="min-h-screen bg-[#F4F7F7] flex flex-col items-center justify-center gap-4">
         <CirculoCarga className="w-12 h-12" marca />
-        <p className="text-[#1A3D3D] font-bold text-sm">Cargando tu panel...</p>
+        <p className="text-[#1A3D3D] font-bold text-[15px] md:text-sm">Cargando tu panel...</p>
       </div>
     );
   }
@@ -890,11 +890,11 @@ export default function EditorClinico() {
         <div className="bg-white rounded-[32px] p-12 shadow-sm border border-gray-100 text-center max-w-sm">
           <AlertTriangle className="w-8 h-8 text-gray-400 mx-auto mb-4" />
           <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D] mb-2">No pudimos cargar tu perfil</h3>
-          <p className="text-sm text-[#666666] mb-6 leading-relaxed">Revisá tu conexión. ¿Probamos de nuevo?</p>
+          <p className="text-[15px] md:text-sm text-[#666666] mb-6 leading-relaxed">Revisá tu conexión. ¿Probamos de nuevo?</p>
           <button
             type="button"
             onClick={() => setIntentoCarga((n) => n + 1)}
-            className="w-full px-8 py-3.5 rounded-xl font-bold text-white bg-[#1A3D3D] hover:bg-[#2D6A6A] transition-colors shadow-lg text-sm flex items-center justify-center gap-2"
+            className="w-full px-8 py-3.5 rounded-xl font-bold text-white bg-[#1A3D3D] hover:bg-[#2D6A6A] transition-colors shadow-lg text-[15px] md:text-sm flex items-center justify-center gap-2"
           >
             <RefreshCw className="w-4 h-4" /> Reintentar
           </button>
@@ -913,7 +913,7 @@ export default function EditorClinico() {
     <button aria-busy={saveStatus === 'saving'}
       onClick={handleSaveData}
       disabled={saveStatus === 'saving' || saveStatus === 'saved'}
-      className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[11px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2 ${anchoCompleto ? 'w-full md:w-auto' : ''}
+      className={`px-6 md:px-8 py-3 rounded-xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.15em] shadow-md transition-all flex items-center justify-center gap-2 ${anchoCompleto ? 'w-full md:w-auto' : ''}
         ${saveStatus === 'saving' ? 'bg-[#1A3D3D] text-white opacity-70 cursor-not-allowed' :
           saveStatus === 'saved' ? 'bg-[#4DB6AC] text-white cursor-default' :
           'bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] hover:-translate-y-0.5'}`}
@@ -932,20 +932,20 @@ export default function EditorClinico() {
   // Caja "Ver perfil de ejemplo": por ahora sin link, hasta que exista la primera clínica
   const CajaPerfilEjemplo = ({ className = '' }) => (
     <div className={`bg-[#1A3D3D]/5 border border-[#1A3D3D]/10 rounded-2xl p-4 ${className}`}>
-      <p className="text-xs font-bold text-[#1A3D3D] leading-snug mb-3">¿Querés ver cómo quedaría tu perfil público?</p>
+      <p className="text-[15px] md:text-xs font-bold text-[#1A3D3D] leading-snug mb-3">¿Querés ver cómo quedaría tu perfil público?</p>
       {PERFIL_EJEMPLO_URL ? (
         <a
           href={PERFIL_EJEMPLO_URL}
           target="_blank"
           rel="noreferrer"
-          className="w-full py-2.5 px-4 bg-white border border-gray-200 rounded-xl text-[11px] font-black text-[#2D6A6A] uppercase tracking-widest hover:border-[#4DB6AC] hover:text-[#4DB6AC] transition-all flex items-center justify-center gap-1.5 group shadow-sm"
+          className="w-full py-2.5 px-4 bg-white border border-gray-200 rounded-xl text-[15px] md:text-[11px] font-black text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest hover:border-[#4DB6AC] hover:text-[#4DB6AC] transition-all flex items-center justify-center gap-1.5 group shadow-sm"
         >
           Ver perfil de ejemplo <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
         </a>
       ) : (
         <button
           type="button"
-          className="w-full py-2.5 px-4 bg-white border border-gray-200 rounded-xl text-[11px] font-black text-[#2D6A6A] uppercase tracking-widest transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-default"
+          className="w-full py-2.5 px-4 bg-white border border-gray-200 rounded-xl text-[15px] md:text-[11px] font-black text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-default"
           title="Muy pronto"
         >
           Ver perfil de ejemplo <ArrowRight className="w-3.5 h-3.5" />
@@ -968,7 +968,7 @@ export default function EditorClinico() {
               <AlertTriangle className="w-8 h-8 text-yellow-500" />
             </div>
             <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D] mb-2">Tenés cambios sin guardar</h3>
-            <p className="text-sm text-[#666666] mb-8 leading-relaxed">Si salís ahora, los cambios que hiciste se van a perder.</p>
+            <p className="text-[15px] md:text-sm text-[#666666] mb-8 leading-relaxed">Si salís ahora, los cambios que hiciste se van a perder.</p>
             <div className="flex flex-col gap-3">
               <button
                 onClick={async () => {
@@ -979,19 +979,19 @@ export default function EditorClinico() {
                   if (salioBien && destino) navigate(destino);
                   setPendingNavigation(null);
                 }}
-                className="w-full px-8 py-3.5 rounded-xl font-bold text-white bg-[#1A3D3D] hover:bg-[#2D6A6A] transition-colors shadow-lg text-sm flex items-center justify-center gap-2"
+                className="w-full px-8 py-3.5 rounded-xl font-bold text-white bg-[#1A3D3D] hover:bg-[#2D6A6A] transition-colors shadow-lg text-[15px] md:text-sm flex items-center justify-center gap-2"
               >
                 <Save className="w-4 h-4" /> Guardar y salir
               </button>
               <button
                 onClick={() => { setExitModalOpen(false); if (pendingNavigation) navigate(pendingNavigation); }}
-                className="w-full px-8 py-3.5 rounded-xl font-bold text-red-500 hover:bg-red-50 transition-colors text-sm border border-red-100"
+                className="w-full px-8 py-3.5 rounded-xl font-bold text-red-500 hover:bg-red-50 transition-colors text-[15px] md:text-sm border border-red-100"
               >
                 Descartar cambios y salir
               </button>
               <button
                 onClick={() => { setExitModalOpen(false); setPendingNavigation(null); }}
-                className="w-full px-8 py-3.5 rounded-xl font-bold text-gray-400 hover:bg-gray-50 transition-colors text-sm"
+                className="w-full px-8 py-3.5 rounded-xl font-bold text-gray-400 hover:bg-gray-50 transition-colors text-[15px] md:text-sm"
               >
                 Seguir editando
               </button>
@@ -1032,7 +1032,7 @@ export default function EditorClinico() {
             <div className="p-6 border-b border-gray-100 flex justify-between items-center">
               <div>
                 <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D]">Encuadre de imagen</h3>
-                <p className="text-sm text-[#666666] mt-1">Arrastrá para mover la imagen o usá el zoom.</p>
+                <p className="text-[15px] md:text-sm text-[#666666] mt-1">Arrastrá para mover la imagen o usá el zoom.</p>
               </div>
               <button onClick={cerrarRecorte} className="p-2.5 bg-gray-100 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors"><X className="w-6 h-6" /></button>
             </div>
@@ -1058,7 +1058,7 @@ export default function EditorClinico() {
               <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 shrink-0">
                 <div>
                   <h3 className="font-bold font-['Montserrat'] text-2xl text-[#1A3D3D]">Elegí tu plan</h3>
-                  <p className="text-sm text-[#666666] mt-1">Podés mejorar o pausar tu suscripción en cualquier momento.</p>
+                  <p className="text-[15px] md:text-sm text-[#666666] mt-1">Podés mejorar o pausar tu suscripción en cualquier momento.</p>
                 </div>
                 <button onClick={() => setIsPlanModalOpen(false)} className="p-2.5 bg-white rounded-full hover:bg-red-50 hover:text-red-500 transition-colors border border-gray-200"><X className="w-5 h-5 text-[#666666]" /></button>
               </div>
@@ -1077,15 +1077,15 @@ export default function EditorClinico() {
                       </div>
                     )}
                     <h4 className="text-xl font-black text-[#333333] font-['Montserrat'] mb-1">Plan Básico</h4>
-                    <p className="text-3xl font-black text-[#1A3D3D] font-['Montserrat'] my-4">$0 <span className="text-sm text-gray-400 font-medium">/mes</span></p>
-                    <p className="text-sm text-[#666666] mb-6 flex-1">Ideal para tener presencia en la Cartilla y que te encuentren fácilmente.</p>
+                    <p className="text-3xl font-black text-[#1A3D3D] font-['Montserrat'] my-4">$0 <span className="text-[15px] md:text-sm text-gray-400 font-medium">/mes</span></p>
+                    <p className="text-[15px] md:text-sm text-[#666666] mb-6 flex-1">Ideal para tener presencia en la Cartilla y que te encuentren fácilmente.</p>
                     <ul className="space-y-3 mb-6">
-                      <li className="flex items-start gap-2 text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Perfil público de tu clínica</li>
-                      <li className="flex items-start gap-2 text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Enlace a redes sociales y WhatsApp</li>
-                      <li className="flex items-start gap-2 text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Galería de hasta {LIMITE_GALERIA.gratis} fotos</li>
-                      <li className="flex items-start gap-2 text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Sección de Staff Médico</li>
-                      <li className="flex items-start gap-2 text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Detalle de Especialidades y Servicios</li>
-                      <li className="flex items-start gap-2 text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Casos clínicos con fotos</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Perfil público de tu clínica</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Enlace a redes sociales y WhatsApp</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Galería de hasta {LIMITE_GALERIA.gratis} fotos</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Sección de Staff Médico</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Detalle de Especialidades y Servicios</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Casos clínicos con fotos</li>
                     </ul>
                   </div>
 
@@ -1102,14 +1102,14 @@ export default function EditorClinico() {
                     <h4 className="text-xl font-black text-[#1A3D3D] font-['Montserrat'] mb-1 flex items-center gap-2">
                       Clínica PRO <Zap className="w-5 h-5 text-[#4DB6AC] fill-[#4DB6AC]" />
                     </h4>
-                    <p className="text-3xl font-black text-[#1A3D3D] font-['Montserrat'] my-4">$15.000 <span className="text-sm text-gray-400 font-medium">/mes</span></p>
-                    <p className="text-sm text-[#666666] mb-6 flex-1">Mostrá todo el potencial de tu centro médico y generá máxima confianza.</p>
+                    <p className="text-3xl font-black text-[#1A3D3D] font-['Montserrat'] my-4">$15.000 <span className="text-[15px] md:text-sm text-gray-400 font-medium">/mes</span></p>
+                    <p className="text-[15px] md:text-sm text-[#666666] mb-6 flex-1">Mostrá todo el potencial de tu centro médico y generá máxima confianza.</p>
                     <ul className="space-y-3 mb-6">
-                      <li className="flex items-start gap-2 text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Todo lo del Plan Básico</li>
-                      <li className="flex items-start gap-2 text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Sección completa de Staff Médico</li>
-                      <li className="flex items-start gap-2 text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Catálogo de Especialidades y Equipamiento</li>
-                      <li className="flex items-start gap-2 text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Casos clínicos y galería de hasta {LIMITE_GALERIA.pro} fotos</li>
-                      <li className="flex items-start gap-2 text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Soporte prioritario</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Todo lo del Plan Básico</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Sección completa de Staff Médico</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Catálogo de Especialidades y Equipamiento</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Casos clínicos y galería de hasta {LIMITE_GALERIA.pro} fotos</li>
+                      <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Soporte prioritario</li>
                     </ul>
                   </div>
 
@@ -1117,8 +1117,8 @@ export default function EditorClinico() {
               </div>
 
               <div className="p-6 border-t border-gray-100 bg-white flex justify-end gap-3 shrink-0">
-                <button onClick={() => setIsPlanModalOpen(false)} className="px-6 py-3 rounded-xl text-sm font-bold text-[#666666] hover:bg-gray-100 transition-colors">Cancelar</button>
-                <button onClick={handleConfirmChangePlan} className="px-8 py-3 rounded-xl text-sm font-bold bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] shadow-md transition-all flex items-center gap-2">Confirmar cambio <ArrowRight className="w-4 h-4" /></button>
+                <button onClick={() => setIsPlanModalOpen(false)} className="px-6 py-3 rounded-xl text-[15px] md:text-sm font-bold text-[#666666] hover:bg-gray-100 transition-colors">Cancelar</button>
+                <button onClick={handleConfirmChangePlan} className="px-8 py-3 rounded-xl text-[15px] md:text-sm font-bold bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] shadow-md transition-all flex items-center gap-2">Confirmar cambio <ArrowRight className="w-4 h-4" /></button>
               </div>
             </div>
           </div>
@@ -1136,7 +1136,7 @@ export default function EditorClinico() {
               onClick={() => irA('/ecosistema')}
               className="flex items-center gap-2 text-gray-400 hover:text-[#4DB6AC] transition-colors bg-gray-50 hover:bg-gray-100 px-3 py-1.5 rounded-xl border border-gray-200"
             >
-              <ArrowLeft className="w-4 h-4" /> <span className="text-xs font-bold hidden sm:block">Volver al Ecosistema</span>
+              <ArrowLeft className="w-4 h-4" /> <span className="text-[15px] md:text-xs font-bold hidden sm:block">Volver al Ecosistema</span>
             </button>
             <div className="w-px h-6 bg-gray-200 hidden sm:block"></div>
             <div
@@ -1149,8 +1149,8 @@ export default function EditorClinico() {
 
           <div className="flex items-center gap-3">
             <div className="hidden md:block text-right mr-2">
-              <p className="text-[11px] font-black uppercase tracking-widest text-[#1A3D3D] truncate max-w-[150px]">{formData.nombre || 'Clínica'}</p>
-              <p className="text-[11px] font-bold text-[#4DB6AC]">Clínica</p>
+              <p className="text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest text-[#1A3D3D] truncate max-w-[150px]">{formData.nombre || 'Clínica'}</p>
+              <p className="text-[15px] md:text-[11px] font-bold text-[#4DB6AC]">Clínica</p>
             </div>
             <div className="w-9 h-9 rounded-xl overflow-hidden border-2 border-white shadow-sm bg-gray-100 shrink-0 flex items-center justify-center">
               {formData.foto ? <img src={formData.foto} className="w-full h-full object-cover" alt="Logo" /> : <Building2 className="w-4 h-4 text-gray-400" />}
@@ -1172,10 +1172,10 @@ export default function EditorClinico() {
               </div>
               <div>
                 <h3 className="font-bold text-red-800 text-base md:text-lg">Cuenta suspendida por falta de pago</h3>
-                <p className="text-sm text-red-700/90 font-medium mt-0.5 leading-snug">Tu perfil no está visible en la Cartilla. Regularizá tu situación para volver a aparecer.</p>
+                <p className="text-[15px] md:text-sm text-red-700/90 font-medium mt-0.5 leading-snug">Tu perfil no está visible en la Cartilla. Regularizá tu situación para volver a aparecer.</p>
               </div>
             </div>
-            <button onClick={() => setIsSubModalOpen(true)} className="shrink-0 w-full md:w-auto px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl transition-colors shadow-md flex items-center justify-center gap-2">
+            <button onClick={() => setIsSubModalOpen(true)} className="shrink-0 w-full md:w-auto px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold text-[15px] md:text-sm rounded-xl transition-colors shadow-md flex items-center justify-center gap-2">
               <CreditCard className="w-4 h-4" /> Regularizar pago
             </button>
           </div>
@@ -1194,18 +1194,18 @@ export default function EditorClinico() {
 
             <nav className="flex flex-col gap-1.5 pb-2 md:pb-0 bg-white md:bg-transparent p-2 md:p-0 rounded-2xl md:rounded-none border md:border-none border-gray-100 shadow-sm md:shadow-none">
 
-              <button onClick={() => setActiveTab('cuenta')} className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'cuenta' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
+              <button onClick={() => setActiveTab('cuenta')} className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'cuenta' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
                 <div className="flex items-center gap-3"><User className={`w-5 h-5 ${activeTab === 'cuenta' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Sobre mi plan</div>
               </button>
 
-              <button onClick={() => setActiveTab('perfil')} className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'perfil' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
+              <button onClick={() => setActiveTab('perfil')} className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'perfil' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
                 <div className="flex items-center gap-3"><Building2 className={`w-5 h-5 ${activeTab === 'perfil' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Mi perfil público</div>
                 {alertaPerfil && <PuntoAlerta />}
               </button>
 
               <button
                 onClick={() => isPro && setActiveTab('servicios')} disabled={!isPro}
-                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none
+                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none
                   ${!isPro ? 'opacity-50 grayscale cursor-not-allowed text-gray-400' : activeTab === 'servicios' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}
               >
                 <div className="flex items-center gap-3"><Activity className={`w-5 h-5 ${activeTab === 'servicios' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Especialidades</div>
@@ -1214,7 +1214,7 @@ export default function EditorClinico() {
 
               <button
                 onClick={() => isPro && setActiveTab('staff')} disabled={!isPro}
-                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none
+                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none
                   ${!isPro ? 'opacity-50 grayscale cursor-not-allowed text-gray-400' : activeTab === 'staff' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}
               >
                 <div className="flex items-center gap-3"><Users className={`w-5 h-5 ${activeTab === 'staff' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Staff médico</div>
@@ -1223,7 +1223,7 @@ export default function EditorClinico() {
 
               <button
                 onClick={() => isPro && setActiveTab('casos')} disabled={!isPro}
-                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap outline-none
+                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none
                   ${!isPro ? 'opacity-50 grayscale cursor-not-allowed text-gray-400' : activeTab === 'casos' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}
               >
                 <div className="flex items-center gap-3"><Camera className={`w-5 h-5 ${activeTab === 'casos' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Casos clínicos</div>
@@ -1247,8 +1247,8 @@ export default function EditorClinico() {
               {haycambiosSinGuardar && tiempoSinGuardar >= 2 && (
                 <div className="w-full bg-yellow-50 border border-yellow-200 rounded-2xl px-4 py-3 flex items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
                   <AlertTriangle className="w-4 h-4 text-yellow-500 shrink-0" />
-                  <p className="text-xs font-bold text-yellow-700 flex-1">Llevás varios minutos sin guardar. Guardá para no perder los cambios.</p>
-                  <button onClick={handleSaveData} className="text-xs font-black text-yellow-700 underline underline-offset-2 hover:text-yellow-900 transition-colors shrink-0">
+                  <p className="text-[15px] md:text-xs font-bold text-yellow-700 flex-1">Llevás varios minutos sin guardar. Guardá para no perder los cambios.</p>
+                  <button onClick={handleSaveData} className="text-[15px] md:text-xs font-black text-yellow-700 underline underline-offset-2 hover:text-yellow-900 transition-colors shrink-0">
                     Guardar ahora
                   </button>
                 </div>
@@ -1264,10 +1264,10 @@ export default function EditorClinico() {
             {activeTab === 'cuenta' && (
               <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 p-6 md:p-10 animate-in fade-in duration-300">
                 <h3 className="text-2xl font-black text-[#1A3D3D] mb-2 font-['Montserrat']">Sobre mi plan</h3>
-                <p className="text-sm text-[#666666] mb-6">Información privada para la facturación. Esto no lo ven los usuarios.</p>
+                <p className="text-[15px] md:text-sm text-[#666666] mb-6">Información privada para la facturación. Esto no lo ven los usuarios.</p>
 
                 <div className="max-w-2xl">
-                  <h4 className="flex items-center gap-2 text-sm font-bold text-[#1A3D3D] uppercase tracking-widest leading-none mb-4">
+                  <h4 className="flex items-center gap-2 text-[15px] md:text-sm font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4">
                     <CreditCard className="w-5 h-5 text-[#2D6A6A]" /> Estado de la suscripción
                   </h4>
 
@@ -1278,7 +1278,7 @@ export default function EditorClinico() {
                       </div>
                       <div>
                         <p className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] leading-tight">Clínica vitalicia</p>
-                        <p className="text-yellow-700 text-sm font-medium mt-1">Tu clínica incluye todos los beneficios de la plataforma sin costo mensual.</p>
+                        <p className="text-yellow-700 text-[15px] md:text-sm font-medium mt-1">Tu clínica incluye todos los beneficios de la plataforma sin costo mensual.</p>
                       </div>
                     </div>
                   ) : (
@@ -1289,13 +1289,13 @@ export default function EditorClinico() {
                             <p className={`font-bold text-xl ${isPro && !isSubscriptionActive ? 'text-red-800' : 'text-[#1A3D3D]'}`}>
                               {isPro ? 'Plan Clínica PRO' : 'Plan Básico'}
                             </p>
-                            <span className={`text-white text-[11px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${isPro ? 'bg-[#1A3D3D]' : 'bg-gray-400'}`}>
+                            <span className={`text-white text-[15px] md:text-[11px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${isPro ? 'bg-[#1A3D3D]' : 'bg-gray-400'}`}>
                               {isPro ? 'Premium' : 'Gratis'}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 mt-2">
                             <span className={`w-2 h-2 rounded-full ${isPro && !isSubscriptionActive ? 'bg-red-500' : 'bg-[#4DB6AC]'}`}></span>
-                            <p className={`text-sm font-medium ${isPro && !isSubscriptionActive ? 'text-red-600' : 'text-[#666666]'}`}>
+                            <p className={`text-[15px] md:text-sm font-medium ${isPro && !isSubscriptionActive ? 'text-red-600' : 'text-[#666666]'}`}>
                               {isPro ? (isSubscriptionActive ? 'Suscripción activa y al día' : 'Suspendida por falta de pago') : 'Suscripción activa (gratuita)'}
                             </p>
                           </div>
@@ -1303,11 +1303,11 @@ export default function EditorClinico() {
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
                           {isPro && (
-                            <button onClick={() => setIsSubModalOpen(true)} className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm border w-full sm:w-auto text-center ${isSubscriptionActive ? 'bg-white border-gray-200 text-[#333333] hover:border-[#4DB6AC] hover:text-[#4DB6AC]' : 'bg-red-600 text-white border-red-600 hover:bg-red-700'}`}>
+                            <button onClick={() => setIsSubModalOpen(true)} className={`px-5 py-2.5 rounded-xl text-[15px] md:text-sm font-bold transition-all shadow-sm border w-full sm:w-auto text-center ${isSubscriptionActive ? 'bg-white border-gray-200 text-[#333333] hover:border-[#4DB6AC] hover:text-[#4DB6AC]' : 'bg-red-600 text-white border-red-600 hover:bg-red-700'}`}>
                               {isSubscriptionActive ? 'Gestionar pagos' : 'Regularizar pago'}
                             </button>
                           )}
-                          <button onClick={openPlanModal} className="px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm border bg-white border-gray-200 text-[#333333] hover:border-[#4DB6AC] hover:text-[#4DB6AC] w-full sm:w-auto text-center">
+                          <button onClick={openPlanModal} className="px-5 py-2.5 rounded-xl text-[15px] md:text-sm font-bold transition-all shadow-sm border bg-white border-gray-200 text-[#333333] hover:border-[#4DB6AC] hover:text-[#4DB6AC] w-full sm:w-auto text-center">
                             Cambiar de plan
                           </button>
                         </div>
@@ -1334,7 +1334,7 @@ export default function EditorClinico() {
                       <div className="p-6 border-b border-gray-100 flex justify-between items-center">
                         <div>
                           <h3 className="font-bold font-['Montserrat'] text-xl text-[#1A3D3D]">Encuadre de la portada</h3>
-                          <p className="text-sm text-[#666666] mt-1">El recuadro es lo que se ve en tu perfil.</p>
+                          <p className="text-[15px] md:text-sm text-[#666666] mt-1">El recuadro es lo que se ve en tu perfil.</p>
                         </div>
                         <button onClick={() => setPortadaParaRecortar(null)} className="p-2.5 bg-gray-100 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors">
                           <X className="w-6 h-6" />
@@ -1359,10 +1359,10 @@ export default function EditorClinico() {
                   <div className="flex-1 text-center md:text-left min-w-0">
                     <h3 className="text-xl font-black font-['Montserrat'] text-[#1A3D3D] truncate leading-tight mb-1">{formData.nombre || 'Nombre de la clínica'}</h3>
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
-                      {formData.guardia24hs && <span className="text-white bg-red-500 px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase tracking-wider flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> Guardia 24hs</span>}
-                      {formData.añosExperiencia && <span className="text-[#666666] bg-gray-100 border border-gray-200 px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase tracking-wider">+{formData.añosExperiencia} años exp.</span>}
+                      {formData.guardia24hs && <span className="text-white bg-red-500 px-2.5 py-0.5 rounded-full font-bold text-[15px] md:text-[11px] uppercase tracking-wider flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> Guardia 24hs</span>}
+                      {formData.añosExperiencia && <span className="text-[#666666] bg-gray-100 border border-gray-200 px-2.5 py-0.5 rounded-full font-bold text-[15px] md:text-[11px] uppercase tracking-wider">+{formData.añosExperiencia} años exp.</span>}
                     </div>
-                    <div className="flex items-center justify-center md:justify-start gap-3 text-xs font-medium text-[#666666]">
+                    <div className="flex items-center justify-center md:justify-start gap-3 text-[15px] md:text-xs font-medium text-[#666666]">
                       <span className="flex items-center gap-1.5 truncate"><MapPin className="w-3.5 h-3.5 text-[#2D6A6A] shrink-0" /> {ubicacionTexto || 'Ubicación sin confirmar'}</span>
                     </div>
                   </div>
@@ -1371,9 +1371,9 @@ export default function EditorClinico() {
                     <div className="flex justify-between items-center mb-3">
                       <div className="flex items-center gap-2">
                         <div className="p-1 bg-white rounded-md shadow-sm border border-gray-100"><FileCheck className="w-3.5 h-3.5 text-[#4DB6AC]" /></div>
-                        <h4 className="text-[#1A3D3D] text-[11px] font-black uppercase tracking-[0.05em]">Estado del perfil</h4>
+                        <h4 className="text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.05em]">Estado del perfil</h4>
                       </div>
-                      <span className="text-[#1A3D3D] font-black text-sm">{progress}%</span>
+                      <span className="text-[#1A3D3D] font-black text-[15px] md:text-sm">{progress}%</span>
                     </div>
                     <div className="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
                       <div className="h-full bg-[#4DB6AC] transition-all duration-1000 ease-in-out" style={{ width: `${progress}%` }} />
@@ -1386,7 +1386,7 @@ export default function EditorClinico() {
 
                   <div className="pt-6 px-6 md:px-10 pb-4">
                     <h3 className="text-xl font-black text-[#1A3D3D] mb-1 font-['Montserrat']">Mi perfil público</h3>
-                    <p className="text-xs text-[#666666] mb-0">Toda la info que cargues acá es la que los tutores van a ver en la Cartilla.</p>
+                    <p className="text-[15px] md:text-xs text-[#666666] mb-0">Toda la info que cargues acá es la que los tutores van a ver en la Cartilla.</p>
                   </div>
 
                   <div className="border-t border-gray-100">
@@ -1406,8 +1406,8 @@ export default function EditorClinico() {
                               <Info className="w-4 h-4 text-[#2D6A6A]" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-bold text-[#1A3D3D] mb-0.5">¿Ves los íconos <span className="inline-flex items-center justify-center w-4 h-4 bg-[#2D6A6A]/15 rounded-full text-[#2D6A6A] text-[11px] font-black">i</span> junto a cada campo?</p>
-                              <p className="text-sm text-[#666666] font-medium leading-relaxed">Tocalos para ver consejos y explicaciones sobre cada dato. Te ayudan a completar tu perfil de la mejor manera.</p>
+                              <p className="text-[15px] md:text-sm font-bold text-[#1A3D3D] mb-0.5">¿Ves los íconos <span className="inline-flex items-center justify-center w-4 h-4 bg-[#2D6A6A]/15 rounded-full text-[#2D6A6A] text-[11px] font-black">i</span> junto a cada campo?</p>
+                              <p className="text-[15px] md:text-sm text-[#666666] font-medium leading-relaxed">Tocalos para ver consejos y explicaciones sobre cada dato. Te ayudan a completar tu perfil de la mejor manera.</p>
                             </div>
                           </div>
                           <button
@@ -1420,7 +1420,7 @@ export default function EditorClinico() {
                                 console.error('Error guardando el aviso:', e);
                               }
                             }}
-                            className="w-full text-[11px] font-black text-[#2D6A6A] uppercase tracking-widest hover:text-[#1A3D3D] transition-colors bg-white border border-[#2D6A6A]/20 px-3 py-2.5 rounded-xl shadow-sm"
+                            className="w-full text-[15px] md:text-[11px] font-black text-[#2D6A6A] uppercase tracking-[0.08em] md:tracking-widest hover:text-[#1A3D3D] transition-colors bg-white border border-[#2D6A6A]/20 px-3 py-2.5 rounded-xl shadow-sm"
                           >
                             Entendido
                           </button>
@@ -1454,26 +1454,26 @@ export default function EditorClinico() {
                         </div>
 
                         <div className="flex-1 text-left flex flex-col justify-center">
-                          <h3 className="text-sm font-bold text-[#1A3D3D] mb-2 uppercase tracking-wide flex items-center">
+                          <h3 className="text-[15px] md:text-sm font-bold text-[#1A3D3D] mb-2 uppercase tracking-wide flex items-center">
                             Logo o foto del equipo <span className="text-red-400 ml-1">*</span>
                             <Tooltip text="Subí el logo de tu clínica en alta resolución (con fondo blanco o transparente) o una foto de tu equipo para que sepan rápido quién los atiende." />
                           </h3>
-                          <p className="text-xs text-[#666666] mb-4 leading-relaxed">Formatos PNG o JPG. Si tu logo es alargado, en el encuadre tocá "Ver la imagen entera".</p>
+                          <p className="text-[15px] md:text-xs text-[#666666] mb-4 leading-relaxed">Formatos PNG o JPG. Si tu logo es alargado, en el encuadre tocá "Ver la imagen entera".</p>
                         </div>
                       </div>
 
                       <div className="mb-8 text-left">
-                        <h3 className="text-sm font-bold text-[#1A3D3D] mb-2 uppercase tracking-wide flex items-center">
+                        <h3 className="text-[15px] md:text-sm font-bold text-[#1A3D3D] mb-2 uppercase tracking-wide flex items-center">
                           Foto de portada <span className="text-gray-400 ml-1.5 normal-case tracking-normal font-medium">(opcional)</span>
                           <Tooltip text="Es la foto grande que se ve arriba de todo en tu perfil. Ideal: una foto horizontal (apaisada) de tu veterinaria." />
                         </h3>
-                        <p className="text-xs text-[#666666] mb-3 leading-relaxed">Ideal: una foto horizontal de la veterinaria. Si la dejás vacía no pasa nada: tu perfil se ve igual, con la portada más chica.</p>
+                        <p className="text-[15px] md:text-xs text-[#666666] mb-3 leading-relaxed">Ideal: una foto horizontal de la veterinaria. Si la dejás vacía no pasa nada: tu perfil se ve igual, con la portada más chica.</p>
                         <div className="relative">
                           <label htmlFor="portada-upload" className={`block w-full rounded-[24px] overflow-hidden border-2 border-dashed ${formData.portada ? 'border-transparent' : 'border-gray-200 hover:border-[#2D6A6A]'} bg-gray-50 cursor-pointer transition-all ${subiendoPortada ? 'opacity-60 pointer-events-none' : ''}`}>
                             {formData.portada ? (
                               <img src={formData.portada} className="w-full h-[140px] object-cover" alt="Portada" />
                             ) : (
-                              <span className="flex items-center justify-center gap-2 py-8 text-[#2D6A6A] text-sm font-bold">
+                              <span className="flex items-center justify-center gap-2 py-8 text-[#2D6A6A] text-[15px] md:text-sm font-bold">
                                 <Camera className="w-5 h-5" /> {subiendoPortada ? 'Subiendo…' : 'Subir foto de portada'}
                               </span>
                             )}
@@ -1539,7 +1539,7 @@ export default function EditorClinico() {
                       tooltip="Respuestas rápidas para tus clientes. Las preguntas sin respuesta no se muestran en tu perfil."
                     >
                       <div className="space-y-5">
-                        <div className="bg-[#F4F7F7] border border-[#2D6A6A]/20 text-[#2D6A6A] text-sm font-medium px-4 py-3 rounded-xl flex items-start gap-2 leading-relaxed">
+                        <div className="bg-[#F4F7F7] border border-[#2D6A6A]/20 text-[#2D6A6A] text-[15px] md:text-sm font-medium px-4 py-3 rounded-xl flex items-start gap-2 leading-relaxed">
                           <Info className="w-4 h-4 shrink-0 mt-0.5" />
                           <span>Te sugerimos algunas preguntas clave. Si no completás la respuesta, esa pregunta simplemente se oculta en tu perfil público.</span>
                         </div>
@@ -1554,10 +1554,10 @@ export default function EditorClinico() {
                                 onClick={() => setFaqAbierta(abierta ? null : faq.id)}
                                 className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left"
                               >
-                                <span className="text-sm font-bold text-[#1A3D3D] leading-snug">{faq.pregunta || 'Pregunta personalizada'}</span>
+                                <span className="text-[15px] md:text-sm font-bold text-[#1A3D3D] leading-snug">{faq.pregunta || 'Pregunta personalizada'}</span>
                                 <span className="flex items-center gap-2 shrink-0">
                                   {respondida && (
-                                    <span className="flex items-center gap-1 text-[11px] font-bold text-[#2D6A6A]">
+                                    <span className="flex items-center gap-1 text-[15px] md:text-[11px] font-bold text-[#2D6A6A]">
                                       <Check className="w-3.5 h-3.5" /> Respondida
                                     </span>
                                   )}
@@ -1569,7 +1569,7 @@ export default function EditorClinico() {
                                 <div className="px-5 pb-5 pt-4 border-t border-gray-100">
                                   {!faq.isDefault && (
                                     <div className="mb-4">
-                                      <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-1.5 block">Pregunta personalizada</label>
+                                      <label className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block">Pregunta personalizada</label>
                                       <div className="flex items-center gap-2">
                                         <input
                                           type="text"
@@ -1577,7 +1577,7 @@ export default function EditorClinico() {
                                           maxLength={150}
                                           onChange={(e) => handleFaqChange(faq.id, 'pregunta', e.target.value)}
                                           placeholder="Podés escribir tu propia pregunta acá..."
-                                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold text-[#1A3D3D] focus:border-[#2D6A6A] outline-none transition-colors"
+                                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-[15px] md:text-sm font-bold text-[#1A3D3D] focus:border-[#2D6A6A] outline-none transition-colors"
                                         />
                                         <button type="button" onClick={() => removeFaq(faq.id)} aria-label="Borrar pregunta" className="p-2 text-gray-300 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors shrink-0">
                                           <Trash2 className="w-4 h-4" />
@@ -1586,23 +1586,23 @@ export default function EditorClinico() {
                                     </div>
                                   )}
 
-                                  <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-1.5 block">Tu respuesta</label>
+                                  <label className="text-[15px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block">Tu respuesta</label>
                                   <textarea
                                     value={faq.respuesta}
                                     maxLength={400}
                                     onChange={(e) => handleFaqChange(faq.id, 'respuesta', e.target.value)}
                                     placeholder="Escribí la respuesta acá..."
                                     rows="2"
-                                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#666666] focus:border-[#2D6A6A] outline-none transition-colors resize-none"
+                                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm font-medium text-[#666666] focus:border-[#2D6A6A] outline-none transition-colors resize-none"
                                   />
-                                  <p className={`text-right text-[11px] font-bold mt-1 ${(faq.respuesta?.length || 0) >= 360 ? 'text-red-400' : 'text-gray-300'}`}>{faq.respuesta?.length || 0} / 400</p>
+                                  <p className={`text-right text-[15px] md:text-[11px] font-bold mt-1 ${(faq.respuesta?.length || 0) >= 360 ? 'text-red-400' : 'text-gray-300'}`}>{faq.respuesta?.length || 0} / 400</p>
                                 </div>
                               )}
                             </div>
                           );
                         })}
 
-                        <button type="button" onClick={addCustomFaq} className="w-full py-3.5 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors flex items-center justify-center gap-2">
+                        <button type="button" onClick={addCustomFaq} className="w-full py-3.5 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors flex items-center justify-center gap-2">
                           <Plus className="w-4 h-4" /> Agregar una pregunta propia
                         </button>
                       </div>
@@ -1618,7 +1618,7 @@ export default function EditorClinico() {
                     >
                       {/* DIRECCIÓN CON GOOGLE */}
                       <div className="mb-6 w-full">
-                        <label htmlFor="direccion" className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none mb-2 ml-1">
+                        <label htmlFor="direccion" className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-2 ml-1">
                           Dirección física <span className="text-red-400 ml-1">*</span>
                           <Tooltip text="Escribí el nombre de la clínica o la dirección y elegí una opción de la lista de Google, para que los tutores te encuentren por zona." />
                         </label>
@@ -1632,20 +1632,20 @@ export default function EditorClinico() {
                         />
                         {formData.placeId ? (
                           <div className="flex flex-wrap items-center gap-2 mt-2 ml-1">
-                            <p className="text-[11px] text-[#2D6A6A] font-bold flex items-center gap-1">
+                            <p className="text-[15px] md:text-[11px] text-[#2D6A6A] font-bold flex items-center gap-1">
                               <MapPin className="w-3 h-3" /> Confirmada con Google{formData.barrio ? ` · Barrio: ${formData.barrio}` : ''}
                             </p>
                             <a
                               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formData.direccion)}&query_place_id=${formData.placeId}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-[11px] font-bold text-[#2D6A6A] bg-white px-2.5 py-1 rounded-lg border border-[#2D6A6A]/20 hover:text-[#1A3D3D] transition-colors"
+                              className="text-[15px] md:text-[11px] font-bold text-[#2D6A6A] bg-white px-2.5 py-1 rounded-lg border border-[#2D6A6A]/20 hover:text-[#1A3D3D] transition-colors"
                             >
                               Ver
                             </a>
                           </div>
                         ) : formData.direccion.trim() ? (
-                          <p className="text-[11px] font-bold text-[#FF9800] flex items-center gap-1.5 mt-2 ml-1">
+                          <p className="text-[15px] md:text-[11px] font-bold text-[#FF9800] flex items-center gap-1.5 mt-2 ml-1">
                             <AlertTriangle className="w-3 h-3 shrink-0" /> Elegí una opción de la lista que aparece al escribir
                           </p>
                         ) : null}
@@ -1654,7 +1654,7 @@ export default function EditorClinico() {
                       {/* ZONA DE BUENOS AIRES: en la provincia de Buenos Aires mostramos la zona en vez de la provincia */}
                       {formData.provincia === 'Buenos Aires' && (
                         <div className="mb-6 w-full">
-                          <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none mb-2 ml-1">
+                          <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-2 ml-1">
                             Zona de Buenos Aires
                             <Tooltip text="Se muestra en la Bolsa de Trabajo en vez de «Provincia de Buenos Aires», para que se entienda mejor dónde están." />
                           </label>
@@ -1666,7 +1666,7 @@ export default function EditorClinico() {
                                   key={z}
                                   type="button"
                                   onClick={() => setFormData((p) => ({ ...p, zonaBA: activa ? '' : z }))}
-                                  className={`rounded-full px-4 py-2 text-[13px] font-semibold border transition-all ${activa ? 'bg-[#2D6A6A]/10 border-[#2D6A6A] text-[#1A3D3D]' : 'bg-white border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A]/60'}`}
+                                  className={`rounded-full px-4 py-2 text-[15px] md:text-[13px] font-semibold border transition-all ${activa ? 'bg-[#2D6A6A]/10 border-[#2D6A6A] text-[#1A3D3D]' : 'bg-white border-gray-200 text-[#1A3D3D] hover:border-[#2D6A6A]/60'}`}
                                 >
                                   {z}
                                 </button>
@@ -1677,7 +1677,7 @@ export default function EditorClinico() {
                       )}
 
                       <div className="mb-6 w-full">
-                        <label className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest leading-none mb-2 ml-1">
+                        <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-2 ml-1">
                           Otras sedes (opcional)
                         </label>
                         {(formData.sedes || []).map((sede) => (
@@ -1691,8 +1691,8 @@ export default function EditorClinico() {
                                 placeholder="Nombre de la sede (opcional, si tiene distinto nombre) Ej: Sede Palermo"
                                 className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] font-medium text-[#1A3D3D] outline-none focus:border-[#2D6A6A]"
                               />
-                              <p className="text-[13px] text-[#666666] leading-snug">{direccionCorta(sede.direccion)}</p>
-                              <p className="text-[11px] text-[#2D6A6A] font-bold">Confirmada con Google{sede.barrio ? ` · Barrio: ${sede.barrio}` : ''}</p>
+                              <p className="text-[15px] md:text-[13px] text-[#666666] leading-snug">{direccionCorta(sede.direccion)}</p>
+                              <p className="text-[15px] md:text-[11px] text-[#2D6A6A] font-bold">Confirmada con Google{sede.barrio ? ` · Barrio: ${sede.barrio}` : ''}</p>
                             </div>
                             <button type="button" onClick={() => quitarSede(sede.id)} className="p-1.5 text-gray-400 hover:text-red-500 transition-colors" aria-label="Quitar sede">
                               <X className="w-4 h-4" />
@@ -1741,7 +1741,7 @@ export default function EditorClinico() {
 
                       {/* HORARIOS DE ATENCIÓN */}
                       <div className="pt-6 mt-2 border-t border-gray-100 relative">
-                        <h3 className="text-xs font-bold text-[#1A3D3D] uppercase tracking-widest ml-1 mb-4 flex items-center gap-2">
+                        <h3 className="text-[15px] md:text-xs font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest ml-1 mb-4 flex items-center gap-2">
                           <Clock className="w-4 h-4 text-[#2D6A6A]" /> Horarios de atención
                           <Tooltip text="Ingresá solo la hora (ej: 09 y 18). Si tenés activada la Guardia 24hs, esta sección se desactiva sola." />
                         </h3>
@@ -1753,8 +1753,8 @@ export default function EditorClinico() {
                                 <Activity className="w-5 h-5 text-[#2D6A6A]" />
                               </div>
                               <div className="flex flex-col text-left">
-                                <span className="text-sm font-black font-['Montserrat'] leading-none mb-1">Atención continua</span>
-                                <span className="text-xs font-medium text-[#666666] leading-none">Horario cubierto por la Guardia 24hs.</span>
+                                <span className="text-[15px] md:text-sm font-black font-['Montserrat'] leading-none mb-1">Atención continua</span>
+                                <span className="text-[15px] md:text-xs font-medium text-[#666666] leading-none">Horario cubierto por la Guardia 24hs.</span>
                               </div>
                             </div>
                           </div>
@@ -1762,26 +1762,26 @@ export default function EditorClinico() {
 
                         <div className={`grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 transition-all duration-300 ${formData.guardia24hs ? 'opacity-40 grayscale pointer-events-none' : ''}`}>
                           <div>
-                            <label className="text-[11px] font-black text-[#666666] uppercase tracking-widest mb-2 block ml-1">Lunes a viernes <span className="text-red-400 ml-1">*</span></label>
+                            <label className="text-[15px] md:text-[11px] font-black text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 block ml-1">Lunes a viernes <span className="text-red-400 ml-1">*</span></label>
                             <div className="flex items-center gap-3">
                               <input type="text" inputMode="numeric" placeholder="09" value={formData.horarios.semanaDesde} onChange={(e) => handleHorarioChange('semanaDesde', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-center text-lg font-black text-[#1A3D3D] focus:border-[#2D6A6A] outline-none transition-all shadow-sm" />
-                              <span className="text-xs font-black text-gray-400 uppercase tracking-widest">hasta</span>
+                              <span className="text-[15px] md:text-xs font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest">hasta</span>
                               <input type="text" inputMode="numeric" placeholder="20" value={formData.horarios.semanaHasta} onChange={(e) => handleHorarioChange('semanaHasta', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-center text-lg font-black text-[#1A3D3D] focus:border-[#2D6A6A] outline-none transition-all shadow-sm" />
-                              <span className="text-xs font-black text-gray-400 uppercase tracking-widest">hs</span>
+                              <span className="text-[15px] md:text-xs font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest">hs</span>
                             </div>
 
                             <label className="mt-3 flex items-center gap-2.5 cursor-pointer select-none ml-1">
                               <input type="checkbox" checked={!!formData.horarios.corte} onChange={(e) => toggleHorario('corte', e.target.checked)} className="w-4 h-4 accent-[#2D6A6A]" />
-                              <span className="text-[13px] font-bold text-[#1A3D3D]">Cortan al mediodía (vuelven a abrir a la tarde)</span>
+                              <span className="text-[15px] md:text-[13px] font-bold text-[#1A3D3D]">Cortan al mediodía (vuelven a abrir a la tarde)</span>
                             </label>
                             {formData.horarios.corte && (
                               <div className="mt-3">
-                                <label className="text-[11px] font-black text-[#666666] uppercase tracking-widest mb-2 block ml-1">Horario de la tarde <span className="text-red-400 ml-1">*</span></label>
+                                <label className="text-[15px] md:text-[11px] font-black text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 block ml-1">Horario de la tarde <span className="text-red-400 ml-1">*</span></label>
                                 <div className="flex items-center gap-3">
                               <input type="text" inputMode="numeric" placeholder="16" value={formData.horarios.semanaDesde2} onChange={(e) => handleHorarioChange('semanaDesde2', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-center text-lg font-black text-[#1A3D3D] focus:border-[#2D6A6A] outline-none transition-all shadow-sm" />
-                              <span className="text-xs font-black text-gray-400 uppercase tracking-widest">hasta</span>
+                              <span className="text-[15px] md:text-xs font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest">hasta</span>
                               <input type="text" inputMode="numeric" placeholder="20" value={formData.horarios.semanaHasta2} onChange={(e) => handleHorarioChange('semanaHasta2', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-center text-lg font-black text-[#1A3D3D] focus:border-[#2D6A6A] outline-none transition-all shadow-sm" />
-                              <span className="text-xs font-black text-gray-400 uppercase tracking-widest">hs</span>
+                              <span className="text-[15px] md:text-xs font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest">hs</span>
                             </div>
                               </div>
                             )}
@@ -1790,14 +1790,14 @@ export default function EditorClinico() {
                           <div>
                             <label className="flex items-center gap-2.5 cursor-pointer select-none ml-1 mb-2">
                               <input type="checkbox" checked={!!formData.horarios.sabadoAbre} onChange={(e) => toggleHorario('sabadoAbre', e.target.checked)} className="w-4 h-4 accent-[#2D6A6A]" />
-                              <span className="text-[11px] font-black text-[#666666] uppercase tracking-widest">Abren los sábados</span>
+                              <span className="text-[15px] md:text-[11px] font-black text-[#666666] uppercase tracking-[0.08em] md:tracking-widest">Abren los sábados</span>
                             </label>
                             {formData.horarios.sabadoAbre && (
                               <div className="flex items-center gap-3">
                               <input type="text" inputMode="numeric" placeholder="10" value={formData.horarios.sabadoDesde} onChange={(e) => handleHorarioChange('sabadoDesde', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-center text-lg font-black text-[#1A3D3D] focus:border-[#2D6A6A] outline-none transition-all shadow-sm" />
-                              <span className="text-xs font-black text-gray-400 uppercase tracking-widest">hasta</span>
+                              <span className="text-[15px] md:text-xs font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest">hasta</span>
                               <input type="text" inputMode="numeric" placeholder="14" value={formData.horarios.sabadoHasta} onChange={(e) => handleHorarioChange('sabadoHasta', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-center text-lg font-black text-[#1A3D3D] focus:border-[#2D6A6A] outline-none transition-all shadow-sm" />
-                              <span className="text-xs font-black text-gray-400 uppercase tracking-widest">hs</span>
+                              <span className="text-[15px] md:text-xs font-black text-gray-400 uppercase tracking-[0.08em] md:tracking-widest">hs</span>
                             </div>
                             )}
                           </div>
@@ -1807,12 +1807,12 @@ export default function EditorClinico() {
                       {/* REDES SOCIALES */}
                       <div className="pt-8 mt-6 border-t border-gray-100">
                         <div className="flex items-center gap-2 mb-5 text-left">
-                          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Redes sociales (opcional)</h3>
+                          <h3 className="text-[15px] md:text-xs font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest ml-1">Redes sociales (opcional)</h3>
                           <Tooltip text="Si dejás el campo vacío, el ícono correspondiente no aparece en tu perfil público." />
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
                           <div className="mb-6 w-full">
-                            <label htmlFor="instagram" className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 ml-1">
+                            <label htmlFor="instagram" className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 ml-1">
                               Instagram — usuario
                             </label>
                             <div className="relative flex items-center border border-gray-200 rounded-2xl bg-gray-50/50 focus-within:border-[#2D6A6A] transition-all px-5 py-3.5">
@@ -1829,7 +1829,7 @@ export default function EditorClinico() {
                           </div>
                           <InputGroup label="Facebook" id="facebook" value={formData.redes.facebook} onChange={(e) => handleRedesChange('facebook', e.target.value)} placeholder="Link completo de tu página" canTest />
                           <div className="mb-6 w-full">
-                            <label htmlFor="tiktok" className="flex items-center text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 ml-1">
+                            <label htmlFor="tiktok" className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 ml-1">
                               TikTok — usuario
                             </label>
                             <div className="relative flex items-center border border-gray-200 rounded-2xl bg-gray-50/50 focus-within:border-[#2D6A6A] transition-all px-5 py-3.5">
@@ -1863,7 +1863,7 @@ export default function EditorClinico() {
                         {!isPro && (
                           <div className="flex items-start gap-3 bg-yellow-50 border border-yellow-100 rounded-2xl px-4 py-3.5">
                             <Lock className="w-4 h-4 text-yellow-500 shrink-0 mt-0.5" />
-                            <p className="text-xs font-medium text-yellow-800 leading-relaxed">
+                            <p className="text-[15px] md:text-xs font-medium text-yellow-800 leading-relaxed">
                               Con el plan Básico podés subir hasta <span className="font-black">{LIMITE_GALERIA.gratis} fotos</span>. Pasate a PRO para llegar a {LIMITE_GALERIA.pro}.
                             </p>
                           </div>
@@ -1872,7 +1872,7 @@ export default function EditorClinico() {
                         {formData.galeria.length > limiteGaleria && (
                           <div className="flex items-start gap-3 bg-yellow-50 border border-yellow-100 rounded-2xl px-4 py-3.5">
                             <AlertTriangle className="w-4 h-4 text-yellow-500 shrink-0 mt-0.5" />
-                            <p className="text-xs font-medium text-yellow-800 leading-relaxed">
+                            <p className="text-[15px] md:text-xs font-medium text-yellow-800 leading-relaxed">
                               Tenés más fotos de las que permite tu plan. En tu perfil se muestran las primeras {limiteGaleria}.
                             </p>
                           </div>
@@ -1886,7 +1886,7 @@ export default function EditorClinico() {
                                   <img src={item.url} alt={item.epigrafe || `Foto ${index + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                                   {item.esSensible && (
                                     <div className="absolute inset-0 bg-[#1A3D3D]/70 flex items-center justify-center pointer-events-none">
-                                      <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[11px] font-black uppercase tracking-widest px-2.5 py-1.5 rounded-full">
+                                      <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1.5 rounded-full">
                                         <AlertTriangle className="w-3 h-3" /> Sensible
                                       </span>
                                     </div>
@@ -1917,7 +1917,7 @@ export default function EditorClinico() {
                                     value={item.epigrafe || ''}
                                     maxLength={80}
                                     onChange={(e) => handleArrayUpdate('galeria', item.id, 'epigrafe', e.target.value)}
-                                    className="w-full text-[11px] font-medium text-[#666666] bg-transparent outline-none placeholder:text-gray-300 border-b border-gray-100 pb-1 focus:border-[#2D6A6A] transition-colors"
+                                    className="w-full text-[15px] md:text-[11px] font-medium text-[#666666] bg-transparent outline-none placeholder:text-gray-300 border-b border-gray-100 pb-1 focus:border-[#2D6A6A] transition-colors"
                                   />
                                 </div>
                               </div>
@@ -1929,7 +1929,7 @@ export default function EditorClinico() {
                           <>
                             <label
                               htmlFor="galeria-upload"
-                              className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
+                              className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2 cursor-pointer"
                             >
                               <Plus className="w-4 h-4" />
                               Agregar foto ({formData.galeria.length}/{limiteGaleria})
@@ -1937,7 +1937,7 @@ export default function EditorClinico() {
                             <input type="file" id="galeria-upload" className="hidden" accept="image/*" multiple onChange={agregarFotosGaleria} />
                           </>
                         ) : (
-                          <div className="w-full py-4 border-2 border-dashed border-gray-200 bg-gray-50 rounded-xl text-gray-400 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-not-allowed">
+                          <div className="w-full py-4 border-2 border-dashed border-gray-200 bg-gray-50 rounded-xl text-gray-400 text-[15px] md:text-xs font-bold uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2 cursor-not-allowed">
                             <Lock className="w-4 h-4" />
                             Límite alcanzado ({limiteGaleria}/{limiteGaleria})
                           </div>
@@ -1957,7 +1957,7 @@ export default function EditorClinico() {
               <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 p-6 md:p-10 relative animate-in fade-in duration-300 min-h-[500px]">
                 <div className="mb-8">
                   <h3 className="text-2xl font-black text-[#1A3D3D] font-['Montserrat']">Especialidades y equipamiento</h3>
-                  <p className="text-sm text-[#666666] mt-1">Seleccioná las prestaciones y el equipamiento disponibles en tu centro médico. Los tutores filtran la Cartilla con estos datos.</p>
+                  <p className="text-[15px] md:text-sm text-[#666666] mt-1">Seleccioná las prestaciones y el equipamiento disponibles en tu centro médico. Los tutores filtran la Cartilla con estos datos.</p>
                 </div>
                 <SelectorServicios
                   servicios={formData.servicios}
@@ -1975,15 +1975,15 @@ export default function EditorClinico() {
               <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 p-6 md:p-10 relative animate-in fade-in duration-300 min-h-[500px]">
                 <div className="mb-8">
                   <h3 className="text-2xl font-black text-[#1A3D3D] font-['Montserrat']">Staff médico</h3>
-                  <p className="text-sm text-[#666666] mt-1">Presentá a los especialistas que trabajan en tu centro. Esto genera mucha confianza en los tutores.</p>
+                  <p className="text-[15px] md:text-sm text-[#666666] mt-1">Presentá a los especialistas que trabajan en tu centro. Esto genera mucha confianza en los tutores.</p>
                 </div>
 
                 <div className="space-y-6">
                   {formData.staff.length === 0 && (
                     <div className="bg-[#F4F7F7] rounded-[24px] p-8 text-center">
                       <Users className="w-8 h-8 text-gray-400 opacity-50 mx-auto mb-3" />
-                      <p className="text-sm font-bold text-[#1A3D3D] mb-1">Todavía no cargaste a tu equipo</p>
-                      <p className="text-xs text-[#666666] font-medium">Sumá al menos un profesional para que aparezca la sección "Equipo médico" en tu perfil.</p>
+                      <p className="text-[15px] md:text-sm font-bold text-[#1A3D3D] mb-1">Todavía no cargaste a tu equipo</p>
+                      <p className="text-[15px] md:text-xs text-[#666666] font-medium">Sumá al menos un profesional para que aparezca la sección "Equipo médico" en tu perfil.</p>
                     </div>
                   )}
 
@@ -2000,7 +2000,7 @@ export default function EditorClinico() {
                             ) : (
                               <>
                                 <Camera className="w-7 h-7 text-[#2D6A6A] mb-1" />
-                                <span className="text-[11px] font-black uppercase text-[#2D6A6A] tracking-widest text-center px-1">Subir<br />foto</span>
+                                <span className="text-[15px] md:text-[11px] font-black uppercase text-[#2D6A6A] tracking-[0.08em] md:tracking-widest text-center px-1">Subir<br />foto</span>
                               </>
                             )}
                           </div>
@@ -2019,11 +2019,11 @@ export default function EditorClinico() {
                       <div className="flex-1 space-y-4 pt-2">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
-                            <label className="text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 block ml-1">Nombre completo <span className="text-red-400 ml-1">*</span></label>
+                            <label className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 block ml-1">Nombre completo <span className="text-red-400 ml-1">*</span></label>
                             <input type="text" placeholder="Ej: Dra. Valeria Rojas" value={item.nombre} maxLength={80} onChange={(e) => handleArrayUpdate('staff', item.id, 'nombre', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-base font-bold text-[#1A3D3D] focus:border-[#2D6A6A] outline-none" />
                           </div>
                           <div>
-                            <label className="text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 block ml-1">Matrícula</label>
+                            <label className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 block ml-1">Matrícula</label>
                             <div className="flex gap-0 rounded-xl overflow-hidden border border-gray-200 bg-white focus-within:border-[#2D6A6A] transition-colors">
                               <select
                                 value={item.tipoMatricula || 'MP'}
@@ -2046,15 +2046,15 @@ export default function EditorClinico() {
                           </div>
                         </div>
                         <div>
-                          <label className="text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 block ml-1">Especialidad / cargo</label>
-                          <input type="text" placeholder="Ej: Director médico, cirujano..." value={item.especialidad} maxLength={80} onChange={(e) => handleArrayUpdate('staff', item.id, 'especialidad', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#2D6A6A] focus:border-[#2D6A6A] outline-none" />
+                          <label className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 block ml-1">Especialidad / cargo</label>
+                          <input type="text" placeholder="Ej: Director médico, cirujano..." value={item.especialidad} maxLength={80} onChange={(e) => handleArrayUpdate('staff', item.id, 'especialidad', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm font-medium text-[#2D6A6A] focus:border-[#2D6A6A] outline-none" />
                         </div>
                         <div>
-                          <label className="text-xs font-bold text-[#666666] uppercase tracking-widest mb-2 ml-1 flex justify-between items-center">
+                          <label className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 ml-1 flex justify-between items-center">
                             Breve descripción
-                            <span className={`text-[11px] tracking-wider ${item.bio?.length >= 140 ? 'text-red-500' : 'text-gray-400'}`}>{item.bio?.length || 0} / 150</span>
+                            <span className={`text-[15px] md:text-[11px] tracking-wider ${item.bio?.length >= 140 ? 'text-red-500' : 'text-gray-400'}`}>{item.bio?.length || 0} / 150</span>
                           </label>
-                          <textarea placeholder="Resumen de experiencia profesional..." value={item.bio} onChange={(e) => handleArrayUpdate('staff', item.id, 'bio', e.target.value)} maxLength={150} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm resize-none h-20 text-[#1A3D3D] focus:border-[#2D6A6A] outline-none" />
+                          <textarea placeholder="Resumen de experiencia profesional..." value={item.bio} onChange={(e) => handleArrayUpdate('staff', item.id, 'bio', e.target.value)} maxLength={150} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm resize-none h-20 text-[#1A3D3D] focus:border-[#2D6A6A] outline-none" />
                         </div>
                       </div>
 
@@ -2064,7 +2064,7 @@ export default function EditorClinico() {
                       </div>
                     </div>
                   ))}
-                  <button onClick={() => handleArrayAdd('staff', { nombre: '', especialidad: '', tipoMatricula: 'MP', matricula: '', bio: '', foto: '', profesionalUid: '' })} className="w-full py-4 border-2 border-dashed border-gray-300 bg-white rounded-3xl text-[#2D6A6A] text-sm font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors flex items-center justify-center gap-2 shadow-sm">
+                  <button onClick={() => handleArrayAdd('staff', { nombre: '', especialidad: '', tipoMatricula: 'MP', matricula: '', bio: '', foto: '', profesionalUid: '' })} className="w-full py-4 border-2 border-dashed border-gray-300 bg-white rounded-3xl text-[#2D6A6A] text-[15px] md:text-sm font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors flex items-center justify-center gap-2 shadow-sm">
                     <Plus className="w-5 h-5" /> Agregar profesional al staff
                   </button>
                 </div>
@@ -2078,7 +2078,7 @@ export default function EditorClinico() {
               <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 p-6 md:p-10 relative animate-in fade-in duration-300 min-h-[500px]">
                 <div className="mb-8">
                   <h3 className="text-2xl font-black text-[#1A3D3D] font-['Montserrat'] flex items-center gap-2">Casos clínicos</h3>
-                  <p className="text-sm text-[#666666] mt-1">Subí fotos del antes y después para generar confianza en el trabajo de tu equipo.</p>
+                  <p className="text-[15px] md:text-sm text-[#666666] mt-1">Subí fotos del antes y después para generar confianza en el trabajo de tu equipo.</p>
                 </div>
 
                 <div className="space-y-6">
@@ -2100,7 +2100,7 @@ export default function EditorClinico() {
                           ))}
                           <label htmlFor={`caso-img-${item.id}`} className="w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] cursor-pointer transition-colors bg-white">
                             <ImageIcon className="w-5 h-5 mb-0.5" />
-                            <span className="text-[11px] font-black uppercase">Foto</span>
+                            <span className="text-[15px] md:text-[11px] font-black uppercase">Foto</span>
                           </label>
                           <input type="file" id={`caso-img-${item.id}`} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'caso', item.id)} />
                         </div>
@@ -2109,16 +2109,16 @@ export default function EditorClinico() {
                         <div className="flex-1 space-y-3">
                           <div className="flex gap-3">
                             <div className="w-1/3">
-                              <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Paciente</label>
-                              <input type="text" placeholder="Ej: Firulais" value={item.nombre} maxLength={40} onChange={(e) => handleArrayUpdate('casos', item.id, 'nombre', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-bold focus:border-[#2D6A6A] outline-none" />
+                              <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Paciente</label>
+                              <input type="text" placeholder="Ej: Firulais" value={item.nombre} maxLength={40} onChange={(e) => handleArrayUpdate('casos', item.id, 'nombre', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm font-bold focus:border-[#2D6A6A] outline-none" />
                             </div>
                             <div className="w-2/3">
-                              <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Patología o motivo <span className="text-red-400 ml-1">*</span></label>
-                              <input type="text" placeholder="Ej: Corrección de luxación patelar" value={item.patologia} maxLength={100} onChange={(e) => handleArrayUpdate('casos', item.id, 'patologia', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm text-[#2D6A6A] font-medium focus:border-[#2D6A6A] outline-none" />
+                              <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Patología o motivo <span className="text-red-400 ml-1">*</span></label>
+                              <input type="text" placeholder="Ej: Corrección de luxación patelar" value={item.patologia} maxLength={100} onChange={(e) => handleArrayUpdate('casos', item.id, 'patologia', e.target.value)} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm text-[#2D6A6A] font-medium focus:border-[#2D6A6A] outline-none" />
                             </div>
                           </div>
                           <div>
-                            <label className="text-[11px] font-bold text-[#666666] uppercase tracking-widest mb-1.5 block ml-1">Relato del caso</label>
+                            <label className="text-[15px] md:text-[11px] font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-1.5 block ml-1">Relato del caso</label>
                             <textarea
                               placeholder="Contá la historia clínica, el tratamiento aplicado y la evolución..."
                               value={item.desc}
@@ -2133,9 +2133,9 @@ export default function EditorClinico() {
                                 e.target.style.height = 'auto';
                                 e.target.style.height = `${e.target.scrollHeight}px`;
                               }}
-                              className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm resize-none focus:border-[#2D6A6A] outline-none text-[#1A3D3D] overflow-hidden"
+                              className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-[15px] md:text-sm resize-none focus:border-[#2D6A6A] outline-none text-[#1A3D3D] overflow-hidden"
                             />
-                            <p className={`text-right text-[11px] font-bold mt-1 mr-1 ${(item.desc?.length || 0) >= 550 ? 'text-red-400' : 'text-gray-400'}`}>
+                            <p className={`text-right text-[15px] md:text-[11px] font-bold mt-1 mr-1 ${(item.desc?.length || 0) >= 550 ? 'text-red-400' : 'text-gray-400'}`}>
                               {item.desc?.length || 0} / 600
                             </p>
                           </div>
@@ -2149,7 +2149,7 @@ export default function EditorClinico() {
                       </div>
                     </div>
                   ))}
-                  <button onClick={() => handleArrayAdd('casos', { nombre: '', patologia: '', desc: '', fotos: [], esSensible: false })} className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-widest flex items-center justify-center gap-2">
+                  <button onClick={() => handleArrayAdd('casos', { nombre: '', patologia: '', desc: '', fotos: [], esSensible: false })} className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2">
                     <Plus className="w-4 h-4" /> Publicar nuevo caso
                   </button>
                 </div>
@@ -2167,7 +2167,7 @@ export default function EditorClinico() {
               <button
                 type="button"
                 onClick={verPerfilPublico}
-                className="text-center text-gray-400 font-bold text-xs uppercase tracking-[0.2em] hover:text-[#4DB6AC] transition-colors flex items-center justify-center gap-2 group bg-white px-6 py-3 rounded-full border border-gray-200 shadow-sm w-full md:w-auto"
+                className="text-center text-gray-400 font-bold text-[15px] md:text-xs uppercase tracking-[0.08em] md:tracking-[0.2em] hover:text-[#4DB6AC] transition-colors flex items-center justify-center gap-2 group bg-white px-6 py-3 rounded-full border border-gray-200 shadow-sm w-full md:w-auto"
               >
                 Ver mi perfil público <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>

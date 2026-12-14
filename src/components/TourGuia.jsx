@@ -408,7 +408,7 @@ const rectSeguro = targetRect ? (() => {
           {paso.titulo}
         </h3>
         <p
-          className="text-[14px] text-[#666666] leading-relaxed mb-4 tour-desc"
+          className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mb-4 tour-desc"
           dangerouslySetInnerHTML={{ __html: paso.desc }}
         />
         <style>{`
@@ -424,7 +424,7 @@ const rectSeguro = targetRect ? (() => {
               setTimeout(() => setPasoActual(p => p - 1), 180);
             }}
             disabled={pasoActual === 0}
-            className={`flex items-center gap-1 text-[11px] font-black uppercase tracking-widest px-3 py-2 rounded-xl transition-all duration-200 ${
+            className={`flex items-center gap-1 text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest px-3 py-2 rounded-xl transition-all duration-200 ${
               pasoActual === 0
                 ? 'text-gray-300 cursor-not-allowed'
                 : 'text-[#2D6A6A] hover:bg-[#2D6A6A]/10'
@@ -436,7 +436,7 @@ const rectSeguro = targetRect ? (() => {
           {/* Botón avanzar */}
           <button
             onClick={avanzar}
-            className="flex items-center gap-1.5 bg-[#1A3D3D] text-white text-[11px] font-black uppercase tracking-widest px-4 py-2 rounded-xl hover:bg-[#2D6A6A] transition-colors"
+            className="flex items-center gap-1.5 bg-[#1A3D3D] text-white text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest px-4 py-2 rounded-xl hover:bg-[#2D6A6A] transition-colors"
           >
             {pasoActual < pasos.length - 1
               ? <><ChevronRight className="w-3.5 h-3.5" /> Siguiente</>

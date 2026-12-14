@@ -95,7 +95,7 @@ export function VisorAmpliado({ src, alt = '', esVideo = false, pie, onCerrar, v
       {(posicion || detalle) && (
         <div className="absolute top-5 left-5 right-20 text-white" onClick={(e) => e.stopPropagation()} aria-live="polite">
           {posicion && <p className="text-[15px] font-bold">{posicion}</p>}
-          {detalle && <p className="text-[14px] text-white/80 first-letter:uppercase">{detalle}</p>}
+          {detalle && <p className="text-[15px] md:text-[14px] text-white/80 first-letter:uppercase">{detalle}</p>}
         </div>
       )}
 

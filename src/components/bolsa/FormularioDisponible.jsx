@@ -201,7 +201,7 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
 
   return (
     <div className="max-w-3xl mx-auto w-full px-4 pt-6 lg:pt-10 pb-16 font-['Inter'] relative z-10 animate-in fade-in duration-300">
-      <button type="button" onClick={onVolver} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] mb-6">
+      <button type="button" onClick={onVolver} className="inline-flex items-center gap-1.5 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] mb-6">
         <ChevronLeft className="w-4 h-4" /> Volver
       </button>
 
@@ -211,7 +211,7 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
       <p className="text-[15px] text-[#666666] mb-8">Tu nombre y tu foto salen de tu perfil. Figurás como disponible por 30 días y lo podés extender gratis.</p>
 
       {enEspera && (
-        <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-[14px] mb-6">
+        <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-[15px] md:text-[14px] mb-6">
           <strong>Tu cuenta todavía está en revisión.</strong> Podés completar todo ahora: queda guardado y figurás como disponible apenas verifiquemos tu {esAlumnx ? 'comprobante de cursada' : 'matrícula'}.
         </div>
       )}
@@ -220,7 +220,7 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
       )}
 
       {esAlumnx ? (
-        <div className="bg-rose-50 border border-rose-100 text-[#1A3D3D] rounded-2xl px-4 py-3 text-[14px] mb-5">
+        <div className="bg-rose-50 border border-rose-100 text-[#1A3D3D] rounded-2xl px-4 py-3 text-[15px] md:text-[14px] mb-5">
           Como estudiante, figurás como <strong>Asistente (estudiante)</strong>. Las clínicas que buscan asistentes te van a ver en la Bolsa.
         </div>
       ) : (
@@ -248,7 +248,7 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
           {form.zonas.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-3">
               {form.zonas.map((z, i) => (
-                <span key={`${z.placeId}-${i}`} className="inline-flex items-center gap-1.5 bg-[#2D6A6A]/10 text-[#1A3D3D] rounded-full pl-3.5 pr-2 py-1.5 text-[13px] font-semibold">
+                <span key={`${z.placeId}-${i}`} className="inline-flex items-center gap-1.5 bg-[#2D6A6A]/10 text-[#1A3D3D] rounded-full pl-3.5 pr-2 py-1.5 text-[15px] md:text-[13px] font-semibold">
                   {z.localidad || z.barrio}
                   <button type="button" aria-label="Quitar" onClick={() => cambiar('zonas', form.zonas.filter((_, j) => j !== i))} className="text-gray-500 hover:text-red-600"><X className="w-3.5 h-3.5" /></button>
                 </span>
@@ -271,14 +271,14 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
 
         <CampoBolsa titulo="¿Qué estás buscando?" requerido campo="buscando" error={errores.buscando}>
           <textarea value={form.buscando} onChange={(e) => cambiar('buscando', e.target.value)} rows={3} maxLength={300} placeholder="Ej: Busco guardias de fin de semana en zona oeste." className={`${claseInput} resize-none`} />
-          <p className="text-[12px] text-[#666666] text-right mt-1">{form.buscando.length}/300</p>
+          <p className="text-[15px] md:text-[12px] text-[#666666] text-right mt-1">{form.buscando.length}/300</p>
         </CampoBolsa>
       </section>
 
       <section className={claseCaja}>
         <CampoBolsa titulo="¿Cómo querés que te contacten?" requerido campo="tipoContacto" ayuda="Solo lo ven clínicas, profesionales y estudiantes registrados." error={errores.tipoContacto}>
           <SelectorPills opciones={FORMAS_CONTACTO_DISPONIBLE} seleccion={form.tipoContacto} onCambio={(v) => cambiar('tipoContacto', v)} />
-          <p className="text-[12px] text-[#666666] mt-2">Te recomendamos WhatsApp: es lo que más usan las clínicas.</p>
+          <p className="text-[15px] md:text-[12px] text-[#666666] mt-2">Te recomendamos WhatsApp: es lo que más usan las clínicas.</p>
         </CampoBolsa>
 
         {form.tipoContacto.includes('whatsapp') && (
@@ -289,7 +289,7 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
         )}
         {form.tipoContacto.includes('email') && (
           <div className="mb-5 scroll-mt-28" data-campo="email">
-            <p className="text-[14px] font-bold text-[#1A3D3D] mb-2">Mail <span className="text-red-500">*</span></p>
+            <p className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D] mb-2">Mail <span className="text-red-500">*</span></p>
             <input type="email" value={form.email} onChange={(e) => cambiar('email', e.target.value)} placeholder="tu@mail.com" className={claseInput} />
             <AvisoCampo mensaje={errores.email} className="mt-2" />
           </div>
@@ -299,8 +299,8 @@ export default function FormularioDisponible({ currentUser, onVolver, onGuardada
           <CajaCV uid={uid} cv={cv} setCv={setCv} />
           {cv && (
             <div className="mt-5">
-              <p className="text-[14px] font-bold text-[#1A3D3D] mb-1">¿Querés que las clínicas registradas vean tu currículum en esta publicación?</p>
-              <p className="text-[13px] text-[#666666] mb-3">Si decís que sí, aparece un botón «Ver su currículum» cuando abren tu publicación.</p>
+              <p className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D] mb-1">¿Querés que las clínicas registradas vean tu currículum en esta publicación?</p>
+              <p className="text-[15px] md:text-[13px] text-[#666666] mb-3">Si decís que sí, aparece un botón «Ver su currículum» cuando abren tu publicación.</p>
               <SelectorPills
                 opciones={[{ id: 'si', label: 'Sí, que lo vean' }, { id: 'no', label: 'No, solo lo mando yo' }]}
                 seleccion={form.mostrarCV ? 'si' : 'no'}

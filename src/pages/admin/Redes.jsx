@@ -160,12 +160,12 @@ function Momento({ m, onUrl, onAmpliar, esProxima = false }) {
           {m.tema && <p className="text-[15px] text-[#666666] mt-0.5 break-words">{m.tema}</p>}
         </div>
         {esProxima && !m.subida && (
-          <span className="shrink-0 inline-flex items-center gap-1 text-[14px] font-bold text-white bg-[#2D6A6A] rounded-full px-2.5 py-1">
+          <span className="shrink-0 inline-flex items-center gap-1 text-[15px] md:text-[14px] font-bold text-white bg-[#2D6A6A] rounded-full px-2.5 py-1">
             <Clock className="w-3.5 h-3.5" /> Próxima
           </span>
         )}
         {m.subida && (
-          <span className="shrink-0 inline-flex items-center gap-1 text-[14px] font-bold text-[#2D6A6A] bg-[#F4F7F7] rounded-full px-2.5 py-1">
+          <span className="shrink-0 inline-flex items-center gap-1 text-[15px] md:text-[14px] font-bold text-[#2D6A6A] bg-[#F4F7F7] rounded-full px-2.5 py-1">
             <Check className="w-3.5 h-3.5" /> Subida
           </span>
         )}
@@ -194,7 +194,7 @@ function Momento({ m, onUrl, onAmpliar, esProxima = false }) {
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {a.redesNombres.map((r) => (
-                  <span key={r} className="text-[14px] font-bold text-[#2D6A6A] bg-[#F4F7F7] rounded-full px-2.5 py-0.5">{r}</span>
+                  <span key={r} className="text-[15px] md:text-[14px] font-bold text-[#2D6A6A] bg-[#F4F7F7] rounded-full px-2.5 py-0.5">{r}</span>
                 ))}
               </div>
               <button type="button" onClick={() => compartir(a)} disabled={!listos[a.ruta] || trabajando === a.ruta} aria-busy={trabajando === a.ruta}
@@ -247,7 +247,7 @@ function AvisoDrive({ estado, ahora }) {
         {ignorados.length} {ignorados.length === 1 ? 'archivo con problemas' : 'archivos con problemas'}
       </summary>
       <ul className="mt-2 space-y-1">
-        {ignorados.map((a, i) => <li key={`${a.nombre}-${i}`}><span className="font-mono text-[13px] break-all">{a.nombre}</span> — {a.motivo}</li>)}
+        {ignorados.map((a, i) => <li key={`${a.nombre}-${i}`}><span className="font-mono text-[15px] md:text-[13px] break-all">{a.nombre}</span> — {a.motivo}</li>)}
       </ul>
     </details>
   );
@@ -256,7 +256,7 @@ function AvisoDrive({ estado, ahora }) {
     <div className="rounded-2xl px-4 py-3 mb-4 text-[15px] bg-red-50 text-red-700" role="alert">
       <p className="font-bold">{titulo}</p>
       {texto && <p className="mt-1">{texto}</p>}
-      {estado?.ok === false && estado.detalle && <p className="mt-1 font-mono text-[12px] break-all opacity-80">{estado.detalle}</p>}
+      {estado?.ok === false && estado.detalle && <p className="mt-1 font-mono text-[15px] md:text-[12px] break-all opacity-80">{estado.detalle}</p>}
       {listaProblemas}
     </div>
   );
@@ -350,7 +350,7 @@ export default function Redes() {
         </a>
       </div>
 
-      {error && <p className="text-[13px] font-semibold text-red-600 mb-4" role="alert">{error}</p>}
+      {error && <p className="text-[15px] md:text-[13px] font-semibold text-red-600 mb-4" role="alert">{error}</p>}
       {!error && estadoDrive !== undefined && <AvisoDrive estado={estadoDrive} ahora={leidoEn} />}
 
       {publicaciones === null ? (

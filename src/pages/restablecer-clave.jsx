@@ -121,7 +121,7 @@ export default function RestablecerClave() {
             {paso === 'verificando' && (
               <div className="flex flex-col items-center text-center gap-3 py-6">
                 <CirculoCarga className="w-8 h-8" marca />
-                <p className="text-[#666666] text-[13px]">Verificando tu link...</p>
+                <p className="text-[#666666] text-[15px] md:text-[13px]">Verificando tu link...</p>
               </div>
             )}
 
@@ -131,12 +131,12 @@ export default function RestablecerClave() {
                 <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center">
                   <AlertCircle className="w-8 h-8 text-red-500" />
                 </div>
-                <p className="text-[#666666] text-[13px] leading-relaxed max-w-[280px]">
+                <p className="text-[#666666] text-[15px] md:text-[13px] leading-relaxed max-w-[280px]">
                   Este link ya no sirve: puede haber vencido o ya lo usaste. No pasa nada, pedí uno nuevo desde el inicio de sesión con la opción “¿Olvidaste tu contraseña?”.
                 </p>
                 <button
                   onClick={() => navigate('/login')}
-                  className="w-full mt-2 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300"
+                  className="w-full mt-2 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[15px] md:text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300"
                 >
                   Ir a iniciar sesión <ArrowRight size={16} />
                 </button>
@@ -150,12 +150,12 @@ export default function RestablecerClave() {
                   <CheckCircle2 className="w-8 h-8 text-green-500" />
                 </div>
                 <h3 className="font-bold text-[#1A3D3D] text-[16px]">¡Listo!</h3>
-                <p className="text-[#666666] text-[13px] leading-relaxed max-w-[280px]">
+                <p className="text-[#666666] text-[15px] md:text-[13px] leading-relaxed max-w-[280px]">
                   Tu contraseña se cambió correctamente. Ya podés ingresar con la nueva.
                 </p>
                 <button
                   onClick={() => navigate('/login')}
-                  className="w-full mt-2 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300"
+                  className="w-full mt-2 bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[15px] md:text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300"
                 >
                   Ingresar a mi cuenta <ArrowRight size={16} />
                 </button>
@@ -165,7 +165,7 @@ export default function RestablecerClave() {
             {/* FORMULARIO */}
             {paso === 'formulario' && (
               <>
-                <p className="text-center text-[#666666] text-[12px] mb-5 leading-relaxed">
+                <p className="text-center text-[#666666] text-[15px] md:text-[12px] mb-5 leading-relaxed">
                   Elegí una contraseña nueva para<br />
                   <strong className="text-[#1A3D3D]">{emailCuenta}</strong>
                 </p>
@@ -173,7 +173,7 @@ export default function RestablecerClave() {
                 {errorMsg && (
                   <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-                    <p className="text-red-600 text-[11px] font-semibold">{errorMsg}</p>
+                    <p className="text-red-600 text-[15px] md:text-[11px] font-semibold">{errorMsg}</p>
                   </div>
                 )}
 
@@ -186,7 +186,7 @@ export default function RestablecerClave() {
                       onChange={(e) => { setPassword(e.target.value); if (errorMsg) setErrorMsg(''); }}
                       placeholder="Nueva contraseña"
                       autoComplete="new-password"
-                      className="w-full pl-11 pr-12 py-3.5 bg-[#F4F7F7] border border-transparent rounded-xl text-[13px] text-[#1A3D3D] placeholder-gray-400 focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 transition-all outline-none"
+                      className="w-full pl-11 pr-12 py-3.5 bg-[#F4F7F7] border border-transparent rounded-xl text-[15px] md:text-[13px] text-[#1A3D3D] placeholder-gray-400 focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 transition-all outline-none"
                       required
                     />
                     <button type="button" onClick={() => setVerPassword(!verPassword)} className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-[#2D6A6A] transition-colors">
@@ -202,17 +202,17 @@ export default function RestablecerClave() {
                       onChange={(e) => { setPassword2(e.target.value); if (errorMsg) setErrorMsg(''); }}
                       placeholder="Repetí la contraseña"
                       autoComplete="new-password"
-                      className="w-full pl-11 pr-4 py-3.5 bg-[#F4F7F7] border border-transparent rounded-xl text-[13px] text-[#1A3D3D] placeholder-gray-400 focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 transition-all outline-none"
+                      className="w-full pl-11 pr-4 py-3.5 bg-[#F4F7F7] border border-transparent rounded-xl text-[15px] md:text-[13px] text-[#1A3D3D] placeholder-gray-400 focus:bg-white focus:border-[#2D6A6A] focus:ring-4 focus:ring-[#2D6A6A]/10 transition-all outline-none"
                       required
                     />
                   </div>
 
-                  <p className="text-[11px] text-gray-400 leading-relaxed">Mínimo 6 caracteres.</p>
+                  <p className="text-[15px] md:text-[11px] text-gray-400 leading-relaxed">Mínimo 6 caracteres.</p>
 
                   <button aria-busy={guardando}
                     type="submit"
                     disabled={guardando}
-                    className="w-full bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full bg-[#2D6A6A] text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 tracking-[0.1em] text-[15px] md:text-[12px] uppercase shadow-lg shadow-[#2D6A6A]/30 hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {guardando ? (
                       <><CirculoCarga className="w-4 h-4" /> Guardando...</>

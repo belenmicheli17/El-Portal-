@@ -178,10 +178,10 @@ const TarjetaResultado = ({ item, onAbrir }) => {
       <div className="flex-1 min-w-0">
         <h2 className="font-['Montserrat'] font-extrabold text-[#1A3D3D] text-[15px] leading-tight truncate">{nombre}</h2>
         {esProfesional && item.especialidad && (
-          <p className="text-[#2D6A6A] text-[13px] font-semibold leading-snug mt-0.5 line-clamp-1">{item.especialidad}</p>
+          <p className="text-[#2D6A6A] text-[15px] md:text-[13px] font-semibold leading-snug mt-0.5 line-clamp-1">{item.especialidad}</p>
         )}
         {ubicacion && (
-          <p className="flex items-center gap-1 text-[#666666] text-[13px] font-medium mt-0.5 min-w-0">
+          <p className="flex items-center gap-1 text-[#666666] text-[15px] md:text-[13px] font-medium mt-0.5 min-w-0">
             <MapPin className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">{ubicacion}</span>
           </p>
@@ -191,7 +191,7 @@ const TarjetaResultado = ({ item, onAbrir }) => {
         {modalidades.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-2">
             {modalidades.map(m => (
-              <span key={m.texto} className={`inline-flex items-center gap-1 text-[12px] lg:text-[13px] font-semibold px-2.5 py-0.5 rounded-full ${m.clase}`}>
+              <span key={m.texto} className={`inline-flex items-center gap-1 text-[15px] md:text-[12px] lg:text-[13px] font-semibold px-2.5 py-0.5 rounded-full ${m.clase}`}>
                 {m.punto
                   ? <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                   : <m.icono className="w-3.5 h-3.5" />}
@@ -205,12 +205,12 @@ const TarjetaResultado = ({ item, onAbrir }) => {
         {servicios.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-2">
             {servicios.slice(0, 2).map(srv => (
-              <span key={srv} className="bg-[#F4F7F7] text-[#666666] text-[12px] lg:text-[13px] font-medium px-2 py-0.5 rounded-lg max-w-full truncate">
+              <span key={srv} className="bg-[#F4F7F7] text-[#666666] text-[15px] md:text-[12px] lg:text-[13px] font-medium px-2 py-0.5 rounded-lg max-w-full truncate">
                 {srv}
               </span>
             ))}
             {servicios.length > 2 && (
-              <span className="bg-[#F4F7F7] text-[#666666] text-[12px] lg:text-[13px] font-medium px-2 py-0.5 rounded-lg">
+              <span className="bg-[#F4F7F7] text-[#666666] text-[15px] md:text-[12px] lg:text-[13px] font-medium px-2 py-0.5 rounded-lg">
                 +{servicios.length - 2}
               </span>
             )}
@@ -742,7 +742,7 @@ const Cartilla = () => {
   const TituloSeccion = ({ texto, cantidad }) => (
     <div className="flex items-baseline justify-between px-1 mb-3">
       <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px] md:text-[18px] leading-none">{texto}</h3>
-      <span className="text-[#666666] text-[13px] font-medium">{cantidad} {cantidad === 1 ? 'resultado' : 'resultados'}</span>
+      <span className="text-[#666666] text-[15px] md:text-[13px] font-medium">{cantidad} {cantidad === 1 ? 'resultado' : 'resultados'}</span>
     </div>
   );
 
@@ -805,11 +805,11 @@ const Cartilla = () => {
                 <h1 className="text-[32px] md:text-[42px] lg:text-[48px] lg:text-left font-black font-['Montserrat'] text-[#1A3D3D] tracking-tighter leading-none mb-5">
                   Encontrá especialistas<br className="hidden lg:block" /> y clínicas veterinarias cerca tuyo
                 </h1>
-                <p className="text-[#666666] text-[14px] md:text-[16px] lg:text-[18px] font-medium mb-6 max-w-lg mx-auto lg:mx-0 lg:text-left leading-relaxed font-['Inter']">
+                <p className="text-[#666666] text-[15px] md:text-[16px] lg:text-[18px] font-medium mb-6 max-w-lg mx-auto lg:mx-0 lg:text-left leading-relaxed font-['Inter']">
                   Buscá por especialidad, zona o servicio. Profesionales verificados y clínicas de alta complejidad en toda Argentina.
                 </p>
                 {/* Para el tutor que quiere saber qué significa "verificados" */}
-                <a href="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 -mt-3 mb-6 text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 lg:text-left">
+                <a href="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 -mt-3 mb-6 text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 lg:text-left">
                   Cómo verificamos a cada profesional
                 </a>
               </div>
@@ -858,7 +858,7 @@ const Cartilla = () => {
         {/* EXPLORÁ POR ESPECIALIDAD: en celular se desliza al costado, en PC se acomoda en varias líneas */}
         {!loading && gruposDisponibles.length > 0 && (
           <div className="max-w-6xl mx-auto w-full px-4 relative z-10 font-['Inter']">
-            <p className="text-[14px] font-bold text-[#1A3D3D] mb-3 px-1">Explorá por especialidad</p>
+            <p className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D] mb-3 px-1">Explorá por especialidad</p>
             <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1 lg:mx-0 lg:px-0 lg:flex-wrap lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {gruposDisponibles.map(grupo => {
                 const Icono = ICONOS_GRUPO[grupo.id] || Stethoscope;
@@ -868,7 +868,7 @@ const Cartilla = () => {
                     key={grupo.id}
                     type="button"
                     onClick={() => elegirGrupo(grupo.id)}
-                    className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold border shadow-sm transition-all duration-300 ease-in-out ${activo ? 'bg-[#FF9800]/10 border-[#FF9800] text-[#1A3D3D]' : 'bg-white border-gray-200 text-[#1A3D3D] hover:border-[#FF9800]/60 hover:-translate-y-0.5'}`}
+                    className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[15px] md:text-[13px] font-semibold border shadow-sm transition-all duration-300 ease-in-out ${activo ? 'bg-[#FF9800]/10 border-[#FF9800] text-[#1A3D3D]' : 'bg-white border-gray-200 text-[#1A3D3D] hover:border-[#FF9800]/60 hover:-translate-y-0.5'}`}
                   >
                     <Icono className="w-4 h-4 text-[#FF9800]" />
                     {grupo.grupo}
@@ -883,7 +883,7 @@ const Cartilla = () => {
         {/* SUBESPECIALIDADES: aparecen al elegir una categoría */}
         {!loading && grupoElegido && opcionesGrupo.length > 0 && (
           <div className="max-w-6xl mx-auto w-full px-4 relative z-10 font-['Inter'] -mt-2">
-            <p className="text-[13px] font-semibold text-[#666666] mb-2 px-1">Afiná tu búsqueda en {grupoElegido.grupo}</p>
+            <p className="text-[15px] md:text-[13px] font-semibold text-[#666666] mb-2 px-1">Afiná tu búsqueda en {grupoElegido.grupo}</p>
             <div className="flex flex-wrap gap-2 animate-in fade-in slide-in-from-top-2 duration-300">
               {opcionesGrupo.map(({ opcion, cantidad }) => {
                 const activa = filtros.especialidades.includes(opcion);
@@ -893,7 +893,7 @@ const Cartilla = () => {
                     type="button"
                     onClick={() => alternarSubespecialidad(opcion)}
                     aria-pressed={activa}
-                    className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold border shadow-sm text-[#1A3D3D] transition-all duration-300 ease-in-out ${activa ? 'bg-sky-50 border-sky-500' : 'bg-white border-sky-300 hover:border-sky-500 hover:-translate-y-0.5'}`}
+                    className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[15px] md:text-[13px] font-semibold border shadow-sm text-[#1A3D3D] transition-all duration-300 ease-in-out ${activa ? 'bg-sky-50 border-sky-500' : 'bg-white border-sky-300 hover:border-sky-500 hover:-translate-y-0.5'}`}
                   >
                     {opcion}
                     <span className="text-[#666666] font-medium">· {cantidad}</span>
@@ -906,11 +906,11 @@ const Cartilla = () => {
 
         {/* FILTROS ACTIVOS: al tocar un chip, se saca ese filtro */}
         {hayFiltrosActivos && (() => {
-          const claseChip = "inline-flex items-center gap-1.5 bg-white border border-[#2D6A6A]/20 text-[#1A3D3D] rounded-full pl-3.5 pr-3 py-1.5 text-[13px] font-semibold shadow-sm transition-all duration-300 hover:border-[#2D6A6A] hover:bg-[#2D6A6A]/5";
+          const claseChip = "inline-flex items-center gap-1.5 bg-white border border-[#2D6A6A]/20 text-[#1A3D3D] rounded-full pl-3.5 pr-3 py-1.5 text-[15px] md:text-[13px] font-semibold shadow-sm transition-all duration-300 hover:border-[#2D6A6A] hover:bg-[#2D6A6A]/5";
           return (
             <div className="max-w-6xl mx-auto w-full px-4 relative z-10 font-['Inter']">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[14px] font-bold text-[#1A3D3D]">
+                <span className="text-[15px] md:text-[14px] font-bold text-[#1A3D3D]">
                   {activeTab === 'todos' ? 'Todos' : activeTab === 'especialistas' ? 'Especialistas' : 'Clínicas'}
                 </span>
                 <ChevronRight className="w-4 h-4 text-gray-300" />
@@ -956,7 +956,7 @@ const Cartilla = () => {
                   </button>
                 )}
 
-                <button type="button" onClick={limpiarFiltros} className="text-[13px] font-semibold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D] px-1">
+                <button type="button" onClick={limpiarFiltros} className="text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] underline underline-offset-2 hover:text-[#1A3D3D] px-1">
                   Limpiar todo
                 </button>
               </div>
@@ -982,12 +982,12 @@ const Cartilla = () => {
                   <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] md:text-[24px] mb-2">
                     Todavía no hay resultados con estos filtros
                   </h3>
-                  <p className="text-[#666666] font-medium text-[14px] max-w-md mx-auto mb-6">
+                  <p className="text-[#666666] font-medium text-[15px] md:text-[14px] max-w-md mx-auto mb-6">
                     ¿Probamos cambiando la zona o buscando con otras palabras?
                   </p>
                   <button
                     onClick={limpiarFiltros}
-                    className="bg-[#1A3D3D] text-white px-8 py-3 rounded-[16px] text-[13px] font-medium hover:bg-[#2D6A6A] transition-colors shadow-md"
+                    className="bg-[#1A3D3D] text-white px-8 py-3 rounded-[16px] text-[15px] md:text-[13px] font-medium hover:bg-[#2D6A6A] transition-colors shadow-md"
                   >
                     Limpiar filtros
                   </button>
@@ -1007,7 +1007,7 @@ const Cartilla = () => {
                           </div>
                           {clinicasFiltradas.length > MAX_CLINICAS_TODOS && (
                             <div className="flex justify-center mt-5">
-                              <button type="button" onClick={() => setActiveTab('clinicas')} className="bg-white border border-gray-200 text-[#2D6A6A] rounded-full px-5 py-2.5 text-[13px] font-bold shadow-sm hover:border-[#2D6A6A] transition-all duration-300 flex items-center gap-1.5">
+                              <button type="button" onClick={() => setActiveTab('clinicas')} className="bg-white border border-gray-200 text-[#2D6A6A] rounded-full px-5 py-2.5 text-[15px] md:text-[13px] font-bold shadow-sm hover:border-[#2D6A6A] transition-all duration-300 flex items-center gap-1.5">
                                 Ver las {clinicasFiltradas.length} clínicas <ChevronRight className="w-4 h-4" />
                               </button>
                             </div>
@@ -1025,7 +1025,7 @@ const Cartilla = () => {
                           </div>
                           {profesionalesFiltrados.length > MAX_ESPECIALISTAS_TODOS && (
                             <div className="flex justify-center mt-5">
-                              <button type="button" onClick={() => setActiveTab('especialistas')} className="bg-white border border-gray-200 text-[#2D6A6A] rounded-full px-5 py-2.5 text-[13px] font-bold shadow-sm hover:border-[#2D6A6A] transition-all duration-300 flex items-center gap-1.5">
+                              <button type="button" onClick={() => setActiveTab('especialistas')} className="bg-white border border-gray-200 text-[#2D6A6A] rounded-full px-5 py-2.5 text-[15px] md:text-[13px] font-bold shadow-sm hover:border-[#2D6A6A] transition-all duration-300 flex items-center gap-1.5">
                                 Ver los {profesionalesFiltrados.length} especialistas <ChevronRight className="w-4 h-4" />
                               </button>
                             </div>
@@ -1042,7 +1042,7 @@ const Cartilla = () => {
                         <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] md:text-[24px] mb-2">
                           Todavía no hay especialistas con estos filtros
                         </h3>
-                        <p className="text-[#666666] font-medium text-[14px] max-w-md mx-auto">
+                        <p className="text-[#666666] font-medium text-[15px] md:text-[14px] max-w-md mx-auto">
                           ¿Probamos cambiando la zona o la especialidad?
                         </p>
                       </div>
@@ -1068,13 +1068,13 @@ const Cartilla = () => {
                         <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] md:text-[24px] mb-2">
                           Todavía no hay clínicas con estos filtros
                         </h3>
-                        <p className="text-[#666666] font-medium text-[14px] max-w-md mx-auto mb-6">
+                        <p className="text-[#666666] font-medium text-[15px] md:text-[14px] max-w-md mx-auto mb-6">
                           ¿Probamos cambiando la zona o buscando con otras palabras?
                         </p>
                         <button
                           type="button"
                           onClick={limpiarFiltros}
-                          className="bg-[#1A3D3D] text-white px-8 py-3 rounded-[16px] text-[13px] font-medium hover:bg-[#2D6A6A] transition-colors shadow-md"
+                          className="bg-[#1A3D3D] text-white px-8 py-3 rounded-[16px] text-[15px] md:text-[13px] font-medium hover:bg-[#2D6A6A] transition-colors shadow-md"
                         >
                           Limpiar filtros
                         </button>
