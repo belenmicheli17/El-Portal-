@@ -8,7 +8,10 @@ const REDES = {
   "estado-wa": "Estado de WhatsApp"
 };
 
-// "2026-12-10 20-05 historia-ig Nota (2).jpg" → { clave, fechaHora, red, nota }
+// "2026-12-10 20-05 historia-ig Nota (2).jpg" → { clave, horaClave, fechaHora, red, redes, nota }
+// Un archivo puede ser para varias redes: "2026-12-10 20-05 historia-ig y estado-wa Tema.jpg"
+// (también con coma o "+"). redes trae todas; red es la primera (para lo que usaba una sola).
+// clave = horaClave: una publicación por momento (fecha y hora), con todas sus redes adentro.
 // Si el nombre no tiene el formato, devuelve null.
 function leerNombre(nombre) {
   const m = String(nombre).trim().match(/^(\d{4})-(\d{2})-(\d{2})[ _T]+(\d{1,2})[-:.h](\d{2})\s*(.*?)(\.[a-z0-9]{2,5})?$/i);
@@ -19,15 +22,19 @@ function leerNombre(nombre) {
   const fechaHora = new Date(`${a}-${me}-${d}T${h}:${mi}:00-03:00`);
   if (isNaN(fechaHora.getTime())) return null;
   let texto = resto.replace(/\(\d+\)\s*$/, "").trim();
-  let red = "historia-ig";
-  const primera = (texto.split(/\s+/)[0] || "").toLowerCase();
-  if (REDES[primera]) {
-    red = primera;
-    texto = texto.slice(primera.length).trim();
+  // Leemos las redes del principio: "historia-ig y estado-wa", "post-ig, historia-fb", "historia-ig + estado-wa"
+  const redes = [];
+  for (;;) {
+    const m2 = texto.match(/^([a-z]+-[a-z]+)\s*(?:(?:,|\+|\by\b)\s*)?/i);
+    if (!m2 || !REDES[m2[1].toLowerCase()]) break;
+    const red = m2[1].toLowerCase();
+    if (!redes.includes(red)) redes.push(red);
+    texto = texto.slice(m2[0].length).trim();
   }
-  const nota = texto.replace(/^[-·–]\s*/, "").trim();
-  // horaClave: día y hora sin la red (así las indicaciones se pegan a todas las piezas de esa hora)
-  return { clave: `${a}-${me}-${d}_${h}${mi}_${red}`, horaClave: `${a}-${me}-${d}_${h}${mi}`, fechaHora, red, nota };
+  if (!redes.length) redes.push("historia-ig"); // sin red: historia de Instagram
+  const nota = texto.replace(/^[-·–,+]\s*/, "").trim();
+  const horaClave = `${a}-${me}-${d}_${h}${mi}`;
+  return { clave: horaClave, horaClave, fechaHora, red: redes[0], redes, nota };
 }
 
 // ¿Es un Google Doc de indicaciones? ("2026-12-10 20-05 INDICACIONES historia del post.gdoc")

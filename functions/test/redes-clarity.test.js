@@ -24,7 +24,14 @@ const respuesta = (status, cuerpo) => ({
   status,
   text: async () => (typeof cuerpo === "string" ? cuerpo : JSON.stringify(cuerpo)),
   json: async () => cuerpo,
+  arrayBuffer: async () => new ArrayBuffer(8),
 });
+
+// Fecha y hora de Argentina (UTC-3) de dentro de N horas, en el formato de los nombres de archivo
+const dentroDe = (horas) => {
+  const ar = new Date(Date.now() + horas * 3600 * 1000 - 3 * 3600 * 1000).toISOString();
+  return { nombre: `${ar.slice(0, 10)} ${ar.slice(11, 13)}-${ar.slice(14, 16)}`, clave: `${ar.slice(0, 10)}_${ar.slice(11, 13)}${ar.slice(14, 16)}` };
+};
 
 beforeEach(() => f.limpiar());
 afterEach(() => { global.fetch = fetchOriginal; });
@@ -32,7 +39,8 @@ afterEach(() => { global.fetch = fetchOriginal; });
 // ---------- Nombres de archivo ----------
 test("Redes: lee bien los nombres de la carpeta (hora de Argentina)", () => {
   const a = leerNombre("2026-12-10 12-00 historia-ig Encuesta ya sos parte.jpg");
-  assert.equal(a.clave, "2026-12-10_1200_historia-ig");
+  assert.equal(a.clave, "2026-12-10_1200"); // una publicación por momento (fecha y hora)
+  assert.deepEqual(a.redes, ["historia-ig"]);
   assert.equal(a.fechaHora.toISOString(), "2026-12-10T15:00:00.000Z"); // 12:00 en Argentina = 15:00 UTC
   assert.equal(a.nota, "Encuesta ya sos parte");
   const b = leerNombre("2026-12-10 20.05 post-ig Otra (2).png");
@@ -40,6 +48,16 @@ test("Redes: lee bien los nombres de la carpeta (hora de Argentina)", () => {
   assert.equal(b.nota, "Otra");
   assert.equal(leerNombre("2026-12-10 9-30 Sin red.jpg").red, "historia-ig");
   assert.equal(leerNombre("foto de hoy.jpg"), null);
+});
+
+test("Redes: un archivo para varias redes («y», coma o +)", () => {
+  const a = leerNombre("2026-12-15 20-05 historia-ig y estado-wa Encuesta.jpg");
+  assert.deepEqual(a.redes, ["historia-ig", "estado-wa"]);
+  assert.equal(a.nota, "Encuesta");
+  assert.deepEqual(leerNombre("2026-12-15 20-05 post-ig, historia-fb.png").redes, ["post-ig", "historia-fb"]);
+  assert.deepEqual(leerNombre("2026-12-15 20-05 historia-ig + estado-wa + historia-ig Tema.png").redes, ["historia-ig", "estado-wa"]);
+  // «y» suelto en el tema no se toma como red
+  assert.equal(leerNombre("2026-12-15 20-05 Perros y gatos.png").nota, "Perros y gatos");
 });
 
 test("Redes: explica en criollo los errores de Drive", () => {
@@ -57,18 +75,57 @@ test("Redes: si Drive falla, guarda el error en redes/_estado para mostrarlo en 
   assert.match(estado.error, /Drive API/);
 });
 
-test("Redes: si Drive anda, guarda qué archivos no pudo traer y por qué", async () => {
+test("Redes: solo lista como problema lo que tiene fecha válida pero algo mal; lo demás se saltea en silencio", async () => {
+  const m = dentroDe(2);
   global.fetch = async () => respuesta(200, { files: [
     { id: "a1", name: "foto sin fecha.jpg", mimeType: "image/jpeg" },
-    { id: "a2", name: "2026-12-10 12-00 notas.pdf", mimeType: "application/pdf" },
-    // Mal nombrado pero viejo (más de 7 días): no se lista
-    { id: "a3", name: "foto vieja.jpg", mimeType: "image/jpeg", modifiedTime: new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString() },
+    { id: "a2", name: `${m.nombre} notas.pdf`, mimeType: "application/pdf" },
+    { id: "a3", name: "Referencias (no se publican)", mimeType: "application/vnd.google-apps.folder" },
+    { id: "a4", name: "captura-inicio.png", mimeType: "image/png" },
   ] });
   await funciones.revisarRedes.run({});
   const estado = f.datos.get("redes/_estado");
   assert.equal(estado.ok, true);
-  assert.equal(estado.enCarpeta, 3);
-  assert.deepEqual(estado.ignorados.map((i) => i.nombre), ["foto sin fecha.jpg", "2026-12-10 12-00 notas.pdf"]);
+  assert.equal(estado.enCarpeta, 4);
+  assert.deepEqual(estado.ignorados.map((i) => i.nombre), [`${m.nombre} notas.pdf`]);
+});
+
+test("Redes: todo lo de la misma fecha y hora va a una sola publicación, y un archivo para dos redes se guarda una vez", async () => {
+  const m = dentroDe(3);
+  global.fetch = async (url) => {
+    if (url.includes("alt=media")) return respuesta(200, "");
+    return respuesta(200, { files: [
+      { id: "p1", name: `${m.nombre} post-ig Lanzamiento.jpg`, mimeType: "image/jpeg" },
+      { id: "p2", name: `${m.nombre} historia-ig y estado-wa Lanzamiento.jpg`, mimeType: "image/jpeg" },
+    ] });
+  };
+  await funciones.revisarRedes.run({});
+  const pub = f.datos.get(`redes/${m.clave}`);
+  assert.ok(pub, "falta la publicación del momento");
+  assert.equal(pub.archivos.length, 2);
+  const doble = pub.archivos.find((a) => a.driveId === "p2");
+  assert.deepEqual(doble.redes, ["historia-ig", "estado-wa"]);
+  assert.deepEqual(doble.redesNombres, ["Historia de Instagram", "Estado de WhatsApp"]);
+  assert.deepEqual(pub.redesNombres, ["Post de Instagram", "Historia de Instagram", "Estado de WhatsApp"]);
+  assert.equal(pub.nota, "Lanzamiento");
+  // Ninguna publicación separada por red
+  assert.equal([...f.datos.keys()].filter((k) => k.startsWith(`redes/${m.clave}_`)).length, 0);
+});
+
+test("Redes: un solo aviso por momento, con todas sus redes", async () => {
+  f.personaConAvisos(ADMIN);
+  const pronto = Date.now() + 5 * 60 * 1000;
+  f.guardar("redes/2099-01-01_1000", {
+    fechaHora: { toMillis: () => pronto, toDate: () => new Date(pronto) },
+    redesNombres: ["Historia de Instagram", "Estado de WhatsApp"],
+    archivos: [{ driveId: "x" }]
+  });
+  global.fetch = async () => respuesta(200, { files: [] });
+  await funciones.revisarRedes.run({});
+  const deLaAdmin = f.avisos.filter((a) => a.tokens.includes(`token-${ADMIN}`));
+  assert.equal(deLaAdmin.length, 1);
+  assert.match(deLaAdmin[0].titulo, /Historia de Instagram \+ Estado de WhatsApp/);
+  assert.equal(f.datos.get("redes/2099-01-01_1000").avisoEnviado, true);
 });
 
 test("Redes: el documento _estado no rompe los avisos de las publicaciones", async () => {

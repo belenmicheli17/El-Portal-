@@ -28,8 +28,8 @@ const PATRON_LINK = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?¡¿"'])/g;
 
 // Indicaciones de Marketing para una pieza (vienen de un Google Doc «… INDICACIONES …» de la carpeta).
 // Desplegable con el texto, un «Copiar» al lado de cada link y «Copiar todo».
-function Indicaciones({ texto }) {
-  const [abierto, setAbierto] = useState(false);
+function Indicaciones({ texto, abiertoAlEmpezar = false }) {
+  const [abierto, setAbierto] = useState(abiertoAlEmpezar);
   const [copiado, setCopiado] = useState(''); // qué se copió último ('todo' o el link)
 
   const copiar = async (que, contenido) => {
@@ -74,146 +74,148 @@ function Indicaciones({ texto }) {
   );
 }
 
-// Una publicación: sus archivos y el botón para compartirlos
-// onUrl: le avisa a la página la dirección de cada archivo; onAmpliar: abre el visor en grande
-// (el visor es de toda la página, para poder pasar de una pieza a otra entre publicaciones)
-function Publicacion({ pub, onUrl, onAmpliar, esProxima = false }) {
+// Un momento de publicación (misma fecha y hora): todas sus piezas juntas, aunque sean de redes distintas.
+// Cada pieza tiene sus redes como etiquetas y su botón para compartir/descargar; abajo las indicaciones
+// y «Ya la subí». onUrl: le avisa a la página la dirección de cada archivo; onAmpliar: abre el visor grande.
+function Momento({ m, onUrl, onAmpliar, esProxima = false }) {
   const [urls, setUrls] = useState({}); // ruta → dirección del archivo
-  const [trabajando, setTrabajando] = useState(false);
+  const [listos, setListos] = useState({}); // ruta → archivo ya preparado para compartir
+  const [trabajando, setTrabajando] = useState('');
+  const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
-  const fecha = pub.fechaHora.toDate();
-  const yaEsHora = Date.now() >= fecha.getTime() - 10 * 60 * 1000;
+  const yaEsHora = Date.now() >= m.fechaHora.toMillis() - 10 * 60 * 1000;
+  const rutas = m.archivos.map((a) => a.ruta).join('|');
 
+  // Dirección de cada archivo y, apenas carga, el archivo listo: el iPhone solo abre el menú
+  // de compartir si sale enseguida del toque, sin esperar descargas en el medio
   useEffect(() => {
     let cancelado = false;
-    (pub.archivos || []).forEach((a) => {
+    m.archivos.forEach((a) => {
       getDownloadURL(ref(storage, a.ruta))
-        .then((url) => {
+        .then(async (url) => {
           if (cancelado) return;
           setUrls((prev) => ({ ...prev, [a.ruta]: url }));
           onUrl?.(a.ruta, url);
+          const contenido = await (await fetch(url)).blob();
+          if (!cancelado) setListos((prev) => ({ ...prev, [a.ruta]: new File([contenido], a.ruta.split('/').pop(), { type: a.tipo || contenido.type }) }));
         })
         .catch(() => { /* si no carga una, se muestra el ícono de imagen rota */ });
     });
     return () => { cancelado = true; };
-    // onUrl viene de la página y no cambia: no hace falta repetir la carga si cambia
+    // onUrl viene de la página y no cambia; alcanza con repetir si cambian los archivos
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pub.archivos]);
+  }, [rutas]);
 
-  const listos = (pub.archivos || []).every((a) => urls[a.ruta]);
-  // Los archivos se preparan apenas cargan (no al tocar el botón): el iPhone solo abre el menú
-  // de compartir si sale enseguida del toque, sin esperar descargas en el medio.
-  const [archivos, setArchivos] = useState(null);
-  useEffect(() => {
-    if (!listos) return;
-    let cancelado = false;
-    Promise.all((pub.archivos || []).map(async (a) => {
-      const contenido = await (await fetch(urls[a.ruta])).blob();
-      return new File([contenido], a.ruta.split('/').pop(), { type: a.tipo || contenido.type });
-    }))
-      .then((lista) => { if (!cancelado) setArchivos(lista); })
-      .catch(() => { if (!cancelado) setError('No se pudieron preparar los archivos. Recargá la página.'); });
-    return () => { cancelado = true; };
-  }, [listos, urls, pub.archivos]);
-
-  const compartir = async () => {
-    if (!archivos) return;
+  const compartir = async (a) => {
+    const archivo = listos[a.ruta];
+    if (!archivo) return;
     setError('');
     try {
-      if (navigator.canShare && navigator.canShare({ files: archivos })) {
-        // Abre el menú del celu: ahí se elige Instagram → Historia
-        setTrabajando(true);
-        await navigator.share({ files: archivos });
+      if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        // Abre el menú del celu: ahí se elige Instagram → Historia, WhatsApp → Estado, etc.
+        setTrabajando(a.ruta);
+        await navigator.share({ files: [archivo] });
       } else {
-        // En la compu no se puede compartir directo: se descargan
-        archivos.forEach((archivo) => {
-          const enlace = document.createElement('a');
-          enlace.href = URL.createObjectURL(archivo);
-          enlace.download = archivo.name;
-          enlace.click();
-          setTimeout(() => URL.revokeObjectURL(enlace.href), 5000);
-        });
+        // En la compu no se puede compartir directo: se descarga
+        const enlace = document.createElement('a');
+        enlace.href = URL.createObjectURL(archivo);
+        enlace.download = archivo.name;
+        enlace.click();
+        setTimeout(() => URL.revokeObjectURL(enlace.href), 5000);
       }
     } catch (e) {
       // Si cerró el menú de compartir no es un error
       if (e?.name !== 'AbortError') setError('No se pudo abrir el menú de compartir. Probá de nuevo.');
     } finally {
-      setTrabajando(false);
+      setTrabajando('');
     }
   };
 
-  // Después de marcar, el numerito del menú se vuelve a contar
-  const marcarCompartida = () => updateDoc(doc(db, 'redes', pub.id), { compartida: !pub.compartida })
-    .then(() => refrescarParaHacer())
-    .catch(() => {
+  // «Ya la subí» / «Deshacer»: se marca en todos los documentos del momento (las reglas solo dejan cambiar «compartida»).
+  // Después de marcar, el numerito del menú se vuelve a contar.
+  const marcarSubida = async (valor) => {
+    setGuardando(true);
+    setError('');
+    try {
+      await Promise.all(m.ids.map((id) => updateDoc(doc(db, 'redes', id), { compartida: valor })));
+      refrescarParaHacer();
+    } catch {
       setError('No se pudo guardar. Probá de nuevo.');
-    });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const puedeCompartir = typeof navigator !== 'undefined' && navigator.canShare;
 
   return (
-    // Caja propia de cada publicación (van de a dos columnas desde tablet; en celu una por renglón)
-    <div className={`bg-white rounded-[24px] border shadow-sm p-4 ${pub.compartida ? 'border-gray-100 opacity-70' : yaEsHora ? 'border-[#2D6A6A]' : 'border-gray-100'}`}>
+    // Caja propia de cada momento (1 columna en celu, 2 en tablet, 3 en pantallas anchas)
+    <div className={`bg-white rounded-[24px] border shadow-sm p-4 ${m.subida ? 'border-gray-100' : yaEsHora || esProxima ? 'border-[#2D6A6A]' : 'border-gray-100'}`}>
+      {/* Arriba: hora y tema */}
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0">
-          <p className="text-[15px] font-bold text-[#2D6A6A]">{pub.redNombre || 'Historia de Instagram'}</p>
-          <p className="flex items-center gap-1.5 text-[#1A3D3D] font-['Montserrat'] font-bold text-[18px] mt-0.5">
-            <Clock className="w-4 h-4" /> {horaCorta(fecha)}
+          <p className="flex items-center gap-1.5 text-[#1A3D3D] font-['Montserrat'] font-bold text-[18px]">
+            <Clock className="w-4 h-4" /> {horaCorta(m.fechaHora.toDate())}
           </p>
-          {pub.nota && <p className="text-[15px] text-[#666666] mt-1">{pub.nota}</p>}
+          {m.tema && <p className="text-[15px] text-[#666666] mt-0.5 break-words">{m.tema}</p>}
         </div>
-        {/* Marca de la próxima a subir */}
-        {esProxima && !pub.compartida && (
+        {esProxima && !m.subida && (
           <span className="shrink-0 inline-flex items-center gap-1 text-[14px] font-bold text-white bg-[#2D6A6A] rounded-full px-2.5 py-1">
             <Clock className="w-3.5 h-3.5" /> Próxima
           </span>
         )}
-        {pub.compartida && (
+        {m.subida && (
           <span className="shrink-0 inline-flex items-center gap-1 text-[14px] font-bold text-[#2D6A6A] bg-[#F4F7F7] rounded-full px-2.5 py-1">
-            <Check className="w-3.5 h-3.5" /> Compartida
+            <Check className="w-3.5 h-3.5" /> Subida
           </span>
         )}
       </div>
 
-      {/* Miniaturas chicas en fila (pasan de renglón si no entran); tocarlas abre el visor grande */}
-      <div className="flex flex-wrap gap-2 mb-4">
-        {(pub.archivos || []).map((a) => (
-          <div key={a.ruta} className="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-[#F4F7F7] flex items-center justify-center">
-            {!urls[a.ruta] ? (
-              <ImageOff className="w-5 h-5 text-gray-300" />
-            ) : (
-              // Tocar la miniatura la abre en grande (los videos se reproducen con controles)
-              <button
-                type="button"
-                onClick={() => onAmpliar?.(a.ruta)}
-                aria-label={`Ver en grande: ${a.nombre || 'archivo para compartir'}`}
-                className="w-full h-full cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-[#4DB6AC]/50"
-              >
-                {(a.tipo || '').startsWith('video/') ? (
-                  <video src={urls[a.ruta]} className="w-full h-full object-cover pointer-events-none" muted playsInline />
-                ) : (
-                  <img src={urls[a.ruta]} alt={a.nombre || 'Archivo para compartir'} className="w-full h-full object-cover" />
-                )}
+      {/* Cada pieza: número (si hay varias), miniatura, sus redes y su botón */}
+      <ol className="space-y-3 mb-3">
+        {m.archivos.map((a, i) => (
+          <li key={a.ruta} className="flex items-start gap-3">
+            {m.archivos.length > 1 && <span className="shrink-0 w-6 pt-1 text-[15px] font-bold text-[#666666]">{i + 1}.</span>}
+            <div className="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-[#F4F7F7] flex items-center justify-center">
+              {!urls[a.ruta] ? (
+                <ImageOff className="w-5 h-5 text-gray-300" />
+              ) : (
+                // Tocar la miniatura la abre en grande (los videos se reproducen con controles)
+                <button type="button" onClick={() => onAmpliar?.(a.ruta)} aria-label={`Ver en grande: ${a.nombre || 'archivo para compartir'}`}
+                  className="w-full h-full cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-[#4DB6AC]/50">
+                  {(a.tipo || '').startsWith('video/') ? (
+                    <video src={urls[a.ruta]} className="w-full h-full object-cover pointer-events-none" muted playsInline />
+                  ) : (
+                    <img src={urls[a.ruta]} alt={a.nombre || 'Archivo para compartir'} className="w-full h-full object-cover" />
+                  )}
+                </button>
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {a.redesNombres.map((r) => (
+                  <span key={r} className="text-[14px] font-bold text-[#2D6A6A] bg-[#F4F7F7] rounded-full px-2.5 py-0.5">{r}</span>
+                ))}
+              </div>
+              <button type="button" onClick={() => compartir(a)} disabled={!listos[a.ruta] || trabajando === a.ruta} aria-busy={trabajando === a.ruta}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#2D6A6A] text-white font-bold rounded-xl px-3 py-2 text-[15px] hover:bg-[#1A3D3D] transition-colors disabled:opacity-60">
+                {trabajando === a.ruta || !listos[a.ruta] ? <CirculoCarga className="w-4 h-4" /> : puedeCompartir ? <Share2 className="w-4 h-4" /> : <Download className="w-4 h-4" />}
+                {puedeCompartir ? 'Compartir' : 'Descargar'}
               </button>
-            )}
-          </div>
+            </div>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      {pub.indicaciones && <Indicaciones texto={pub.indicaciones} />}
+      {/* Indicaciones a la vista (plegadas solo si son largas) */}
+      {m.indicaciones && <Indicaciones texto={m.indicaciones} abiertoAlEmpezar={m.indicaciones.length <= 400} />}
 
       {error && <p className="text-[15px] font-semibold text-red-600 mb-2" role="alert">{error}</p>}
 
-      {/* Botones compactos, uno arriba del otro (44px de alto para tocarlos cómodo) */}
-      <div className="flex flex-col gap-2">
-        <button type="button" onClick={compartir} disabled={!archivos || trabajando} aria-busy={trabajando}
-          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#2D6A6A] text-white font-bold rounded-xl px-3 py-2 text-[15px] hover:bg-[#1A3D3D] transition-colors disabled:opacity-60">
-          {trabajando || !archivos ? <CirculoCarga className="w-4 h-4" /> : typeof navigator !== 'undefined' && navigator.canShare ? <Share2 className="w-4 h-4" /> : <Download className="w-4 h-4" />}
-          {(pub.archivos || []).length > 1 ? `Compartir las ${pub.archivos.length}` : 'Compartir'}
-        </button>
-        <button type="button" onClick={marcarCompartida}
-          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 border border-gray-200 text-[#1A3D3D] font-semibold rounded-xl px-3 py-2 text-[15px] hover:border-[#2D6A6A] transition-colors">
-          <Check className="w-4 h-4" /> {pub.compartida ? 'Desmarcar' : 'Ya la compartí'}
-        </button>
-      </div>
+      <button type="button" onClick={() => marcarSubida(!m.subida)} disabled={guardando} aria-busy={guardando}
+        className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 border border-gray-200 text-[#1A3D3D] font-semibold rounded-xl px-3 py-2 text-[15px] hover:border-[#2D6A6A] transition-colors disabled:opacity-60">
+        {guardando ? <CirculoCarga className="w-4 h-4" /> : <Check className="w-4 h-4" />} {m.subida ? 'Deshacer (no la subí)' : 'Ya la subí'}
+      </button>
     </div>
   );
 }
@@ -289,25 +291,46 @@ export default function Redes() {
     setPublicaciones([]);
   }), []);
 
-  // Agrupadas por día
-  const porDia = [];
+  // Un momento = misma fecha y hora (las publicaciones viejas estaban separadas por red: «fecha_hora_red»;
+  // se juntan igual por los primeros 15 caracteres, «AAAA-MM-DD_HHMM»)
+  const momentos = [];
   (publicaciones || []).forEach((p) => {
-    const dia = nombreDia(p.fechaHora.toDate());
+    const clave = p.id.slice(0, 15);
+    let m = momentos.find((x) => x.clave === clave);
+    if (!m) { m = { clave, fechaHora: p.fechaHora, ids: [], archivos: [], tema: '', indicaciones: '', subida: true }; momentos.push(m); }
+    m.ids.push(p.id);
+    if (!p.compartida) m.subida = false;
+    if (!m.tema && p.nota) m.tema = p.nota;
+    if (!m.indicaciones && p.indicaciones) m.indicaciones = p.indicaciones;
+    (p.archivos || []).forEach((a) => {
+      if (m.archivos.some((x) => x.ruta === a.ruta)) return;
+      m.archivos.push({ ...a, redesNombres: a.redesNombres?.length ? a.redesNombres : [p.redNombre || 'Historia de Instagram'] });
+    });
+  });
+  // Piezas numeradas en orden por nombre
+  momentos.forEach((m) => m.archivos.sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es', { numeric: true })));
+
+  // Pendientes agrupadas por día; las ya subidas van aparte, al final
+  const pendientes = momentos.filter((m) => !m.subida);
+  const subidas = momentos.filter((m) => m.subida);
+  const porDia = [];
+  pendientes.forEach((m) => {
+    const dia = nombreDia(m.fechaHora.toDate());
     const grupo = porDia.find((g) => g.dia === dia);
-    if (grupo) grupo.lista.push(p); else porDia.push({ dia, lista: [p] });
+    if (grupo) grupo.lista.push(m); else porDia.push({ dia, lista: [m] });
   });
 
-  // La próxima a subir: la primera sin marcar como compartida cuyo horario todavía no pasó hace más de 1 hora
-  const idProxima = (publicaciones || []).find((p) => !p.compartida && p.fechaHora.toMillis() > leidoEn - 60 * 60 * 1000)?.id;
+  // La próxima a subir: la primera pendiente cuyo horario no pasó hace más de 1 hora
+  const claveProxima = pendientes.find((m) => m.fechaHora.toMillis() > leidoEn - 60 * 60 * 1000)?.clave;
 
   // Todas las piezas que ya cargaron, en el orden de la página (para pasar de una a otra en el visor)
-  const piezas = porDia.flatMap((g) => g.lista.flatMap((p) => (p.archivos || [])
+  const piezas = [...pendientes, ...subidas].flatMap((m) => m.archivos
     .filter((a) => urlsTodas[a.ruta])
     .map((a) => ({
       ...a,
       src: urlsTodas[a.ruta],
-      detalle: `${g.dia} ${horaCorta(p.fechaHora.toDate())} · ${p.redNombre || 'Historia de Instagram'}`
-    }))));
+      detalle: `${nombreDia(m.fechaHora.toDate())} ${horaCorta(m.fechaHora.toDate())} · ${a.redesNombres.join(' + ')}`
+    })));
   const posicion = piezas.findIndex((a) => a.ruta === ampliado);
   const actual = posicion >= 0 ? piezas[posicion] : null;
   const irA = (paso) => {
@@ -332,8 +355,8 @@ export default function Redes() {
 
       {publicaciones === null ? (
         <div className="flex justify-center py-16"><CirculoCarga className="w-10 h-10" /></div>
-      ) : porDia.length === 0 ? (
-        <p className="text-[14px] text-[#666666] bg-white rounded-[24px] border border-gray-100 p-6">No hay nada para compartir por ahora.</p>
+      ) : momentos.length === 0 ? (
+        <p className="text-[15px] text-[#666666] bg-white rounded-[24px] border border-gray-100 p-6">No hay nada para compartir por ahora.</p>
       ) : (
         <div className="space-y-6">
           {porDia.map((g) => (
@@ -341,10 +364,21 @@ export default function Redes() {
               <h2 className="text-[15px] font-bold uppercase tracking-widest text-[#666666] mb-2 first-letter:uppercase">{g.dia}</h2>
               {/* Una caja por publicación: 1 columna en celu (en 360px dos quedaban muy apretadas), 2 desde tablet, 3 en pantallas anchas */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
-                {g.lista.map((p) => <Publicacion key={p.id} pub={p} onUrl={guardarUrl} onAmpliar={setAmpliado} esProxima={p.id === idProxima} />)}
+                {g.lista.map((m) => <Momento key={m.clave} m={m} onUrl={guardarUrl} onAmpliar={setAmpliado} esProxima={m.clave === claveProxima} />)}
               </div>
             </section>
           ))}
+          {porDia.length === 0 && <p className="text-[15px] text-[#666666] bg-white rounded-[24px] border border-gray-100 p-6">Ya subiste todo.</p>}
+
+          {/* Ya subidas: plegadas al final (cada una con «Deshacer») */}
+          {subidas.length > 0 && (
+            <details className="bg-[#F4F7F7] rounded-2xl px-4 py-3">
+              <summary className="cursor-pointer text-[15px] font-bold text-[#1A3D3D] min-h-[28px]">Ya subidas · {subidas.length}</summary>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 items-start mt-3">
+                {subidas.map((m) => <Momento key={m.clave} m={m} onUrl={guardarUrl} onAmpliar={setAmpliado} />)}
+              </div>
+            </details>
+          )}
         </div>
       )}
       {actual && (

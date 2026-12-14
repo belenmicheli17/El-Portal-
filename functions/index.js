@@ -504,20 +504,19 @@ async function importarDeDrive(db) {
 
   for (const archivo of archivos) {
     if (yaTraidos.has(archivo.id)) continue;
-    // Las capturas que deja Código para Marketing («captura-…») no son piezas: no se avisan
-    if (/^captura-/i.test(String(archivo.name || ""))) continue;
+    // Solo cuenta lo que se publica: subcarpetas (ej. «Referencias (no se publican)») y todo lo que
+    // no empiece con AAAA-MM-DD HH-MM (capturas, borradores) se saltea en silencio, sin listarlo como problema
+    if (archivo.mimeType === "application/vnd.google-apps.folder") continue;
+    const datos = leerNombre(archivo.name);
+    if (!datos) continue;
     if (esIndicaciones(archivo)) {
-      const datosDoc = leerNombre(archivo.name);
-      if (!datosDoc) { ignorar(archivo, "El nombre no tiene el formato AAAA-MM-DD HH-MM."); continue; }
-      if (datosDoc.fechaHora.getTime() + DIA > ahora) indicaciones.push({ archivo, horaClave: datosDoc.horaClave });
+      if (datos.fechaHora.getTime() + DIA > ahora) indicaciones.push({ archivo, horaClave: datos.horaClave });
       continue;
     }
-    const esMedia = /^(image|video)\//.test(archivo.mimeType || "");
-    const datos = leerNombre(archivo.name);
-    // Sin formato de fecha, que no sea foto/video, o que ya pasaron sus 24 horas: se ignora
-    if (!esMedia) { ignorar(archivo, "No es foto ni video."); continue; }
-    if (!datos) { ignorar(archivo, "El nombre no tiene el formato AAAA-MM-DD HH-MM."); continue; }
     if (datos.fechaHora.getTime() + DIA <= ahora) continue; // ya vencida: no hace falta avisar
+    // Con fecha válida pero de un tipo que no se puede publicar: esto sí se avisa
+    const esMedia = /^(image|video)\//.test(archivo.mimeType || "");
+    if (!esMedia) { ignorar(archivo, "No es foto ni video."); continue; }
 
     const r = await fetch(`https://www.googleapis.com/drive/v3/files/${archivo.id}?alt=media&supportsAllDrives=true`, { headers: { Authorization: `Bearer ${token}` } });
     if (!r.ok) {
@@ -532,12 +531,15 @@ async function importarDeDrive(db) {
       contentType: archivo.mimeType,
       metadata: { metadata: { firebaseStorageDownloadTokens: crypto.randomUUID() } }
     });
+    // Una publicación por momento (fecha y hora): cada archivo guarda sus redes (puede ser más de una)
+    const redesNombres = datos.redes.map((r) => REDES[r]);
     await db.collection("redes").doc(datos.clave).set({
       fechaHora: Timestamp.fromDate(datos.fechaHora),
       red: datos.red,
       redNombre: REDES[datos.red],
+      redesNombres: FieldValue.arrayUnion(...redesNombres),
       ...(datos.nota ? { nota: datos.nota } : {}),
-      archivos: FieldValue.arrayUnion({ driveId: archivo.id, ruta, tipo: archivo.mimeType, nombre: archivo.name }),
+      archivos: FieldValue.arrayUnion({ driveId: archivo.id, ruta, tipo: archivo.mimeType, nombre: archivo.name, redes: datos.redes, redesNombres, tema: datos.nota || "" }),
       creadaEn: FieldValue.serverTimestamp()
     }, { merge: true });
     yaTraidos.add(archivo.id);
@@ -549,7 +551,8 @@ async function importarDeDrive(db) {
   if (indicaciones.length) {
     const publicaciones = (await db.collection("redes").get()).docs.filter((d) => d.id !== "_estado");
     for (const { archivo, horaClave } of indicaciones) {
-      const destino = publicaciones.filter((d) => d.id.startsWith(`${horaClave}_`) &&
+      // La del momento (y las de antes, que estaban separadas por red: «fecha_hora_red»)
+      const destino = publicaciones.filter((d) => (d.id === horaClave || d.id.startsWith(`${horaClave}_`)) &&
         !(d.data().indicacionesDriveId === archivo.id && d.data().indicacionesVersion === (archivo.modifiedTime || "")));
       if (!destino.length) continue; // todavía no está la pieza (o ya está al día): se reintenta en la próxima vuelta
       // Si falla la conexión, se saltea este Doc (no corta el resto de la revisión) y se reintenta en la próxima vuelta
@@ -589,8 +592,10 @@ async function avisarPublicaciones(db) {
     if (hora - 10 * MINUTO > ahora || hora + DIA <= ahora) continue;
     const cantidad = (p.archivos || []).length;
     const horaTexto = p.fechaHora.toDate().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
+    // Un solo aviso por momento, con todas sus redes (no uno por red)
+    const redesTexto = Array.isArray(p.redesNombres) && p.redesNombres.length ? p.redesNombres.join(" + ") : (p.redNombre || "Historia de Instagram");
     await mandarAvisoALaAdmin(
-      `📸 ${p.redNombre || "Historia de Instagram"} a las ${horaTexto}`,
+      `📸 ${redesTexto} a las ${horaTexto}`,
       p.nota || `Tenés ${cantidad} ${cantidad === 1 ? "archivo" : "archivos"} para compartir.`,
       URL_REDES
     );

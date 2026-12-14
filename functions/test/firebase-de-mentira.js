@@ -38,7 +38,18 @@ function documento(ruta) {
     path: ruta,
     get: async () => foto(ruta),
     // Con { merge: true } suma los campos a los que ya tenía (como Firestore)
-    set: async (d, opciones) => { datos.set(ruta, opciones && opciones.merge ? { ...(datos.get(ruta) || {}), ...d } : { ...d }); },
+    set: async (d, opciones) => {
+      const antes = opciones && opciones.merge ? (datos.get(ruta) || {}) : {};
+      const nuevo = { ...antes };
+      for (const [campo, valor] of Object.entries(d)) {
+        if (valor && valor.__union) {
+          const lista = Array.isArray(antes[campo]) ? [...antes[campo]] : [];
+          valor.__union.forEach((v) => { if (!lista.some((x) => JSON.stringify(x) === JSON.stringify(v))) lista.push(v); });
+          nuevo[campo] = lista;
+        } else nuevo[campo] = valor;
+      }
+      datos.set(ruta, nuevo);
+    },
     update: async (d) => { datos.set(ruta, { ...(datos.get(ruta) || {}), ...d }); },
     delete: async () => { datos.delete(ruta); },
   };
@@ -48,8 +59,13 @@ const db = { doc: documento, collection: (c) => consulta(c) };
 
 const firestoreFalso = {
   getFirestore: () => db,
-  FieldValue: { serverTimestamp: () => new Date(), increment: (n) => n, delete: () => undefined },
-  Timestamp: { now: () => ({ toMillis: () => Date.now() }), fromMillis: (ms) => ({ toMillis: () => ms }) },
+  // arrayUnion devuelve una marca: el set con merge la suma a la lista que ya había (como Firestore)
+  FieldValue: { serverTimestamp: () => new Date(), increment: (n) => n, delete: () => undefined, arrayUnion: (...valores) => ({ __union: valores }) },
+  Timestamp: {
+    now: () => ({ toMillis: () => Date.now() }),
+    fromMillis: (ms) => ({ toMillis: () => ms, toDate: () => new Date(ms) }),
+    fromDate: (fecha) => ({ toMillis: () => fecha.getTime(), toDate: () => fecha })
+  },
 };
 
 const mensajeriaFalsa = {
