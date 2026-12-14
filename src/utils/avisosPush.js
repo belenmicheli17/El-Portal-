@@ -111,7 +111,7 @@ const registrarDispositivo = async ({ silencioso = false } = {}) => {
 // Visitantes sin cuenta (franja del inicio con el Portal ya agregado al celu):
 // pide permiso y guarda SOLO el token del dispositivo en avisosVisitantes/{token}, sin datos personales.
 // Si las reglas de Firestore todavía no permiten guardarlo, falla en silencio (el permiso igual quedó dado).
-// Devuelve { ok: true } o { ok: false, motivo: 'no-soportado' | 'denegado' | 'sin-token' | 'error' }
+// Devuelve { ok: true } solo si el token quedó guardado; si no { ok: false, motivo: 'no-soportado' | 'denegado' | 'sin-token' | 'sin-guardar' | 'error' }
 export const activarAvisosVisitante = async () => {
   try {
     if (!(await avisosSoportados())) return { ok: false, motivo: 'no-soportado' };
@@ -128,8 +128,9 @@ export const activarAvisosVisitante = async () => {
     try {
       await setDoc(doc(db, 'avisosVisitantes', token), { token, plataforma, actualizadoEn: serverTimestamp() });
     } catch (error) {
-      // Sin las reglas nuevas puestas, Firestore no deja guardar: no rompemos nada
+      // Sin las reglas nuevas puestas, Firestore no deja guardar: no rompemos nada, pero no es un "listo"
       console.warn('No se pudo guardar el aviso del visitante (¿faltan las reglas?):', error?.code || error);
+      return { ok: false, motivo: 'sin-guardar' };
     }
     guardarMarcaLocal(false);
     return { ok: true };

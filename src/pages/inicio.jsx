@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { collection, getDocs } from 'firebase/firestore';
-import { Stethoscope, Hospital, MapPin, PawPrint, Siren, Store, ChevronRight, ChevronDown, ChevronUp, ArrowRight, Search, ShieldCheck, MessageCircle, Check, Home, Video } from 'lucide-react';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { Stethoscope, Hospital, MapPin, PawPrint, Siren, Store, GraduationCap, ChevronRight, ChevronDown, ChevronUp, ArrowRight, Search, ShieldCheck, MessageCircle, Check, Home, Video } from 'lucide-react';
 import { db } from '../firebase';
 import BarraCupos from '../components/BarraCupos';
 import especialidadesData from '../data/especialidades.json';
@@ -57,7 +57,7 @@ export function Contador({ valor }) {
 export function useNumeros() {
   // Arrancamos con los últimos números guardados en este navegador, así no aparece vacío mientras carga
   const [numeros, setNumeros] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('numerosPortal')) || { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, especialidades: [], destacados: [] }; } catch { return { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, especialidades: [], destacados: [] }; }
+    try { return JSON.parse(localStorage.getItem('numerosPortal')) || { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, estudiantes: 0, especialidades: [], destacados: [] }; } catch { return { profesionales: 0, clinicas: 0, provincias: 0, guardias: 0, estudiantes: 0, especialidades: [], destacados: [] }; }
   });
   useEffect(() => {
     let cancelado = false;
@@ -97,7 +97,15 @@ export function useNumeros() {
           domicilio: !!(p.atiendeDomicilio || p.urgenciasDomicilio),
           virtual: !!p.atiendeVirtual
         }));
-        const nuevos = { profesionales: listaPros.length, clinicas: listaClis.length, provincias: provincias.size, guardias, especialidades, destacados };
+        // Estudiantes visibles (mismo criterio que la página /estudiantes). Si falla, queda en 0 y no se muestra.
+        let estudiantes = 0;
+        try {
+          const alumnos = await getDocs(query(collection(db, 'alumnos'), where('visible', '==', true)));
+          estudiantes = alumnos.docs.map((d) => d.data()).filter((a) => a.slug && (a.nombreCompleto || '').trim()).length;
+        } catch (errorAlumnos) {
+          console.warn('No se pudieron contar los estudiantes:', errorAlumnos?.code || errorAlumnos);
+        }
+        const nuevos = { profesionales: listaPros.length, clinicas: listaClis.length, provincias: provincias.size, guardias, estudiantes, especialidades, destacados };
         if (!cancelado) setNumeros(nuevos);
         try { localStorage.setItem('numerosPortal', JSON.stringify(nuevos)); } catch { /* sin almacenamiento */ }
       } catch (error) {
@@ -372,6 +380,19 @@ export default function Inicio() {
                   );
                 })}
               </div>
+              {/* Estudiantes: línea chica y discreta debajo de los números (solo si hay al menos uno) */}
+              {numeros.estudiantes > 0 && (
+                <Link
+                  to="/estudiantes"
+                  className="mt-2 flex items-center gap-2.5 min-h-[44px] bg-white/60 hover:bg-white backdrop-blur-sm border border-white rounded-2xl px-3 py-2 transition-colors"
+                >
+                  <GraduationCap className="w-5 h-5 text-[#2D6A6A] shrink-0" aria-hidden="true" />
+                  <span className="flex-1 text-[15px] text-[#4A5757] leading-tight">
+                    Ya hay <strong className="font-['Montserrat'] font-black text-[#1A3D3D]">{numeros.estudiantes}</strong> {numeros.estudiantes === 1 ? 'estudiante' : 'estudiantes'} en el Portal
+                  </span>
+                  <ChevronRight className="w-5 h-5 text-[#2D6A6A] shrink-0" aria-hidden="true" />
+                </Link>
+              )}
               {/* Urgencia: misma tarjeta blanca que los números y pegada a ellos. Solo aparece si hay al menos una clínica con guardia 24 hs. */}
               {numeros.guardias > 0 && (
                 <Link

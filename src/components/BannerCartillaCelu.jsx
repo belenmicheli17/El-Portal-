@@ -112,6 +112,8 @@ export default function BannerCartillaCelu() {
       setEstadoAvisos(vaAPreguntarElNavegador() ? 'esperando' : 'activando');
       const r = currentUser ? await activarAvisosDelAlta() : await activarAvisosVisitante();
       if (r.ok) { setEstadoAvisos('listo'); anunciar('Listo, te vamos a avisar por acá.'); return; }
+      // Visitante: el permiso quedó pero el token no se guardó → cerramos la franja sin mensaje
+      if (r.motivo === 'sin-guardar') { setEstadoAvisos('pregunta'); setAvisoCerrado(true); return; }
       // Si dijo que no, no insistimos: queda en pausa y le contamos cómo activarlos después
       if (r.motivo === 'denegado') {
         try { localStorage.setItem(CLAVE_AVISOS, String(Date.now())); } catch { /* nada */ }
