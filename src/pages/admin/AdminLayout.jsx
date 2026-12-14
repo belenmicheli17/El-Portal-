@@ -73,6 +73,16 @@ export default function AdminLayout() {
   // Lo que está esperando que hagas algo (numeritos del menú y caja «Para hacer» del Dashboard).
   // Se lee una vez al entrar y se vuelve a leer al cambiar de sección (como mucho cada 30 segundos).
   const location = useLocation();
+  // En Redes la barra de opciones de PC se esconde: el menú se abre con las 3 rayitas, como en el celu
+  const menuSoloConBoton = location.pathname.startsWith('/admin/redes');
+
+  // Escape cierra el menú lateral
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined;
+    const alTocarTecla = (e) => { if (e.key === 'Escape') setIsMobileMenuOpen(false); };
+    document.addEventListener('keydown', alTocarTecla);
+    return () => document.removeEventListener('keydown', alTocarTecla);
+  }, [isMobileMenuOpen]);
   const [paraHacer, setParaHacer] = useState(null);
   const ultimaLectura = useRef(0); // cuándo terminó bien el último conteo
   const contando = useRef(false); // para no largar dos conteos a la vez
@@ -168,13 +178,13 @@ export default function AdminLayout() {
       {/* Overlay oscuro para móviles */}
       {isMobileMenuOpen && (
         <div 
-          className="fixed inset-0 bg-[#1A3D3D]/50 backdrop-blur-sm z-40 lg:hidden"
+          className={`fixed inset-0 bg-[#1A3D3D]/50 backdrop-blur-sm z-40 ${menuSoloConBoton ? '' : 'lg:hidden'}`}
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
-      {/* Menú Lateral (solo celu; en PC las opciones van en la barra de arriba) */}
-      <aside className={`fixed inset-y-0 right-0 z-50 w-full bg-[#1A3D3D] text-white flex flex-col transition-transform duration-300 ease-in-out lg:hidden shadow-2xl ${
+      {/* Menú Lateral (celu; en PC las opciones van en la barra de arriba, salvo en Redes que se abre con el botón) */}
+      <aside className={`fixed inset-y-0 right-0 z-50 w-full bg-[#1A3D3D] text-white flex flex-col transition-transform duration-300 ease-in-out shadow-2xl ${menuSoloConBoton ? 'lg:w-[380px]' : 'lg:hidden'} ${
         isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
       }`}>
         
@@ -184,7 +194,7 @@ export default function AdminLayout() {
           <Link to="/" aria-label="Ir al inicio" className="hover:opacity-80 transition-opacity">
             <h1 className="font-['Montserrat'] font-black text-[20px] tracking-tight leading-none text-white">Portal Veterinario<span className="text-white/40">.</span></h1>
           </Link>
-          <button onClick={() => setIsMobileMenuOpen(false)} className="lg:hidden text-white/50 hover:text-white">
+          <button onClick={() => setIsMobileMenuOpen(false)} aria-label="Cerrar menú" className={`${menuSoloConBoton ? '' : 'lg:hidden'} text-white/50 hover:text-white`}>
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -286,7 +296,7 @@ export default function AdminLayout() {
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label={avisosNuevos > 0 ? `Abrir menú (${avisosNuevos} avisos nuevos)` : 'Abrir menú'}
-              className="lg:hidden relative text-[#1A3D3D] hover:bg-gray-100 p-2 rounded-xl transition-colors"
+              className={`${menuSoloConBoton ? '' : 'lg:hidden'} relative text-[#1A3D3D] hover:bg-gray-100 p-2 rounded-xl transition-colors`}
             >
               <Menu className="w-6 h-6" />
               {/* En el celu el menú está escondido: el puntito rojo avisa que hay avisos nuevos adentro */}
@@ -298,7 +308,7 @@ export default function AdminLayout() {
         </header>
 
         {/* Barra de opciones (solo PC): las mismas del menú lateral, en dos filas debajo del encabezado */}
-        <nav aria-label="Opciones del panel" className="hidden lg:flex flex-wrap items-center gap-x-2 gap-y-1.5 bg-[#1A3D3D] px-6 py-2.5 shrink-0">
+        <nav aria-label="Opciones del panel" className={`hidden ${menuSoloConBoton ? '' : 'lg:flex'} flex-wrap items-center gap-x-2 gap-y-1.5 bg-[#1A3D3D] px-6 py-2.5 shrink-0`}>
           {menuItems.map((item) => (
             <NavLink
               key={item.path}

@@ -77,7 +77,7 @@ function Indicaciones({ texto }) {
 // Una publicación: sus archivos y el botón para compartirlos
 // onUrl: le avisa a la página la dirección de cada archivo; onAmpliar: abre el visor en grande
 // (el visor es de toda la página, para poder pasar de una pieza a otra entre publicaciones)
-function Publicacion({ pub, onUrl, onAmpliar }) {
+function Publicacion({ pub, onUrl, onAmpliar, esProxima = false }) {
   const [urls, setUrls] = useState({}); // ruta → dirección del archivo
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState('');
@@ -160,6 +160,12 @@ function Publicacion({ pub, onUrl, onAmpliar }) {
           </p>
           {pub.nota && <p className="text-[15px] text-[#666666] mt-1">{pub.nota}</p>}
         </div>
+        {/* Marca de la próxima a subir */}
+        {esProxima && !pub.compartida && (
+          <span className="shrink-0 inline-flex items-center gap-1 text-[14px] font-bold text-white bg-[#2D6A6A] rounded-full px-2.5 py-1">
+            <Clock className="w-3.5 h-3.5" /> Próxima
+          </span>
+        )}
         {pub.compartida && (
           <span className="shrink-0 inline-flex items-center gap-1 text-[14px] font-bold text-[#2D6A6A] bg-[#F4F7F7] rounded-full px-2.5 py-1">
             <Check className="w-3.5 h-3.5" /> Compartida
@@ -232,19 +238,24 @@ function AvisoDrive({ estado, ahora }) {
   }
   const ignorados = estado?.ok ? (estado.ignorados || []) : [];
   if (!titulo && ignorados.length === 0) return null;
+  // Archivos con problemas: una sola línea plegable, para que no empuje las publicaciones hacia abajo
+  const listaProblemas = ignorados.length > 0 && (
+    <details className={`${titulo ? 'mt-2' : 'rounded-2xl px-4 py-2.5 mb-4 bg-[#F4F7F7] text-[#1A3D3D]'} text-[15px]`}>
+      <summary className="cursor-pointer font-semibold min-h-[28px]">
+        {ignorados.length} {ignorados.length === 1 ? 'archivo con problemas' : 'archivos con problemas'}
+      </summary>
+      <ul className="mt-2 space-y-1">
+        {ignorados.map((a, i) => <li key={`${a.nombre}-${i}`}><span className="font-mono text-[13px] break-all">{a.nombre}</span> — {a.motivo}</li>)}
+      </ul>
+    </details>
+  );
+  if (!titulo) return listaProblemas;
   return (
-    <div className={`rounded-2xl px-4 py-3 mb-6 text-[13px] ${titulo ? 'bg-red-50 text-red-700' : 'bg-[#F4F7F7] text-[#1A3D3D]'}`} role={titulo ? 'alert' : 'status'}>
-      {titulo && <p className="font-bold">{titulo}</p>}
+    <div className="rounded-2xl px-4 py-3 mb-4 text-[15px] bg-red-50 text-red-700" role="alert">
+      <p className="font-bold">{titulo}</p>
       {texto && <p className="mt-1">{texto}</p>}
-      {estado?.ok === false && estado.detalle && <p className="mt-1 font-mono text-[11px] break-all opacity-80">{estado.detalle}</p>}
-      {ignorados.length > 0 && (
-        <div className={titulo ? 'mt-2' : ''}>
-          <p className="font-semibold">Archivos de la carpeta que no se pudieron traer:</p>
-          <ul className="mt-1 space-y-0.5">
-            {ignorados.map((a, i) => <li key={`${a.nombre}-${i}`}><span className="font-mono text-[12px]">{a.nombre}</span> — {a.motivo}</li>)}
-          </ul>
-        </div>
-      )}
+      {estado?.ok === false && estado.detalle && <p className="mt-1 font-mono text-[12px] break-all opacity-80">{estado.detalle}</p>}
+      {listaProblemas}
     </div>
   );
 }
@@ -286,6 +297,9 @@ export default function Redes() {
     if (grupo) grupo.lista.push(p); else porDia.push({ dia, lista: [p] });
   });
 
+  // La próxima a subir: la primera sin marcar como compartida cuyo horario todavía no pasó hace más de 1 hora
+  const idProxima = (publicaciones || []).find((p) => !p.compartida && p.fechaHora.toMillis() > leidoEn - 60 * 60 * 1000)?.id;
+
   // Todas las piezas que ya cargaron, en el orden de la página (para pasar de una a otra en el visor)
   const piezas = porDia.flatMap((g) => g.lista.flatMap((p) => (p.archivos || [])
     .filter((a) => urlsTodas[a.ruta])
@@ -302,14 +316,13 @@ export default function Redes() {
   };
 
   return (
-    <div className="max-w-3xl">
-      <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
-        <div>
-          <h1 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[24px]">Redes</h1>
-          <p className="text-[13px] text-[#666666] mt-1">Lo que tenés que compartir a mano. Te avisamos 10 minutos antes y se borra solo a las 24 horas.</p>
-        </div>
+    // En pantallas anchas entra más (3 columnas de cajas)
+    <div className="max-w-3xl xl:max-w-6xl">
+      {/* Título y botón de la carpeta en la misma línea */}
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <h1 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[24px]">Redes</h1>
         <a href={CARPETA_DRIVE} target="_blank" rel="noreferrer"
-          className="inline-flex items-center gap-2 border border-gray-200 bg-white text-[#1A3D3D] font-semibold rounded-xl px-4 py-2.5 text-[13px] hover:border-[#2D6A6A] transition-colors">
+          className="shrink-0 min-h-[44px] inline-flex items-center gap-2 border border-gray-200 bg-white text-[#1A3D3D] font-semibold rounded-xl px-4 py-2 text-[15px] hover:border-[#2D6A6A] transition-colors">
           <FolderOpen className="w-4 h-4" /> Carpeta de Drive
         </a>
       </div>
@@ -322,13 +335,13 @@ export default function Redes() {
       ) : porDia.length === 0 ? (
         <p className="text-[14px] text-[#666666] bg-white rounded-[24px] border border-gray-100 p-6">No hay nada para compartir por ahora.</p>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-6">
           {porDia.map((g) => (
             <section key={g.dia}>
-              <h2 className="text-[15px] font-bold uppercase tracking-widest text-[#666666] mb-3 first-letter:uppercase">{g.dia}</h2>
-              {/* Una caja por publicación: 1 columna en celu (en 360px dos quedaban muy apretadas), 2 desde tablet */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-                {g.lista.map((p) => <Publicacion key={p.id} pub={p} onUrl={guardarUrl} onAmpliar={setAmpliado} />)}
+              <h2 className="text-[15px] font-bold uppercase tracking-widest text-[#666666] mb-2 first-letter:uppercase">{g.dia}</h2>
+              {/* Una caja por publicación: 1 columna en celu (en 360px dos quedaban muy apretadas), 2 desde tablet, 3 en pantallas anchas */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+                {g.lista.map((p) => <Publicacion key={p.id} pub={p} onUrl={guardarUrl} onAmpliar={setAmpliado} esProxima={p.id === idProxima} />)}
               </div>
             </section>
           ))}
