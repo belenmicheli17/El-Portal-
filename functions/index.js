@@ -257,6 +257,37 @@ async function avisarOfertaALosQueCorresponde(ofertaId, oferta, puesto, lugar) {
   }
 }
 
+// Avisa por el navegador a los ESTUDIANTES de la provincia de una oferta para estudiantes
+// (rol "asistente", o "alumno"). A ellos no se los filtra por especialidad: el perfil de estudiante no la tiene.
+const ROLES_OFERTA_ESTUDIANTES = ["asistente", "alumno"];
+async function avisarOfertaAEstudiantes(ofertaId, oferta, puesto, lugar) {
+  try {
+    if (!ROLES_OFERTA_ESTUDIANTES.includes(oferta.rol) || !oferta.provincia) return;
+    const db = getFirestore();
+    const perfiles = await db.collection("alumnos").where("provincia", "==", oferta.provincia).get();
+    let avisados = 0;
+    for (const perfil of perfiles.docs) {
+      if (avisados >= 300) break;
+      const datos = perfil.data();
+      if (perfil.id === oferta.creadorId || datos.visible === false) continue;
+      // Solo a quien activó los avisos en algún dispositivo
+      const dispositivos = await db.collection(`usuarios/${perfil.id}/dispositivosPush`).limit(1).get();
+      if (dispositivos.empty) continue;
+      const usuario = (await db.doc(`usuarios/${perfil.id}`).get()).data() || {};
+      if (usuario.avisosBolsa === false || usuario.estado !== "activo") continue;
+      await mandarAviso(
+        perfil.id,
+        "Hay una oferta para vos 💼",
+        `${puesto}${lugar ? ` — ${lugar}` : ""}`.slice(0, 180),
+        `https://www.portalveterinario.ar/bolsa-de-trabajo/oferta/${ofertaId}`
+      );
+      avisados++;
+    }
+  } catch (error) {
+    console.error("No se pudo avisar la oferta a los estudiantes:", error);
+  }
+}
+
 // Se dispara sola cuando alguien se postula: le avisa a quien publicó la búsqueda
 exports.avisarNuevaPostulacion = onDocumentWritten(
   { document: "postulaciones/{id}", region: "us-central1" },
@@ -378,6 +409,8 @@ exports.avisarNuevaOferta = onDocumentWritten(
       const lugar = [despues.clinicaNombre, despues.localidad].filter(Boolean).join(" · ");
       // A los profesionales de esa especialidad y provincia que activaron los avisos (mismo criterio que el mail)
       await avisarOfertaALosQueCorresponde(event.params.id, despues, puesto, lugar);
+      // Y a los estudiantes de esa provincia, si la búsqueda es para estudiantes
+      await avisarOfertaAEstudiantes(event.params.id, despues, puesto, lugar);
 
       await mandarAvisoALaAdmin(
         "Nueva búsqueda en la Bolsa 📣",

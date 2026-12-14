@@ -218,3 +218,38 @@ test("Nunca borra la cuenta de la admin ni una cuenta vieja", async () => {
   assert.deepEqual(r, { yaRegistrado: true, borrada: false });
   assert.equal(f.borradas.length, 0);
 });
+
+// ---------- Estudiantes: ofertas para estudiantes, filtradas solo por provincia ----------
+test("Oferta para estudiantes: avisa a los estudiantes de la provincia con avisos activos", async () => {
+  const OFERTA_ESTUDIANTES = { ...OFERTA, rol: "asistente", areas: [], puestoTexto: "Asistente de guardia" };
+  f.personaConAvisos("alumnoNeuquen");
+  f.guardar("alumnos/alumnoNeuquen", { provincia: "Neuquén", visible: true });
+  f.personaConAvisos("alumnoCordoba");
+  f.guardar("alumnos/alumnoCordoba", { provincia: "Córdoba", visible: true });
+  f.personaConAvisos("alumnoApagado", { avisosBolsa: false });
+  f.guardar("alumnos/alumnoApagado", { provincia: "Neuquén", visible: true });
+  f.personaConAvisos("alumnoOculto");
+  f.guardar("alumnos/alumnoOculto", { provincia: "Neuquén", visible: false });
+  f.personaConAvisos("alumnoPendiente", { estado: "pendiente" });
+  f.guardar("alumnos/alumnoPendiente", { provincia: "Neuquén", visible: true });
+  // Un profesional de la misma provincia no recibe ofertas para estudiantes
+  f.personaConAvisos("pro");
+  f.guardar("profesionales/pro", { provincia: "Neuquén", especialidad: "Cirugía" });
+
+  await funciones.avisarNuevaOferta.run(f.cambio(null, OFERTA_ESTUDIANTES, { id: "of2" }));
+
+  assert.equal(avisosDe("alumnoNeuquen").length, 1);
+  assert.match(avisosDe("alumnoNeuquen")[0].link, /oferta\/of2(\?|$)/);
+  assert.equal(avisosDe("alumnoCordoba").length, 0);
+  assert.equal(avisosDe("alumnoApagado").length, 0);
+  assert.equal(avisosDe("alumnoOculto").length, 0);
+  assert.equal(avisosDe("alumnoPendiente").length, 0);
+  assert.equal(avisosDe("pro").length, 0);
+});
+
+test("Oferta para profesionales: no les llega a los estudiantes", async () => {
+  f.personaConAvisos("alumnoNeuquen");
+  f.guardar("alumnos/alumnoNeuquen", { provincia: "Neuquén", visible: true });
+  await funciones.avisarNuevaOferta.run(f.cambio(null, OFERTA, { id: "of1" }));
+  assert.equal(avisosDe("alumnoNeuquen").length, 0);
+});

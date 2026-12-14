@@ -93,11 +93,14 @@ export default function BannerCartillaCelu() {
     if (!puedeAvisos || avisoCerrado || currentUser?.avisosDesactivados === true || avisosDesactivadosAca()) return null;
 
     // Texto según quién es (solo lo que de verdad hacen los avisos de functions/index.js):
-    // profesionales → ofertas de su especialidad y provincia; clínicas → postulaciones; el resto → novedades
+    // profesionales → ofertas de su especialidad y provincia; estudiantes → ofertas de su provincia; clínicas → postulaciones; el resto → novedades
     const textoAvisos = !currentUser
       ? 'Te avisamos de novedades importantes. Las podés desactivar cuando quieras.'
       : currentUser.rol === 'profesional'
         ? 'Te avisamos cuando haya ofertas de trabajo para tu perfil y tu provincia.'
+        : currentUser.rol === 'alumnx'
+          // A estudiantes se les avisa por provincia (sin filtrar por especialidad), ver avisarOfertaAEstudiantes
+          ? 'Te avisamos cuando haya ofertas de trabajo para tu provincia.'
         : currentUser.rol === 'clinica'
           ? 'Te avisamos cuando alguien se postule a tus búsquedas en la Bolsa de trabajo.'
           : 'Te avisamos de novedades importantes. Las podés desactivar cuando quieras.';
