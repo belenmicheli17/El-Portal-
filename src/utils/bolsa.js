@@ -590,8 +590,8 @@ const dibujarPin = (ctx, x, cy, alto, color) => {
 // 3) tarjeta de quién busca (la clínica) con la ilustración, 4) la pregunta corta junto al enlace.
 export const generarImagenOferta = async (oferta, { instagram = '' } = {}) => {
   await Promise.all(['700 84px Montserrat', '600 40px Montserrat', '700 30px Inter', '500 36px Inter', '600 36px Inter', '600 38px Inter'].map((f) => document.fonts.load(f, '¿Tenés algún búsqueda·…?')));
-  const [logo, personaje, fotoClinica] = await Promise.all([
-    cargarImagen(`${RUTA_IMAGENES}/${ARCHIVO_LOGO}`),
+  // Sin logo del Portal: en la historia quedaba tapado por el usuario de Instagram
+  const [personaje, fotoClinica] = await Promise.all([
     cargarImagen(`${RUTA_IMAGENES}/${ARCHIVO_PERSONAJE}`),
     cargarImagen(oferta?.clinicaFoto, true)
   ]);
@@ -611,7 +611,7 @@ export const generarImagenOferta = async (oferta, { instagram = '' } = {}) => {
   ctx.fillStyle = degradado;
   ctx.fillRect(0, 0, 1080, 1920);
 
-  dibujarEncabezado(ctx, logo, 'CLÍNICA EN BÚSQUEDA', VERDE, '#FFFFFF', instagram);
+  dibujarEncabezado(ctx, null, 'CLÍNICA EN BÚSQUEDA', VERDE, '#FFFFFF', instagram);
 
   // Textos: «Se busca veterinario/a» + en grande el puesto puntual + «Con experiencia en» y las especialidades
   const ROL_TEXTO = { veterinario: 'veterinario/a', asistente: 'asistente veterinario/a', peluquero: 'peluquero/a', recepcion: 'recepcionista', alumno: 'estudiante' };
@@ -722,9 +722,10 @@ export const generarImagenOferta = async (oferta, { instagram = '' } = {}) => {
     const escala = Math.min(320 / ancho0, altoMax / alto0);
     const anchoDib = ancho0 * escala;
     const altoDib = alto0 * escala;
-    // Espejado, para que mire hacia los textos
+    // Espejado, para que mire hacia los textos. Pegado al borde derecho de la imagen (se corta un poquito),
+    // así queda más lugar libre para lo que se agrega encima al compartir
     ctx.save();
-    ctx.translate(80 + ANCHO_TARJETA - 30, arribaTarjeta + altoTarjeta - 24 - altoDib);
+    ctx.translate(1080 + Math.round(anchoDib * 0.06), arribaTarjeta + altoTarjeta - 24 - altoDib);
     ctx.scale(-1, 1);
     ctx.drawImage(personaje, 0, 0, anchoDib, altoDib);
     ctx.restore();
