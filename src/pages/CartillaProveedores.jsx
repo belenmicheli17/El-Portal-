@@ -14,7 +14,6 @@ import {
 
 import CirculoCarga from '../components/CirculoCarga';
 import { anunciar } from '../utils/anunciar';
-import BotonCopiarLink from '../components/BotonCopiarLink';
 const CATEGORIAS_PROVEEDORES = [
   "Equipamiento Quirúrgico", 
   "Insumos Descartables", 
@@ -139,10 +138,6 @@ function SeccionProximamente() {
         <p className="text-[17px] md:text-[18px] text-[#4D4D4D] leading-relaxed max-w-[620px] mx-auto">
           Estamos armando un espacio para que las empresas que trabajan con veterinarias lleguen directo a los profesionales y clínicas verificados del Portal.
         </p>
-        {/* Para compartir la página por WhatsApp o en historias */}
-        <div className="flex justify-center mt-5">
-          <BotonCopiarLink url="https://www.portalveterinario.ar/proveedores" />
-        </div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-5">
@@ -430,7 +425,6 @@ const PROVINCIAS_ARG = [
               Cartilla de Proveedores
             </h1>
             <p className="text-[#666666] font-medium text-sm mt-2">Productos destacados por cada proveedor. Hacé clic para ver el perfil completo.</p>
-            <BotonCopiarLink url="https://www.portalveterinario.ar/proveedores" className="mt-3" />
           </div>
           <button
             onClick={() => setSoloFavoritos(prev => !prev)}

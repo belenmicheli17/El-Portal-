@@ -1,7 +1,7 @@
 // Redes: fotos y videos para compartir a mano (historias de Instagram, estados, etc.).
 // Los trae solos la función revisarRedes desde la carpeta de Drive "El Portal · Redes para compartir".
 // 10 minutos antes del horario llega un aviso al celu; 24 horas después se borran solos.
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { collection, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import { refrescarParaHacer } from '../../utils/paraHacer';
 import { ref, getDownloadURL } from 'firebase/storage';
@@ -75,10 +75,9 @@ function Indicaciones({ texto }) {
 }
 
 // Una publicación: sus archivos y el botón para compartirlos
-function Publicacion({ pub }) {
-  // Archivo que se está viendo en grande (null = ninguno)
-  const [ampliado, setAmpliado] = useState(null);
-  const cerrarAmpliado = () => setAmpliado(null);
+// onUrl: le avisa a la página la dirección de cada archivo; onAmpliar: abre el visor en grande
+// (el visor es de toda la página, para poder pasar de una pieza a otra entre publicaciones)
+function Publicacion({ pub, onUrl, onAmpliar }) {
   const [urls, setUrls] = useState({}); // ruta → dirección del archivo
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState('');
@@ -89,10 +88,16 @@ function Publicacion({ pub }) {
     let cancelado = false;
     (pub.archivos || []).forEach((a) => {
       getDownloadURL(ref(storage, a.ruta))
-        .then((url) => { if (!cancelado) setUrls((prev) => ({ ...prev, [a.ruta]: url })); })
+        .then((url) => {
+          if (cancelado) return;
+          setUrls((prev) => ({ ...prev, [a.ruta]: url }));
+          onUrl?.(a.ruta, url);
+        })
         .catch(() => { /* si no carga una, se muestra el ícono de imagen rota */ });
     });
     return () => { cancelado = true; };
+    // onUrl viene de la página y no cambia: no hace falta repetir la carga si cambia
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pub.archivos]);
 
   const listos = (pub.archivos || []).every((a) => urls[a.ruta]);
@@ -170,7 +175,7 @@ function Publicacion({ pub }) {
               // Tocar la miniatura la abre en grande (los videos se reproducen con controles)
               <button
                 type="button"
-                onClick={() => setAmpliado(a)}
+                onClick={() => onAmpliar?.(a.ruta)}
                 aria-label={`Ver en grande: ${a.nombre || 'archivo para compartir'}`}
                 className="w-full h-full cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-[#4DB6AC]/50"
               >
@@ -184,15 +189,6 @@ function Publicacion({ pub }) {
           </div>
         ))}
       </div>
-
-      {ampliado && urls[ampliado.ruta] && (
-        <VisorAmpliado
-          src={urls[ampliado.ruta]}
-          alt={ampliado.nombre || 'Archivo para compartir'}
-          esVideo={(ampliado.tipo || '').startsWith('video/')}
-          onCerrar={cerrarAmpliado}
-        />
-      )}
 
       {pub.indicaciones && <Indicaciones texto={pub.indicaciones} />}
 
@@ -252,6 +248,10 @@ function AvisoDrive({ estado, ahora }) {
 
 export default function Redes() {
   const [publicaciones, setPublicaciones] = useState(null);
+  // Visor en grande: qué archivo se ve (su ruta) y la dirección de cada archivo que ya cargó
+  const [ampliado, setAmpliado] = useState(null);
+  const [urlsTodas, setUrlsTodas] = useState({});
+  const guardarUrl = useCallback((ruta, url) => setUrlsTodas((prev) => (prev[ruta] === url ? prev : { ...prev, [ruta]: url })), []);
   const [estadoDrive, setEstadoDrive] = useState(undefined); // undefined = cargando, null = nunca revisó
   const [leidoEn, setLeidoEn] = useState(0); // cuándo llegaron los datos (para calcular "hace cuánto")
   const [error, setError] = useState('');
@@ -283,6 +283,21 @@ export default function Redes() {
     if (grupo) grupo.lista.push(p); else porDia.push({ dia, lista: [p] });
   });
 
+  // Todas las piezas que ya cargaron, en el orden de la página (para pasar de una a otra en el visor)
+  const piezas = porDia.flatMap((g) => g.lista.flatMap((p) => (p.archivos || [])
+    .filter((a) => urlsTodas[a.ruta])
+    .map((a) => ({
+      ...a,
+      src: urlsTodas[a.ruta],
+      detalle: `${g.dia} ${horaCorta(p.fechaHora.toDate())} · ${p.redNombre || 'Historia de Instagram'}`
+    }))));
+  const posicion = piezas.findIndex((a) => a.ruta === ampliado);
+  const actual = posicion >= 0 ? piezas[posicion] : null;
+  const irA = (paso) => {
+    if (piezas.length < 2) return;
+    setAmpliado(piezas[(posicion + paso + piezas.length) % piezas.length].ruta);
+  };
+
   return (
     <div className="max-w-3xl">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
@@ -309,11 +324,24 @@ export default function Redes() {
             <section key={g.dia}>
               <h2 className="text-[12px] font-bold uppercase tracking-widest text-[#666666] mb-3 first-letter:uppercase">{g.dia}</h2>
               <div className="space-y-4">
-                {g.lista.map((p) => <Publicacion key={p.id} pub={p} />)}
+                {g.lista.map((p) => <Publicacion key={p.id} pub={p} onUrl={guardarUrl} onAmpliar={setAmpliado} />)}
               </div>
             </section>
           ))}
         </div>
+      )}
+      {actual && (
+        <VisorAmpliado
+          key="visor-redes"
+          src={actual.src}
+          alt={actual.nombre || 'Archivo para compartir'}
+          esVideo={(actual.tipo || '').startsWith('video/')}
+          onCerrar={() => setAmpliado(null)}
+          posicion={piezas.length > 1 ? `${posicion + 1} de ${piezas.length}` : ''}
+          detalle={actual.detalle}
+          onAnterior={piezas.length > 1 ? () => irA(-1) : undefined}
+          onSiguiente={piezas.length > 1 ? () => irA(1) : undefined}
+        />
       )}
     </div>
   );
