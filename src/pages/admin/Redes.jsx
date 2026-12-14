@@ -44,7 +44,7 @@ function Indicaciones({ texto }) {
 
   const botonCopiar = (que, contenido, etiqueta) => (
     <button type="button" onClick={() => copiar(que, contenido)}
-      className="inline-flex items-center gap-1 align-middle ml-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-[15px] md:text-[14px] font-semibold text-[#2D6A6A] hover:border-[#2D6A6A] transition-colors">
+      className="inline-flex items-center gap-1 align-middle ml-2 min-h-[44px] rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-[15px] font-semibold text-[#2D6A6A] hover:border-[#2D6A6A] transition-colors">
       {copiado === que ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copiado === que ? 'Copiado' : etiqueta}
     </button>
   );
@@ -150,25 +150,27 @@ function Publicacion({ pub, onUrl, onAmpliar }) {
     });
 
   return (
-    <div className={`bg-white rounded-[24px] border shadow-sm p-5 ${pub.compartida ? 'border-gray-100 opacity-70' : yaEsHora ? 'border-[#2D6A6A]' : 'border-gray-100'}`}>
+    // Caja propia de cada publicación (van de a dos columnas desde tablet; en celu una por renglón)
+    <div className={`bg-white rounded-[24px] border shadow-sm p-4 ${pub.compartida ? 'border-gray-100 opacity-70' : yaEsHora ? 'border-[#2D6A6A]' : 'border-gray-100'}`}>
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0">
-          <p className="text-[12px] font-bold uppercase tracking-widest text-[#2D6A6A]">{pub.redNombre || 'Historia de Instagram'}</p>
+          <p className="text-[15px] font-bold text-[#2D6A6A]">{pub.redNombre || 'Historia de Instagram'}</p>
           <p className="flex items-center gap-1.5 text-[#1A3D3D] font-['Montserrat'] font-bold text-[18px] mt-0.5">
             <Clock className="w-4 h-4" /> {horaCorta(fecha)}
           </p>
-          {pub.nota && <p className="text-[13px] text-[#666666] mt-1">{pub.nota}</p>}
+          {pub.nota && <p className="text-[15px] text-[#666666] mt-1">{pub.nota}</p>}
         </div>
         {pub.compartida && (
-          <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-[#2D6A6A] bg-[#F4F7F7] rounded-full px-2.5 py-1">
+          <span className="shrink-0 inline-flex items-center gap-1 text-[14px] font-bold text-[#2D6A6A] bg-[#F4F7F7] rounded-full px-2.5 py-1">
             <Check className="w-3.5 h-3.5" /> Compartida
           </span>
         )}
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1 mb-4">
+      {/* Miniaturas chicas en fila (pasan de renglón si no entran); tocarlas abre el visor grande */}
+      <div className="flex flex-wrap gap-2 mb-4">
         {(pub.archivos || []).map((a) => (
-          <div key={a.ruta} className="shrink-0 w-24 aspect-[9/16] rounded-xl overflow-hidden bg-[#F4F7F7] flex items-center justify-center">
+          <div key={a.ruta} className="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-[#F4F7F7] flex items-center justify-center">
             {!urls[a.ruta] ? (
               <ImageOff className="w-5 h-5 text-gray-300" />
             ) : (
@@ -192,16 +194,17 @@ function Publicacion({ pub, onUrl, onAmpliar }) {
 
       {pub.indicaciones && <Indicaciones texto={pub.indicaciones} />}
 
-      {error && <p className="text-[12px] font-semibold text-red-600 mb-2" role="alert">{error}</p>}
+      {error && <p className="text-[15px] font-semibold text-red-600 mb-2" role="alert">{error}</p>}
 
-      <div className="flex flex-wrap gap-2">
+      {/* Botones compactos, uno arriba del otro (44px de alto para tocarlos cómodo) */}
+      <div className="flex flex-col gap-2">
         <button type="button" onClick={compartir} disabled={!archivos || trabajando} aria-busy={trabajando}
-          className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 bg-[#2D6A6A] text-white font-bold rounded-xl py-3 text-[13px] hover:bg-[#1A3D3D] transition-colors disabled:opacity-60">
+          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#2D6A6A] text-white font-bold rounded-xl px-3 py-2 text-[15px] hover:bg-[#1A3D3D] transition-colors disabled:opacity-60">
           {trabajando || !archivos ? <CirculoCarga className="w-4 h-4" /> : typeof navigator !== 'undefined' && navigator.canShare ? <Share2 className="w-4 h-4" /> : <Download className="w-4 h-4" />}
           {(pub.archivos || []).length > 1 ? `Compartir las ${pub.archivos.length}` : 'Compartir'}
         </button>
         <button type="button" onClick={marcarCompartida}
-          className="inline-flex items-center justify-center gap-2 border border-gray-200 text-[#1A3D3D] font-semibold rounded-xl px-4 py-3 text-[13px] hover:border-[#2D6A6A] transition-colors">
+          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 border border-gray-200 text-[#1A3D3D] font-semibold rounded-xl px-3 py-2 text-[15px] hover:border-[#2D6A6A] transition-colors">
           <Check className="w-4 h-4" /> {pub.compartida ? 'Desmarcar' : 'Ya la compartí'}
         </button>
       </div>
@@ -322,8 +325,9 @@ export default function Redes() {
         <div className="space-y-8">
           {porDia.map((g) => (
             <section key={g.dia}>
-              <h2 className="text-[12px] font-bold uppercase tracking-widest text-[#666666] mb-3 first-letter:uppercase">{g.dia}</h2>
-              <div className="space-y-4">
+              <h2 className="text-[15px] font-bold uppercase tracking-widest text-[#666666] mb-3 first-letter:uppercase">{g.dia}</h2>
+              {/* Una caja por publicación: 1 columna en celu (en 360px dos quedaban muy apretadas), 2 desde tablet */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                 {g.lista.map((p) => <Publicacion key={p.id} pub={p} onUrl={guardarUrl} onAmpliar={setAmpliado} />)}
               </div>
             </section>
