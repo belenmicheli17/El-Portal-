@@ -10,7 +10,7 @@ import { contarParaHacer, EVENTO_PARA_HACER } from '../../utils/paraHacer';
 import {
   LayoutDashboard, Users, CheckSquare, Briefcase,
   Settings, LogOut, Menu, X, BookOpen, MessageCircle,
-  Home, MapPin, Store, FileText, Globe, ChevronDown, BellRing, Activity, Share2, Eye, MessageCircle } from 'lucide-react';
+  Home, MapPin, Store, FileText, Globe, ChevronDown, BellRing, Activity, Share2, Eye } from 'lucide-react';
 
 export default function AdminLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
