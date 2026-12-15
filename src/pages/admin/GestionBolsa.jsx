@@ -11,6 +11,11 @@ import { tituloPuesto, estaVigente, aMilisegundos, provinciaCorta } from '../../
 import { BotonImagenOferta } from '../../components/bolsa/ElementosBolsa';
 
 import CirculoCarga from '../../components/CirculoCarga';
+import { estiloRol } from '../../utils/estiloRol';
+// Estudiantes: figuran como «asistente». En general no se comparten en redes, así que ya vienen como compartidos.
+const esEstudiante = (item) => item?.puesto === 'asistente';
+const compartidaEnRedes = (tipo, item) => !!item.compartidaEnRedes || (tipo === 'disponible' && esEstudiante(item));
+
 export default function GestionBolsa() {
   const navigate = useNavigate();
   const [tabActiva, setTabActiva] = useState('metricas'); // abre primero en Métricas
@@ -116,6 +121,11 @@ export default function GestionBolsa() {
               <h3 className={`font-['Montserrat'] font-black text-[18px] ${!esPausado ? 'text-[#1A3D3D]' : 'text-[#666666]'}`}>
                 {nombre}
               </h3>
+              {coleccion === 'profesionalesDisponibles' && (
+                <span className={`text-[11px] uppercase tracking-widest font-bold px-2 py-1 rounded-md ${estiloRol(esEstudiante(item) ? 'alumnx' : 'profesional').clase}`}>
+                  {estiloRol(esEstudiante(item) ? 'alumnx' : 'profesional').texto}
+                </span>
+              )}
               {esPausado && <span className="bg-gray-200 text-[#666666] text-[11px] uppercase tracking-widest font-bold px-2 py-1 rounded-md">Pausado</span>}
             </div>
             <p className="text-[#666666] text-[14px] font-medium mb-3">{subtitulo}</p>
@@ -269,8 +279,8 @@ export default function GestionBolsa() {
                           className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#F4F7F7] rounded-2xl border border-gray-100 cursor-pointer transition-colors hover:border-[#2D6A6A]/40 hover:bg-[#E8EFEF]"
                         >
                           <div className="min-w-0">
-                            <span className={`inline-block text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md mb-1 ${tipo === 'oferta' ? 'bg-[#2D6A6A]/10 text-[#2D6A6A]' : 'bg-[#FF9800]/15 text-[#e68900]'}`}>
-                              {tipo === 'oferta' ? 'Clínica busca' : 'Profesional disponible'}
+                            <span className={`inline-block text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md mb-1 ${tipo === 'oferta' ? 'bg-[#2D6A6A]/10 text-[#2D6A6A]' : esEstudiante(item) ? estiloRol('alumnx').clase : 'bg-[#FF9800]/15 text-[#e68900]'}`}>
+                              {tipo === 'oferta' ? 'Clínica busca' : esEstudiante(item) ? 'Estudiante disponible' : 'Profesional disponible'}
                             </span>
                             <p className="text-[#1A3D3D] font-bold text-[14px] truncate">
                               {tipo === 'oferta' ? tituloPuesto(item) : item.nombre}
@@ -285,9 +295,9 @@ export default function GestionBolsa() {
                           <div className="shrink-0" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                             <div className="flex flex-wrap items-center gap-2">
                               {tipo === 'oferta' ? <BotonImagenOferta oferta={item} mostrarArroba /> : <BotonImagenOferta disponible={item} mostrarArroba />}
-                              <button type="button" onClick={() => marcarCompartida(tipo, item)}
-                                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold border transition-colors ${item.compartidaEnRedes ? 'border-[#2D6A6A]/30 bg-[#2D6A6A]/10 text-[#2D6A6A]' : 'border-gray-200 bg-white text-[#666666] hover:border-[#2D6A6A] hover:text-[#1A3D3D]'}`}>
-                                <Check className="w-3.5 h-3.5" /> {item.compartidaEnRedes ? 'Compartida' : 'Ya la compartí'}
+                              <button type="button" onClick={() => marcarCompartida(tipo, item)} disabled={tipo === 'disponible' && esEstudiante(item)}
+                                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold border transition-colors ${compartidaEnRedes(tipo, item) ? 'border-[#2D6A6A]/30 bg-[#2D6A6A]/10 text-[#2D6A6A]' : 'border-gray-200 bg-white text-[#666666] hover:border-[#2D6A6A] hover:text-[#1A3D3D]'}`}>
+                                <Check className="w-3.5 h-3.5" /> {compartidaEnRedes(tipo, item) ? 'Compartida' : 'Ya la compartí'}
                               </button>
                             </div>
                           </div>

@@ -43,7 +43,7 @@ export async function contarParaHacer() {
   // Publicaciones de la Bolsa vigentes que todavía no se compartieron en redes
   const sinCompartir =
     ofertas.filter((o) => vigente(o) && !o.compartidaEnRedes && !prueba.has(o.creadorId)).length +
-    disponibles.filter((d) => vigente(d) && !d.compartidaEnRedes && !prueba.has(d.id)).length;
+    disponibles.filter((d) => vigente(d) && !d.compartidaEnRedes && d.puesto !== 'asistente' && !prueba.has(d.id)).length;
   // Historias de hoy que todavía no marcaste como compartidas
   const finDeHoy = new Date(); finDeHoy.setHours(23, 59, 59, 999);
   const redesHoy = redes.filter((r) => {

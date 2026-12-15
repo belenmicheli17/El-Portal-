@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { MapPin, MessageCircle, Mail, User, FileText, Lock, Stethoscope, Clock, Award } from 'lucide-react';
 import { db } from '../../firebase';
+import { estiloRol } from '../../utils/estiloRol';
 import { VentanaBolsa } from './ElementosBolsa';
 import { linkWhatsapp, tiempoDesde, mensajeAProfesional, provinciaCorta, etiquetaAlumnx, ADMIN_UID } from '../../utils/bolsa';
 
@@ -71,6 +72,9 @@ export default function DetalleDisponible({ disponible, abierto, onCerrar, conSe
         )}
         <div className="min-w-0">
           <p className="text-[15px] md:text-[12px] font-bold tracking-[0.12em] uppercase text-[#2D6A6A] mb-1">Disponible para trabajar</p>
+          <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[15px] md:text-[11px] font-bold uppercase tracking-widest mb-1 ${estiloRol(disponible.puesto === 'asistente' ? 'alumnx' : 'profesional').clase}`}>
+            {estiloRol(disponible.puesto === 'asistente' ? 'alumnx' : 'profesional').texto}
+          </span>
           <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] md:text-[24px] leading-tight">{disponible.nombre}</h3>
           {disponible.puesto === 'asistente' ? (
             <p className="text-[15px] md:text-[14px] font-semibold text-rose-500 mt-0.5">Asistente · {etiquetaAlumnx(disponible.tituloGenero)} de Veterinaria{disponible.universidad ? ` (${disponible.universidad})` : ''}</p>

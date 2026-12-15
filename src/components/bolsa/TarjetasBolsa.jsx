@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin, ChevronRight, Clock, Briefcase } from 'lucide-react';
+import { estiloRol } from '../../utils/estiloRol';
 import { etiquetaRol, publicadoHace, zonaTexto, provinciaCorta, etiquetaAlumnx } from '../../utils/bolsa';
 
 const claseTarjeta = "group bg-white rounded-[24px] p-4 border border-gray-100 shadow-sm hover:border-[#2D6A6A]/30 hover:shadow-[0_15px_30px_rgba(45,106,106,0.08)] hover:-translate-y-0.5 transition-all duration-300 ease-in-out cursor-pointer flex items-start gap-4 h-full text-left w-full";
@@ -70,6 +71,10 @@ export function TarjetaDisponible({ disponible, onAbrir }) {
       )}
 
       <div className="flex-1 min-w-0">
+        {/* Misma etiqueta de color que en Gestión Usuarios: estudiante o profesional */}
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[15px] md:text-[11px] font-bold uppercase tracking-widest mb-1 ${estiloRol(disponible.puesto === 'asistente' ? 'alumnx' : 'profesional').clase}`}>
+          {estiloRol(disponible.puesto === 'asistente' ? 'alumnx' : 'profesional').texto}
+        </span>
         <h2 className="font-['Montserrat'] font-extrabold text-[#1A3D3D] text-[15px] leading-tight truncate">{disponible.nombre}</h2>
         {disponible.puesto === 'asistente' ? (
           <p className="text-rose-500 text-[15px] md:text-[13px] font-semibold leading-snug mt-0.5 line-clamp-1">Asistente · {etiquetaAlumnx(disponible.tituloGenero)} de Veterinaria</p>
