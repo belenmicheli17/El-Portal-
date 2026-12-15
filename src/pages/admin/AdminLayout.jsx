@@ -10,7 +10,7 @@ import { contarParaHacer, EVENTO_PARA_HACER } from '../../utils/paraHacer';
 import {
   LayoutDashboard, Users, CheckSquare, Briefcase,
   Settings, LogOut, Menu, X, BookOpen, MessageCircle,
-  Home, MapPin, Store, FileText, Globe, ChevronDown, BellRing, Activity, Share2, Eye } from 'lucide-react';
+  Home, MapPin, Store, FileText, Globe, ChevronDown, BellRing, Activity, Share2, Eye, MessageCircle } from 'lucide-react';
 
 export default function AdminLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -144,6 +144,7 @@ export default function AdminLayout() {
     { path: '/admin/uso', icon: <Eye className="w-5 h-5" />, label: 'Uso del sitio' },
     // Redes: historias de hoy sin compartir · Bolsa: publicaciones sin compartir en redes
     { path: '/admin/redes', icon: <Share2 className="w-5 h-5" />, label: 'Redes', contador: paraHacer?.redesHoy || 0 },
+    { path: '/admin/contactos', icon: <MessageCircle className="w-5 h-5" />, label: 'Contactos del día' },
     { path: '/admin/bolsa', icon: <Briefcase className="w-5 h-5" />, label: 'Gestión Bolsa', contador: paraHacer?.sinCompartir || 0 },
     // Capacitaciones oculto del menú por ahora (la página sigue en /admin/capacitaciones).
     // Para volver a mostrarlo, sacale las dos barras a la línea de abajo.
