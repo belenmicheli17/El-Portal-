@@ -4,6 +4,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { MessageCircle, Check, Globe, RefreshCw } from 'lucide-react';
 import CirculoCarga from '../../components/CirculoCarga';
+import { refrescarParaHacer } from '../../utils/paraHacer';
 
 const URL_SCRIPT = import.meta.env.VITE_CONTACTOS_URL;
 const CLAVE = import.meta.env.VITE_CONTACTOS_CLAVE;
@@ -39,6 +40,7 @@ export default function ContactosVeterinarias() {
       const j = await r.json();
       if (!j.ok) throw new Error('no guardó');
       await cargar();
+      refrescarParaHacer();
     } catch {
       setError('No se pudo guardar el check. Probá de nuevo.');
     } finally {

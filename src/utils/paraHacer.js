@@ -13,9 +13,20 @@ const DIA = 24 * 60 * 60 * 1000;
 // Lee una consulta y, si falla (por ejemplo, reglas sin pegar), devuelve vacío sin romper el panel
 const leer = (consulta) => getDocs(consulta).then((s) => s.docs.map((d) => ({ id: d.id, ...d.data() }))).catch(() => []);
 
-// Devuelve { validaciones, redesHoy, sinCompartir, cursos }
+// Contactos del día: cuántas veterinarias faltan escribir hoy (la lista vive en el Sheet, ver ContactosVeterinarias.jsx)
+const contarContactosHoy = async () => {
+  const url = import.meta.env.VITE_CONTACTOS_URL;
+  const clave = import.meta.env.VITE_CONTACTOS_CLAVE;
+  if (!url || !clave) return 0;
+  try {
+    const j = await (await fetch(`${url}?t=${encodeURIComponent(clave)}`)).json();
+    return Array.isArray(j.pendientes) ? j.pendientes.length : 0;
+  } catch { return 0; }
+};
+
+// Devuelve { validaciones, redesHoy, sinCompartir, cursos, contactosHoy }
 export async function contarParaHacer() {
-  const [usuarios, ofertas, disponibles, cursos, redes, validaciones] = await Promise.all([
+  const [usuarios, ofertas, disponibles, cursos, redes, validaciones, contactosHoy] = await Promise.all([
     leer(query(collection(db, 'usuarios'), where('esPrueba', '==', true))),
     leer(query(collection(db, 'ofertasEmpleo'), where('estado', '==', 'activo'))),
     leer(query(collection(db, 'profesionalesDisponibles'), where('estado', '==', 'activo'))),
@@ -23,7 +34,8 @@ export async function contarParaHacer() {
     leer(collection(db, 'redes')),
     // Solo se cuentan (no se bajan): las mismas solicitudes que lista la página de Validaciones
     getCountFromServer(query(collection(db, 'verificaciones'), where('estado', '==', 'pendiente')))
-      .then((r) => r.data().count).catch(() => 0)
+      .then((r) => r.data().count).catch(() => 0),
+    contarContactosHoy()
   ]);
   const prueba = new Set(usuarios.map((u) => u.id));
   const ahora = Date.now();
@@ -38,7 +50,7 @@ export async function contarParaHacer() {
     const hora = r.fechaHora?.toMillis?.() || 0;
     return !r.compartida && hora <= finDeHoy.getTime() && hora + DIA > ahora;
   }).length;
-  return { validaciones, redesHoy, sinCompartir, cursos: cursos.length };
+  return { validaciones, redesHoy, sinCompartir, cursos: cursos.length, contactosHoy };
 }
 
 // Aviso para que el panel vuelva a contar ya (sin esperar los 30 segundos).

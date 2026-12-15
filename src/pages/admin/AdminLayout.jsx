@@ -144,7 +144,7 @@ export default function AdminLayout() {
     { path: '/admin/uso', icon: <Eye className="w-5 h-5" />, label: 'Uso del sitio' },
     // Redes: historias de hoy sin compartir · Bolsa: publicaciones sin compartir en redes
     { path: '/admin/redes', icon: <Share2 className="w-5 h-5" />, label: 'Redes', contador: paraHacer?.redesHoy || 0 },
-    { path: '/admin/contactos', icon: <MessageCircle className="w-5 h-5" />, label: 'Contactos del día' },
+    { path: '/admin/contactos', icon: <MessageCircle className="w-5 h-5" />, label: 'Contactos del día', contador: paraHacer?.contactosHoy || 0 },
     { path: '/admin/bolsa', icon: <Briefcase className="w-5 h-5" />, label: 'Gestión Bolsa', contador: paraHacer?.sinCompartir || 0 },
     // Capacitaciones oculto del menú por ahora (la página sigue en /admin/capacitaciones).
     // Para volver a mostrarlo, sacale las dos barras a la línea de abajo.

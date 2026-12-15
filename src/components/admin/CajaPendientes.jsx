@@ -3,7 +3,7 @@
 // Si no hay nada pendiente, no se muestra.
 import React from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { FileCheck, BellRing, Share2, BookOpen, Image as ImagenIcono, ChevronRight } from 'lucide-react';
+import { FileCheck, BellRing, Share2, BookOpen, Image as ImagenIcono, MessageCircle, ChevronRight } from 'lucide-react';
 
 // Los números los cuenta una sola vez el panel (AdminLayout.jsx, con utils/paraHacer.js) y los comparte acá
 // Validaciones: la misma cuenta que el numerito del menú (solicitudes pendientes en Validaciones)
@@ -15,6 +15,7 @@ export default function CajaPendientes() {
   const items = [
     { cantidad: validaciones, icono: FileCheck, texto: (n) => `${n} ${n === 1 ? 'cuenta para validar' : 'cuentas para validar'}`, link: '/admin/validaciones' },
     { cantidad: datos?.redesHoy || 0, icono: ImagenIcono, texto: (n) => `${n} ${n === 1 ? 'historia para compartir hoy' : 'historias para compartir hoy'}`, link: '/admin/redes' },
+    { cantidad: datos?.contactosHoy || 0, icono: MessageCircle, texto: (n) => `${n} ${n === 1 ? 'veterinaria para contactar hoy' : 'veterinarias para contactar hoy'}`, link: '/admin/contactos' },
     { cantidad: datos?.sinCompartir || 0, icono: Share2, texto: (n) => `${n} ${n === 1 ? 'publicación de la Bolsa' : 'publicaciones de la Bolsa'} sin compartir en redes`, link: '/admin/bolsa' },
     { cantidad: datos?.avisos || 0, icono: BellRing, texto: (n) => `${n} ${n === 1 ? 'aviso de problema' : 'avisos de problemas'} sin revisar`, link: '/admin/avisos' },
     { cantidad: datos?.cursos || 0, icono: BookOpen, texto: (n) => `${n} ${n === 1 ? 'curso esperando' : 'cursos esperando'} tu aprobación`, link: '/admin/capacitaciones' }
