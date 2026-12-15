@@ -20,14 +20,21 @@ export default function ContactosVeterinarias() {
 
   const cargar = useCallback(async () => {
     setError('');
+    if (!URL_SCRIPT || !CLAVE) {
+      setError('Faltan las variables en Vercel (VITE_CONTACTOS_URL y VITE_CONTACTOS_CLAVE) o este deploy se armó antes de cargarlas.');
+      return;
+    }
     try {
-      if (!URL_SCRIPT || !CLAVE) throw new Error('faltan');
       const r = await fetch(`${URL_SCRIPT}?t=${encodeURIComponent(CLAVE)}`);
       const j = await r.json();
+      if (j.error === 'clave') {
+        setError('La clave de Vercel no coincide con la del script. Tienen que ser idénticas.');
+        return;
+      }
       if (j.error) throw new Error(j.error);
       setDatos(j);
     } catch {
-      setError('No pude traer la lista. Revisá que el script del Sheet esté publicado y las variables cargadas.');
+      setError('El script del Sheet no respondió. Revisá que esté implementado como aplicación web con acceso «cualquier persona» y que la URL termine en /exec.');
     }
   }, []);
 
