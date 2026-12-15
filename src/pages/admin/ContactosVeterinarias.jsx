@@ -6,8 +6,9 @@ import { MessageCircle, Check, Globe, RefreshCw } from 'lucide-react';
 import CirculoCarga from '../../components/CirculoCarga';
 import { refrescarParaHacer } from '../../utils/paraHacer';
 
-const URL_SCRIPT = import.meta.env.VITE_CONTACTOS_URL;
-const CLAVE = import.meta.env.VITE_CONTACTOS_CLAVE;
+// .trim(): saca espacios o saltos de línea invisibles que se cuelan al pegar en Vercel
+const URL_SCRIPT = (import.meta.env.VITE_CONTACTOS_URL || '').trim();
+const CLAVE = (import.meta.env.VITE_CONTACTOS_CLAVE || '').trim();
 
 // WhatsApp con el mensaje ya escrito; si no tiene WhatsApp, abre el link que haya (web, Instagram o Maps)
 const armarLink = (c, mensaje) =>
@@ -28,7 +29,7 @@ export default function ContactosVeterinarias() {
       const r = await fetch(`${URL_SCRIPT}?t=${encodeURIComponent(CLAVE)}`);
       const j = await r.json();
       if (j.error === 'clave') {
-        setError('La clave de Vercel no coincide con la del script. Tienen que ser idénticas.');
+        setError(`La clave de Vercel (${CLAVE.length} letras) no coincide con la del script. Tienen que ser idénticas.`);
         return;
       }
       if (j.error) throw new Error(j.error);

@@ -15,8 +15,8 @@ const leer = (consulta) => getDocs(consulta).then((s) => s.docs.map((d) => ({ id
 
 // Contactos del día: cuántas veterinarias faltan escribir hoy (la lista vive en el Sheet, ver ContactosVeterinarias.jsx)
 const contarContactosHoy = async () => {
-  const url = import.meta.env.VITE_CONTACTOS_URL;
-  const clave = import.meta.env.VITE_CONTACTOS_CLAVE;
+  const url = (import.meta.env.VITE_CONTACTOS_URL || '').trim();
+  const clave = (import.meta.env.VITE_CONTACTOS_CLAVE || '').trim();
   if (!url || !clave) return 0;
   try {
     const j = await (await fetch(`${url}?t=${encodeURIComponent(clave)}`)).json();
