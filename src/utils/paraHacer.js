@@ -7,6 +7,7 @@
 // ============================================================
 import { collection, getDocs, getCountFromServer, query, where } from 'firebase/firestore';
 import { db } from '../firebase';
+import { cargarClinicasGoogle } from './googleClinicas';
 
 const DIA = 24 * 60 * 60 * 1000;
 
@@ -26,7 +27,7 @@ const contarContactosHoy = async () => {
 
 // Devuelve { validaciones, redesHoy, sinCompartir, cursos, contactosHoy }
 export async function contarParaHacer() {
-  const [usuarios, ofertas, disponibles, cursos, redes, validaciones, contactosHoy] = await Promise.all([
+  const [usuarios, ofertas, disponibles, cursos, redes, validaciones, contactosHoy, googlePendientes] = await Promise.all([
     leer(query(collection(db, 'usuarios'), where('esPrueba', '==', true))),
     leer(query(collection(db, 'ofertasEmpleo'), where('estado', '==', 'activo'))),
     leer(query(collection(db, 'profesionalesDisponibles'), where('estado', '==', 'activo'))),
@@ -35,7 +36,9 @@ export async function contarParaHacer() {
     // Solo se cuentan (no se bajan): las mismas solicitudes que lista la página de Validaciones
     getCountFromServer(query(collection(db, 'verificaciones'), where('estado', '==', 'pendiente')))
       .then((r) => r.data().count).catch(() => 0),
-    contarContactosHoy()
+    contarContactosHoy(),
+    // Clínicas registradas a las que falta proponerles su sitio web en Google Maps
+    cargarClinicasGoogle().then((l) => l.filter((c) => !c.listo).length).catch(() => 0)
   ]);
   const prueba = new Set(usuarios.map((u) => u.id));
   const ahora = Date.now();
@@ -50,7 +53,7 @@ export async function contarParaHacer() {
     const hora = r.fechaHora?.toMillis?.() || 0;
     return !r.compartida && hora <= finDeHoy.getTime() && hora + DIA > ahora;
   }).length;
-  return { validaciones, redesHoy, sinCompartir, cursos: cursos.length, contactosHoy };
+  return { validaciones, redesHoy, sinCompartir, cursos: cursos.length, contactosHoy, googlePendientes };
 }
 
 // Aviso para que el panel vuelva a contar ya (sin esperar los 30 segundos).
