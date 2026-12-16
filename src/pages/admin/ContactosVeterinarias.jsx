@@ -17,13 +17,16 @@ const armarLink = (c, mensaje) =>
 export default function ContactosVeterinarias() {
   const [datos, setDatos] = useState(null); // { porDia, mensaje, hoy, pendientes, quedan }
   const [error, setError] = useState('');
+  const [actualizando, setActualizando] = useState(false); // para que se note que el botón de actualizar hizo algo
   const [guardando, setGuardando] = useState(null); // fila que se está tildando
   const [marcas, setMarcas] = useState({}); // check puesto al instante, sin esperar al Sheet: { fila: true/false }
 
   const cargar = useCallback(async () => {
     setError('');
+    setActualizando(true);
     if (!URL_SCRIPT || !CLAVE) {
       setError('Faltan las variables en Vercel (VITE_CONTACTOS_URL y VITE_CONTACTOS_CLAVE) o este deploy se armó antes de cargarlas.');
+      setActualizando(false);
       return;
     }
     try {
@@ -35,8 +38,11 @@ export default function ContactosVeterinarias() {
       }
       if (j.error) throw new Error(j.error);
       setDatos(j);
+      setMarcas({});
     } catch {
       setError('El script del Sheet no respondió. Revisá que esté implementado como aplicación web con acceso «cualquier persona» y que la URL termine en /exec.');
+    } finally {
+      setActualizando(false);
     }
   }, []);
 
@@ -72,9 +78,9 @@ export default function ContactosVeterinarias() {
           <h1 className="text-2xl font-extrabold text-[#1A3D3D]">Contactos del día</h1>
           <p className="text-[15px] text-gray-600 mt-1">Tocá WhatsApp (se abre con el mensaje escrito), enviá, y después tildá «Ya lo mandé».</p>
         </div>
-        <button type="button" onClick={cargar} aria-label="Actualizar"
-          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-gray-200 bg-white text-[#2D6A6A]">
-          <RefreshCw className="w-5 h-5" />
+        <button type="button" onClick={cargar} disabled={actualizando} aria-label="Actualizar la lista"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-gray-200 bg-white text-[#2D6A6A] cursor-pointer">
+          <RefreshCw className={`w-5 h-5 ${actualizando ? 'animate-spin' : ''}`} />
         </button>
       </div>
 
