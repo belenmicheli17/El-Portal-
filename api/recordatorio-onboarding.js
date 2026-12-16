@@ -15,7 +15,7 @@
 // (Vercel la manda sola cuando suena la alarma).
 // ============================================================
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { correspondeAviso, mandarAvisoOnboarding } from './_avisoOnboarding.js';
 // Diseño único de los mails y texto del «Te falta poco» (antes era la plantilla #6 de Brevo)
@@ -62,6 +62,9 @@ async function enviarRecordatorioEstudiante(email, nombre) {
     const detalle = await respuesta.text();
     throw new Error(`Brevo respondió ${respuesta.status}: ${detalle}`);
   }
+  // Brevo devuelve un número de mensaje: queda guardado en la cuenta como comprobante
+  const datos = await respuesta.json().catch(() => ({}));
+  return datos.messageId || '';
 }
 
 // Manda el mail por Brevo. Si Brevo responde con error, lanza una excepción.
@@ -86,6 +89,8 @@ async function enviarRecordatorio(email, rol) {
     const detalle = await respuesta.text();
     throw new Error(`Brevo respondió ${respuesta.status}: ${detalle}`);
   }
+  const datos = await respuesta.json().catch(() => ({}));
+  return datos.messageId || '';
 }
 
 export default async function handler(req, res) {
@@ -139,17 +144,30 @@ export default async function handler(req, res) {
       if (usuario.fechaRegistro < limiteAntiguo) continue; // demasiado vieja
 
       try {
-        if (esEstudiante) await enviarRecordatorioEstudiante(usuario.email, usuario.nombre);
-        else await enviarRecordatorio(usuario.email, usuario.rol);
-        // 3) Marcamos la cuenta para no volver a mandarle el mail
+        const messageId = esEstudiante
+          ? await enviarRecordatorioEstudiante(usuario.email, usuario.nombre)
+          : await enviarRecordatorio(usuario.email, usuario.rol);
+        // 3) Marcamos la cuenta para no volver a mandarle el mail (y guardamos el comprobante de Brevo)
         await documento.ref.update({
           recordatorioEnviado: true,
-          recordatorioFecha: new Date().toISOString()
+          recordatorioFecha: new Date().toISOString(),
+          recordatorioMessageId: messageId,
+          recordatorioError: FieldValue.delete(),
+          recordatorioErrorFecha: FieldValue.delete()
         });
         enviados++;
       } catch (error) {
         console.error('No se pudo mandar el recordatorio a', documento.id, error);
         errores++;
+        // Dejamos el motivo en la cuenta para que se vea en el panel; mañana se vuelve a intentar solo
+        try {
+          await documento.ref.update({
+            recordatorioError: String(error?.message || error).slice(0, 200),
+            recordatorioErrorFecha: new Date().toISOString()
+          });
+        } catch (e) {
+          console.error('No se pudo guardar el error del recordatorio de', documento.id, e);
+        }
       }
     }
 

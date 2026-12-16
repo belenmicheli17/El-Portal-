@@ -36,7 +36,7 @@ const haceCuanto = (fecha) => {
 // Etiqueta chiquita (mismo estilo que las de Cuentas sin completar)
 const Etiqueta = ({ children, tono = 'verde', title }) => (
   <span title={title} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap ${
-    tono === 'verde' ? 'bg-[#2D6A6A]/10 text-[#2D6A6A]' : tono === 'gris' ? 'bg-[#F4F7F7] text-[#666666]' : 'bg-amber-50 text-amber-600'
+    tono === 'verde' ? 'bg-[#2D6A6A]/10 text-[#2D6A6A]' : tono === 'gris' ? 'bg-[#F4F7F7] text-[#666666]' : tono === 'rojo' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'
   }`}>
     {children}
   </span>
@@ -173,7 +173,10 @@ export default function RegistrosAMedias({ usuarios = [], cargando = false }) {
                               <Etiqueta title="Aviso push «Te falta poco» (a los 4 días)"><Bell className="w-3 h-3" /> Aviso 4 días {fechaCorta(u.avisoRecordatorioFecha)}</Etiqueta>
                             )}
                             {u.recordatorioEnviado === true && (
-                              <Etiqueta title="Mail «Te falta poco»"><Mail className="w-3 h-3" /> Mail {fechaCorta(u.recordatorioFecha)}</Etiqueta>
+                              <Etiqueta title={u.recordatorioMessageId ? `Brevo aceptó el mail (comprobante ${u.recordatorioMessageId}). No confirma que haya llegado a la bandeja.` : 'Mail «Te falta poco»'}><Mail className="w-3 h-3" /> Mail enviado {fechaCorta(u.recordatorioFecha)}</Etiqueta>
+                            )}
+                            {u.recordatorioEnviado !== true && u.recordatorioError && (
+                              <Etiqueta tono="rojo" title={`${u.recordatorioError}. Se vuelve a intentar mañana.`}><Mail className="w-3 h-3" /> Mail falló {fechaCorta(u.recordatorioErrorFecha)}</Etiqueta>
                             )}
                           </div>
                         </td>
