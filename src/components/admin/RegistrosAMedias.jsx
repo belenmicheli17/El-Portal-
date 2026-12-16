@@ -43,7 +43,7 @@ const Etiqueta = ({ children, tono = 'verde', title }) => (
 );
 
 export default function RegistrosAMedias({ usuarios = [], cargando = false }) {
-  const [abierto, setAbierto] = useState(true);
+  const [abierto, setAbierto] = useState(false);
   const [cantidad, setCantidad] = useState(POR_TANDA);
   const [mailCopiado, setMailCopiado] = useState('');
 
@@ -67,31 +67,28 @@ export default function RegistrosAMedias({ usuarios = [], cargando = false }) {
   };
 
   return (
-    <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-5 md:p-6 mb-8">
+    // Compacto y cerrado por defecto: va dentro de la caja de herramientas de Gestión Usuarios
+    <div className="px-4 py-3">
       <button
         type="button"
         onClick={() => setAbierto((v) => !v)}
         aria-expanded={abierto}
-        className="w-full flex items-center justify-between gap-3 text-left"
+        className="w-full flex items-center gap-3 text-left cursor-pointer"
       >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#F4F7F7] flex items-center justify-center shrink-0">
-            <ClipboardList className="w-5 h-5 text-[#2D6A6A]" />
-          </div>
-          <div>
-            <h2 className="text-[#1A3D3D] font-bold text-[16px] font-['Montserrat']">
-              Registros a medias
-              {!cargando && aMedias.length > 0 && (
-                <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#2D6A6A]/10 text-[#2D6A6A]">{aMedias.length}</span>
-              )}
-            </h2>
-            <p className="text-[#666666] text-[13px] font-medium">
-              Empezaron el alta y no la terminaron: en qué paso quedaron y qué recordatorios les llegaron.
-            </p>
-          </div>
-        </div>
-        <ChevronDown className={`w-5 h-5 text-[#666666] shrink-0 transition-transform ${abierto ? 'rotate-180' : ''}`} />
+        <div className="w-8 h-8 rounded-lg bg-[#2D6A6A]/10 flex items-center justify-center shrink-0"><ClipboardList className="w-4 h-4 text-[#2D6A6A]" /></div>
+        <h3 className="flex-1 min-w-0 font-['Montserrat'] font-bold text-[#1A3D3D] text-[14px]">
+          Registros a medias
+          {!cargando && aMedias.length > 0 && (
+            <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#2D6A6A]/10 text-[#2D6A6A]">{aMedias.length}</span>
+          )}
+        </h3>
+        <ChevronDown className={`w-4 h-4 text-[#2D6A6A] shrink-0 transition-transform ${abierto ? 'rotate-180' : ''}`} />
       </button>
+      {abierto && (
+        <p className="mt-3 text-[#666666] text-[13px] font-medium">
+          Empezaron el alta y no la terminaron: en qué paso quedaron y qué recordatorios les llegaron.
+        </p>
+      )}
 
       {abierto && (
         <>

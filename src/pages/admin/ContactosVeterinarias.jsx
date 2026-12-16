@@ -18,6 +18,7 @@ export default function ContactosVeterinarias() {
   const [datos, setDatos] = useState(null); // { porDia, mensaje, hoy, pendientes, quedan }
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(null); // fila que se está tildando
+  const [marcas, setMarcas] = useState({}); // check puesto al instante, sin esperar al Sheet: { fila: true/false }
 
   const cargar = useCallback(async () => {
     setError('');
@@ -43,13 +44,14 @@ export default function ContactosVeterinarias() {
 
   const tildar = async (c, hecho) => {
     setGuardando(c.fila);
+    setMarcas((m) => ({ ...m, [c.fila]: hecho })); // se ve tildado enseguida
     try {
       const r = await fetch(URL_SCRIPT, { method: 'POST', body: JSON.stringify({ t: CLAVE, fila: c.fila, hecho }) });
       const j = await r.json();
       if (!j.ok) throw new Error('no guardó');
-      await cargar();
       refrescarParaHacer();
     } catch {
+      setMarcas((m) => ({ ...m, [c.fila]: !hecho })); // volvió atrás: no se guardó
       setError('No se pudo guardar el check. Probá de nuevo.');
     } finally {
       setGuardando(null);
@@ -58,8 +60,10 @@ export default function ContactosVeterinarias() {
 
   if (!datos && !error) return <div className="flex justify-center py-20"><CirculoCarga /></div>;
 
-  const hoy = datos?.hoy || [];
-  const filas = [...hoy.map((c) => ({ ...c, hecho: true })), ...(datos?.pendientes || []).map((c) => ({ ...c, hecho: false }))];
+  // Las filas quedan en su lugar al tildar (no saltan); el check manda lo que se marcó recién
+  const filas = [...(datos?.hoy || []).map((c) => ({ ...c, hecho: true })), ...(datos?.pendientes || []).map((c) => ({ ...c, hecho: false }))]
+    .map((c) => ({ ...c, hecho: marcas[c.fila] ?? c.hecho }));
+  const hechasHoy = filas.filter((c) => c.hecho).length;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 font-['Inter']">
@@ -76,7 +80,7 @@ export default function ContactosVeterinarias() {
 
       {datos && (
         <p className="text-[15px] font-semibold text-[#2D6A6A] mb-4">
-          Hoy: {hoy.length}/{datos.porDia} · Quedan {datos.quedan} por contactar en total
+          Hoy: {hechasHoy}/{datos.porDia} · Quedan {datos.quedan} por contactar en total
         </p>
       )}
       {error && <p className="text-[15px] text-red-700 bg-red-50 rounded-xl px-4 py-3 mb-4">{error}</p>}
@@ -90,13 +94,13 @@ export default function ContactosVeterinarias() {
               <p className="text-[15px] text-gray-500">{c.provincia}</p>
             </div>
             <a href={armarLink(c, datos.mensaje)} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl bg-[#2D6A6A] px-4 text-[15px] font-semibold text-white">
+              className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl bg-[#2D6A6A] px-4 text-[15px] font-semibold text-white cursor-pointer">
               {c.tel ? <MessageCircle className="w-4 h-4" /> : <Globe className="w-4 h-4" />}
               {c.tel ? 'WhatsApp' : 'Abrir'}
             </a>
             <button type="button" disabled={guardando === c.fila} onClick={() => tildar(c, !c.hecho)}
               aria-label={c.hecho ? 'Desmarcar' : 'Ya lo mandé'}
-              className={`inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border px-3 text-[15px] font-semibold ${c.hecho ? 'bg-[#2D6A6A] border-[#2D6A6A] text-white' : 'bg-white border-gray-300 text-[#1A3D3D]'}`}>
+              className={`inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border px-3 text-[15px] font-semibold cursor-pointer active:scale-95 transition ${c.hecho ? 'bg-[#2D6A6A] border-[#2D6A6A] text-white' : 'bg-white border-gray-300 text-[#1A3D3D]'}`}>
               <Check className="w-4 h-4" /> {c.hecho ? 'Mandado' : 'Ya lo mandé'}
             </button>
           </li>

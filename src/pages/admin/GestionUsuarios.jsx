@@ -368,14 +368,17 @@ export default function GestionUsuarios() {
         </p>
       </div>
 
-      {/* Quienes empezaron el alta y no la terminaron (en qué paso quedaron) */}
-      <RegistrosAMedias usuarios={usuarios} cargando={isLoading} />
+      {/* Herramientas de uso ocasional: las tres juntas en una sola caja, cada una se despliega adentro */}
+      <div className="bg-white rounded-[20px] border border-gray-100 shadow-sm mb-6 divide-y divide-gray-100">
+        {/* Quienes empezaron el alta y no la terminaron (en qué paso quedaron) */}
+        <RegistrosAMedias usuarios={usuarios} cargando={isLoading} />
 
-      {/* Corrección de textos de los perfiles (tildes, repetidos), todo junto */}
-      <RevisarTextos />
+        {/* Corrección de textos de los perfiles (tildes, repetidos), todo junto */}
+        <RevisarTextos />
 
-      {/* Empresas anotadas en la lista de espera de la cartilla de proveedores */}
-      <ListaEsperaProveedores abrirAlEntrar={searchParams.get('ver') === 'lista-espera'} />
+        {/* Empresas anotadas en la lista de espera de la cartilla de proveedores */}
+        <ListaEsperaProveedores abrirAlEntrar={searchParams.get('ver') === 'lista-espera'} />
+      </div>
 
       <div className="bg-white rounded-[24px] p-4 border border-gray-100 shadow-sm flex flex-col md:flex-row gap-4 mb-8">
         <div className="flex-1 relative flex items-center bg-[#F4F7F7] rounded-2xl px-4 py-3">
@@ -878,7 +881,7 @@ function RevisarTextos() {
 
   return (
     // Versión compacta: solo el título; al tocarla se despliega la lista de correcciones
-    <div className="bg-white rounded-[20px] px-4 py-3 border border-gray-100 shadow-sm mb-6">
+    <div className="px-4 py-3">
       <button type="button" onClick={abrir} aria-expanded={abierto} className="w-full flex items-center gap-3 text-left">
         <div className="w-8 h-8 rounded-lg bg-[#2D6A6A]/10 flex items-center justify-center shrink-0"><SpellCheck className="w-4 h-4 text-[#2D6A6A]" /></div>
         <h3 className="flex-1 min-w-0 font-['Montserrat'] font-bold text-[#1A3D3D] text-[14px]">Revisar textos de perfiles</h3>
@@ -1029,7 +1032,7 @@ function ListaEsperaProveedores({ abrirAlEntrar = false }) {
 
   return (
     // Cerrado por defecto: solo el título; al tocarlo se despliega la lista
-    <div className="bg-white rounded-[20px] px-4 py-3 border border-gray-100 shadow-sm mb-6">
+    <div className="px-4 py-3">
       <button type="button" onClick={abrir} aria-expanded={abierto} className="w-full flex items-center gap-3 text-left">
         <div className="w-8 h-8 rounded-lg bg-[#2D6A6A]/10 flex items-center justify-center shrink-0"><Store className="w-4 h-4 text-[#2D6A6A]" /></div>
         <h3 className="flex-1 min-w-0 font-['Montserrat'] font-bold text-[#1A3D3D] text-[14px]">
