@@ -112,7 +112,7 @@ function TarjetaAvance({ avance, cargando, onEditar, onVerPerfil, onIrA, compart
             <div className="mb-3 md:mb-4">
               {/* Celu: renglón que despliega lo que falta */}
               <button type="button" onClick={() => setVerPendientes(!verPendientes)} className="md:hidden flex items-center gap-1 text-[15px] md:text-[13px] text-[#666666] font-medium">
-                Te falta completar {avance.pendientes.length} {avance.pendientes.length === 1 ? 'cosa' : 'cosas'}
+                Te falta completar {avance.pendientes.length} {avance.pendientes.length === 1 ? 'categoría' : 'categorías'}
                 <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${verPendientes ? 'rotate-90' : ''}`} />
               </button>
               <p className="hidden md:block text-[15px] md:text-[14px] text-[#666666] font-medium mb-2">Te falta completar:</p>
