@@ -11,13 +11,18 @@ export const TIPOS_CUENTA = ['profesional', 'clinica', 'alumnx'];
 export const rutaCuestionario = (tipo) =>
   tipo === 'clinica' ? '/onboarding-clinica' : tipo === 'alumnx' ? '/onboarding-alumnx' : '/onboarding';
 
+// Mail de la cuenta. Al entrar con Google, a veces Firebase deja user.email vacío y guarda
+// el mail en los datos del proveedor (providerData), así que miramos en los dos lugares.
+export const mailDeCuenta = (user) =>
+  user?.email || user?.providerData?.find((p) => p.email)?.email || '';
+
 // Crea el documento de la persona. Las reglas de Firestore lo permiten porque es el propio documento,
 // con un rol válido y estado "pendiente" (igual que el registro).
 export async function crearDocumentoUsuario(user, tipo) {
   const ahora = new Date().toISOString();
   await setDoc(doc(db, 'usuarios', user.uid), {
     nombre: '',
-    email: user.email || '',
+    email: mailDeCuenta(user),
     rol: ['clinica', 'alumnx'].includes(tipo) ? tipo : 'profesional',
     slug: '',
     fechaRegistro: ahora,

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { mailDeCuenta } from '../../utils/completarCuenta';
 import { generarSlugUnico } from '../../utils/slugUnico';
 import { CajaTuPagina } from '../../components/editor/EditorComponents';
 import CajaBolsaEditor from '../../components/bolsa/CajaBolsaEditor';
@@ -670,7 +671,7 @@ const [tooltipHintVisto, setTooltipHintVisto] = useState(true);
         if (docSnap.exists()) {
           const dbData = docSnap.data();
           // Cargamos el email desde Firebase Auth directamente
-          dbData.cuentaEmail = auth.currentUser?.email || '';
+          dbData.cuentaEmail = mailDeCuenta(auth.currentUser);
           // Inyectamos socioVitalicio desde 'usuarios'
           dbData.socioVitalicio = datosUsuario.socioVitalicio || false;
           // El mail y el WhatsApp que no son "Todo público" viven en documentos privados (PV-026)

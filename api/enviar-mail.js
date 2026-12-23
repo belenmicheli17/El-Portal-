@@ -16,6 +16,7 @@
 
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getAuth } from 'firebase-admin/auth';
 
 // UID de la admin (el mismo que usan las reglas de Firestore)
 const ADMIN_UID = 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2';
@@ -44,7 +45,8 @@ async function obtenerSesion(idToken) {
   if (!usuario) return null;
   return {
     uid: usuario.localId,
-    email: usuario.email || '',
+    // Con Google el mail a veces viene solo en los datos del proveedor
+    email: usuario.email || usuario.providerUserInfo?.find((p) => p.email)?.email || '',
     creadaEn: Number(usuario.createdAt) || 0
   };
 }
@@ -204,6 +206,27 @@ export default async function handler(req, res) {
   if (sesion.uid !== ADMIN_UID) {
     return res.status(403).json({ error: 'No autorizado', codigo: 'no_autorizado' });
   }
+  // Completa el mail de las cuentas que quedaron guardadas sin él (entraron con Google)
+  if (tipo === 'completar_mails') {
+    try {
+      const db = baseDeDatos();
+      const sinMail = await db.collection('usuarios').where('email', '==', '').get();
+      const completadas = [];
+      for (const documento of sinMail.docs) {
+        const cuenta = await getAuth().getUser(documento.id).catch(() => null);
+        const mail = cuenta?.email || cuenta?.providerData.find((p) => p.email)?.email;
+        if (!mail) continue;
+        await documento.ref.update({ email: mail });
+        const { estado, rol: rolCuenta, nombre: nombreCuenta, nombreCompleto } = documento.data();
+        completadas.push({ uid: documento.id, email: mail, estado, rol: rolCuenta, nombre: nombreCuenta || '', nombreCompleto: nombreCompleto || nombreCuenta || '' });
+      }
+      return res.status(200).json({ completadas });
+    } catch (error) {
+      console.error('Error completando mails:', error);
+      return res.status(500).json({ error: 'No se pudieron completar los mails' });
+    }
+  }
+
   // Cursos aprobados o rechazados (mail de texto simple a la institución)
   if (tipo === 'curso_aprobado' || tipo === 'curso_rechazado') {
     const { titulo, instructor } = req.body || {};

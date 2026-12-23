@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase'; // Asegurate de que esta ruta apunte a tu archivo de configuración de Firebase
+import { mailDeCuenta } from '../utils/completarCuenta';
 
 const AuthContext = createContext();
 
@@ -25,7 +26,14 @@ export function AuthProvider({ children, loadingFallback = null }) {
           
           if (docSnap.exists()) {
             // Unimos el UID con los datos de Firestore (nombre, rol, slug, etc)
-            setCurrentUser({ uid: user.uid, ...docSnap.data() });
+            const datos = docSnap.data();
+            // Si la cuenta quedó guardada sin mail, lo completamos con el de Google
+            const mail = mailDeCuenta(user);
+            if (!datos.email && mail) {
+              updateDoc(docRef, { email: mail }).catch((e) => console.error('No se pudo completar el mail:', e));
+              datos.email = mail;
+            }
+            setCurrentUser({ uid: user.uid, ...datos });
           } else {
             // Tiene cuenta en Authentication pero no documento en "usuarios": lo marcamos
             // para llevarlo a elegir su tipo de cuenta (ver pages/CompletarCuenta.jsx)

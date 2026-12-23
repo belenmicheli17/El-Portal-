@@ -5,7 +5,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { auth, db, registrarEvento } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { MENSAJE_FALLA_DATOS } from '../utils/erroresLogin';
-import { crearDocumentoUsuario, rutaCuestionario } from '../utils/completarCuenta';
+import { crearDocumentoUsuario, rutaCuestionario, mailDeCuenta } from '../utils/completarCuenta';
 import BotonAvisarProblema from '../components/BotonAvisarProblema';
 
 import CirculoCarga from '../components/CirculoCarga';
@@ -58,7 +58,7 @@ export default function CompletarCuenta() {
           navigate(snap.data()?.rol === 'admin' ? '/admin' : '/ecosistema', { replace: true });
           return;
         }
-        setEmail(user.email || '');
+        setEmail(mailDeCuenta(user));
         setEstado('elegir');
       } catch (error) {
         console.error('No se pudo revisar la cuenta:', error);

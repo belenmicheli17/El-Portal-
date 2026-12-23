@@ -69,6 +69,29 @@ export default function Validaciones() {
   // ----- Carga: todas las solicitudes de verificación que están pendientes -----
   useEffect(() => {
     const cargarPendientes = async () => {
+      // Primero completamos los mails que falten. A quienes ya estaban aprobados no les llegó
+      // el aviso, así que aparecen arriba con el botón "Reenviar mail"
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const respuesta = await fetch('/api/enviar-mail', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ tipo: 'completar_mails' })
+        });
+        if (respuesta.ok) {
+          const { completadas = [] } = await respuesta.json();
+          setMailsFallidos(completadas.filter((c) => c.estado === 'activo').map((c) => ({
+            uid: c.uid,
+            nombre: c.nombreCompleto || c.email,
+            tipo: 'aprobación',
+            motivo: `faltaba el mail en la cuenta; ya se completó (${c.email})`,
+            cuerpo: { tipo: 'aprobacion', email: c.email, nombre: c.nombre || c.nombreCompleto, rol: c.rol }
+          })));
+        }
+      } catch (error) {
+        console.error('No se pudieron completar los mails:', error);
+      }
+
       try {
         const consulta = query(collection(db, 'verificaciones'), where('estado', '==', 'pendiente'));
         const snap = await getDocs(consulta);
