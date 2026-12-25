@@ -109,7 +109,7 @@ export default function PerfilAlumnx() {
         </button>
 
         {/* Aviso para la dueña mientras espera la verificación */}
-        {esDuena && data.visible === false && (
+        {esDuena && data.visible === false && !currentUser?.esPrueba && (
           <div className="bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-2xl px-4 py-3 text-[15px] md:text-[14px] font-medium leading-snug flex gap-2">
             <Clock className="w-4 h-4 shrink-0 mt-0.5" />
             <span>Estamos verificando tu comprobante. Cuando te aprobemos vas a poder postularte en la Bolsa.</span>

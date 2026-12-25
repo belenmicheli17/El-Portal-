@@ -6,7 +6,7 @@ import {
   Activity, ChevronRight, Clock, AlertCircle, Repeat, Stethoscope, Store, UserPlus, ChevronDown, GraduationCap, ExternalLink
 } from 'lucide-react';
 import { db } from '../../firebase';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { provinciaCorta } from '../../utils/bolsa';
 
 import CirculoCarga from '../../components/CirculoCarga';
@@ -136,6 +136,15 @@ export default function DashboardAdmin() {
           usuariosSnapCompleto.docs.filter(d => d.data().esPrueba === true).map(d => d.id)
         );
         const usuariosSnap = { docs: usuariosSnapCompleto.docs.filter(d => d.data().esPrueba !== true) };
+        // La cuenta de prueba de estudiante nunca se muestra al público: si quedó visible, se oculta sola
+        await Promise.all(usuariosSnapCompleto.docs
+          .filter(d => d.data().esPrueba === true && d.data().rol === 'alumnx')
+          .map(async d => {
+            const ref = doc(db, 'alumnos', d.id);
+            const perfil = await getDoc(ref);
+            if (perfil.exists() && perfil.data().visible !== false) await updateDoc(ref, { visible: false });
+          }))
+          .catch(e => console.error('No se pudo ocultar la cuenta de prueba de estudiante:', e));
 // Perfiles que realmente se ven en la Cartilla (misma regla que usa Cartilla.jsx)
 const [profesionalesSnap, clinicasSnap] = await Promise.all([
   getDocs(collection(db, 'profesionales')),
