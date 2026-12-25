@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { LinkSugerencias } from './BuzonSugerencias';
-import { Mail, Facebook, Instagram, Linkedin, Heart, ShieldCheck } from 'lucide-react';
+import { Mail, Facebook, Instagram, Linkedin, Heart, ShieldCheck, Lightbulb } from 'lucide-react';
 
 // Datos de contacto por defecto (si en el panel, Configuración, no se cargó otro)
 const EMAIL_SOPORTE_DEFAULT = 'portalveterinario.ar@gmail.com';
@@ -103,10 +103,12 @@ export default function Footer() {
                   <span className="break-all leading-snug text-[15px] md:text-[13px]">{contacto.email}</span>
                 </a>
               </li>
-              <li>
-                <LinkSugerencias className="flex items-center gap-3 hover:text-white transition-colors text-left text-[15px] md:text-[13px]" texto="💡 Mandanos tu sugerencia" />
-              </li>
             </ul>
+            {/* Mismo botón naranja de sugerencias del inicio, en versión compacta para el pie */}
+            <LinkSugerencias className="mt-4 w-full md:w-auto flex items-center gap-2.5 bg-[#FFF8EC] hover:bg-[#FFF1DC] border border-[#FF9800]/25 rounded-2xl px-3 py-2.5 text-left transition-colors">
+              <span className="w-8 h-8 shrink-0 rounded-xl bg-[#FF9800] flex items-center justify-center"><Lightbulb className="w-4 h-4 text-white" /></span>
+              <span className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[15px] md:text-[12px] leading-tight">Mandanos tu sugerencia</span>
+            </LinkSugerencias>
           </div>
         </div>
 
