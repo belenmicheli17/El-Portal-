@@ -11,12 +11,14 @@
 //  Además (aparte del mail): a los 4 días manda UN aviso push «Te falta poco»
 //  a quien activó los avisos (ver api/_avisoOnboarding.js).
 //
-// Seguridad: solo responde si viene con la clave CRON_SECRET
+// Seguridad: la alarma solo responde si viene con la clave CRON_SECRET
 // (Vercel la manda sola cuando suena la alarma).
+// Además, la admin puede reenviar el mail a una sola cuenta desde el panel (pedido POST con su sesión).
 // ============================================================
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
+import { getAuth } from 'firebase-admin/auth';
 import { correspondeAviso, mandarAvisoOnboarding } from './_avisoOnboarding.js';
 // Diseño único de los mails y texto del «Te falta poco» (antes era la plantilla #6 de Brevo)
 import { REMITENTE } from './_mailHtml.js';
@@ -33,6 +35,9 @@ const DIAS_PARA_RECORDAR_ESTUDIANTES = 7;
 const DIAS_MAXIMOS = 30;
 
 const UN_DIA = 24 * 60 * 60 * 1000;
+
+// UID de la admin (el mismo que usan las reglas de Firestore)
+const ADMIN_UID = 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2';
 
 // Conecta con Firestore con permisos de administrador (credencial guardada en Vercel)
 function obtenerFirestore() {
@@ -93,7 +98,45 @@ async function enviarRecordatorio(email, rol) {
   return datos.messageId || '';
 }
 
+// Botón «Reenviar mail» del panel: manda el recordatorio a UNA cuenta, sin importar cuánto pasó
+async function reenviarAUna(req, res) {
+  try {
+    const db = obtenerFirestore();
+    const idToken = String(req.headers.authorization || '').replace(/^Bearer /, '');
+    let quien = null;
+    try { quien = (await getAuth().verifyIdToken(idToken)).uid; } catch { quien = null; }
+    if (quien !== ADMIN_UID) return res.status(401).json({ error: 'No autorizado' });
+
+    const uid = String(req.body?.uid || '');
+    if (!uid) return res.status(400).json({ error: 'Falta indicar la cuenta' });
+    const documento = await db.collection('usuarios').doc(uid).get();
+    const usuario = documento.exists ? documento.data() : null;
+    if (!usuario || usuario.onboardingCompleto !== false || usuario.esPrueba === true || !usuario.email
+      || !['profesional', 'clinica', 'alumnx'].includes(usuario.rol)) {
+      return res.status(400).json({ error: 'A esta cuenta no le corresponde el recordatorio' });
+    }
+
+    const messageId = usuario.rol === 'alumnx'
+      ? await enviarRecordatorioEstudiante(usuario.email, usuario.nombre)
+      : await enviarRecordatorio(usuario.email, usuario.rol);
+    const fecha = new Date().toISOString();
+    await documento.ref.update({
+      recordatorioEnviado: true,
+      recordatorioFecha: fecha,
+      recordatorioMessageId: messageId,
+      recordatorioError: FieldValue.delete(),
+      recordatorioErrorFecha: FieldValue.delete()
+    });
+    return res.status(200).json({ ok: true, fecha });
+  } catch (error) {
+    console.error('No se pudo reenviar el recordatorio:', error);
+    return res.status(500).json({ error: 'No se pudo mandar el mail' });
+  }
+}
+
 export default async function handler(req, res) {
+  if (req.method === 'POST') return reenviarAUna(req, res);
+
   // 1) Solo Vercel (con la clave secreta) puede despertar esta función
   const encabezado = req.headers.authorization || '';
   if (!process.env.CRON_SECRET || encabezado !== `Bearer ${process.env.CRON_SECRET}`) {

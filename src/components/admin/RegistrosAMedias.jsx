@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { ClipboardList, Bell, BellOff, Mail, ChevronDown, Copy, Check } from 'lucide-react';
 import { avanceDelAlta, textoComoVolvio } from '../../data/pasosOnboarding';
+import { auth } from '../../firebase';
 
 // ============================================================
 // «Registros a medias» (panel admin > Usuarios)
 // Quienes empezaron el alta y no la terminaron (onboardingCompleto en false):
 // en qué paso quedaron, cuánto completaron, cuándo se registraron y qué recordatorios les llegaron.
 // Usa la lista de usuarios que ya carga GestionUsuarios (no hace lecturas aparte).
+// El botón «Reenviar mail» usa api/recordatorio-onboarding.js.
 // Va en: src/components/admin/RegistrosAMedias.jsx
 // ============================================================
 const TIPOS = { profesional: 'Profesional', clinica: 'Clínica', alumnx: 'Estudiante' };
@@ -46,6 +48,27 @@ export default function RegistrosAMedias({ usuarios = [], cargando = false }) {
   const [abierto, setAbierto] = useState(false);
   const [cantidad, setCantidad] = useState(POR_TANDA);
   const [mailCopiado, setMailCopiado] = useState('');
+  // Estado del botón por cuenta: { uid: { enviando, fecha, error } }
+  const [envios, setEnvios] = useState({});
+
+  const reenviar = async (u) => {
+    if (!window.confirm(`¿Mandar el mail «Te falta poco» a ${u.email}?`)) return;
+    setEnvios((e) => ({ ...e, [u.uid]: { enviando: true } }));
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const respuesta = await fetch('/api/recordatorio-onboarding', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ uid: u.uid })
+      });
+      const datos = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) throw new Error(datos.error || `Error ${respuesta.status}`);
+      setEnvios((e) => ({ ...e, [u.uid]: { fecha: datos.fecha } }));
+    } catch (error) {
+      console.error('No se pudo reenviar el mail:', error);
+      setEnvios((e) => ({ ...e, [u.uid]: { error: true } }));
+    }
+  };
 
   // Solo los tipos de cuenta que tienen cuestionario de alta, sin las cuentas de prueba
   const aMedias = usuarios
@@ -113,6 +136,8 @@ export default function RegistrosAMedias({ usuarios = [], cargando = false }) {
                   {visibles.map((u) => {
                     const nombre = String(u.nombreCompleto || [u.nombre, u.apellido].filter(Boolean).join(' ') || '').trim();
                     const a = u._avance;
+                    const envio = envios[u.uid] || {};
+                    const mailEnviado = !!envio.fecha || u.recordatorioEnviado === true;
                     return (
                       <tr key={u.uid} className="align-top">
                         {/* Nombre, mail y tipo de cuenta */}
@@ -169,13 +194,27 @@ export default function RegistrosAMedias({ usuarios = [], cargando = false }) {
                             {u.avisoRecordatorioEnviado === true && (
                               <Etiqueta title="Aviso push «Te falta poco» (a los 4 días)"><Bell className="w-3 h-3" /> Aviso 4 días {fechaCorta(u.avisoRecordatorioFecha)}</Etiqueta>
                             )}
-                            {u.recordatorioEnviado === true && (
-                              <Etiqueta title={u.recordatorioMessageId ? `Brevo aceptó el mail (comprobante ${u.recordatorioMessageId}). No confirma que haya llegado a la bandeja.` : 'Mail «Te falta poco»'}><Mail className="w-3 h-3" /> Mail enviado {fechaCorta(u.recordatorioFecha)}</Etiqueta>
+                            {mailEnviado && (
+                              <Etiqueta title={u.recordatorioMessageId ? `Brevo aceptó el mail (comprobante ${u.recordatorioMessageId}). No confirma que haya llegado a la bandeja.` : 'Mail «Te falta poco»'}><Mail className="w-3 h-3" /> Mail enviado {fechaCorta(envio.fecha || u.recordatorioFecha)}</Etiqueta>
                             )}
-                            {u.recordatorioEnviado !== true && u.recordatorioError && (
+                            {!mailEnviado && u.recordatorioError && (
                               <Etiqueta tono="rojo" title={`${u.recordatorioError}. Se vuelve a intentar mañana.`}><Mail className="w-3 h-3" /> Mail falló {fechaCorta(u.recordatorioErrorFecha)}</Etiqueta>
                             )}
                           </div>
+                          {u.email && (
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => reenviar(u)}
+                                disabled={envio.enviando || !!envio.fecha}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2D6A6A]/30 text-[12px] font-bold text-[#2D6A6A] hover:bg-[#2D6A6A]/10 disabled:opacity-50 cursor-pointer disabled:cursor-default whitespace-nowrap"
+                              >
+                                <Mail className="w-3.5 h-3.5" />
+                                {envio.enviando ? 'Enviando…' : envio.fecha ? 'Enviado' : mailEnviado ? 'Reenviar mail' : 'Enviar mail'}
+                              </button>
+                              {envio.error && <span className="text-[12px] font-medium text-red-600">No se pudo enviar</span>}
+                            </div>
+                          )}
                         </td>
                       </tr>
                     );
