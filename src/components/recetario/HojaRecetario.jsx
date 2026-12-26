@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { IdCard, Mail, Phone, MapPin } from 'lucide-react';
-import '@fontsource/alex-brush/400.css';
 import '@fontsource/lora/400.css';
 import '@fontsource/lora/400-italic.css';
 import '@fontsource/lora/500.css';
@@ -12,7 +11,6 @@ import '@fontsource/atkinson-hyperlegible/700.css';
 
 const LORA = "'Lora', serif";
 const ATK = "'Atkinson Hyperlegible', sans-serif";
-const CURSIVA = "'Alex Brush', cursive"; // "Veterinaria" y la especialidad
 const PT = 0.3528; // un punto de imprenta, en milímetros
 const LINEA = 1.2 * PT; // todas las líneas tienen el mismo grosor
 const GRIS = '#333333';
@@ -20,9 +18,9 @@ const ICONOS = { matricula: IdCard, mail: Mail, telefono: Phone, provincia: MapP
 const ICONO = 4; // lado del ícono, en milímetros
 
 // Mide cuánto ocupa un texto, para achicarlo si no entra
-function ancho(texto, tam, familia, peso = 400) {
+function ancho(texto, tam, familia, peso = 400, estilo = '') {
   const ctx = document.createElement('canvas').getContext('2d');
-  ctx.font = `${peso} 100px ${familia}`;
+  ctx.font = `${estilo} ${peso} 100px ${familia}`;
   return (ctx.measureText(texto).width / 100) * tam;
 }
 const ajustar = (texto, puntos, maximo, familia, peso) => {
@@ -69,7 +67,6 @@ function useLetrasListas() {
   const [listas, setListas] = useState(false);
   useEffect(() => {
     Promise.all([
-      document.fonts.load(`400 20px ${CURSIVA}`),
       document.fonts.load(`400 20px ${LORA}`),
       document.fonts.load(`italic 400 20px ${LORA}`),
       document.fonts.load(`500 20px ${LORA}`),
@@ -103,13 +100,13 @@ export default function HojaRecetario({ datos, color = '#1A3D3D', className = ''
   const tam1 = ajustar(linea1, 31, 120, LORA);
   const apellido = acomodar(linea2, 44, 28, 110, LORA);
   if (apellido.renglones.length > 1) apellido.tam = Math.min(apellido.tam, 34 * PT);
-  const especialidad = acomodar(bajada, 23, 17, 110, CURSIVA);
-  const anchoBajada = Math.max(0, ...especialidad.renglones.map((t) => ancho(t, especialidad.tam, CURSIVA)));
+  const especialidad = acomodar(bajada, 16, 11.5, 110, LORA);
+  const anchoBajada = Math.max(0, ...especialidad.renglones.map((t) => ancho(t, especialidad.tam, LORA)));
 
   // Si el apellido o la especialidad ocupan dos renglones, todo lo de abajo se corre
   const extraApellido = apellido.renglones.length > 1 ? 12 : 0;
-  const yBajada = 47 + extraApellido;
-  const extraBajada = especialidad.renglones.length > 1 ? 7 : 0;
+  const yBajada = 46.5 + extraApellido;
+  const extraBajada = especialidad.renglones.length > 1 ? 6 : 0;
   const ySubrayado = yBajada + extraBajada + 3.5;
 
   // Pie: datos a la izquierda del QR, centrados con él y sin tocar la esquina
@@ -134,13 +131,13 @@ export default function HojaRecetario({ datos, color = '#1A3D3D', className = ''
       <path d="M7 185V203H25" {...linea} />
 
       {/* "Veterinaria / Veterinario" va siempre, arriba del nombre */}
-      <text x="14" y="13" fontFamily={CURSIVA} fontSize={24 * PT} fill={color}>{titulo}</text>
+      <text x="14" y="13" fontFamily={LORA} fontStyle="italic" fontSize={16 * PT} fill={color}>{titulo}</text>
       <text x="14" y="24" fontFamily={LORA} fontSize={tam1} fill={color}>{linea1}</text>
       {apellido.renglones.map((t, i) => (
         <text key={i} x="24" y={38 + i * 12} fontFamily={LORA} fontSize={apellido.tam} fill={color}>{t}</text>
       ))}
       {especialidad.renglones.map((t, i) => (
-        <text key={i} x="24" y={yBajada + i * 7} fontFamily={CURSIVA} fontSize={especialidad.tam} fill={color}>{t}</text>
+        <text key={i} x="24" y={yBajada + i * 6} fontFamily={LORA} fontStyle="italic" fontSize={especialidad.tam} fill={color}>{t}</text>
       ))}
       {bajada && (
         <path d={`M24 ${ySubrayado}H${24 + anchoBajada}`} {...linea} />
