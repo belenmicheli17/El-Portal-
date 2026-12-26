@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
-import HojaRecetario, { LETRAS_NOMBRE } from '../../components/recetario/HojaRecetario';
-import { recetarioProfesional, OPCIONES_PROFESIONAL, MOSTRAR_POR_DEFECTO, LARGO_NOTA, TITULOS } from '../../components/recetario/datosRecetario';
+import HojaRecetario from '../../components/recetario/HojaRecetario';
+import { recetarioProfesional, OPCIONES_PROFESIONAL, MOSTRAR_POR_DEFECTO, LARGO_NOTA, TITULOS, LETRAS_NOMBRE } from '../../components/recetario/datosRecetario';
 
 const EJEMPLO = {
   nombre: 'María Fernanda', apellido: 'González', especialidad: 'Cirujana traumatóloga',

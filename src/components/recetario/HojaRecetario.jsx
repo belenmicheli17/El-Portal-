@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { IdCard, Mail, Phone, MapPin } from 'lucide-react';
+import { LETRAS_NOMBRE } from './datosRecetario';
 import '@fontsource/pinyon-script/400.css';
 import '@fontsource/dancing-script/400.css';
 import '@fontsource/niconne/400.css';
@@ -14,13 +15,6 @@ import '@fontsource/atkinson-hyperlegible/700.css';
 
 const LORA = "'Lora', serif";
 const ATK = "'Atkinson Hyperlegible', sans-serif";
-// Letras posibles para el nombre. "escala" compensa que algunas cursivas se ven más chicas.
-export const LETRAS_NOMBRE = {
-  clasica: { label: 'Clásica', familia: LORA, escala: 1 },
-  caligrafica: { label: 'Caligráfica', familia: "'Pinyon Script', cursive", escala: 1.15 },
-  cursiva: { label: 'Cursiva clara', familia: "'Dancing Script', cursive", escala: 1.03 },
-  retro: { label: 'Cursiva firme', familia: "'Niconne', cursive", escala: 1.15 },
-};
 const PT = 0.3528; // un punto de imprenta, en milímetros
 const LINEA = 1.2 * PT; // todas las líneas tienen el mismo grosor
 const GRIS = '#333333';
