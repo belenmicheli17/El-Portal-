@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
-import HojaRecetario from '../../components/recetario/HojaRecetario';
-import { recetarioProfesional, OPCIONES_PROFESIONAL, MOSTRAR_POR_DEFECTO, LARGO_NOTA } from '../../components/recetario/datosRecetario';
+import HojaRecetario, { LETRAS_NOMBRE } from '../../components/recetario/HojaRecetario';
+import { recetarioProfesional, OPCIONES_PROFESIONAL, MOSTRAR_POR_DEFECTO, LARGO_NOTA, TITULOS } from '../../components/recetario/datosRecetario';
 
 const EJEMPLO = {
   nombre: 'María Fernanda', apellido: 'González', especialidad: 'Cirujana traumatóloga',
   tipoMatricula: 'MP', matricula: '0000', tipoMatricula2: 'MN', matricula2: '0000',
-  emailContacto: 'nombre.apellido@mail.com', whatsappNum: '11 0000 0000', provincia: 'Buenos Aires', slug: '', notaRecetario: '',
+  emailContacto: 'nombre.apellido@mail.com', whatsappNum: '11 0000 0000', provincia: 'Buenos Aires', slug: '', notaRecetario: '', tituloGenero: 'veterinaria',
 };
 
 const CAMPOS = [
@@ -19,6 +19,7 @@ const CAMPOS = [
 ];
 
 const COLORES = ['#1A3D3D', '#1F2A44', '#5A2A3C', '#4A3728', '#111111'];
+const LUGARES = { arriba: 'Arriba del nombre', debajo: 'Debajo del nombre', matricula: 'Arriba de la matrícula' };
 const TAMANOS = { A5: '148mm 210mm', A6: '105mm 148mm' };
 
 export default function Recetario() {
@@ -26,6 +27,8 @@ export default function Recetario() {
   const [mostrar, setMostrar] = useState(MOSTRAR_POR_DEFECTO);
   const [color, setColor] = useState(COLORES[0]);
   const [tamano, setTamano] = useState('A5');
+  const [letra, setLetra] = useState('clasica');
+  const [lugarTitulo, setLugarTitulo] = useState('debajo');
   const datos = recetarioProfesional(perfil, mostrar);
 
   return (
@@ -63,6 +66,20 @@ export default function Recetario() {
             </div>
           </div>
 
+          {[
+            ['Cómo dice', perfil.tituloGenero, (v) => setPerfil({ ...perfil, tituloGenero: v }), TITULOS],
+            ['Dónde va', lugarTitulo, setLugarTitulo, LUGARES],
+            ['Letra del nombre', letra, setLetra, Object.fromEntries(Object.entries(LETRAS_NOMBRE).map(([k, v]) => [k, v.label]))],
+          ].map(([label, valor, cambiar, opciones]) => (
+            <label key={label} className="block text-[13px] font-bold text-[#1A3D3D]">
+              {label}
+              <select value={valor} onChange={(e) => cambiar(e.target.value)}
+                className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-[16px] font-normal text-[#333333] bg-white">
+                {Object.entries(opciones).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </label>
+          ))}
+
           <div className="flex items-center gap-2">
             {COLORES.map((c) => (
               <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Color ${c}`}
@@ -85,7 +102,7 @@ export default function Recetario() {
           </button>
         </div>
 
-        <HojaRecetario datos={datos} color={color} className="w-full h-auto rounded-md shadow-lg" />
+        <HojaRecetario datos={datos} color={color} letra={letra} lugarTitulo={lugarTitulo} className="w-full h-auto rounded-md shadow-lg" />
       </div>
 
       {/* Copia que solo aparece al imprimir: la hoja sola, a tamaño real */}
@@ -101,7 +118,7 @@ export default function Recetario() {
               .hoja-impresion svg { display: block; width: 100vw; height: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             }
           `}</style>
-          <HojaRecetario datos={datos} color={color} />
+          <HojaRecetario datos={datos} color={color} letra={letra} lugarTitulo={lugarTitulo} />
         </div>,
         document.body
       )}

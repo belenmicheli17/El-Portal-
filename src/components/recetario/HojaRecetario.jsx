@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { IdCard, Mail, Phone, MapPin } from 'lucide-react';
+import '@fontsource/pinyon-script/400.css';
+import '@fontsource/dancing-script/400.css';
+import '@fontsource/niconne/400.css';
 import '@fontsource/lora/400.css';
 import '@fontsource/lora/400-italic.css';
 import '@fontsource/lora/500.css';
@@ -11,6 +14,13 @@ import '@fontsource/atkinson-hyperlegible/700.css';
 
 const LORA = "'Lora', serif";
 const ATK = "'Atkinson Hyperlegible', sans-serif";
+// Letras posibles para el nombre. "escala" compensa que algunas cursivas se ven más chicas.
+export const LETRAS_NOMBRE = {
+  clasica: { label: 'Clásica', familia: LORA, escala: 1 },
+  caligrafica: { label: 'Caligráfica', familia: "'Pinyon Script', cursive", escala: 1.15 },
+  cursiva: { label: 'Cursiva clara', familia: "'Dancing Script', cursive", escala: 1.03 },
+  retro: { label: 'Cursiva firme', familia: "'Niconne', cursive", escala: 1.15 },
+};
 const PT = 0.3528; // un punto de imprenta, en milímetros
 const LINEA = 1.2 * PT; // todas las líneas tienen el mismo grosor
 const GRIS = '#333333';
@@ -67,7 +77,7 @@ function useLetrasListas() {
   const [listas, setListas] = useState(false);
   useEffect(() => {
     Promise.all([
-      document.fonts.load(`400 20px ${LORA}`),
+      ...Object.values(LETRAS_NOMBRE).map((l) => document.fonts.load(`400 20px ${l.familia}`)),
       document.fonts.load(`italic 400 20px ${LORA}`),
       document.fonts.load(`500 20px ${LORA}`),
       document.fonts.load(`400 20px ${ATK}`),
@@ -93,25 +103,30 @@ function Qr({ url, x, y, lado, color }) {
   );
 }
 
-export default function HojaRecetario({ datos, color = '#1A3D3D', className = '' }) {
+export default function HojaRecetario({ datos, color = '#1A3D3D', letra = 'clasica', lugarTitulo = 'debajo', className = '' }) {
   useLetrasListas(); // al terminar de cargar, se vuelve a dibujar con las medidas reales
-  const { linea1, linea2, bajada, destacado, contacto, qrUrl, nota } = datos;
+  const { titulo, linea1, linea2, bajada, destacado, contacto, qrUrl, nota } = datos;
 
-  const tam1 = ajustar(linea1, 31, 120, LORA);
-  const apellido = acomodar(linea2, 44, 28, 110, LORA);
-  if (apellido.renglones.length > 1) apellido.tam = Math.min(apellido.tam, 34 * PT);
+  const { familia, escala } = LETRAS_NOMBRE[letra] || LETRAS_NOMBRE.clasica;
+  const tam1 = ajustar(linea1, 31 * escala, 120, familia);
+  const apellido = acomodar(linea2, 44 * escala, 28 * escala, 110, familia);
+  if (apellido.renglones.length > 1) apellido.tam = Math.min(apellido.tam, 34 * escala * PT);
   const especialidad = acomodar(bajada, 15, 11, 110, LORA, 500);
   const anchoBajada = Math.max(0, ...especialidad.renglones.map((t) => ancho(t, especialidad.tam, LORA, 500)));
 
   // Si el apellido o la especialidad ocupan dos renglones, todo lo de abajo se corre
   const extraApellido = apellido.renglones.length > 1 ? 12 : 0;
-  const yBajada = 46 + extraApellido;
+  const extraTitulo = lugarTitulo === 'debajo' ? 6 : 0;
+  const yTitulo = lugarTitulo === 'arriba' ? 13 : 46 + extraApellido;
+  const yBajada = 46 + extraApellido + extraTitulo;
   const extraBajada = especialidad.renglones.length > 1 ? 6 : 0;
-  const ySubrayado = yBajada + extraBajada + 3;
+  const ySubrayado = (bajada ? yBajada + extraBajada : yTitulo) + 3;
+  const anchoTitulo = ancho(titulo, 15 * PT, LORA, 500);
 
   // Pie: datos a la izquierda del QR, centrados con él y sin tocar la esquina
   const maxPie = 62;
   const pie = [
+    lugarTitulo === 'matricula' && { id: 'titulo', icono: '', texto: titulo, puntos: 13, peso: 700, color },
     destacado && { icono: 'matricula', texto: destacado, puntos: 13, peso: 700, color },
     ...contacto.flatMap((c) => partirMail(c, maxPie)).map((c) => ({ ...c, puntos: 12, peso: 400, color: GRIS })),
   ].filter(Boolean);
@@ -124,26 +139,27 @@ export default function HojaRecetario({ datos, color = '#1A3D3D', className = ''
   const linea = { stroke: color, strokeWidth: LINEA, fill: 'none' };
 
   return (
-    <svg viewBox="0 0 148 210" className={className} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Recetario">
+    <svg viewBox="0 0 148 210" fontWeight="400" className={className} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Recetario">
       <rect width="148" height="210" fill="#FFFFFF" />
       {/* Esquinas */}
       <path d="M123 7H141V25" {...linea} />
       <path d="M7 185V203H25" {...linea} />
 
-      <text x="14" y="24" fontFamily={LORA} fontSize={tam1} fill={color}>{linea1}</text>
+      <text x="14" y="24" fontFamily={familia} fontSize={tam1} fill={color}>{linea1}</text>
       {apellido.renglones.map((t, i) => (
-        <text key={i} x="24" y={38 + i * 12} fontFamily={LORA} fontSize={apellido.tam} fill={color}>{t}</text>
+        <text key={i} x="24" y={38 + i * 12} fontFamily={familia} fontSize={apellido.tam} fill={color}>{t}</text>
       ))}
-      {especialidad.renglones.length > 0 && (
-        <>
-          {especialidad.renglones.map((t, i) => (
-            <text key={i} x="24" y={yBajada + i * 6} fontFamily={LORA} fontWeight="500" fontSize={especialidad.tam} fill={color}>{t}</text>
-          ))}
-          <path d={`M24 ${ySubrayado}H${24 + anchoBajada}`} {...linea} />
-        </>
+      {lugarTitulo !== 'matricula' && (
+        <text x={lugarTitulo === 'arriba' ? 14 : 24} y={yTitulo} fontFamily={LORA} fontWeight="500" fontSize={15 * PT} fill={color}>{titulo}</text>
+      )}
+      {especialidad.renglones.map((t, i) => (
+        <text key={i} x="24" y={yBajada + i * 6} fontFamily={LORA} fontWeight="500" fontSize={especialidad.tam} fill={color}>{t}</text>
+      ))}
+      {(bajada || lugarTitulo === 'debajo') && (
+        <path d={`M24 ${ySubrayado}H${24 + Math.max(anchoBajada, lugarTitulo === 'debajo' ? anchoTitulo : 0)}`} {...linea} />
       )}
 
-      <text x="14" y={64 + extraApellido + extraBajada} fontFamily={LORA} fontStyle="italic" fontSize={17 * PT} fill={GRIS}>Rp./</text>
+      <text x="14" y={64 + extraApellido + extraTitulo + extraBajada} fontFamily={LORA} fontStyle="italic" fontSize={17 * PT} fill={GRIS}>Rp./</text>
 
       {nota1.renglones.map((t, i) => (
         <text key={i} x="14" y={173 - (nota1.renglones.length - 1 - i) * 4.8} fontFamily={ATK} fontSize={nota1.tam} fill={GRIS}>{t}</text>

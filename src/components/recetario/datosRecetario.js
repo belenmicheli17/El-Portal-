@@ -15,6 +15,9 @@ export const OPCIONES_PROFESIONAL = [
   { id: 'provincia', label: 'Provincia' },
 ];
 
+// La palabra "veterinario/a" va siempre. Sale del perfil (tituloGenero) y se puede cambiar.
+export const TITULOS = { veterinaria: 'Veterinaria', veterinario: 'Veterinario', neutro: 'Veterinaria/o' };
+
 export const MOSTRAR_POR_DEFECTO = {
   especialidad: true, matricula2: false, mail: true, whatsapp: false, provincia: false,
 };
@@ -31,6 +34,7 @@ export function recetarioProfesional(perfil, mostrar = MOSTRAR_POR_DEFECTO) {
   ].filter(Boolean).join('  ·  ');
 
   return {
+    titulo: TITULOS[perfil.tituloGenero] || TITULOS.neutro,
     linea1: limpio(perfil.nombre),
     linea2: limpio(perfil.apellido),
     bajada: mostrar.especialidad ? limpio(perfil.especialidad) : '',
