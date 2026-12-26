@@ -93,7 +93,7 @@ function Qr({ url, x, y, lado, color }) {
   );
 }
 
-export default function HojaRecetario({ datos, color = '#1A3D3D', lugarTitulo = 'debajo', className = '' }) {
+export default function HojaRecetario({ datos, color = '#1A3D3D', className = '' }) {
   useLetrasListas(); // al terminar de cargar, se vuelve a dibujar con las medidas reales
   const { titulo, linea1, linea2, bajada, destacado, contacto, qrUrl, nota } = datos;
 
@@ -105,17 +105,13 @@ export default function HojaRecetario({ datos, color = '#1A3D3D', lugarTitulo = 
 
   // Si el apellido o la especialidad ocupan dos renglones, todo lo de abajo se corre
   const extraApellido = apellido.renglones.length > 1 ? 12 : 0;
-  const extraTitulo = lugarTitulo === 'debajo' ? 6 : 0;
-  const yTitulo = lugarTitulo === 'arriba' ? 13 : 46 + extraApellido;
-  const yBajada = 46 + extraApellido + extraTitulo;
+  const yBajada = 46 + extraApellido;
   const extraBajada = especialidad.renglones.length > 1 ? 6 : 0;
-  const ySubrayado = (bajada ? yBajada + extraBajada : yTitulo) + 3;
-  const anchoTitulo = ancho(titulo, 15 * PT, LORA, 500);
+  const ySubrayado = yBajada + extraBajada + 3;
 
   // Pie: datos a la izquierda del QR, centrados con él y sin tocar la esquina
   const maxPie = 62;
   const pie = [
-    lugarTitulo === 'matricula' && { id: 'titulo', icono: '', texto: titulo, puntos: 13, peso: 700, color },
     destacado && { icono: 'matricula', texto: destacado, puntos: 13, peso: 700, color },
     ...contacto.flatMap((c) => partirMail(c, maxPie)).map((c) => ({ ...c, puntos: 12, peso: 400, color: GRIS })),
   ].filter(Boolean);
@@ -134,21 +130,20 @@ export default function HojaRecetario({ datos, color = '#1A3D3D', lugarTitulo = 
       <path d="M123 7H141V25" {...linea} />
       <path d="M7 185V203H25" {...linea} />
 
+      {/* "Veterinaria / Veterinario" va siempre, arriba del nombre */}
+      <text x="14" y="13" fontFamily={LORA} fontWeight="500" fontSize={15 * PT} fill={color}>{titulo}</text>
       <text x="14" y="24" fontFamily={LORA} fontSize={tam1} fill={color}>{linea1}</text>
       {apellido.renglones.map((t, i) => (
         <text key={i} x="24" y={38 + i * 12} fontFamily={LORA} fontSize={apellido.tam} fill={color}>{t}</text>
       ))}
-      {lugarTitulo !== 'matricula' && (
-        <text x={lugarTitulo === 'arriba' ? 14 : 24} y={yTitulo} fontFamily={LORA} fontWeight="500" fontSize={15 * PT} fill={color}>{titulo}</text>
-      )}
       {especialidad.renglones.map((t, i) => (
         <text key={i} x="24" y={yBajada + i * 6} fontFamily={LORA} fontWeight="500" fontSize={especialidad.tam} fill={color}>{t}</text>
       ))}
-      {(bajada || lugarTitulo === 'debajo') && (
-        <path d={`M24 ${ySubrayado}H${24 + Math.max(anchoBajada, lugarTitulo === 'debajo' ? anchoTitulo : 0)}`} {...linea} />
+      {bajada && (
+        <path d={`M24 ${ySubrayado}H${24 + anchoBajada}`} {...linea} />
       )}
 
-      <text x="14" y={64 + extraApellido + extraTitulo + extraBajada} fontFamily={LORA} fontStyle="italic" fontSize={17 * PT} fill={GRIS}>Rp./</text>
+      <text x="14" y={64 + extraApellido + extraBajada} fontFamily={LORA} fontStyle="italic" fontSize={17 * PT} fill={GRIS}>Rp./</text>
 
       {nota1.renglones.map((t, i) => (
         <text key={i} x="14" y={173 - (nota1.renglones.length - 1 - i) * 4.8} fontFamily={ATK} fontSize={nota1.tam} fill={GRIS}>{t}</text>
