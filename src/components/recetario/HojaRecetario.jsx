@@ -101,7 +101,7 @@ export default function HojaRecetario({ datos, color = '#1A3D3D', className = ''
   const apellido = acomodar(linea2, 44, 28, 110, LORA);
   if (apellido.renglones.length > 1) apellido.tam = Math.min(apellido.tam, 34 * PT);
   const especialidad = acomodar(bajada, 16, 11.5, 110, LORA);
-  const anchoBajada = Math.max(0, ...especialidad.renglones.map((t) => ancho(t, especialidad.tam, LORA)));
+  const anchoBajada = Math.max(0, ...especialidad.renglones.map((t) => ancho(t, especialidad.tam, LORA, 400, 'italic')));
 
   // Si el apellido o la especialidad ocupan dos renglones, todo lo de abajo se corre
   const extraApellido = apellido.renglones.length > 1 ? 12 : 0;
