@@ -24,14 +24,6 @@ export const MOSTRAR_POR_DEFECTO = {
 
 export const LARGO_NOTA = 120;
 
-// Letras posibles para el nombre. "escala" compensa que algunas cursivas se ven más chicas.
-export const LETRAS_NOMBRE = {
-  clasica: { label: 'Clásica', familia: "'Lora', serif", escala: 1 },
-  caligrafica: { label: 'Caligráfica', familia: "'Pinyon Script', cursive", escala: 1.15 },
-  cursiva: { label: 'Cursiva clara', familia: "'Dancing Script', cursive", escala: 1.03 },
-  retro: { label: 'Cursiva firme', familia: "'Niconne', cursive", escala: 1.15 },
-};
-
 const limpio = (t) => (t || '').trim().replace(/\s+/g, ' ');
 const matricula = (tipo, numero) => (limpio(numero) ? `${(tipo || 'MP') === 'MN' ? 'M.N.' : 'M.P.'} ${limpio(numero)}` : '');
 

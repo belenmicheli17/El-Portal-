@@ -3,10 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { IdCard, Mail, Phone, MapPin } from 'lucide-react';
-import { LETRAS_NOMBRE } from './datosRecetario';
-import '@fontsource/pinyon-script/400.css';
-import '@fontsource/dancing-script/400.css';
-import '@fontsource/niconne/400.css';
 import '@fontsource/lora/400.css';
 import '@fontsource/lora/400-italic.css';
 import '@fontsource/lora/500.css';
@@ -71,7 +67,7 @@ function useLetrasListas() {
   const [listas, setListas] = useState(false);
   useEffect(() => {
     Promise.all([
-      ...Object.values(LETRAS_NOMBRE).map((l) => document.fonts.load(`400 20px ${l.familia}`)),
+      document.fonts.load(`400 20px ${LORA}`),
       document.fonts.load(`italic 400 20px ${LORA}`),
       document.fonts.load(`500 20px ${LORA}`),
       document.fonts.load(`400 20px ${ATK}`),
@@ -97,14 +93,13 @@ function Qr({ url, x, y, lado, color }) {
   );
 }
 
-export default function HojaRecetario({ datos, color = '#1A3D3D', letra = 'clasica', lugarTitulo = 'debajo', className = '' }) {
+export default function HojaRecetario({ datos, color = '#1A3D3D', lugarTitulo = 'debajo', className = '' }) {
   useLetrasListas(); // al terminar de cargar, se vuelve a dibujar con las medidas reales
   const { titulo, linea1, linea2, bajada, destacado, contacto, qrUrl, nota } = datos;
 
-  const { familia, escala } = LETRAS_NOMBRE[letra] || LETRAS_NOMBRE.clasica;
-  const tam1 = ajustar(linea1, 31 * escala, 120, familia);
-  const apellido = acomodar(linea2, 44 * escala, 28 * escala, 110, familia);
-  if (apellido.renglones.length > 1) apellido.tam = Math.min(apellido.tam, 34 * escala * PT);
+  const tam1 = ajustar(linea1, 31, 120, LORA);
+  const apellido = acomodar(linea2, 44, 28, 110, LORA);
+  if (apellido.renglones.length > 1) apellido.tam = Math.min(apellido.tam, 34 * PT);
   const especialidad = acomodar(bajada, 15, 11, 110, LORA, 500);
   const anchoBajada = Math.max(0, ...especialidad.renglones.map((t) => ancho(t, especialidad.tam, LORA, 500)));
 
@@ -139,9 +134,9 @@ export default function HojaRecetario({ datos, color = '#1A3D3D', letra = 'clasi
       <path d="M123 7H141V25" {...linea} />
       <path d="M7 185V203H25" {...linea} />
 
-      <text x="14" y="24" fontFamily={familia} fontSize={tam1} fill={color}>{linea1}</text>
+      <text x="14" y="24" fontFamily={LORA} fontSize={tam1} fill={color}>{linea1}</text>
       {apellido.renglones.map((t, i) => (
-        <text key={i} x="24" y={38 + i * 12} fontFamily={familia} fontSize={apellido.tam} fill={color}>{t}</text>
+        <text key={i} x="24" y={38 + i * 12} fontFamily={LORA} fontSize={apellido.tam} fill={color}>{t}</text>
       ))}
       {lugarTitulo !== 'matricula' && (
         <text x={lugarTitulo === 'arriba' ? 14 : 24} y={yTitulo} fontFamily={LORA} fontWeight="500" fontSize={15 * PT} fill={color}>{titulo}</text>

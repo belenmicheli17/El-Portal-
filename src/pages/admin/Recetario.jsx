@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
 import HojaRecetario from '../../components/recetario/HojaRecetario';
-import { recetarioProfesional, OPCIONES_PROFESIONAL, MOSTRAR_POR_DEFECTO, LARGO_NOTA, TITULOS, LETRAS_NOMBRE } from '../../components/recetario/datosRecetario';
+import { recetarioProfesional, OPCIONES_PROFESIONAL, MOSTRAR_POR_DEFECTO, LARGO_NOTA, TITULOS } from '../../components/recetario/datosRecetario';
 
 const EJEMPLO = {
   nombre: 'María Fernanda', apellido: 'González', especialidad: 'Cirujana traumatóloga',
@@ -27,7 +27,6 @@ export default function Recetario() {
   const [mostrar, setMostrar] = useState(MOSTRAR_POR_DEFECTO);
   const [color, setColor] = useState(COLORES[0]);
   const [tamano, setTamano] = useState('A5');
-  const [letra, setLetra] = useState('clasica');
   const [lugarTitulo, setLugarTitulo] = useState('debajo');
   const datos = recetarioProfesional(perfil, mostrar);
 
@@ -69,7 +68,6 @@ export default function Recetario() {
           {[
             ['Cómo dice', perfil.tituloGenero, (v) => setPerfil({ ...perfil, tituloGenero: v }), TITULOS],
             ['Dónde va', lugarTitulo, setLugarTitulo, LUGARES],
-            ['Letra del nombre', letra, setLetra, Object.fromEntries(Object.entries(LETRAS_NOMBRE).map(([k, v]) => [k, v.label]))],
           ].map(([label, valor, cambiar, opciones]) => (
             <label key={label} className="block text-[13px] font-bold text-[#1A3D3D]">
               {label}
@@ -102,7 +100,7 @@ export default function Recetario() {
           </button>
         </div>
 
-        <HojaRecetario datos={datos} color={color} letra={letra} lugarTitulo={lugarTitulo} className="w-full h-auto rounded-md shadow-lg" />
+        <HojaRecetario datos={datos} color={color} lugarTitulo={lugarTitulo} className="w-full h-auto rounded-md shadow-lg" />
       </div>
 
       {/* Copia que solo aparece al imprimir: la hoja sola, a tamaño real */}
@@ -118,7 +116,7 @@ export default function Recetario() {
               .hoja-impresion svg { display: block; width: 100vw; height: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             }
           `}</style>
-          <HojaRecetario datos={datos} color={color} letra={letra} lugarTitulo={lugarTitulo} />
+          <HojaRecetario datos={datos} color={color} lugarTitulo={lugarTitulo} />
         </div>,
         document.body
       )}
