@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
+    "@fontsource/alex-brush": "^6.0.0",
     "@fontsource/atkinson-hyperlegible": "^6.0.0",
     "@fontsource/lora": "^6.0.0",
     "@tailwindcss/postcss": "^4.2.1",
