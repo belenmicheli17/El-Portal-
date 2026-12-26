@@ -144,6 +144,7 @@ export default function AdminLayout() {
     { path: '/admin/uso', icon: <Eye className="w-5 h-5" />, label: 'Uso del sitio' },
     // Redes: historias de hoy sin compartir · Bolsa: publicaciones sin compartir en redes
     { path: '/admin/redes', icon: <Share2 className="w-5 h-5" />, label: 'Redes', contador: paraHacer?.redesHoy || 0 },
+    { path: '/admin/recetario', icon: <FileText className="w-5 h-5" />, label: 'Recetario' },
     { path: '/admin/contactos', icon: <MessageCircle className="w-5 h-5" />, label: 'Contactos del día', contador: paraHacer?.contactosHoy || 0 },
     { path: '/admin/google', icon: <MapPin className="w-5 h-5" />, label: 'Sitio en Google', contador: paraHacer?.googlePendientes || 0 },
     { path: '/admin/bolsa', icon: <Briefcase className="w-5 h-5" />, label: 'Gestión Bolsa', contador: paraHacer?.sinCompartir || 0 },

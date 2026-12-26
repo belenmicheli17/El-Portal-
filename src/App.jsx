@@ -71,6 +71,7 @@ const GestionUsuarios = lazy(() => import('./pages/admin/GestionUsuarios'));
 const AvisosProblemas = lazy(() => import('./pages/admin/AvisosProblemas'));
 const ActividadCartilla = lazy(() => import('./pages/admin/ActividadCartilla'));
 const Redes = lazy(() => import('./pages/admin/Redes'));
+const Recetario = lazy(() => import('./pages/admin/Recetario'));
 const ContactosVeterinarias = lazy(() => import('./pages/admin/ContactosVeterinarias'));
 const GoogleClinicas = lazy(() => import('./pages/admin/GoogleClinicas'));
 const UsoDelSitio = lazy(() => import('./pages/admin/UsoDelSitio'));
@@ -430,6 +431,7 @@ export default function App() {
             <Route path="avisos" element={<AvisosProblemas />} />
             <Route path="actividad" element={<ActividadCartilla />} />
             <Route path="redes" element={<Redes />} />
+            <Route path="recetario" element={<Recetario />} />
             <Route path="contactos" element={<ContactosVeterinarias />} />
             <Route path="google" element={<GoogleClinicas />} />
             <Route path="uso" element={<UsoDelSitio />} />
