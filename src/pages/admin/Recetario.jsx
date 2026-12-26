@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
 import HojaRecetario from '../../components/recetario/HojaRecetario';
-import { recetarioProfesional, OPCIONES_PROFESIONAL, MOSTRAR_POR_DEFECTO } from '../../components/recetario/datosRecetario';
+import { recetarioProfesional, OPCIONES_PROFESIONAL, MOSTRAR_POR_DEFECTO, LARGO_NOTA } from '../../components/recetario/datosRecetario';
 
 const EJEMPLO = {
   nombre: 'María Fernanda', apellido: 'González', especialidad: 'Cirujana traumatóloga',
   tipoMatricula: 'MP', matricula: '0000', tipoMatricula2: 'MN', matricula2: '0000',
-  emailContacto: 'nombre.apellido@mail.com', whatsappNum: '11 0000 0000', provincia: 'Buenos Aires', slug: '',
+  emailContacto: 'nombre.apellido@mail.com', whatsappNum: '11 0000 0000', provincia: 'Buenos Aires', slug: '', notaRecetario: '',
 };
 
 const CAMPOS = [
@@ -42,6 +42,13 @@ export default function Recetario() {
                 className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-[16px] font-normal text-[#333333]" />
             </label>
           ))}
+
+          <label className="block text-[13px] font-bold text-[#1A3D3D]">
+            Nota libre (opcional)
+            <textarea rows={2} maxLength={LARGO_NOTA} value={perfil.notaRecetario}
+              onChange={(e) => setPerfil({ ...perfil, notaRecetario: e.target.value })}
+              className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-[16px] font-normal text-[#333333]" />
+          </label>
 
           <div>
             <p className="text-[13px] font-bold text-[#1A3D3D] mb-2">Qué se muestra</p>

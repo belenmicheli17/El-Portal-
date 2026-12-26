@@ -29,6 +29,39 @@ const ajustar = (texto, puntos, maximo, familia, peso) => {
   return w > maximo ? tam * (maximo / w) : tam;
 };
 
+// Parte un texto largo en dos renglones parejos
+function enDosRenglones(texto) {
+  const palabras = texto.split(' ');
+  let mejor = [texto];
+  for (let i = 1; i < palabras.length; i++) {
+    const dos = [palabras.slice(0, i).join(' '), palabras.slice(i).join(' ')];
+    const largo = (r) => Math.max(...r.map((t) => t.length));
+    if (mejor.length === 1 || largo(dos) < largo(mejor)) mejor = dos;
+  }
+  // Una sola palabra larguísima (ej: una dirección web): se corta al medio
+  if (mejor.length === 1) {
+    const medio = Math.ceil(texto.length / 2);
+    return [texto.slice(0, medio), texto.slice(medio)];
+  }
+  return mejor;
+}
+
+// Si el texto entra con letra cómoda va en un renglón; si no, en dos
+function acomodar(texto, puntos, minimo, maximo, familia, peso) {
+  if (!texto) return { renglones: [], tam: puntos * PT };
+  const uno = ajustar(texto, puntos, maximo, familia, peso);
+  const renglones = uno < minimo * PT ? enDosRenglones(texto) : [texto];
+  const tam = Math.min(...renglones.map((t) => ajustar(t, puntos, maximo, familia, peso)));
+  return { renglones, tam };
+}
+
+// Un mail muy largo se parte antes del arroba, para que se pueda leer
+function partirMail(c, maximo) {
+  const corte = c.texto.indexOf('@');
+  if (c.icono !== 'mail' || corte < 1 || ajustar(c.texto, 12, maximo, ATK) >= 9 * PT) return [c];
+  return [{ ...c, texto: c.texto.slice(0, corte) }, { ...c, icono: '', id: 'mail2', texto: c.texto.slice(corte) }];
+}
+
 // Espera a que carguen las letras antes de medir
 function useLetrasListas() {
   const [listas, setListas] = useState(false);
@@ -62,21 +95,31 @@ function Qr({ url, x, y, lado, color }) {
 
 export default function HojaRecetario({ datos, color = '#1A3D3D', className = '' }) {
   useLetrasListas(); // al terminar de cargar, se vuelve a dibujar con las medidas reales
-  const { linea1, linea2, bajada, destacado, contacto, qrUrl } = datos;
+  const { linea1, linea2, bajada, destacado, contacto, qrUrl, nota } = datos;
 
   const tam1 = ajustar(linea1, 31, 120, LORA);
-  const tam2 = ajustar(linea2, 44, 110, LORA);
-  const tamBajada = ajustar(bajada, 15, 110, LORA, 500);
-  const anchoBajada = bajada ? ancho(bajada, tamBajada, LORA, 500) : 0;
+  const apellido = acomodar(linea2, 44, 28, 110, LORA);
+  if (apellido.renglones.length > 1) apellido.tam = Math.min(apellido.tam, 34 * PT);
+  const especialidad = acomodar(bajada, 15, 11, 110, LORA, 500);
+  const anchoBajada = Math.max(0, ...especialidad.renglones.map((t) => ancho(t, especialidad.tam, LORA, 500)));
 
-  // Pie: con QR, los datos de la izquierda tienen menos lugar
-  const maxPie = (qrUrl ? 68 : 120) - 6; // 6 = lugar del ícono
+  // Si el apellido o la especialidad ocupan dos renglones, todo lo de abajo se corre
+  const extraApellido = apellido.renglones.length > 1 ? 12 : 0;
+  const yBajada = 46 + extraApellido;
+  const extraBajada = especialidad.renglones.length > 1 ? 6 : 0;
+  const ySubrayado = yBajada + extraBajada + 3;
+
+  // Pie: datos a la izquierda del QR, centrados con él y sin tocar la esquina
+  const maxPie = 62;
   const pie = [
     destacado && { icono: 'matricula', texto: destacado, puntos: 13, peso: 700, color },
-    ...contacto.map((c) => ({ ...c, puntos: 12, peso: 400, color: GRIS })),
+    ...contacto.flatMap((c) => partirMail(c, maxPie)).map((c) => ({ ...c, puntos: 12, peso: 400, color: GRIS })),
   ].filter(Boolean);
-  const paso = 6.2;
-  const primero = 192 - ((pie.length - 1) * paso) / 2 + 1.5; // centrado con el QR
+  const paso = Math.min(6.2, 17.4 / Math.max(1, pie.length - 1));
+  const primero = Math.min(193.5 - ((pie.length - 1) * paso) / 2, 201 - (pie.length - 1) * paso);
+  const topePuntos = pie.length > 4 ? 10.5 : 13;
+
+  const nota1 = acomodar(nota, 11, 10.9, 120, ATK);
 
   const linea = { stroke: color, strokeWidth: LINEA, fill: 'none' };
 
@@ -88,15 +131,23 @@ export default function HojaRecetario({ datos, color = '#1A3D3D', className = ''
       <path d="M7 185V203H25" {...linea} />
 
       <text x="14" y="24" fontFamily={LORA} fontSize={tam1} fill={color}>{linea1}</text>
-      <text x="24" y="38" fontFamily={LORA} fontSize={tam2} fill={color}>{linea2}</text>
-      {bajada && (
+      {apellido.renglones.map((t, i) => (
+        <text key={i} x="24" y={38 + i * 12} fontFamily={LORA} fontSize={apellido.tam} fill={color}>{t}</text>
+      ))}
+      {especialidad.renglones.length > 0 && (
         <>
-          <text x="24" y="46" fontFamily={LORA} fontWeight="500" fontSize={tamBajada} fill={color}>{bajada}</text>
-          <path d={`M24 49H${24 + anchoBajada}`} {...linea} />
+          {especialidad.renglones.map((t, i) => (
+            <text key={i} x="24" y={yBajada + i * 6} fontFamily={LORA} fontWeight="500" fontSize={especialidad.tam} fill={color}>{t}</text>
+          ))}
+          <path d={`M24 ${ySubrayado}H${24 + anchoBajada}`} {...linea} />
         </>
       )}
 
-      <text x="14" y="64" fontFamily={LORA} fontStyle="italic" fontSize={17 * PT} fill={GRIS}>Rp./</text>
+      <text x="14" y={64 + extraApellido + extraBajada} fontFamily={LORA} fontStyle="italic" fontSize={17 * PT} fill={GRIS}>Rp./</text>
+
+      {nota1.renglones.map((t, i) => (
+        <text key={i} x="14" y={173 - (nota1.renglones.length - 1 - i) * 4.8} fontFamily={ATK} fontSize={nota1.tam} fill={GRIS}>{t}</text>
+      ))}
 
       <path d="M14 177H134" {...linea} />
 
@@ -104,25 +155,21 @@ export default function HojaRecetario({ datos, color = '#1A3D3D', className = ''
         const Icono = ICONOS[r.icono];
         const y = primero + i * paso;
         return (
-          <g key={r.icono}>
-            <Icono x="14" y={y - 3.4} width={ICONO} height={ICONO} color={color} strokeWidth={1.8} />
+          <g key={r.id || r.icono}>
+            {Icono && <Icono x="14" y={y - 3.4} width={ICONO} height={ICONO} color={color} strokeWidth={1.8} />}
             <text x="20" y={y} fontFamily={ATK} fontWeight={r.peso}
-              fontSize={ajustar(r.texto, r.puntos, maxPie, ATK, r.peso)} fill={r.color}>
+              fontSize={ajustar(r.texto, Math.min(r.puntos, topePuntos), maxPie, ATK, r.peso)} fill={r.color}>
               {r.texto}
             </text>
           </g>
         );
       })}
 
-      {qrUrl && (
-        <>
           <Qr url={qrUrl} x={119} y={181} lado={22} color={color} />
           {['Encontrá mi', 'perfil en la', 'Cartilla', 'veterinaria'].map((t, i) => (
             <text key={t} x="116" y={185.6 + i * 5.1} textAnchor="end" fontFamily={ATK}
               fontWeight={i > 1 ? 700 : 400} fontSize={12 * PT} fill={color}>{t}</text>
           ))}
-        </>
-      )}
     </svg>
   );
 }
