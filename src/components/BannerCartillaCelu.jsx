@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Check, Bell, Sparkles, ArrowRight, Pointer, HardDrive, SquarePlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { esCelular, estaInstalada, seAgregoRecien, sePuedeInstalarDirecto, instalarDirecto, escucharInstalacion } from '../utils/instalarApp';
+import { esCelular, esIOS, estaInstalada, seAgregoRecien, sePuedeInstalarDirecto, instalarDirecto, escucharInstalacion } from '../utils/instalarApp';
 import { hayCargaALaVista } from './PantallaCarga';
 import { PasosInstalar } from './BotonInstalarApp';
 import { avisosSoportados, activarAvisosDelAlta, activarAvisosVisitante, vaAPreguntarElNavegador } from '../utils/avisosPush';
@@ -280,7 +280,9 @@ export function NovedadAccesoDirecto() {
 
   const tocable = esCelular();
   const tablet = tocable && window.innerWidth >= 768;
-  const mostrarTarjeta = !cerrada && !estaInstalada() && !seAgregoRecien();
+  // En Android solo aparece si el navegador deja abrir su cartel de «Instalar» (así nunca hay que explicar pasos)
+  const sePuede = !tocable || esIOS() || sePuedeInstalarDirecto();
+  const mostrarTarjeta = !cerrada && sePuede && !estaInstalada() && !seAgregoRecien();
   const cerrarCartel = () => setPaso(null);
   const cerrarTarjeta = () => { marcarCerrado(CLAVE_NOVEDAD); setCerrada(true); };
 
@@ -293,12 +295,11 @@ export function NovedadAccesoDirecto() {
   };
 
   const agregar = async () => {
-    // Android con cartel del navegador: lo abrimos. En iPhone (o sin cartel): pasos a mano.
-    if (sePuedeInstalarDirecto()) {
-      if (await instalarDirecto()) await irAAvisos();
-      return;
-    }
-    setPaso('pasos');
+    // iPhone no deja abrir ningún cartel desde la página: ahí van los pasos a mano
+    if (esIOS()) { setPaso('pasos'); return; }
+    // Android: cartel «Instalar» del navegador. Si la persona lo cancela, cerramos.
+    if (await instalarDirecto()) await irAAvisos();
+    else setPaso(null);
   };
 
   const activar = async () => {
