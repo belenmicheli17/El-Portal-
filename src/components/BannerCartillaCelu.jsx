@@ -146,7 +146,7 @@ export default function BannerCartillaCelu() {
 // NOVEDAD: «Tené el acceso directo en tu celu»
 // ============================================================
 const CLAVE_NOVEDAD = 'pv-novedad-acceso-cerrada';
-const DIAS_NOVEDAD_CERRADA = 30;
+const DIAS_NOVEDAD_CERRADA = 1;
 const DIRECCION_QR = 'https://www.portalveterinario.ar';
 const CURVA = 'cubic-bezier(.22,.8,.3,1)';
 const quieto = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
