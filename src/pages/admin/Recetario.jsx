@@ -1,6 +1,12 @@
-// Banco de pruebas del recetario (solo admin): sirve para probar nombres largos
-// y qué datos mostrar, antes de ofrecérselo a los veterinarios.
-import { useState } from 'react';
+// Recetario. En /admin/recetario es el banco de pruebas (se editan todos los datos);
+// en /recetario cada veterinario/a arma el suyo con los datos de su perfil.
+import { useState, useEffect } from 'react';
+import { Navigate, Link } from 'react-router-dom';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../../firebase';
+import { useAuth } from '../../context/AuthContext';
+import { leerContactoProfesional } from '../../utils/contactoPrivado';
+import CirculoCarga from '../../components/CirculoCarga';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
 import HojaRecetario from '../../components/recetario/HojaRecetario';
@@ -18,11 +24,53 @@ const CAMPOS = [
   ['emailContacto', 'Mail'], ['whatsappNum', 'WhatsApp'], ['provincia', 'Provincia'],
 ];
 
+const EJEMPLO_VACIO = Object.fromEntries(Object.keys(EJEMPLO).map((k) => [k, '']));
+
 const COLORES = ['#1A3D3D', '#1F2A44', '#5A2A3C', '#4A3728', '#111111'];
 const TAMANOS = { A5: '148mm 210mm', A6: '105mm 148mm' };
 
-export default function Recetario() {
-  const [perfil, setPerfil] = useState(EJEMPLO);
+// Entrada para veterinarios/as con la cuenta verificada
+export function MiRecetario() {
+  const { currentUser } = useAuth();
+  const [perfil, setPerfil] = useState(null);
+  const [error, setError] = useState(false);
+  const puede = currentUser?.rol === 'profesional' && currentUser.estado === 'activo';
+
+  useEffect(() => {
+    if (!puede) return undefined;
+    let cancelado = false;
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, 'profesionales', currentUser.uid));
+        const datos = snap.exists() ? snap.data() : {};
+        const contacto = await leerContactoProfesional(currentUser.uid, datos, currentUser);
+        const completo = { ...EJEMPLO_VACIO, ...datos, ...contacto };
+        // El WhatsApp se guarda con el 54 adelante: en la hoja va sin él
+        completo.whatsappNum = String(completo.whatsappNum || '').replace(/^54(?=\d{10})/, '');
+        if (!cancelado) setPerfil(completo);
+      } catch (e) {
+        console.error('No se pudo leer el perfil:', e);
+        if (!cancelado) setError(true);
+      }
+    })();
+    return () => { cancelado = true; };
+  }, [currentUser, puede]);
+
+  if (!puede) return <Navigate to="/ecosistema" replace />;
+  if (error) return <p className="p-8 text-center text-[16px] text-red-600">No pudimos cargar tus datos. Probá de nuevo en un ratito.</p>;
+  if (!perfil) return <div className="flex justify-center py-20"><CirculoCarga className="w-6 h-6" /></div>;
+  if (!perfil.matricula || !perfil.slug) {
+    return (
+      <p className="p-8 text-center text-[16px] text-[#333333]">
+        Para armar tu recetario primero completá tu nombre y matrícula en <Link to="/editor-profesional" className="font-bold text-[#2D6A6A] underline">tu perfil</Link>.
+      </p>
+    );
+  }
+  return <Recetario inicial={perfil} propio />;
+}
+
+export default function Recetario({ inicial = EJEMPLO, propio = false }) {
+  const [perfil, setPerfil] = useState(inicial);
   const [mostrar, setMostrar] = useState(MOSTRAR_POR_DEFECTO);
   const [color, setColor] = useState(COLORES[0]);
   const [tamano, setTamano] = useState('A5');
@@ -30,12 +78,16 @@ export default function Recetario() {
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 font-['Inter']">
-      <h1 className="text-2xl font-black text-[#1A3D3D] font-['Montserrat'] mb-1">Recetario (prueba)</h1>
-      <p className="text-[15px] text-[#666666] mb-6">Solo lo ves vos. Cambiá los datos y mirá cómo queda.</p>
+      <h1 className="text-2xl font-black text-[#1A3D3D] font-['Montserrat'] mb-1">{propio ? 'Mi recetario' : 'Recetario (prueba)'}</h1>
+      <p className="text-[15px] text-[#666666] mb-6">
+        {propio
+          ? <>Sale con los datos de tu perfil. Elegí qué mostrar y guardalo en PDF para llevar a tu gráfica. Para cambiar un dato, <Link to="/editor-profesional" className="font-bold text-[#2D6A6A] underline">editá tu perfil</Link>.</>
+          : 'Solo lo ves vos. Cambiá los datos y mirá cómo queda.'}
+      </p>
 
       <div className="grid md:grid-cols-2 gap-8 items-start">
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
-          {CAMPOS.map(([id, label]) => (
+          {!propio && CAMPOS.map(([id, label]) => (
             <label key={id} className="block text-[13px] font-bold text-[#1A3D3D]">
               {label}
               <input value={perfil[id]} onChange={(e) => setPerfil({ ...perfil, [id]: e.target.value })}

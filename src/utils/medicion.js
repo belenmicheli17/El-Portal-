@@ -95,6 +95,23 @@ export function useMedirContactos(perfilId, tipoPerfil) {
   }, []);
 }
 
+// Cuenta a quien llega a un perfil escaneando el QR de un recetario (?desde=recetario)
+export function useMedirVisitaRecetario(perfilId) {
+  useEffect(() => {
+    if (!medicionActiva() || !perfilId) return;
+    if (new URLSearchParams(window.location.search).get('desde') !== 'recetario') return;
+    const uid = auth.currentUser?.uid || '';
+    if (uid && (uid === perfilId || uid === UID_ADMIN)) return;
+    const clave = `recetario:${perfilId}`;
+    try {
+      if (Date.now() - Number(localStorage.getItem(clave) || 0) < ESPERA_REPETIDO_MS) return;
+      localStorage.setItem(clave, String(Date.now()));
+    } catch { /* sin almacenamiento: se cuenta igual */ }
+    addDoc(collection(db, 'visitasRecetario'), { perfilId: String(perfilId), conSesion: !!uid, fecha: serverTimestamp() })
+      .catch((error) => console.warn('No se pudo registrar la visita:', error?.code || error));
+  }, [perfilId]);
+}
+
 // Guarda una búsqueda de la Cartilla (qué filtró y cuántos resultados vio)
 export async function registrarBusqueda(busqueda) {
   if (!medicionActiva()) return;

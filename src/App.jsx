@@ -72,6 +72,7 @@ const AvisosProblemas = lazy(() => import('./pages/admin/AvisosProblemas'));
 const ActividadCartilla = lazy(() => import('./pages/admin/ActividadCartilla'));
 const Redes = lazy(() => import('./pages/admin/Redes'));
 const Recetario = lazy(() => import('./pages/admin/Recetario'));
+const MiRecetario = lazy(() => import('./pages/admin/Recetario').then((m) => ({ default: m.MiRecetario })));
 const ContactosVeterinarias = lazy(() => import('./pages/admin/ContactosVeterinarias'));
 const GoogleClinicas = lazy(() => import('./pages/admin/GoogleClinicas'));
 const UsoDelSitio = lazy(() => import('./pages/admin/UsoDelSitio'));
@@ -406,6 +407,7 @@ export default function App() {
           <Route path="/completar-cuenta" element={<CompletarCuenta />} />
           <Route element={<RutaProtegida useLayout />}>
   <Route path="/ecosistema" element={<EcosistemaSegunCuenta />} />
+  <Route path="/recetario" element={<MiRecetario />} />
   <Route path="/ecosistema-admin" element={<RutaProtegidaAdmin><EcosistemaAdmin /></RutaProtegidaAdmin>} />
 </Route>
 <Route element={<RutaProtegida />}>

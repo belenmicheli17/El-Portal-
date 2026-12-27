@@ -381,6 +381,17 @@ service cloud.firestore {
       allow read, delete: if esAdmin();
     }
 
+    // ─── Medición anónima: visitas que llegan desde el QR de un recetario ───
+    match /visitasRecetario/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(['perfilId', 'conSesion', 'fecha'])
+        && request.resource.data.keys().hasAll(['perfilId', 'conSesion', 'fecha'])
+        && request.resource.data.perfilId is string && request.resource.data.perfilId.size() > 0 && request.resource.data.perfilId.size() <= 128
+        && request.resource.data.conSesion == (request.auth != null)
+        && request.resource.data.fecha == request.time;
+
+      allow read, delete: if esAdmin();
+    }
+
     // ─── Verificación de matrícula: el estado vive acá, fuera del perfil que edita la persona ───
     // ─── Redes: fotos y videos para compartir a mano. Los carga la función revisarRedes desde Drive ───
     // Solo la admin las ve y las marca como compartidas; crear y borrar lo hace solo la función.
