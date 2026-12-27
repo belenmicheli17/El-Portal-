@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { collection, query, where, orderBy, limit, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
-import { MousePointerClick, Search, UserX, SearchX, RefreshCw, QrCode } from 'lucide-react';
+import { MousePointerClick, Search, UserX, SearchX, RefreshCw } from 'lucide-react';
 import { db } from '../../firebase';
 import ESPECIALIDADES from '../../data/especialidades.json';
 
@@ -69,7 +69,6 @@ export default function ActividadCartilla() {
   const [contactos, setContactos] = useState([]);
   const [busquedas, setBusquedas] = useState([]);
   const [nombres, setNombres] = useState({}); // id del perfil -> nombre
-  const [visitasQR, setVisitasQR] = useState(null); // null = todavía no se pudo leer
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [recarga, setRecarga] = useState(0);
@@ -82,10 +81,6 @@ export default function ActividadCartilla() {
       try {
         const desde = Timestamp.fromMillis(Date.now() - dias * 24 * 60 * 60 * 1000);
         const leer = (coleccion) => getDocs(query(collection(db, coleccion), where('fecha', '>=', desde), orderBy('fecha', 'desc'), limit(MAXIMO)));
-        // Aparte: si falta la regla de Firestore, el resto de la pantalla se ve igual
-        leer('visitasRecetario')
-          .then((s) => { if (!cancelado) setVisitasQR(s.size); })
-          .catch(() => { if (!cancelado) setVisitasQR(null); });
         const [snapC, snapB] = await Promise.all([leer('contactos'), leer('busquedasCartilla')]);
         if (cancelado) return;
         const listaC = snapC.docs.map((d) => d.data());
@@ -174,10 +169,6 @@ export default function ActividadCartilla() {
             <Tarjeta Icono={UserX} titulo="Sin sesión" valor={resumen.sinSesion} ayuda="Probables tutores/as" />
             <Tarjeta Icono={Search} titulo="Búsquedas" valor={busquedas.length} ayuda="Con algún filtro o texto" />
             <Tarjeta Icono={SearchX} titulo="Sin resultados" valor={busquedas.filter((b) => b.resultados === 0).length} ayuda="Búsquedas que no encontraron nada" />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Tarjeta Icono={QrCode} titulo="Desde recetarios" valor={visitasQR ?? '—'} ayuda={visitasQR === null ? 'Falta pegar la regla en Firebase' : 'Visitas por el QR'} />
           </div>
 
           <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-3 mt-8">Contactos a los perfiles</h2>

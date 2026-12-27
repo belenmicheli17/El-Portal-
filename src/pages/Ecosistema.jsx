@@ -6,7 +6,7 @@ import { doc, updateDoc, getDoc, collection, query, where, getDocs, limit } from
 import {
   User, BookOpen, Package, Newspaper, ChevronRight,
   Briefcase, Users, LogOut, Eye, Store, PawPrint, Clock,
-  ShieldCheck, AlertCircle, Upload, Check, Camera, GraduationCap, FileText
+  ShieldCheck, AlertCircle, Upload, Check, Camera, GraduationCap
 } from 'lucide-react';
 import FooterSimple from '../components/FooterSimple';
 import TourGuia from '../components/TourGuia';
@@ -1055,22 +1055,6 @@ export default function Ecosistema() {
 
           {/* Alumnos/as: aviso de que ya se recibieron (va justo debajo de las tarjetas, arriba de Publicaciones) */}
           {esAlumnx && <AvisoMeRecibi currentUser={currentUser} />}
-
-          {/* Recetario: solo veterinarios/as con la cuenta verificada */}
-          {activeRole === 'profesional' && currentUser.estado === 'activo' && (
-            <button
-              type="button"
-              onClick={() => navigate('/recetario')}
-              className="group w-full mb-10 md:mb-12 -mt-6 md:-mt-8 bg-white/60 backdrop-blur-md border border-white/60 rounded-[20px] md:rounded-[24px] shadow-sm hover:bg-white/90 hover:shadow-md transition-all duration-300 ease-in-out px-4 py-3 flex items-center gap-3 text-left cursor-pointer outline-none focus:ring-4 focus:ring-[#2D6A6A]/10"
-            >
-              <FileText strokeWidth={1.5} className="w-5 h-5 shrink-0 text-[#2D6A6A] group-hover:text-[#4DB6AC] transition-colors" />
-              <div className="flex-1 min-w-0">
-                <span className="text-[15px] font-black text-[#1A3D3D] font-['Montserrat']">Mi recetario</span>
-                <span className="hidden md:inline text-[#666666] font-medium text-[15px] md:text-[13px] ml-3">Con tus datos y el QR a tu perfil</span>
-              </div>
-              <ChevronRight className="w-4 h-4 shrink-0 text-[#2D6A6A] transition-transform group-hover:translate-x-0.5" />
-            </button>
-          )}
 
           {/* Publicaciones científicas: renglón finito debajo, para que no le saque lugar a la Bolsa */}
           {!esProveedor && (
