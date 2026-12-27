@@ -25,6 +25,7 @@ function consulta(coleccion, filtros = [], tope = Infinity) {
           const v = f.data()[campo];
           if (op === "==") return v === valor;
           if (op === "in") return valor.includes(v);
+          if (op === "<") return v < valor;
           throw new Error(`Operador no soportado en la prueba: ${op}`);
         }))
         .slice(0, tope);

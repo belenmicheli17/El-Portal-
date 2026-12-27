@@ -708,17 +708,36 @@ async function pedirAClarity(dimension) {
   return r.json();
 }
 
-// Usa 2 de los 10 pedidos diarios: uno por página y otro con el total del sitio
+// Cuántas visitas de personas (sin robots) vinieron de cada tipo de aparato: celular, compu o tablet
+function ordenarDispositivos(respuesta) {
+  const trafico = (Array.isArray(respuesta) ? respuesta : []).find((m) => m.metricName === "Traffic");
+  const resultado = { celular: 0, compu: 0, tablet: 0, otros: 0 };
+  ((trafico && trafico.information) || []).forEach((f) => {
+    const aparato = String(f.Device || f.device || "").toLowerCase();
+    const visitas = Math.max(0, numero(f.totalSessionCount) - numero(f.totalBotSessionCount));
+    if (aparato === "mobile") resultado.celular += visitas;
+    else if (aparato === "pc") resultado.compu += visitas;
+    else if (aparato === "tablet") resultado.tablet += visitas;
+    else resultado.otros += visitas;
+  });
+  return resultado;
+}
+
+// Usa 3 de los 10 pedidos diarios: uno por página, otro con el total del sitio y otro por tipo de aparato
 async function guardarResumenClarity() {
   const datos = await pedirAClarity("URL");
   const general = await pedirAClarity("");
+  // Si falla el pedido por aparato, el resto del resumen se guarda igual
+  let dispositivos = null;
+  try { dispositivos = ordenarDispositivos(await pedirAClarity("Device")); } catch (e) { console.warn("Clarity por aparato:", e.message); }
   const trafico = (Array.isArray(general) ? general : []).find((m) => m.metricName === "Traffic");
   const fila = (trafico && trafico.information && trafico.information[0]) || {};
   const total = {
     sesiones: numero(fila.totalSessionCount),
     bots: numero(fila.totalBotSessionCount),
     usuarios: numero(fila.distantUserCount),
-    paginasPorVisita: numero(fila.PagesPerSessionPercentage)
+    paginasPorVisita: numero(fila.PagesPerSessionPercentage),
+    ...(dispositivos ? { dispositivos } : {})
   };
   const db = getFirestore();
   // Se guarda con la fecha del día en que se pidió (Clarity devuelve las 24 horas anteriores)
@@ -743,7 +762,7 @@ exports.resumenClarity = onSchedule(
   }
 );
 
-// Botón "Actualizar ahora" del panel (solo la admin). Cada uso gasta 2 de los 10 pedidos diarios de Clarity.
+// Botón "Actualizar ahora" del panel (solo la admin). Cada uso gasta 3 de los 10 pedidos diarios de Clarity.
 // invoker "public": deja que el sitio llame a la función (si no, Google la corta antes y el navegador
 // lo muestra como error de CORS). Igual adentro se revisa que sea la admin.
 exports.actualizarClarity = onCall({ region: "us-central1", secrets: [CLARITY_TOKEN], invoker: "public" }, async (request) => {

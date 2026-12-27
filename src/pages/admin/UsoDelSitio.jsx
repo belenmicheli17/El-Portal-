@@ -70,7 +70,7 @@ export default function UsoDelSitio() {
       const codigo = String(e?.code || '');
       console.error('Error actualizando Clarity:', e);
       if (/429/.test(texto)) {
-        setMensaje('Clarity ya no deja pedir más números por hoy (deja 10 pedidos por día y cada actualización usa 2). Mañana a las 6 se actualiza solo.');
+        setMensaje('Clarity ya no deja pedir más números por hoy (deja 10 pedidos por día y cada actualización usa 3). Mañana a las 6 se actualiza solo.');
       } else if (/40[13]/.test(texto) && codigo.endsWith('unavailable')) {
         // Clarity rechazó la llave: el token guardado está vencido o mal copiado
         setMensaje('Clarity no aceptó la llave (CLARITY_TOKEN). Hay que generar una nueva en Clarity y volver a guardarla.');
@@ -133,6 +133,21 @@ export default function UsoDelSitio() {
             <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm">
               <div className="flex items-center gap-2 text-[#666666] mb-2"><Eye className="w-4 h-4" /><h3 className="text-[12px] font-bold uppercase tracking-widest">Visitas de personas</h3></div>
               <p className="text-[#1A3D3D] text-[32px] font-black font-['Montserrat'] leading-none">{sesiones.toLocaleString('es-AR')}</p>
+              {dia.total?.dispositivos && (dia.total.dispositivos.celular + dia.total.dispositivos.compu + dia.total.dispositivos.tablet) > 0 && (() => {
+                const d = dia.total.dispositivos;
+                const suma = d.celular + d.compu + d.tablet + (d.otros || 0);
+                const pct = (n) => Math.round((n / Math.max(1, suma)) * 100);
+                return (
+                  <div className="mt-3">
+                    <div className="flex h-2.5 rounded-full overflow-hidden bg-[#F4F7F7]">
+                      <div style={{ width: `${pct(d.celular)}%` }} className="bg-[#2D6A6A]" />
+                      <div style={{ width: `${pct(d.compu)}%` }} className="bg-[#F29B24]" />
+                      <div style={{ width: `${pct(d.tablet)}%` }} className="bg-[#9CC5BD]" />
+                    </div>
+                    <p className="text-[13px] text-[#1A3D3D] font-semibold mt-2">Celular {pct(d.celular)}% · Compu {pct(d.compu)}%{d.tablet ? ` · Tablet ${pct(d.tablet)}%` : ''}</p>
+                  </div>
+                );
+              })()}
               <p className="text-[12px] text-[#666666] mt-2">Sin contar robots (buscadores y programas automáticos).{dia.total?.usuarios ? ` Personas distintas: ${dia.total.usuarios.toLocaleString('es-AR')}.` : ''}{dia.total?.paginasPorVisita ? ` Páginas por visita: ${dia.total.paginasPorVisita.toLocaleString('es-AR', { maximumFractionDigits: 1 })}.` : ''}</p>
             </div>
             <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm">

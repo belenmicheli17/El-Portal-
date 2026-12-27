@@ -351,13 +351,14 @@ service cloud.firestore {
     // Solo con los campos esperados, valores de una lista cerrada y la fecha puesta por el servidor.
     // No guarda quién fue. Solo la admin los lee (panel > Actividad de la Cartilla); nadie los edita.
     match /contactos/{docId} {
-      allow create: if request.resource.data.keys().hasOnly(['perfilId', 'tipoPerfil', 'canal', 'conSesion', 'desde', 'fecha'])
+      allow create: if request.resource.data.keys().hasOnly(['perfilId', 'tipoPerfil', 'canal', 'conSesion', 'desde', 'dispositivo', 'fecha'])
         && request.resource.data.keys().hasAll(['perfilId', 'tipoPerfil', 'canal', 'conSesion', 'desde', 'fecha'])
         && request.resource.data.perfilId is string && request.resource.data.perfilId.size() > 0 && request.resource.data.perfilId.size() <= 128
         && request.resource.data.tipoPerfil in ['profesional', 'clinica']
         && request.resource.data.canal in ['whatsapp', 'mail', 'telefono', 'instagram', 'mapa', 'web']
         && request.resource.data.conSesion == (request.auth != null)
         && request.resource.data.desde in ['cartilla', 'directo', 'sitio', 'google', 'instagram', 'facebook', 'whatsapp', 'otro']
+        && (!('dispositivo' in request.resource.data) || request.resource.data.dispositivo in ['celular', 'compu'])
         && request.resource.data.fecha == request.time;
 
       allow read, delete: if esAdmin();
@@ -366,7 +367,7 @@ service cloud.firestore {
     // ─── Medición anónima: búsquedas de la Cartilla (src/utils/medicion.js) ───
     // Qué filtró y cuántos resultados vio. Sin datos de la persona. Solo la admin las lee.
     match /busquedasCartilla/{docId} {
-      allow create: if request.resource.data.keys().hasOnly(['texto', 'pestana', 'grupo', 'especialidades', 'zonas', 'extras', 'resultados', 'conSesion', 'fecha'])
+      allow create: if request.resource.data.keys().hasOnly(['texto', 'pestana', 'grupo', 'especialidades', 'zonas', 'extras', 'resultados', 'conSesion', 'dispositivo', 'fecha'])
         && request.resource.data.keys().hasAll(['texto', 'pestana', 'grupo', 'especialidades', 'zonas', 'extras', 'resultados', 'conSesion', 'fecha'])
         && request.resource.data.texto is string && request.resource.data.texto.size() <= 80
         && request.resource.data.pestana in ['todos', 'especialistas', 'clinicas']
@@ -375,6 +376,22 @@ service cloud.firestore {
         && request.resource.data.zonas is list && request.resource.data.zonas.size() <= 10
         && request.resource.data.extras is list && request.resource.data.extras.size() <= 10
         && request.resource.data.resultados is int && request.resource.data.resultados >= 0 && request.resource.data.resultados <= 9999
+        && request.resource.data.conSesion == (request.auth != null)
+        && (!('dispositivo' in request.resource.data) || request.resource.data.dispositivo in ['celular', 'compu'])
+        && request.resource.data.fecha == request.time;
+
+      allow read, delete: if esAdmin();
+    }
+
+    // ─── Medición anónima: recorrido por la Cartilla (src/utils/medicion.js) ───
+    // Un registro por paso y por visita: entrada, busco, abrio_perfil, contacto.
+    // Solo el paso, el tipo de aparato (celular o compu), si había sesión y la fecha del servidor.
+    // No guarda quién fue. Solo la admin los lee (panel > Actividad de la Cartilla); nadie los edita.
+    match /pasosCartilla/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(['tipo', 'dispositivo', 'conSesion', 'fecha'])
+        && request.resource.data.keys().hasAll(['tipo', 'dispositivo', 'conSesion', 'fecha'])
+        && request.resource.data.tipo in ['entrada', 'busco', 'abrio_perfil', 'contacto']
+        && request.resource.data.dispositivo in ['celular', 'compu']
         && request.resource.data.conSesion == (request.auth != null)
         && request.resource.data.fecha == request.time;
 

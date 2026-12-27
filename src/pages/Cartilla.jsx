@@ -12,7 +12,7 @@ import TourGuia from '../components/TourGuia';
 import BarraFiltros from '../components/BarraFiltros';
 import { coincideBusqueda } from '../utils/busquedaTolerante';
 import especialidadesData from '../data/especialidades.json';
-import { marcarVisitaCartilla, registrarBusqueda } from '../utils/medicion';
+import { marcarVisitaCartilla, registrarBusqueda, registrarPasoCartilla } from '../utils/medicion';
 
 import CirculoCarga from '../components/CirculoCarga';
 // Íconos de cada grupo de especialidades (para las pastillas de "Explorá por especialidad")
@@ -736,7 +736,7 @@ const Cartilla = () => {
   const MAX_CLINICAS_TODOS = 3;
   const MAX_ESPECIALISTAS_TODOS = 6;
 
-  const abrir = (item) => navigate(`/${item.tipo}/${item.id}`);
+  const abrir = (item) => { registrarPasoCartilla('abrio_perfil'); navigate(`/${item.tipo}/${item.id}`); };
 
   // Título de una sección con su cantidad de resultados
   const TituloSeccion = ({ texto, cantidad }) => (
@@ -831,7 +831,7 @@ const Cartilla = () => {
                 provinciasDisponibles={provinciasDisponibles}
                 lugaresDisponibles={lugaresDisponibles}
                 perfiles={veterinarios}
-                onAbrirPerfil={(item) => navigate(`/${item.tipo}/${item.id}`)}
+                onAbrirPerfil={(item) => abrir(item)}
                 especialidadesDisponibles={especialidadesDisponibles}
                 hayGuardia24hs={hayGuardia24hs}
                 hayDomicilio={hayDomicilio}

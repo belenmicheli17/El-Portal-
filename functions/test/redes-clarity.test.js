@@ -148,6 +148,32 @@ test("Uso del sitio: si Clarity rechaza la llave, el error llega con el motivo",
   await assert.rejects(funciones.actualizarClarity.run({ auth: { uid: ADMIN }, data: {} }), (e) => e.code === "unavailable" && /401/.test(e.message));
 });
 
+test("Uso del sitio: guarda cuántas visitas vinieron de celular, compu y tablet (sin robots)", async () => {
+  global.fetch = async (url) => {
+    if (String(url).includes("dimension1=Device")) {
+      return respuesta(200, [{ metricName: "Traffic", information: [
+        { Device: "Mobile", totalSessionCount: "70", totalBotSessionCount: "10" },
+        { Device: "PC", totalSessionCount: "30", totalBotSessionCount: "0" },
+        { Device: "Tablet", totalSessionCount: "5", totalBotSessionCount: "0" }
+      ] }]);
+    }
+    return respuesta(200, [{ metricName: "Traffic", information: [{ totalSessionCount: "105", totalBotSessionCount: "10", distantUserCount: "60" }] }]);
+  };
+  await funciones.actualizarClarity.run({ auth: { uid: ADMIN }, data: {} });
+  const guardado = [...f.datos.entries()].find(([clave]) => clave.startsWith("clarity/"));
+  assert.deepEqual(guardado[1].total.dispositivos, { celular: 60, compu: 30, tablet: 5, otros: 0 });
+});
+
+test("Uso del sitio: si falla el pedido por aparato, el resto del resumen se guarda igual", async () => {
+  global.fetch = async (url) => String(url).includes("dimension1=Device")
+    ? respuesta(500, "error")
+    : respuesta(200, [{ metricName: "Traffic", information: [{ totalSessionCount: "10", totalBotSessionCount: "0", distantUserCount: "8" }] }]);
+  await funciones.actualizarClarity.run({ auth: { uid: ADMIN }, data: {} });
+  const guardado = [...f.datos.entries()].find(([clave]) => clave.startsWith("clarity/"));
+  assert.equal(guardado[1].total.sesiones, 10);
+  assert.equal(guardado[1].total.dispositivos, undefined);
+});
+
 // ---------- Indicaciones (Google Docs de Marketing) ----------
 const { esIndicaciones, limpiarIndicaciones, MAX_INDICACIONES } = require("../redes-ayudas");
 

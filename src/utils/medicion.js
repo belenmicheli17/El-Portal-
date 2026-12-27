@@ -17,6 +17,7 @@ const medicionActiva = () => typeof window !== 'undefined' && !/^(localhost|127\
 // La Cartilla avisa que la persona pasó por ahí (dura lo que dura la pestaña abierta)
 export const marcarVisitaCartilla = () => {
   try { sessionStorage.setItem(MARCA_CARTILLA, '1'); } catch { /* sin almacenamiento: no pasa nada */ }
+  registrarPasoCartilla('entrada');
 };
 
 // ¿De dónde llegó a este perfil?
@@ -31,6 +32,43 @@ const origenDeLaVisita = () => {
   if (ref.includes('whatsapp.')) return 'whatsapp';
   return 'otro';
 };
+
+// Desde qué aparato mira: celular o compu (las tablets cuentan como compu).
+// Solo guarda una de esas dos palabras, nunca datos del aparato.
+export const dispositivoActual = () => {
+  try {
+    const agente = (navigator.userAgent || '').toLowerCase();
+    const esCelular = /iphone|ipod|android.*mobile|mobile|windows phone/.test(agente) || window.innerWidth < 768;
+    return esCelular ? 'celular' : 'compu';
+  } catch {
+    return 'compu';
+  }
+};
+
+// Pasos del recorrido por la Cartilla, para ver dónde se va la gente:
+// entrada → busco → abrio_perfil → contacto. Cada paso se cuenta una sola vez por visita.
+// Los pasos que no son la entrada solo cuentan si la persona pasó antes por la Cartilla.
+export async function registrarPasoCartilla(tipo) {
+  if (!medicionActiva() || !['entrada', 'busco', 'abrio_perfil', 'contacto'].includes(tipo)) return;
+  const uid = auth.currentUser?.uid || '';
+  if (uid === UID_ADMIN) return;
+  try {
+    if (tipo !== 'entrada' && !sessionStorage.getItem(MARCA_CARTILLA)) return;
+    const clave = `pasoCartilla:${tipo}`;
+    if (sessionStorage.getItem(clave)) return;
+    sessionStorage.setItem(clave, '1');
+  } catch { /* sin almacenamiento: se cuenta igual */ }
+  try {
+    await addDoc(collection(db, 'pasosCartilla'), {
+      tipo,
+      dispositivo: dispositivoActual(),
+      conSesion: !!uid,
+      fecha: serverTimestamp()
+    });
+  } catch (error) {
+    console.warn('No se pudo registrar el paso:', error?.code || error);
+  }
+}
 
 // Qué tipo de contacto es un link (o null si no es un contacto)
 export const canalDelLink = (href = '') => {
@@ -63,8 +101,10 @@ export async function registrarContacto({ perfilId, tipoPerfil, canal }) {
       canal,
       conSesion: !!uid,
       desde: origenDeLaVisita(),
+      dispositivo: dispositivoActual(),
       fecha: serverTimestamp()
     });
+    registrarPasoCartilla('contacto');
   } catch (error) {
     // La medición nunca tiene que molestar a quien navega
     console.warn('No se pudo registrar el contacto:', error?.code || error);
@@ -111,9 +151,11 @@ export async function registrarBusqueda(busqueda) {
       extras: lista(busqueda.extras),
       resultados: Math.max(0, Math.min(9999, Number(busqueda.resultados) || 0)),
       conSesion: !!uid,
+      dispositivo: dispositivoActual(),
       fecha: serverTimestamp()
     });
   } catch (error) {
     console.warn('No se pudo registrar la búsqueda:', error?.code || error);
   }
+  registrarPasoCartilla('busco');
 }

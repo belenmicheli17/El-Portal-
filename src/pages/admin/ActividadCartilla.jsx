@@ -5,6 +5,8 @@ import { db } from '../../firebase';
 import ESPECIALIDADES from '../../data/especialidades.json';
 
 import CirculoCarga from '../../components/CirculoCarga';
+import { CelularVsCompu, Embudo, HuecosCartilla, ResumenParaRedes } from '../../components/admin/BloquesCartilla';
+import { calcularHuecos, armarResumenParaRedes } from '../../utils/cartillaMetricas';
 // Actividad de la Cartilla: quién contacta a los perfiles y qué se busca.
 // Sale de la medición anónima (src/utils/medicion.js). No hay datos personales:
 // "sin sesión" = alguien que no inició sesión, que casi seguro es un tutor/a.
@@ -68,6 +70,7 @@ export default function ActividadCartilla() {
   const [dias, setDias] = useState(30);
   const [contactos, setContactos] = useState([]);
   const [busquedas, setBusquedas] = useState([]);
+  const [pasos, setPasos] = useState([]); // recorrido por la Cartilla (entrada, busco, abrio_perfil, contacto)
   const [nombres, setNombres] = useState({}); // id del perfil -> nombre
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -81,8 +84,10 @@ export default function ActividadCartilla() {
       try {
         const desde = Timestamp.fromMillis(Date.now() - dias * 24 * 60 * 60 * 1000);
         const leer = (coleccion) => getDocs(query(collection(db, coleccion), where('fecha', '>=', desde), orderBy('fecha', 'desc'), limit(MAXIMO)));
-        const [snapC, snapB] = await Promise.all([leer('contactos'), leer('busquedasCartilla')]);
+        // Los pasos del recorrido son nuevos: si las reglas todavía no los permiten, el resto de la pantalla sigue andando
+        const [snapC, snapB, snapP] = await Promise.all([leer('contactos'), leer('busquedasCartilla'), leer('pasosCartilla').catch(() => null)]);
         if (cancelado) return;
+        setPasos(snapP ? snapP.docs.map((d) => d.data()) : []);
         const listaC = snapC.docs.map((d) => d.data());
         setContactos(listaC);
         setBusquedas(snapB.docs.map((d) => d.data()));
@@ -125,9 +130,16 @@ export default function ActividadCartilla() {
       zonas: ranking(busquedas.flatMap((b) => b.zonas || [])),
       textos: ranking(busquedasConTexto),
       extras: ranking(busquedas.flatMap((b) => b.extras || [])),
-      sinResultados: busquedas.filter((b) => b.resultados === 0).slice(0, 15)
+      sinResultados: busquedas.filter((b) => b.resultados === 0).slice(0, 15),
+      huecos: calcularHuecos(busquedas)
     };
   }, [contactos, busquedas, nombres]);
+
+  // Texto con los números del período, para pasarle a Marketing
+  const textoRedes = useMemo(() => armarResumenParaRedes({
+    dias, busquedas, contactos, pasos,
+    especialidades: resumen.especialidades, zonas: resumen.zonas, porCanal: resumen.porCanal, huecos: resumen.huecos
+  }), [dias, busquedas, contactos, pasos, resumen]);
 
   // Texto corto de lo que buscó alguien (para la lista de búsquedas sin resultados)
   const describir = (b) => [b.texto && `"${b.texto}"`, ...(b.especialidades || []), NOMBRE_GRUPO[b.grupo] || b.grupo, ...(b.zonas || []), ...(b.extras || [])].filter(Boolean).join(' · ') || 'Sin filtros';
@@ -171,7 +183,13 @@ export default function ActividadCartilla() {
             <Tarjeta Icono={SearchX} titulo="Sin resultados" valor={busquedas.filter((b) => b.resultados === 0).length} ayuda="Búsquedas que no encontraron nada" />
           </div>
 
-          <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-3 mt-8">Contactos a los perfiles</h2>
+          <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-3 mt-8">Quién entra y cómo recorre la Cartilla</h2>
+          <div className="grid lg:grid-cols-2 gap-4">
+            <CelularVsCompu pasos={pasos} busquedas={busquedas} contactos={contactos} />
+            <Embudo pasos={pasos} llegoAlTope={pasos.length >= MAXIMO} />
+          </div>
+
+          <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-3 mt-10">Contactos a los perfiles</h2>
           <div className="grid lg:grid-cols-3 gap-4">
             <Ranking titulo="Perfiles más contactados" filas={resumen.topPerfiles} vacio="Todavía ningún perfil tiene 4 contactos o más en este período." />
             <Ranking titulo="Por canal" filas={resumen.porCanal} />
@@ -185,6 +203,8 @@ export default function ActividadCartilla() {
             <Ranking titulo="Texto escrito en el buscador" filas={resumen.textos} />
             <Ranking titulo="Otros filtros" filas={resumen.extras} />
           </div>
+
+          <div className="mt-4"><HuecosCartilla huecos={resumen.huecos} /></div>
 
           <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6 mt-4">
             <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px] mb-1">Búsquedas sin resultados</h3>
@@ -202,6 +222,9 @@ export default function ActividadCartilla() {
               </ul>
             )}
           </div>
+
+          <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-3 mt-10">Para compartir con Marketing</h2>
+          <ResumenParaRedes texto={textoRedes} />
         </>
       )}
     </div>
