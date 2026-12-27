@@ -52,6 +52,10 @@ function mezcla(a, b, t) {
 }
 const suave = (q) => 0.5 - 0.5 * Math.cos(Math.PI * q);
 
+// ¿La pantalla de carga está tapando la página? (para no animar nada escondido atrás)
+// eslint-disable-next-line react-refresh/only-export-components
+export const hayCargaALaVista = () => central.visible;
+
 // Lo que va en cada página mientras espera: un fondo liso (y avisa a la central)
 export function CargaDemorada({ espera = 300 }) {
   useEffect(() => {

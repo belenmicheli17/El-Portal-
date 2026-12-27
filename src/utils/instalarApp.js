@@ -20,6 +20,10 @@ if (typeof window !== 'undefined') {
     avisoGuardado = evento;
     contarCambio();
   });
+  // Numerito de avisos sobre el ícono (iPhone): se borra al abrir o volver al Portal
+  const borrarNumerito = () => { if (document.visibilityState === 'visible') navigator.clearAppBadge?.().catch(() => {}); };
+  borrarNumerito();
+  document.addEventListener('visibilitychange', borrarNumerito);
   window.addEventListener('appinstalled', () => {
     avisoGuardado = null;
     seInstaloRecien = true;
