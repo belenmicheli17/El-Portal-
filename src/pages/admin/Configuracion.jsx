@@ -4,7 +4,7 @@ import {
   CreditCard, Bell, Globe, Mail, Instagram, Check
 } from 'lucide-react';
 import { db } from '../../firebase';
-import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, deleteField, writeBatch } from 'firebase/firestore';
 
 import CirculoCarga from '../../components/CirculoCarga';
 
@@ -21,10 +21,42 @@ const NOMBRE_CAMPO = {
   subtitulo: 'Subtítulo',
 };
 
-// Solo lee y cuenta: no muestra ningún dato ni borra nada
+// Revisar solo cuenta. Borrar saca únicamente los campos viejos de «profesionales»
 function RevisionDatosViejos() {
   const [resultado, setResultado] = useState(null);
   const [revisando, setRevisando] = useState(false);
+
+  const [confirmando, setConfirmando] = useState(false);
+  const [borrando, setBorrando] = useState(false);
+  const [aviso, setAviso] = useState('');
+
+  const camposProfesionales = CAMPOS_VIEJOS[0].campos;
+  const hayParaBorrar = resultado?.[0]?.filas?.some((f) => f.conCampo > 0);
+
+  const borrar = async () => {
+    setBorrando(true);
+    setAviso('');
+    try {
+      const snap = await getDocs(collection(db, 'profesionales'));
+      const conRestos = snap.docs.filter((d) => camposProfesionales.some((c) => c in d.data()));
+      // Un «lote» guarda todos los cambios juntos: se hacen todos o ninguno (tope de 500)
+      for (let i = 0; i < conRestos.length; i += 500) {
+        const lote = writeBatch(db);
+        conRestos.slice(i, i + 500).forEach((d) =>
+          lote.update(d.ref, Object.fromEntries(camposProfesionales.map((c) => [c, deleteField()])))
+        );
+        await lote.commit();
+      }
+      setAviso(`Listo: se limpiaron ${conRestos.length} perfiles.`);
+      await revisar();
+    } catch (error) {
+      console.error('No se pudieron borrar los datos viejos:', error);
+      setAviso('No se pudo borrar. Volvé a intentar.');
+    } finally {
+      setBorrando(false);
+      setConfirmando(false);
+    }
+  };
 
   const revisar = async () => {
     setRevisando(true);
@@ -79,6 +111,36 @@ function RevisionDatosViejos() {
             ))}
           </div>
         ))}
+        {aviso && <p role="status" className="text-[#1A3D3D] font-bold text-[15px]">{aviso}</p>}
+        {hayParaBorrar && !confirmando && (
+          <button
+            type="button" onClick={() => setConfirmando(true)}
+            className="px-8 py-4 rounded-2xl font-black text-[12px] uppercase tracking-widest border border-red-200 text-red-600 hover:bg-red-50 transition-all"
+          >
+            Borrar datos viejos de profesionales
+          </button>
+        )}
+        {hayParaBorrar && confirmando && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-5 space-y-4">
+            <p className="text-[#333333] text-[15px] font-medium">
+              Se borran la copia del mail de acceso y los campos viejos de contraseña y teléfono. No se puede deshacer.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button" onClick={borrar} disabled={borrando} aria-busy={borrando}
+                className="px-6 py-3 rounded-2xl font-black text-[12px] uppercase tracking-widest bg-red-600 text-white hover:bg-red-700 flex items-center gap-2 disabled:opacity-50"
+              >
+                {borrando ? <><CirculoCarga className="w-5 h-5" /> Borrando...</> : 'Sí, borrar'}
+              </button>
+              <button
+                type="button" onClick={() => setConfirmando(false)} disabled={borrando}
+                className="px-6 py-3 rounded-2xl font-black text-[12px] uppercase tracking-widest bg-white border border-gray-200 text-[#666666] disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
