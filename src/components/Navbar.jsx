@@ -21,7 +21,6 @@ const MENU_POR_ROL = {
     { label: 'Capacitaciones', icon: BookOpen, path: '/capacitaciones' },
     { label: 'Bolsa de trabajo', icon: Briefcase, path: '/bolsa-de-trabajo' },
     { label: 'Cartilla de proveedores', icon: Package, path: '/cartilla-proveedores' },
-    { label: 'Publicaciones científicas', icon: FileText, path: '/papers' },
   ],
   clinica: [
     { label: 'Mi cuenta', icon: User, path: '/ecosistema' },
@@ -29,7 +28,6 @@ const MENU_POR_ROL = {
     { label: 'Capacitaciones', icon: BookOpen, path: '/capacitaciones' },
     { label: 'Bolsa de trabajo', icon: Briefcase, path: '/bolsa-de-trabajo' },
     { label: 'Cartilla de proveedores', icon: Package, path: '/cartilla-proveedores' },
-    { label: 'Publicaciones científicas', icon: FileText, path: '/papers' },
   ],
   alumnx: [
     { label: 'Mi cuenta', icon: User, path: '/ecosistema' },
@@ -41,13 +39,11 @@ const MENU_POR_ROL = {
     { label: 'Mi cuenta', icon: User, path: '/ecosistema' },
     { label: 'Capacitaciones', icon: BookOpen, path: '/capacitaciones' },
     { label: 'Cartilla de proveedores', icon: Package, path: '/cartilla-proveedores' },
-    { label: 'Publicaciones científicas', icon: FileText, path: '/papers' },
   ],
   admin: [
     { label: 'Panel de admin', icon: LayoutDashboard, path: '/admin' },
     { label: 'Cartilla veterinaria', icon: Search, path: '/Cartilla' },
     { label: 'Bolsa de trabajo', icon: Briefcase, path: '/bolsa-de-trabajo' },
-    { label: 'Publicaciones científicas', icon: FileText, path: '/papers' },
     { label: 'Quiénes somos', icon: Info, path: '/nosotros' },
   ],
 };

@@ -845,7 +845,6 @@ export default function Ecosistema() {
       { targetId: 'tour-editar-perfil', titulo: 'Tu perfil profesional', desc: 'Desde acá completás tu portfolio: foto, trayectoria, servicios y casos clínicos para que te encuentren en la Cartilla.' },
       { targetId: 'tour-colegas', titulo: 'Cartilla de colegas', desc: 'Buscá especialistas para derivaciones e interconsultas. Es la misma Cartilla que usan los tutores para encontrarte.' },
       { targetId: 'tour-bolsa', titulo: 'Bolsa de trabajo', desc: 'Mirá ofertas de clínicas, postulate con un toque o marcate como disponible para que te contacten.' },
-      { targetId: 'tour-publicaciones', titulo: 'Publicaciones científicas', desc: 'Papers y actualizaciones de la comunidad. Podés publicar los tuyos desde tu perfil.' },
       { targetId: 'tour-proximamente', titulo: 'Próximamente', desc: 'Proveedores y cursos se van a ir activando a medida que se sume más gente.' },
       { targetId: 'tour-btn-accesibilidad', titulo: 'Opciones de accesibilidad', desc: 'Este botón te permite ajustar el tamaño del texto, activar modo escala de grises, resaltar enlaces y más.', abrirAccs: true, posicion: 'derecha' },
     ],
@@ -854,7 +853,6 @@ export default function Ecosistema() {
       { targetId: 'tour-editar-perfil', titulo: 'Tu perfil institucional', desc: 'Completá los datos de tu clínica: servicios, equipo, horarios y contacto para aparecer en la Cartilla.' },
       { targetId: 'tour-colegas', titulo: 'Cartilla de colegas', desc: 'Encontrá profesionales para sumar a tu equipo o para derivaciones.' },
       { targetId: 'tour-bolsa', titulo: 'Bolsa de trabajo', desc: 'Publicá tus búsquedas y encontrá profesionales disponibles para sumar a tu equipo.' },
-      { targetId: 'tour-publicaciones', titulo: 'Publicaciones científicas', desc: 'Papers y actualizaciones del mundo veterinario para mantenerte al día.' },
       { targetId: 'tour-proximamente', titulo: 'Próximamente', desc: 'Proveedores y cursos se van a ir activando a medida que se sume más gente.' },
       { targetId: 'tour-btn-accesibilidad', titulo: 'Opciones de accesibilidad', desc: 'Ajustá el tamaño del texto, activá modo escala de grises, resaltá enlaces y más.', abrirAccs: true, posicion: 'derecha' },
     ],
@@ -1053,25 +1051,8 @@ export default function Ecosistema() {
             )}
           </div>
 
-          {/* Alumnos/as: aviso de que ya se recibieron (va justo debajo de las tarjetas, arriba de Publicaciones) */}
+          {/* Alumnos/as: aviso de que ya se recibieron (va justo debajo de las tarjetas) */}
           {esAlumnx && <AvisoMeRecibi currentUser={currentUser} />}
-
-          {/* Publicaciones científicas: renglón finito debajo, para que no le saque lugar a la Bolsa */}
-          {!esProveedor && (
-            <button
-              id="tour-publicaciones"
-              type="button"
-              onClick={() => navigate('/papers')}
-              className="group w-full mb-10 md:mb-12 -mt-6 md:-mt-8 bg-white/60 backdrop-blur-md border border-white/60 rounded-[20px] md:rounded-[24px] shadow-sm hover:bg-white/90 hover:shadow-md transition-all duration-300 ease-in-out px-4 py-3 flex items-center gap-3 text-left cursor-pointer outline-none focus:ring-4 focus:ring-[#2D6A6A]/10"
-            >
-              <Newspaper strokeWidth={1.5} className="w-5 h-5 shrink-0 text-[#2D6A6A] group-hover:text-[#4DB6AC] transition-colors" />
-              <div className="flex-1 min-w-0">
-                <span className="text-[15px] md:text-[15px] font-black text-[#1A3D3D] font-['Montserrat']">Publicaciones científicas</span>
-                <span className="hidden md:inline text-[#666666] font-medium text-[15px] md:text-[13px] ml-3">Papers y actualizaciones de la comunidad</span>
-              </div>
-              <ChevronRight className="w-4 h-4 shrink-0 text-[#2D6A6A] transition-transform group-hover:translate-x-0.5" />
-            </button>
-          )}
 
           {/* Estudiantes: perfiles de otros estudiantes */}
           {esAlumnx && <FuturosColegas uidPropio={currentUser.uid} navigate={navigate} />}

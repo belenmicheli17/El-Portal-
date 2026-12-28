@@ -458,9 +458,6 @@ export default function Inicio() {
                 <Link to="/bolsa-de-trabajo" className="inline-flex items-center min-h-[44px] text-[16px] md:text-[15px] font-bold text-[#B36200] hover:text-[#1A3D3D] underline underline-offset-4">
                   Ver la Bolsa de trabajo
                 </Link>
-                <Link to="/cartilla-proveedores" className="inline-flex items-center min-h-[44px] text-[16px] md:text-[15px] font-bold text-[#B36200] hover:text-[#1A3D3D] underline underline-offset-4">
-                  Soy proveedor o empresa
-                </Link>
               </div>
               <Link to="/nosotros?seccion=profesionales" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#FF9800] hover:bg-[#E08600] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Quiero sumarme <ArrowRight className="w-4 h-4" />

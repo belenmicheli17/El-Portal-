@@ -124,6 +124,44 @@ function PreguntasFrecuentes({ grupoInicial, soloBolsa = false }) {
   const [abierta, setAbierta] = useState(desdeLink || '');
   const elegido = GRUPOS_PREGUNTAS.find((g) => g.id === grupo) || GRUPOS_PREGUNTAS[0];
 
+  // Celu: la fila de botones va repetida tres veces para poder deslizar sin fin;
+  // siempre volvemos a la copia del medio sin que se note
+  const fila = useRef(null);
+  const espera = useRef(null);
+
+  // Deja un botón justo en el centro de la fila (sin mover la página)
+  const centrar = (boton, suave) => {
+    const caja = fila.current;
+    if (!caja || !boton || caja.scrollWidth <= caja.clientWidth) return;
+    const b = boton.getBoundingClientRect();
+    const c = caja.getBoundingClientRect();
+    caja.scrollBy({ left: b.left + b.width / 2 - (c.left + c.width / 2), behavior: suave ? 'smooth' : 'auto' });
+  };
+
+  const volverAlMedio = () => {
+    const caja = fila.current;
+    if (!caja || caja.scrollWidth <= caja.clientWidth) return;
+    const primeros = caja.querySelectorAll('[data-primero]');
+    if (primeros.length < 3 || !primeros[0].offsetWidth) return;
+    const ancho = primeros[1].offsetLeft - primeros[0].offsetLeft; // lo que mide una copia
+    const inicio = primeros[1].offsetLeft - primeros[0].offsetLeft;
+    const centro = caja.scrollLeft + caja.clientWidth / 2 - (primeros[0].offsetLeft - caja.offsetLeft);
+    if (centro < inicio) caja.scrollLeft += ancho;
+    else if (centro > inicio + ancho) caja.scrollLeft -= ancho;
+  };
+
+  // Cuando deja de moverse, acomodamos
+  const alDeslizar = () => {
+    clearTimeout(espera.current);
+    espera.current = setTimeout(volverAlMedio, 120);
+  };
+
+  // Al entrar, el grupo elegido queda al medio
+  useEffect(() => {
+    centrar(fila.current?.querySelector(`[data-copia="1"][data-grupo="${grupo}"]`), false);
+    return () => clearTimeout(espera.current);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Si llegaron con el link de una pregunta, bajamos hasta ella
   useEffect(() => {
     if (!desdeLink) return undefined;
@@ -134,17 +172,27 @@ function PreguntasFrecuentes({ grupoInicial, soloBolsa = false }) {
   return (
     <section className="max-w-3xl mx-auto px-6 py-16 md:py-20" id="preguntas">
       <h2 className="text-center font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] md:text-[32px] tracking-tight">Preguntas frecuentes</h2>
-      <div className={`gap-2 mt-6 mb-8 overflow-x-auto md:flex-wrap md:justify-center -mx-6 px-6 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${soloBolsa ? 'hidden md:flex' : 'flex'}`}>
-        {GRUPOS_PREGUNTAS.map(({ id, label, Icono }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => { setGrupo(id); setAbierta(''); }}
-            className={`shrink-0 items-center gap-2 px-4 py-2 rounded-full text-[15px] md:text-[13px] font-semibold transition-colors ${id === 'bolsa' ? 'hidden md:inline-flex' : 'inline-flex'} ${grupo === id ? 'bg-[#2D6A6A] text-white' : 'bg-white text-[#1A3D3D] border border-gray-200 hover:border-[#2D6A6A]/50'}`}
-          >
-            <Icono className="w-4 h-4" /> {label}
-          </button>
-        ))}
+      <div ref={fila} onScroll={alDeslizar} className={`gap-2 mt-6 mb-8 overflow-x-auto md:flex-wrap md:justify-center -mx-6 px-6 py-1 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${soloBolsa ? 'hidden md:flex' : 'flex'}`}>
+        {[0, 1, 2].map((copia) => GRUPOS_PREGUNTAS.map(({ id, label, Icono }, i) => {
+          const repetido = copia !== 1; // las copias de los costados solo existen en el celu
+          const esBolsa = id === 'bolsa';
+          return (
+            <button
+              key={`${copia}-${id}`}
+              type="button"
+              data-copia={copia}
+              data-grupo={id}
+              data-primero={i === 0 ? '' : undefined}
+              tabIndex={repetido ? -1 : undefined}
+              aria-hidden={repetido || undefined}
+              aria-pressed={grupo === id}
+              onClick={(e) => { setGrupo(id); setAbierta(''); centrar(e.currentTarget, true); }}
+              className={`shrink-0 items-center gap-2 px-4 py-2.5 rounded-lg border-2 text-[15px] md:text-[13px] font-bold shadow-sm transition-colors ${esBolsa ? (repetido ? 'hidden' : 'hidden md:inline-flex') : (repetido ? 'inline-flex md:hidden' : 'inline-flex')} ${grupo === id ? 'bg-[#2D6A6A] border-[#2D6A6A] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
+            >
+              <Icono className="w-4 h-4" /> {label}
+            </button>
+          );
+        }))}
       </div>
       <div className={`bg-white rounded-[24px] border border-gray-100 shadow-sm divide-y divide-gray-100 px-6 md:px-8 ${soloBolsa ? 'mt-6 md:mt-0' : ''}`}>
         {elegido.preguntas.map(({ id, p, r }) => {
@@ -586,16 +634,15 @@ const HERRAMIENTAS = [
   { Icono: ShieldCheck, titulo: 'Tu perfil verificado en la Cartilla', texto: 'Los tutores te encuentran por especialidad, zona y tipo de animal, y te escriben directo a tu WhatsApp o mail.', estado: 'ya' },
   { Icono: Briefcase, titulo: 'Bolsa de trabajo', texto: 'Las clínicas publican sus búsquedas y los profesionales y estudiantes se postulan o se marcan disponibles.', estado: 'ya' },
   { Icono: Stethoscope, titulo: 'Cartilla de colegas', texto: 'Encontrás especialistas de confianza para derivar casos o pedir una segunda opinión.', estado: 'ya' },
-  { Icono: FileText, titulo: 'Publicaciones científicas', texto: 'Papers y material para seguir actualizándote, en un solo lugar.', estado: 'ya' },
   { Icono: BookOpen, titulo: 'Capacitaciones', texto: 'Cursos y especializaciones del sector, para hacer y para publicar.', estado: 'pronto' },
-  { Icono: Store, titulo: 'Cartilla de proveedores', texto: 'Distribuidores, laboratorios y rubros afines, todos en un mismo lugar.', estado: 'pronto' }
+  { Icono: Store, titulo: 'Cartilla de proveedores', texto: 'Distribuidores, laboratorios y rubros afines, todos en un mismo lugar.', estado: 'anotarse', a: '/cartilla-proveedores#lista-espera' }
 ];
 
 // Pestaña para el mundo veterinario: botones para sumarse arriba y las herramientas explicadas abajo
 function ParaProfesionales() {
   return (
     <>
-      <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
+      <section className="max-w-6xl mx-auto px-6 pt-3 md:pt-20">
         <div className="relative overflow-hidden bg-white rounded-[32px] border border-gray-100 shadow-sm p-6 md:p-12">
           <div className="absolute -top-20 -right-16 w-64 h-64 rounded-full bg-[#FF9800]/20 blur-[70px] pointer-events-none" />
           <div className="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-[#4DB6AC]/25 blur-[70px] pointer-events-none" />
@@ -608,7 +655,7 @@ function ParaProfesionales() {
                 Crear mi perfil <ArrowRight className="w-4 h-4" />
               </Link>
               <Link to="/Login" className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-7 py-3.5 rounded-2xl text-[15px] font-bold transition-colors">
-                Ya tengo cuenta, iniciar sesión
+                Iniciar sesión
               </Link>
             </div>
             <div className="mt-6 max-w-md empty:hidden">
@@ -621,14 +668,20 @@ function ParaProfesionales() {
       <section className="max-w-6xl mx-auto px-6 pt-10 md:pt-16">
         <TituloSeccion etiqueta="Herramientas" titulo="Todo lo que podés hacer en el Portal" centrado />
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-          {HERRAMIENTAS.map(({ Icono, titulo, texto, estado }) => (
-            <div key={titulo} className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-5 md:p-6">
+          {HERRAMIENTAS.map(({ Icono, titulo, texto, estado, a }) => (
+            <div key={titulo} className={`relative bg-white rounded-[24px] border shadow-sm p-5 md:p-6 ${a ? 'border-[#2D6A6A]/30 hover:border-[#2D6A6A] transition-colors' : 'border-gray-100'}`}>
               <div className="flex items-center justify-between gap-3 mb-3">
                 <div className="w-11 h-11 rounded-2xl bg-[#2D6A6A]/10 flex items-center justify-center"><Icono className="w-5 h-5 text-[#2D6A6A]" /></div>
                 {estado === 'pronto' && <span className="text-[15px] md:text-[12px] font-bold uppercase tracking-wide text-[#B86E00] bg-[#FFF1DC] px-2.5 py-1 rounded-full">Próximamente</span>}
               </div>
               <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[17px] leading-tight">{titulo}</h3>
               <p className="text-[15px] text-[#4A5757] leading-relaxed mt-1.5">{texto}</p>
+              {estado === 'anotarse' && (
+                // El "after" estira el link por toda la tarjeta
+                <Link to={a} className="after:absolute after:inset-0 after:content-[''] inline-flex items-center gap-2 mt-4 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-5 py-2.5 rounded-xl text-[15px] md:text-[14px] font-bold shadow-md transition-colors">
+                  Anotarme <ArrowRight className="w-4 h-4" />
+                </Link>
+              )}
             </div>
           ))}
         </div>
@@ -685,7 +738,7 @@ export default function Nosotros() {
               { Icono: Clock, texto: 'Verificación en 24 a 48 horas' },
               { Icono: Lock, texto: 'Tus documentos son privados' }
             ].map(({ Icono, texto }, i) => (
-              <span key={texto} className={`${i > 0 ? 'hidden md:inline-flex' : 'inline-flex'} items-center gap-2 bg-white/70 backdrop-blur-sm border border-white text-[#1A3D3D] shadow-sm text-[15px] md:text-[13px] font-semibold px-3.5 md:px-4 py-2 md:py-2.5 rounded-full`}>
+              <span key={texto} className={`${i > 0 ? 'hidden md:inline-flex' : 'inline-flex'} items-center gap-2 text-[#4A5757] text-[15px] md:text-[13px] font-medium md:mr-3`}>
                 <Icono className="w-4 h-4 text-[#2D6A6A]" /> {texto}
               </span>
             ))}
@@ -704,7 +757,7 @@ export default function Nosotros() {
               role="tab"
               aria-selected={activa === p.id}
               onClick={() => elegir(p.id)}
-              className={`px-2 md:px-4 py-2 rounded-full text-[15px] md:text-[13px] font-semibold whitespace-nowrap transition-colors ${activa === p.id ? 'bg-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border border-gray-200 hover:border-[#2D6A6A]/50'}`}
+              className={`px-2 md:px-4 py-2.5 rounded-lg border-2 text-[15px] md:text-[13px] font-bold whitespace-nowrap shadow-sm transition-colors ${activa === p.id ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
             >
               {p.label}
             </button>
@@ -729,7 +782,7 @@ export default function Nosotros() {
             key={p.id}
             type="button"
             onClick={() => elegir(p.id)}
-            className={`px-2 md:px-4 py-2 rounded-full text-[15px] md:text-[13px] font-semibold whitespace-nowrap transition-colors ${activa === p.id ? 'bg-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border border-gray-200 hover:border-[#2D6A6A]/50'}`}
+            className={`px-2 md:px-4 py-2.5 rounded-lg border-2 text-[15px] md:text-[13px] font-bold whitespace-nowrap shadow-sm transition-colors ${activa === p.id ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
           >
             {p.label}
           </button>
