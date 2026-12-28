@@ -4,9 +4,85 @@ import {
   CreditCard, Bell, Globe, Mail, Instagram, Check
 } from 'lucide-react';
 import { db } from '../../firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 
 import CirculoCarga from '../../components/CirculoCarga';
+
+// Campos viejos que ya no se usan, por colección
+const CAMPOS_VIEJOS = [
+  { coleccion: 'profesionales', titulo: 'Profesionales', campos: ['cuentaPassword', 'cuentaEmail', 'cuentaTelefono'] },
+  { coleccion: 'clinicas', titulo: 'Clínicas', campos: ['cuentaPassword', 'cuentaEmail', 'cuentaTelefono', 'subtitulo'] },
+  { coleccion: 'proveedores', titulo: 'Proveedores', campos: ['cuentaPassword'] },
+];
+const NOMBRE_CAMPO = {
+  cuentaPassword: 'Contraseña guardada',
+  cuentaEmail: 'Mail de acceso',
+  cuentaTelefono: 'Teléfono de la cuenta',
+  subtitulo: 'Subtítulo',
+};
+
+// Solo lee y cuenta: no muestra ningún dato ni borra nada
+function RevisionDatosViejos() {
+  const [resultado, setResultado] = useState(null);
+  const [revisando, setRevisando] = useState(false);
+
+  const revisar = async () => {
+    setRevisando(true);
+    const grupos = await Promise.all(CAMPOS_VIEJOS.map(async ({ coleccion, titulo, campos }) => {
+      try {
+        const snap = await getDocs(collection(db, coleccion));
+        const filas = campos.map((campo) => {
+          const conCampo = snap.docs.filter((d) => campo in d.data());
+          const conDato = conCampo.filter((d) => String(d.data()[campo] ?? '').trim() !== '');
+          return { campo, conCampo: conCampo.length, conDato: conDato.length };
+        });
+        return { titulo, total: snap.size, filas };
+      } catch (error) {
+        console.error(`No se pudo revisar ${coleccion}:`, error);
+        return { titulo, error: true };
+      }
+    }));
+    setResultado(grupos);
+    setRevisando(false);
+  };
+
+  return (
+    <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm overflow-hidden max-w-4xl mt-8">
+      <div className="bg-[#F4F7F7] px-8 py-5 border-b border-gray-100 flex items-center gap-3">
+        <AlertTriangle className="w-5 h-5 text-[#2D6A6A]" />
+        <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[16px]">Datos viejos en los perfiles</h2>
+      </div>
+      <div className="p-8 space-y-6">
+        <p className="text-[#666666] text-[15px] font-medium">
+          Cuenta cuántos perfiles guardan datos que ya no se usan. No muestra datos personales ni borra nada.
+        </p>
+        <button
+          type="button" onClick={revisar} disabled={revisando} aria-busy={revisando}
+          className="px-8 py-4 rounded-2xl font-black text-[12px] uppercase tracking-widest bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] transition-all flex items-center gap-2 disabled:opacity-50"
+        >
+          {revisando ? <><CirculoCarga className="w-5 h-5" /> Revisando...</> : 'Revisar ahora'}
+        </button>
+        {resultado?.map((grupo) => (
+          <div key={grupo.titulo} className="border-t border-gray-100 pt-5">
+            <h3 className="text-[#1A3D3D] font-bold text-[15px] mb-3">
+              {grupo.titulo}{!grupo.error && ` (${grupo.total} perfiles)`}
+            </h3>
+            {grupo.error ? (
+              <p className="text-[#666666] text-[15px] md:text-[13px]">No se pudo leer: las reglas de Firebase no dan permiso.</p>
+            ) : grupo.filas.map((f) => (
+              <div key={f.campo} className="flex justify-between gap-4 py-1.5 text-[15px] md:text-[13px]">
+                <span className="text-[#666666]">{NOMBRE_CAMPO[f.campo]}</span>
+                <span className="text-[#1A3D3D] font-bold text-right">
+                  {f.conDato} con dato{f.conCampo > f.conDato && ` · ${f.conCampo - f.conDato} vacíos`}
+                </span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 export default function Configuracion() {
   const [config, setConfig] = useState({
     mostrarBanner: false,
@@ -166,6 +242,8 @@ export default function Configuracion() {
           </button>
         </div>
       </form>
+
+      <RevisionDatosViejos />
     </div>
   );
 }
