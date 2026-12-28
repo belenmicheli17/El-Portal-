@@ -735,8 +735,9 @@ async function guardarResumenClarity() {
   const total = {
     sesiones: numero(fila.totalSessionCount),
     bots: numero(fila.totalBotSessionCount),
-    usuarios: numero(fila.distantUserCount),
-    paginasPorVisita: numero(fila.PagesPerSessionPercentage),
+    // Clarity no siempre escribe igual estos nombres (su documentación dice "distant"): probamos las dos formas
+    usuarios: numero(fila.distinctUserCount ?? fila.distantUserCount),
+    paginasPorVisita: numero(fila.pagesPerSessionPercentage ?? fila.PagesPerSessionPercentage),
     ...(dispositivos ? { dispositivos } : {})
   };
   const db = getFirestore();
