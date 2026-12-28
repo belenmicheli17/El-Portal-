@@ -4,8 +4,8 @@
 
 ---
 
-## 1. Colección: `veterinarios`
-Guarda los perfiles de los profesionales individuales.
+## 1. Colección: `profesionales`
+Guarda los perfiles de los profesionales individuales. (En Firestore la colección se llama `profesionales`.)
 
 | Campo | Tipo | Descripción |
 |---|---|---|
@@ -21,19 +21,25 @@ Guarda los perfiles de los profesionales individuales.
 | `whatsappNum` | String | Número en formato internacional sin el '+' |
 | `foto` | String | URL de la imagen de perfil alojada en Firebase Storage |
 | `fotosPerfil` | Array de Strings | Historial de URLs de fotos de perfil recortadas |
+| `slug` | String | URL amigable del perfil (Ej: mercedes-arenas). La Cartilla lo usa como id para armar la ruta `/profesional/:slug` |
+| `visible` | Boolean | `false` = perfil pendiente de verificación, no aparece en la Cartilla. Si el campo no existe, el perfil se muestra igual |
+| `atiendeVirtual` | Boolean | true/false si atiende por consulta virtual (filtro de la Cartilla) |
+| `urgenciasDomicilio` | Boolean | true/false si hace urgencias a domicilio (filtro de la Cartilla) |
+| `animalesExoticos` | Array de Strings | Animales exóticos que atiende (filtro de especialidades) |
+| `animalesCampo` | Array de Strings | Animales de campo que atiende (filtro de especialidades) |
 | `planActual` | String | `'free'` o `'pro'` (determina qué secciones se muestran) |
 | `instagram` | String | URL del perfil de Instagram |
 | `linkedin` | String | URL del perfil de LinkedIn |
 | `facebook` | String | URL de la página de Facebook |
 
-### Sub-estructuras (Arrays de objetos dentro del veterinario)
+### Sub-estructuras (Arrays de objetos dentro del profesional)
 
 **`zonas`** — Lugares de atención
 - `id`: String
-- `nombre`: String (Ej: Zona Oeste)
-- `clinicas`: Array de objetos con `nombre`, `calle`, `barrio`
+- `nombre`: String (Ej: Zona Norte)
+- `clinicas`: Array de objetos con `id`, `nombre`, `direccion`, `provincia`, `localidad`, `barrio`, `linkMaps` (link a Google Maps, opcional)
 
-**`servicios`** — Especialidades actuales
+**`servicios`** — Especialidades actuales. En perfiles viejos es un Array de objetos; en perfiles nuevos es un objeto de objetos (igual que en `clinicas`). La Cartilla lee los dos formatos.
 - `id`: String
 - `titulo`: String
 - `desc`: String
@@ -44,6 +50,7 @@ Guarda los perfiles de los profesionales individuales.
 - `titulo`: String
 - `desc`: String
 - `extra`: String (opcional, datos adicionales)
+- `visible`: Boolean (si es `false`, el ítem no se muestra en el perfil público)
 
 **`casos`** — Casos clínicos destacados
 - `id`: String
@@ -68,6 +75,7 @@ Guarda los perfiles institucionales de clínicas veterinarias.
 | `foto` | String | URL de imagen principal (Firebase Storage) |
 | `slug` | String | URL amigable (Ej: clinica-veterinaria-palermo) |
 | `planActual` | String | `'free'` o `'pro'` |
+| `visible` | Boolean | `false` = clínica pendiente de verificación, no aparece en la Cartilla. Si el campo no existe, se muestra igual |
 
 ### Datos de Cuenta (Privados)
 | Campo | Tipo | Descripción |
@@ -80,6 +88,9 @@ Guarda los perfiles institucionales de clínicas veterinarias.
 | Campo | Tipo | Descripción |
 |---|---|---|
 | `direccion` | String | Dirección física |
+| `provincia` | String | Provincia (la Cartilla la usa para buscar por zona) |
+| `localidad` | String | Ciudad o localidad (la Cartilla la usa para buscar por zona) |
+| `barrio` | String | Barrio (la Cartilla lo usa para buscar por zona) |
 | `telefono` | String | Teléfono principal |
 | `whatsapp` | String | Número de WhatsApp |
 | `email` | String | Correo de contacto público |
@@ -111,7 +122,15 @@ Guarda los perfiles institucionales de clínicas veterinarias.
 - `foto`: String (URL Firebase Storage)
 
 **`servicios`** — Mapa de servicios activos
-- Estructura: objeto de objetos `{ [idServicio]: { activo: Boolean, subOpcionesSeleccionadas: Array, detalleHolistico: String } }`
+- Estructura: objeto de objetos `{ [idServicio]: { activo: Boolean, subOpcionesSeleccionadas: Array, serviciosPersonalizados: Array, detalleHolistico: String } }`
+- `serviciosPersonalizados`: Array de Strings (servicios que la clínica escribe a mano)
+- Dentro de `atencion_por_especie` además van `animalesExoticos` y `animalesCampo` (Arrays de Strings), que alimentan el filtro de la Cartilla
+
+**`sedes`** — Otras sucursales de la clínica (opcional)
+- `provincia`: String
+- `localidad`: String
+- `barrio`: String
+- `direccion`: String
 
 **`faqs`** — Preguntas frecuentes
 - `id`: String
@@ -166,7 +185,6 @@ Guarda cuentas y vidrieras comerciales de empresas, distribuidoras, fabricantes 
 | `web` | String | URL del sitio institucional |
 | `instagram` | String | URL de Instagram |
 | `facebook` | String | URL de Facebook |
-| `linkedin` | String | URL de LinkedIn |
 
 ### Filtros Comerciales (Arrays de Strings)
 | Campo | Tipo | Valores válidos |
@@ -196,6 +214,12 @@ Lista ordenada de ítems en la vidriera pública.
 | `imagenes` | Array de Strings | Hasta 4 URLs de Firebase Storage |
 | `descripcionLarga` | String | Ficha técnica y notas comerciales |
 | `caracteristicas` | Array de Strings | Viñetas de ventajas (Ej: `["Batería de larga duración"]`) |
+
+### Sub-estructura: `productoDestacado` (Objeto)
+Es el **primer** producto de `productosDestacados`, copiado aparte por el editor al guardar. La grilla de la Cartilla de Proveedores lee solo este campo (si es `null`, el proveedor no aparece en la grilla).
+- Tiene los mismos campos que un ítem de `productosDestacados` (`id`, `titulo`, `categoria`, `precio`, `etiqueta`, `imagenes`, `descripcionLarga`, `caracteristicas`)
+- `zonaCobertura`: Array de Strings (copia de la zona de cobertura del proveedor, para el filtro de provincias)
+- Es `null` cuando el proveedor no cargó ningún producto
 
 ---
 

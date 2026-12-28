@@ -265,6 +265,8 @@ export default function CartillaProveedores() {
               proveedorCategoria: d.categoria || '',
               // Zona de cobertura del proveedor (para el filtro de provincias)
               zonaCobertura: d.zonaCobertura || [],
+              // Logística del proveedor (para el filtro "Con envíos al interior")
+              envios: d.envios || [],
               // Datos del producto destacado
               ...d.productoDestacado,
             };
@@ -340,7 +342,8 @@ const PROVINCIAS_ARG = [
     const matchBusqueda = !searchTerm ||
       prov.titulo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       prov.proveedorNombre?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchEnvio = !soloEnvios || prov.envios === true;
+    // "envios" es una lista de textos: el filtro pasa si el proveedor tildó "Envíos a todo el país"
+    const matchEnvio = !soloEnvios || (Array.isArray(prov.envios) && prov.envios.includes('Envíos a todo el país'));
     // Filtra solo los productos que el usuario guardó como favoritos
     const matchFavorito = !soloFavoritos || favoritos.includes(`prov-${prov.id}`);
     // Filtra por provincia: busca dentro del array zonaCobertura del proveedor
