@@ -102,13 +102,18 @@ export default function UsoDelSitio() {
   const porciento = (n) => Math.round((n / Math.max(1, suma)) * 100);
 
   return (
-    <div className="max-w-4xl">
-      <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
-        <div>
+    <div className="max-w-7xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h1 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[24px]">Uso del sitio</h1>
-          <p className="text-[13px] text-[#666666] mt-1">Lo que vio Clarity en las últimas 24 horas. Se actualiza solo todos los días a las 6.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {(dias || []).length > 1 && (
+            <label className="flex items-center gap-2 text-[13px] text-[#666666] mr-2">
+              Día:
+              <select value={elegido} onChange={(e) => setElegido(e.target.value)} className="bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-[#1A3D3D] font-semibold first-letter:uppercase">
+                {dias.map((d) => <option key={d.id} value={d.id}>{fechaLarga(d.id)}</option>)}
+              </select>
+            </label>
+          )}
           <button type="button" onClick={actualizar} disabled={actualizando} aria-busy={actualizando}
             className="inline-flex items-center gap-2 bg-[#2D6A6A] text-white font-semibold rounded-xl px-4 py-2.5 text-[13px] hover:bg-[#1A3D3D] transition-colors disabled:opacity-60">
             {actualizando ? <CirculoCarga className="w-4 h-4" /> : <RefreshCw className="w-4 h-4" />} Actualizar ahora
@@ -128,24 +133,15 @@ export default function UsoDelSitio() {
         <p className="text-[14px] text-[#666666] bg-white rounded-[24px] border border-gray-100 p-6">Todavía no hay resumen. Tocá «Actualizar ahora» para traer el primero.</p>
       ) : (
         <>
-          {dias.length > 1 && (
-            <label className="flex items-center gap-2 text-[13px] text-[#666666] mb-5">
-              Día:
-              <select value={elegido} onChange={(e) => setElegido(e.target.value)} className="bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-[#1A3D3D] font-semibold first-letter:uppercase">
-                {dias.map((d) => <option key={d.id} value={d.id}>{fechaLarga(d.id)}</option>)}
-              </select>
-            </label>
-          )}
-
           {/* Los números del día, en una sola franja */}
-          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm mb-4">
-            <div className="grid grid-cols-3 divide-x divide-gray-100">
+          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm mb-4 lg:flex lg:items-stretch">
+            <div className="grid grid-cols-3 divide-x divide-gray-100 lg:flex-[3]">
               <Dato titulo="Visitas" valor={numero(sesiones)} />
               <Dato titulo="Personas distintas" valor={dia.total?.usuarios ? numero(dia.total.usuarios) : '–'} />
               <Dato titulo="Páginas por visita" valor={dia.total?.paginasPorVisita ? numero(dia.total.paginasPorVisita) : '–'} />
             </div>
             {suma > 0 && (
-              <div className="border-t border-gray-100 px-5 py-4">
+              <div className="border-t lg:border-t-0 lg:border-l border-gray-100 px-5 py-4 lg:flex-[2] lg:flex lg:flex-col lg:justify-center">
                 <div className="flex h-2.5 rounded-full overflow-hidden bg-[#F4F7F7]">
                   {APARATOS.map(([clave, , , color]) => <div key={clave} style={{ width: `${porciento(aparatos[clave])}%` }} className={color} />)}
                 </div>
@@ -158,14 +154,13 @@ export default function UsoDelSitio() {
                 </div>
               </div>
             )}
-            <p className="border-t border-gray-100 px-5 py-3 text-[15px] md:text-[12px] text-[#666666]">Sin contar robots (buscadores y programas automáticos).</p>
           </div>
 
           <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-5">
             <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-3">Páginas más visitadas</h2>
             {paginas.length === 0 ? <p className="text-[15px] md:text-[13px] text-[#666666]">Nada que mostrar.</p> : (
-              <ol className="md:columns-2 md:gap-4">
-                {paginas.slice(0, 12).map((f) => (
+              <ol className="md:columns-2 lg:columns-3 md:gap-4">
+                {paginas.slice(0, 15).map((f) => (
                   <li key={f.nombre} className="relative break-inside-avoid mb-2 rounded-xl bg-[#F4F7F7] overflow-hidden">
                     {/* El fondo pintado muestra cuánto pesa cada página */}
                     <span className="absolute inset-y-0 left-0 bg-[#DDEBE8]" style={{ width: `${(f.valor / maximo) * 100}%` }} aria-hidden="true" />
