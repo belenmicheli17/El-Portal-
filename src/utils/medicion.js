@@ -4,9 +4,8 @@
 // Lo ve solo la admin, en el panel: Actividad de la Cartilla.
 import { useEffect, useRef } from 'react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { auth, db, esDispositivoPropio } from '../firebase';
 
-const UID_ADMIN = 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2';
 const MARCA_CARTILLA = 'vioCartilla';
 // Para no contar dos veces el mismo contacto (ej: doble toque): mismo perfil y canal, una vez cada 30 min
 const ESPERA_REPETIDO_MS = 30 * 60 * 1000;
@@ -51,7 +50,7 @@ export const dispositivoActual = () => {
 export async function registrarPasoCartilla(tipo) {
   if (!medicionActiva() || !['entrada', 'busco', 'abrio_perfil', 'contacto'].includes(tipo)) return;
   const uid = auth.currentUser?.uid || '';
-  if (uid === UID_ADMIN) return;
+  if (esDispositivoPropio()) return;
   try {
     if (tipo !== 'entrada' && !sessionStorage.getItem(MARCA_CARTILLA)) return;
     const clave = `pasoCartilla:${tipo}`;
@@ -87,7 +86,7 @@ export async function registrarContacto({ perfilId, tipoPerfil, canal }) {
   if (!medicionActiva() || !perfilId || !canal) return;
   const uid = auth.currentUser?.uid || '';
   // Los toques de la propia persona en su perfil, y los de la admin, no cuentan
-  if (uid && (uid === perfilId || uid === UID_ADMIN)) return;
+  if ((uid && uid === perfilId) || esDispositivoPropio()) return;
   const clave = `contacto:${perfilId}:${canal}`;
   try {
     const ultimo = Number(localStorage.getItem(clave) || 0);
@@ -139,7 +138,7 @@ export function useMedirContactos(perfilId, tipoPerfil) {
 export async function registrarBusqueda(busqueda) {
   if (!medicionActiva()) return;
   const uid = auth.currentUser?.uid || '';
-  if (uid === UID_ADMIN) return;
+  if (esDispositivoPropio()) return;
   const lista = (valor) => (Array.isArray(valor) ? valor : []).map((x) => String(x).slice(0, 60)).slice(0, 10);
   try {
     await addDoc(collection(db, 'busquedasCartilla'), {

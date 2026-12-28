@@ -1,7 +1,7 @@
 // Importamos las herramientas principales de Firebase
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import { getStorage } from "firebase/storage";
 import { getFunctions } from "firebase/functions";
 
@@ -48,11 +48,30 @@ export const pedirMail = async (datos) => {
 const CLARITY_ID = 'zjvepe7ksl'; // Project ID de Microsoft Clarity
 let analytics = null;
 let prendida = false;
+
+// La admin no cuenta en las métricas. Cuando inicia sesión, ese navegador queda marcado para siempre:
+// así tampoco cuenta sin sesión ni con las cuentas de prueba (se entra a ellas desde la admin).
+export const UID_ADMIN = 'JDiu4lkVyJXeoyZ3eAxuBfvc5bZ2';
+const CLAVE_PROPIO = 'pv-equipo-propio';
+export const esDispositivoPropio = () => {
+  if (auth.currentUser?.uid === UID_ADMIN) return true;
+  try { return localStorage.getItem(CLAVE_PROPIO) === 'si'; } catch { return false; }
+};
+onAuthStateChanged(auth, async (usuario) => {
+  if (usuario?.uid !== UID_ADMIN) return;
+  try { localStorage.setItem(CLAVE_PROPIO, 'si'); } catch { /* sin almacenamiento: se reconoce por la sesión */ }
+  // Si la medición ya se había prendido en esta visita, la apagamos
+  window.clarity?.('stop');
+  if (analytics) (await import('firebase/analytics')).setAnalyticsCollectionEnabled(analytics, false);
+});
 const esSitioReal = () => typeof window !== 'undefined' && window.location.hostname.endsWith('portalveterinario.ar');
 
 export const prenderMedicion = async () => {
   if (prendida || !esSitioReal() || localStorage.getItem('cookieConsent_v2') !== 'true') return;
   prendida = true;
+  // Esperamos a saber quién es antes de prender nada
+  await auth.authStateReady();
+  if (esDispositivoPropio()) return;
   try {
     // Google Analytics (se carga aparte para no hacer más pesada la primera carga)
     const { getAnalytics, isSupported } = await import('firebase/analytics');
