@@ -45,8 +45,13 @@ function bloqueJsonLd(objeto) {
   return `<script type="application/ld+json">${json}</script>`;
 }
 
-// "09:30" -> "09:30" (solo si tiene formato de hora válido)
-const horaValida = (h) => (/^\d{1,2}:\d{2}$/.test(String(h || '')) ? String(h).padStart(5, '0') : null);
+// Los editores guardan la hora sola ("09"); también aceptamos "09:30". Devuelve "09:00" / "09:30", o null si no es una hora.
+const horaValida = (h) => {
+  const texto = String(h ?? '').trim();
+  if (/^\d{1,2}$/.test(texto)) return `${texto.padStart(2, '0')}:00`;
+  if (/^\d{1,2}:\d{2}$/.test(texto)) return texto.padStart(5, '0');
+  return null;
+};
 
 // Horarios de una clínica en el formato de schema.org
 function armarHorarios(h) {
@@ -59,11 +64,9 @@ function armarHorarios(h) {
   };
   const semana = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   sumar(semana, h.semanaDesde, h.semanaHasta);
-  if (h.corte) sumar(semana, h.semanaDesde2, h.semanaHasta2);
-  if (h.sabadoAbre) {
-    sumar(['Saturday'], h.sabadoDesde, h.sabadoHasta);
-    if (h.corte) sumar(['Saturday'], h.sabadoDesde2, h.sabadoHasta2);
-  }
+  // El turno tarde y el sábado se mandan si tienen horas cargadas (el registro de clínicas no guarda "corte" ni "sabadoAbre")
+  sumar(semana, h.semanaDesde2, h.semanaHasta2);
+  sumar(['Saturday'], h.sabadoDesde, h.sabadoHasta);
   return tramos;
 }
 

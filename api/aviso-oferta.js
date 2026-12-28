@@ -73,7 +73,8 @@ export default async function handler(req, res) {
   if (yaEnviado) return res.status(200).json({ ok: true, enviados: 0, motivo: 'ya enviado' });
 
   const areas = Array.isArray(oferta.areas) ? oferta.areas : [];
-  const puesto = oferta.rol === 'veterinario' && areas.length ? areas.join(' · ') : 'Puesto en clínica';
+  // Si la clínica escribió el nombre del puesto, va ese (como en el resto del sitio)
+  const puesto = String(oferta.puestoTexto || '').trim() || (oferta.rol === 'veterinario' && areas.length ? areas.join(' · ') : 'Puesto en clínica');
   // En Buenos Aires se muestra la zona (Norte, Sur, Oeste...) en vez de la provincia
   const region = oferta.provincia === 'Buenos Aires' && oferta.zonaBA ? oferta.zonaBA : oferta.provincia;
   const zona = [oferta.barrio || oferta.localidad, region].filter(Boolean).join(' · ');
