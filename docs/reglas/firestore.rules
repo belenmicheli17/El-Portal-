@@ -18,15 +18,17 @@ service cloud.firestore {
 
       // Un perfil nuevo nace oculto (visible en false). Solo se crea visible si la persona ya está verificada.
       allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.get('socioVitalicio', false) == false
         && (
           request.resource.data.get('visible', true) == false
           || (exists(/databases/$(database)/documents/verificaciones/$(uid))
               && get(/databases/$(database)/documents/verificaciones/$(uid)).data.get('estado', '') == 'verificado')
         );
 
-        // La dueña edita su perfil, pero no puede cambiar "visible", "numeroFundador" ni pasarse a PRO
+        // La dueña edita su perfil, pero no puede cambiar "visible", "socioVitalicio", "numeroFundador" ni pasarse a PRO
       allow update: if request.auth != null && request.auth.uid == uid
         && campoSinCambios('visible', true)
+        && campoSinCambios('socioVitalicio', false)
         && campoSinCambios('numeroFundador', 0)
         && (request.resource.data.get('planActual', 'pro') != 'pro' || campoSinCambios('planActual', 'pro'));
 
@@ -409,6 +411,22 @@ service cloud.firestore {
     // ─── Clarity: resumen diario de uso del sitio (lo guarda la función resumenClarity). Solo la admin lo lee ───
     match /clarity/{dia} {
       allow read: if esAdmin();
+    }
+
+
+    // ─── Avisos de visitantes sin cuenta (franja del inicio): solo el token del celu, sin datos personales ───
+    // Se puede crear o actualizar el documento propio del token (el nombre del documento ES el token),
+    // solo con estos tres campos y tamaños controlados. Nadie lo lee ni lo lista desde el sitio (solo las funciones).
+    match /avisosVisitantes/{tokenId} {
+      allow read: if false;
+      allow delete: if esAdmin();
+      allow create, update: if request.resource.data.keys().hasOnly(['token', 'plataforma', 'actualizadoEn'])
+        && request.resource.data.keys().hasAll(['token', 'plataforma', 'actualizadoEn'])
+        && request.resource.data.token is string
+        && request.resource.data.token == tokenId
+        && tokenId.size() >= 20 && tokenId.size() <= 400
+        && request.resource.data.plataforma in ['android', 'ios', 'otro']
+        && request.resource.data.actualizadoEn == request.time;
     }
 
     match /verificaciones/{userId} {

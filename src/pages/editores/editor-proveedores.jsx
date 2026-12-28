@@ -626,7 +626,6 @@ const location = useLocation();
       // ESTRUCTURA UNIFICADA Y PLANA (Igual que el blueprint de Veterinarios)
       const dataToSave = {
         cuentaEmail: formData.cuentaEmail,
-        cuentaPassword: formData.cuentaPassword,
         cuentaTelefono: formData.cuentaTelefono,
         logo: formData.foto, 
         fotoPortada: formData.banner, 

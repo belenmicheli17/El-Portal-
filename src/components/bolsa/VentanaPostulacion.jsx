@@ -77,13 +77,15 @@ export default function VentanaPostulacion({ abierta, onCerrar, oferta, contacto
         estado: 'nueva',
         creadaEn: serverTimestamp()
       });
-      // Permiso para que esa clínica abra el CV (lo leen las reglas de Storage)
-      lote.set(doc(db, 'accesosCV', `${oferta.creadorId}_${currentUser.uid}`), {
-        clinicaId: oferta.creadorId,
-        postulanteId: currentUser.uid,
-        ofertaId: oferta.id,
-        actualizadoEn: serverTimestamp()
-      });
+      // Permiso para que esa clínica abra el CV (lo leen las reglas de Storage). Solo si la persona manda el CV
+      if (opcion === 'cv') {
+        lote.set(doc(db, 'accesosCV', `${oferta.creadorId}_${currentUser.uid}`), {
+          clinicaId: oferta.creadorId,
+          postulanteId: currentUser.uid,
+          ofertaId: oferta.id,
+          actualizadoEn: serverTimestamp()
+        });
+      }
       await lote.commit();
       setYaPostulada(true);
       return true;

@@ -45,11 +45,9 @@ Perfil público de cada profesional (lo puede leer cualquiera, sin sesión). El 
 | `facebook` | String | URL de la página de Facebook |
 | `visible` | Boolean | Nace en `false` (pendiente de verificación, no aparece en la Cartilla); la admin lo pone en `true` al aprobar. Si el campo no existe, el perfil se muestra igual |
 | `planActual` | String | `'pro'` o `'gratis'` (determina qué secciones se muestran). Puede no existir |
-| `socioVitalicio` | Boolean | Socio vitalicio. Lo pone la admin al aprobar; el editor lo copia desde `usuarios` al guardar |
+| `socioVitalicio` | Boolean | Socio vitalicio. Solo lo cambia la admin (al aprobar o desde el panel de usuarios, que lo cambia también en `usuarios`). La persona no puede tocarlo: el editor conserva el valor guardado |
 | `numeroFundador` | Number | Número de socio fundador. Lo pone la admin |
-| `cuentaEmail` | String | ⚠️ **No debería estar acá.** El editor guarda el mail de acceso de la cuenta en el perfil público. Pendiente de arreglo |
-| `cuentaPassword` | String | ⚠️ Sin uso. El editor lo guarda vacío (`''`); nadie lo lee. Pendiente de decisión |
-| `cuentaTelefono` | String | ⚠️ Sin uso. El editor lo guarda vacío; nadie lo lee. Pendiente de decisión |
+| `cuentaEmail`, `cuentaPassword`, `cuentaTelefono` | String | ⚠️ Sin uso. Desde el 28/12/2026 el editor ya no los guarda (el mail de acceso vive en `usuarios`). Pueden quedar en perfiles que todavía no volvieron a guardar: se borran solos al guardar |
 
 ### Sub-estructuras
 
@@ -114,7 +112,7 @@ Perfil público de cada clínica. El id del documento es el `uid` (en clínicas 
 | `slug` | String | URL amigable (Ej: clinica-veterinaria-palermo), ruta `/clinica/:slug` |
 | `planActual` | String | `'pro'` o `'gratis'` (el editor toma un `'free'` viejo como gratis). El registro no lo escribe |
 | `visible` | Boolean | Nace en `false` (pendiente de verificación, no aparece en la Cartilla); la admin lo pone en `true`. Si el campo no existe, se muestra igual |
-| `socioVitalicio` | Boolean | Lo pone la admin al aprobar |
+| `socioVitalicio` | Boolean | Lo pone la admin al aprobar o desde el panel de usuarios |
 | `numeroFundador` | Number | Lo pone la admin |
 | `ultimaEdicion` | Timestamp | Última vez que se guardó (registro y editor). Nadie lo lee |
 | `googleSitioListo` | Boolean | La admin ya propuso el link del perfil en Google (`admin/GoogleClinicas.jsx`) |
@@ -261,7 +259,7 @@ Ficha privada de cada cuenta (la leen la dueña y la admin). El id es el uid. La
 | `fechaRegistro` | String (fecha ISO) | Cuándo se registró |
 | `aceptaTerminos` | Boolean | Aceptó los términos |
 | `fechaAceptacionTerminos` | String (fecha ISO) | Cuándo los aceptó |
-| `socioVitalicio` | Boolean | Socio vitalicio (lo pone la admin). Lo cuentan `api/cupos-vitalicios.js` y `api/cupos-clinicas.js` |
+| `socioVitalicio` | Boolean | Socio vitalicio (lo pone la admin; el panel lo copia también al perfil público). Lo cuentan `api/cupos-vitalicios.js` y `api/cupos-clinicas.js` |
 | `esPrueba` | Boolean | Cuenta de prueba (se marca a mano en Firebase; el código no lo escribe) |
 
 ### Registro (onboarding)
@@ -446,7 +444,7 @@ Una por persona y oferta. Id `ofertaId_uid`. La crea `VentanaPostulacion.jsx`. C
 ---
 
 ## 9. Colección: `accesosCV`
-Permiso para que una clínica abra el CV de quien se postuló. Id `clinicaId_uidPostulante`. Lo crea `VentanaPostulacion.jsx`; lo leen solo las reglas de Storage (`docs/reglas/storage.rules`).
+Permiso para que una clínica abra el CV de quien se postuló. Id `clinicaId_uidPostulante`. Lo crea `VentanaPostulacion.jsx`, solo cuando la persona manda el CV (no cuando manda el perfil); lo leen solo las reglas de Storage (`docs/reglas/storage.rules`).
 
 | Campo | Tipo | Descripción |
 |---|---|---|
@@ -597,7 +595,7 @@ Las escribe `utils/medicion.js` y se ven en «Actividad de la Cartilla» del pan
 ---
 
 ## 15. Colección: `avisosVisitantes`
-Celulares sin cuenta que activaron los avisos. El id es el token. Lo escribe `utils/avisosPush.js`. ⚠️ Hoy nadie lo lee: ninguna función les manda avisos a estos tokens.
+Celulares sin cuenta (por ejemplo, tutores) que activaron los avisos del Portal. El id es el token. Lo escribe `utils/avisosPush.js`; desde el sitio nadie lo puede leer (solo las funciones). ⚠️ Todavía ninguna función les manda avisos a estos tokens (pendiente).
 
 | Campo | Tipo | Descripción |
 |---|---|---|
@@ -626,7 +624,7 @@ Guarda cuentas y vidrieras comerciales de empresas, distribuidoras, fabricantes 
 | Campo | Tipo | Descripción |
 |---|---|---|
 | `cuentaEmail` | String | Correo de acceso (copia del mail de Auth) |
-| `cuentaPassword` | String | ⚠️ Sin uso real: el editor no tiene casillero de contraseña; guarda `''` o lo que ya hubiera. Pendiente de decisión |
+| `cuentaPassword` | String | ⚠️ Sin uso. Desde el 28/12/2026 el editor ya no lo guarda (nunca tuvo casillero). Puede quedar en documentos viejos |
 | `cuentaTelefono` | String | Teléfono comercial (obligatorio en el editor) |
 | `mp_access_token` | String | Token OAuth de Mercado Pago (solo si vincularon cuenta) |
 | `estado_suscripcion` | String | `'activa'` \| `'inactiva'` \| `'pendiente'` |
