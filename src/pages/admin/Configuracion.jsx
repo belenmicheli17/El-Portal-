@@ -4,147 +4,9 @@ import {
   CreditCard, Bell, Globe, Mail, Instagram, Check
 } from 'lucide-react';
 import { db } from '../../firebase';
-import { collection, doc, getDoc, getDocs, setDoc, deleteField, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 import CirculoCarga from '../../components/CirculoCarga';
-
-// Campos viejos que ya no se usan, por colección
-const CAMPOS_VIEJOS = [
-  { coleccion: 'profesionales', titulo: 'Profesionales', campos: ['cuentaPassword', 'cuentaEmail', 'cuentaTelefono'] },
-  { coleccion: 'clinicas', titulo: 'Clínicas', campos: ['cuentaPassword', 'cuentaEmail', 'cuentaTelefono', 'subtitulo'] },
-  { coleccion: 'proveedores', titulo: 'Proveedores', campos: ['cuentaPassword'] },
-];
-const NOMBRE_CAMPO = {
-  cuentaPassword: 'Contraseña guardada',
-  cuentaEmail: 'Mail de acceso',
-  cuentaTelefono: 'Teléfono de la cuenta',
-  subtitulo: 'Subtítulo',
-};
-
-// Revisar solo cuenta. Borrar saca únicamente los campos viejos de «profesionales»
-function RevisionDatosViejos() {
-  const [resultado, setResultado] = useState(null);
-  const [revisando, setRevisando] = useState(false);
-
-  const [confirmando, setConfirmando] = useState(false);
-  const [borrando, setBorrando] = useState(false);
-  const [aviso, setAviso] = useState('');
-
-  const camposProfesionales = CAMPOS_VIEJOS[0].campos;
-  const hayParaBorrar = resultado?.[0]?.filas?.some((f) => f.conCampo > 0);
-
-  const borrar = async () => {
-    setBorrando(true);
-    setAviso('');
-    try {
-      const snap = await getDocs(collection(db, 'profesionales'));
-      const conRestos = snap.docs.filter((d) => camposProfesionales.some((c) => c in d.data()));
-      // Un «lote» guarda todos los cambios juntos: se hacen todos o ninguno (tope de 500)
-      for (let i = 0; i < conRestos.length; i += 500) {
-        const lote = writeBatch(db);
-        conRestos.slice(i, i + 500).forEach((d) =>
-          lote.update(d.ref, Object.fromEntries(camposProfesionales.map((c) => [c, deleteField()])))
-        );
-        await lote.commit();
-      }
-      setAviso(`Listo: se limpiaron ${conRestos.length} perfiles.`);
-      await revisar();
-    } catch (error) {
-      console.error('No se pudieron borrar los datos viejos:', error);
-      setAviso('No se pudo borrar. Volvé a intentar.');
-    } finally {
-      setBorrando(false);
-      setConfirmando(false);
-    }
-  };
-
-  const revisar = async () => {
-    setRevisando(true);
-    const grupos = await Promise.all(CAMPOS_VIEJOS.map(async ({ coleccion, titulo, campos }) => {
-      try {
-        const snap = await getDocs(collection(db, coleccion));
-        const filas = campos.map((campo) => {
-          const conCampo = snap.docs.filter((d) => campo in d.data());
-          const conDato = conCampo.filter((d) => String(d.data()[campo] ?? '').trim() !== '');
-          return { campo, conCampo: conCampo.length, conDato: conDato.length };
-        });
-        return { titulo, total: snap.size, filas };
-      } catch (error) {
-        console.error(`No se pudo revisar ${coleccion}:`, error);
-        return { titulo, error: true };
-      }
-    }));
-    setResultado(grupos);
-    setRevisando(false);
-  };
-
-  return (
-    <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm overflow-hidden max-w-4xl mt-8">
-      <div className="bg-[#F4F7F7] px-8 py-5 border-b border-gray-100 flex items-center gap-3">
-        <AlertTriangle className="w-5 h-5 text-[#2D6A6A]" />
-        <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[16px]">Datos viejos en los perfiles</h2>
-      </div>
-      <div className="p-8 space-y-6">
-        <p className="text-[#666666] text-[15px] font-medium">
-          Cuenta cuántos perfiles guardan datos que ya no se usan. No muestra datos personales ni borra nada.
-        </p>
-        <button
-          type="button" onClick={revisar} disabled={revisando} aria-busy={revisando}
-          className="px-8 py-4 rounded-2xl font-black text-[12px] uppercase tracking-widest bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] transition-all flex items-center gap-2 disabled:opacity-50"
-        >
-          {revisando ? <><CirculoCarga className="w-5 h-5" /> Revisando...</> : 'Revisar ahora'}
-        </button>
-        {resultado?.map((grupo) => (
-          <div key={grupo.titulo} className="border-t border-gray-100 pt-5">
-            <h3 className="text-[#1A3D3D] font-bold text-[15px] mb-3">
-              {grupo.titulo}{!grupo.error && ` (${grupo.total} perfiles)`}
-            </h3>
-            {grupo.error ? (
-              <p className="text-[#666666] text-[15px] md:text-[13px]">No se pudo leer: las reglas de Firebase no dan permiso.</p>
-            ) : grupo.filas.map((f) => (
-              <div key={f.campo} className="flex justify-between gap-4 py-1.5 text-[15px] md:text-[13px]">
-                <span className="text-[#666666]">{NOMBRE_CAMPO[f.campo]}</span>
-                <span className="text-[#1A3D3D] font-bold text-right">
-                  {f.conDato} con dato{f.conCampo > f.conDato && ` · ${f.conCampo - f.conDato} vacíos`}
-                </span>
-              </div>
-            ))}
-          </div>
-        ))}
-        {aviso && <p role="status" className="text-[#1A3D3D] font-bold text-[15px]">{aviso}</p>}
-        {hayParaBorrar && !confirmando && (
-          <button
-            type="button" onClick={() => setConfirmando(true)}
-            className="px-8 py-4 rounded-2xl font-black text-[12px] uppercase tracking-widest border border-red-200 text-red-600 hover:bg-red-50 transition-all"
-          >
-            Borrar datos viejos de profesionales
-          </button>
-        )}
-        {hayParaBorrar && confirmando && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-5 space-y-4">
-            <p className="text-[#333333] text-[15px] font-medium">
-              Se borran la copia del mail de acceso y los campos viejos de contraseña y teléfono. No se puede deshacer.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button" onClick={borrar} disabled={borrando} aria-busy={borrando}
-                className="px-6 py-3 rounded-2xl font-black text-[12px] uppercase tracking-widest bg-red-600 text-white hover:bg-red-700 flex items-center gap-2 disabled:opacity-50"
-              >
-                {borrando ? <><CirculoCarga className="w-5 h-5" /> Borrando...</> : 'Sí, borrar'}
-              </button>
-              <button
-                type="button" onClick={() => setConfirmando(false)} disabled={borrando}
-                className="px-6 py-3 rounded-2xl font-black text-[12px] uppercase tracking-widest bg-white border border-gray-200 text-[#666666] disabled:opacity-50"
-              >
-                Cancelar
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 export default function Configuracion() {
   const [config, setConfig] = useState({
     mostrarBanner: false,
@@ -304,8 +166,6 @@ export default function Configuracion() {
           </button>
         </div>
       </form>
-
-      <RevisionDatosViejos />
     </div>
   );
 }
