@@ -3,42 +3,46 @@
 import React, { useEffect, useState } from 'react';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { RefreshCw, MousePointerClick, Flame, Undo2, AlertTriangle, Bug, MoveVertical, Eye, ExternalLink } from 'lucide-react';
+import { RefreshCw, ExternalLink, Smartphone, Monitor, Tablet } from 'lucide-react';
 import { db, functions } from '../../firebase';
 import CirculoCarga from '../../components/CirculoCarga';
 
-// Cada problema que mide Clarity, qué significa y qué suele indicar
-const PROBLEMAS = [
-  { clave: 'clicsBronca', icono: Flame, titulo: 'Clics de bronca', que: 'Tocaron varias veces seguidas el mismo lugar.', pista: 'Algo tarda, no responde o no hace lo que la persona esperaba.' },
-  { clave: 'clicsMuertos', icono: MousePointerClick, titulo: 'Clics que no hacen nada', que: 'Tocaron algo que parece un botón pero no lo es.', pista: 'Conviene que eso sea un botón de verdad, o que no parezca uno.' },
-  { clave: 'clicsError', icono: AlertTriangle, titulo: 'Clics con error', que: 'Al tocar algo, la página tiró un error.', pista: 'Es un problema real: hay que revisarlo.' },
-  { clave: 'erroresPagina', icono: Bug, titulo: 'Errores de la página', que: 'La página tuvo un error por dentro, aunque nadie haya tocado nada.', pista: 'Mirá también Avisos de problemas: ahí llegan con más detalle.' },
-  { clave: 'vueltaRapida', icono: Undo2, titulo: 'Vuelta rápida', que: 'Entraron a una página y volvieron atrás enseguida.', pista: 'No encontraron lo que esperaban, o entraron sin querer.' },
-  { clave: 'scrollExcesivo', icono: MoveVertical, titulo: 'Scroll de más', que: 'Subieron y bajaron mucho, como buscando algo.', pista: 'Puede que lo importante no esté a la vista.' }
-];
+// Cómo se llama cada página, para no leer direcciones
+const NOMBRES = {
+  '/': 'Inicio', '/inicio': 'Inicio', '/login': 'Iniciar sesión y registro', '/app': 'Abrir desde el ícono',
+  '/cartilla': 'Cartilla veterinaria', '/ecosistema': 'Ecosistema', '/bolsa': 'Bolsa de trabajo', '/bolsa-de-trabajo': 'Bolsa de trabajo',
+  '/cartilla-proveedores': 'Cartilla de proveedores', '/proveedores': 'Cartilla de proveedores', '/nosotros': 'Quiénes somos',
+  '/publicaciones': 'Publicaciones científicas', '/capacitaciones': 'Capacitaciones', '/estudiantes': 'Estudiantes',
+  '/onboarding': 'Registro de profesionales', '/onboarding-clinica': 'Registro de clínicas', '/onboarding-alumnx': 'Registro de estudiantes',
+  '/restablecer-clave': 'Cambiar la contraseña'
+};
+// Las páginas de cada persona o clínica se juntan en un solo renglón
+const GRUPOS = [['/profesional/', 'Perfiles de profesionales'], ['/clinica/', 'Páginas de clínicas'], ['/alumnx/', 'Perfiles de estudiantes']];
+
+// Junta las páginas repetidas (/login y /Login) y deja afuera las del panel, que son tuyas
+const ordenarPaginas = (filas) => {
+  const juntas = new Map();
+  (filas || []).forEach(({ pagina, valor }) => {
+    const ruta = String(pagina).toLowerCase().replace(/(.)\/$/, '$1');
+    if (ruta.startsWith('/admin') || ruta === '/ecosistema-admin' || !(valor > 0)) return;
+    const nombre = GRUPOS.find(([inicio]) => ruta.startsWith(inicio))?.[1] || NOMBRES[ruta] || pagina;
+    juntas.set(nombre, (juntas.get(nombre) || 0) + valor);
+  });
+  return [...juntas].map(([nombre, valor]) => ({ nombre, valor })).sort((a, b) => b.valor - a.valor);
+};
+
+const APARATOS = [['celular', 'Celular', Smartphone, 'bg-[#2D6A6A]'], ['compu', 'Compu', Monitor, 'bg-[#F29B24]'], ['tablet', 'Tablet', Tablet, 'bg-[#9CC5BD]']];
 
 const fechaLarga = (id) => new Date(`${id}T12:00:00`).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 
-function ListaPaginas({ filas, unidad }) {
-  if (!filas || filas.length === 0) return <p className="text-[13px] text-[#666666]">Nada que mostrar. 🎉</p>;
-  const maximo = Math.max(...filas.map((f) => f.valor), 1);
+const numero = (n) => n.toLocaleString('es-AR', { maximumFractionDigits: 1 });
+
+function Dato({ titulo, valor }) {
   return (
-    <ul className="space-y-2">
-      {filas.slice(0, 8).map((f) => (
-        <li key={f.pagina}>
-          <div className="flex items-baseline justify-between gap-3 text-[13px]">
-            <span className="text-[#1A3D3D] font-medium truncate" title={f.pagina}>{f.pagina}</span>
-            <span className="shrink-0 font-bold text-[#1A3D3D]">
-              {f.valor.toLocaleString('es-AR')}{unidad ? ` ${unidad}` : ''}
-              {typeof f.porcentaje === 'number' && f.porcentaje > 0 && <span className="font-normal text-[#666666]"> · {f.porcentaje.toLocaleString('es-AR', { maximumFractionDigits: 1 })}% de las visitas</span>}
-            </span>
-          </div>
-          <div className="h-1.5 bg-[#F4F7F7] rounded-full mt-1 overflow-hidden">
-            <div className="h-full bg-[#2D6A6A] rounded-full" style={{ width: `${(f.valor / maximo) * 100}%` }} />
-          </div>
-        </li>
-      ))}
-    </ul>
+    <div className="px-5 py-4">
+      <h3 className="text-[15px] md:text-[13px] text-[#666666]">{titulo}</h3>
+      <p className="text-[#1A3D3D] text-[30px] font-black font-['Montserrat'] leading-tight">{valor}</p>
+    </div>
   );
 }
 
@@ -91,14 +95,18 @@ export default function UsoDelSitio() {
   const dia = (dias || []).find((d) => d.id === elegido);
   // Visitas de personas = todas las visitas menos las de robots
   const sesiones = Math.max(0, (dia?.total?.sesiones || 0) - (dia?.total?.bots || 0));
-  const paginas = dia?.paginas?.length ? dia.paginas : (dia?.trafico || []).map((f) => ({ ...f, valor: f.valor - (f.bots || 0) })).sort((a, b) => b.valor - a.valor);
+  const paginas = ordenarPaginas(dia?.paginas?.length ? dia.paginas : (dia?.trafico || []).map((f) => ({ ...f, valor: f.valor - (f.bots || 0) })));
+  const maximo = Math.max(1, ...paginas.map((f) => f.valor));
+  const aparatos = dia?.total?.dispositivos;
+  const suma = aparatos ? aparatos.celular + aparatos.compu + aparatos.tablet + (aparatos.otros || 0) : 0;
+  const porciento = (n) => Math.round((n / Math.max(1, suma)) * 100);
 
   return (
     <div className="max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
         <div>
           <h1 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[24px]">Uso del sitio</h1>
-          <p className="text-[13px] text-[#666666] mt-1">Lo que vio Clarity en las últimas 24 horas, explicado. Se actualiza solo todos los días a las 6.</p>
+          <p className="text-[13px] text-[#666666] mt-1">Lo que vio Clarity en las últimas 24 horas. Se actualiza solo todos los días a las 6.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={actualizar} disabled={actualizando} aria-busy={actualizando}
@@ -129,43 +137,46 @@ export default function UsoDelSitio() {
             </label>
           )}
 
-          <div className="grid sm:grid-cols-2 gap-4 mb-6">
-            <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm">
-              <div className="flex items-center gap-2 text-[#666666] mb-2"><Eye className="w-4 h-4" /><h3 className="text-[12px] font-bold uppercase tracking-widest">Visitas de personas</h3></div>
-              <p className="text-[#1A3D3D] text-[32px] font-black font-['Montserrat'] leading-none">{sesiones.toLocaleString('es-AR')}</p>
-              {dia.total?.dispositivos && (dia.total.dispositivos.celular + dia.total.dispositivos.compu + dia.total.dispositivos.tablet) > 0 && (() => {
-                const d = dia.total.dispositivos;
-                const suma = d.celular + d.compu + d.tablet + (d.otros || 0);
-                const pct = (n) => Math.round((n / Math.max(1, suma)) * 100);
-                return (
-                  <div className="mt-3">
-                    <div className="flex h-2.5 rounded-full overflow-hidden bg-[#F4F7F7]">
-                      <div style={{ width: `${pct(d.celular)}%` }} className="bg-[#2D6A6A]" />
-                      <div style={{ width: `${pct(d.compu)}%` }} className="bg-[#F29B24]" />
-                      <div style={{ width: `${pct(d.tablet)}%` }} className="bg-[#9CC5BD]" />
-                    </div>
-                    <p className="text-[13px] text-[#1A3D3D] font-semibold mt-2">Celular {pct(d.celular)}% · Compu {pct(d.compu)}%{d.tablet ? ` · Tablet ${pct(d.tablet)}%` : ''}</p>
-                  </div>
-                );
-              })()}
-              <p className="text-[12px] text-[#666666] mt-2">Sin contar robots (buscadores y programas automáticos).{dia.total?.usuarios ? ` Personas distintas: ${dia.total.usuarios.toLocaleString('es-AR')}.` : ''}{dia.total?.paginasPorVisita ? ` Páginas por visita: ${dia.total.paginasPorVisita.toLocaleString('es-AR', { maximumFractionDigits: 1 })}.` : ''}</p>
+          {/* Los números del día, en una sola franja */}
+          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm mb-4">
+            <div className="grid grid-cols-3 divide-x divide-gray-100">
+              <Dato titulo="Visitas" valor={numero(sesiones)} />
+              <Dato titulo="Personas distintas" valor={dia.total?.usuarios ? numero(dia.total.usuarios) : '–'} />
+              <Dato titulo="Páginas por visita" valor={dia.total?.paginasPorVisita ? numero(dia.total.paginasPorVisita) : '–'} />
             </div>
-            <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm">
-              <h3 className="text-[12px] font-bold uppercase tracking-widest text-[#666666] mb-3">Páginas más visitadas</h3>
-              <ListaPaginas filas={paginas} />
-            </div>
+            {suma > 0 && (
+              <div className="border-t border-gray-100 px-5 py-4">
+                <div className="flex h-2.5 rounded-full overflow-hidden bg-[#F4F7F7]">
+                  {APARATOS.map(([clave, , , color]) => <div key={clave} style={{ width: `${porciento(aparatos[clave])}%` }} className={color} />)}
+                </div>
+                <div className="flex flex-wrap gap-x-6 gap-y-1 mt-3">
+                  {APARATOS.filter(([clave]) => aparatos[clave] > 0).map(([clave, nombre, Icono, color]) => (
+                    <span key={clave} className="inline-flex items-center gap-2 text-[15px] md:text-[13px] text-[#1A3D3D] font-semibold">
+                      <span className={`w-2.5 h-2.5 rounded-full ${color}`} /><Icono className="w-4 h-4 text-[#666666]" />{nombre} {porciento(aparatos[clave])}%
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className="border-t border-gray-100 px-5 py-3 text-[15px] md:text-[12px] text-[#666666]">Sin contar robots (buscadores y programas automáticos).</p>
           </div>
 
-          <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-1">Dónde se traban</h2>
-          <p className="text-[13px] text-[#666666] mb-4">Ordenado por página. En Clarity podés ver las grabaciones de esas visitas para entender qué pasó.</p>
-          <div className="grid md:grid-cols-2 gap-4">
-            {PROBLEMAS.map(({ clave, icono: Icono, titulo, que, pista }) => (
-              <div key={clave} className="bg-white p-5 rounded-[24px] border border-gray-100 shadow-sm">
-                <div className="flex items-center gap-2 mb-1"><Icono className="w-4 h-4 text-[#2D6A6A]" /><h3 className="font-bold text-[#1A3D3D] text-[14px]">{titulo}</h3></div>
-                <p className="text-[12px] text-[#666666]">{que} <span className="text-[#1A3D3D]">{pista}</span></p>
-                <div className="mt-3"><ListaPaginas filas={(dia[clave] || []).filter((f) => f.valor > 0)} /></div>
-              </div>
-            ))}
+          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-5">
+            <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-3">Páginas más visitadas</h2>
+            {paginas.length === 0 ? <p className="text-[15px] md:text-[13px] text-[#666666]">Nada que mostrar.</p> : (
+              <ol className="md:columns-2 md:gap-4">
+                {paginas.slice(0, 12).map((f) => (
+                  <li key={f.nombre} className="relative break-inside-avoid mb-2 rounded-xl bg-[#F4F7F7] overflow-hidden">
+                    {/* El fondo pintado muestra cuánto pesa cada página */}
+                    <span className="absolute inset-y-0 left-0 bg-[#DDEBE8]" style={{ width: `${(f.valor / maximo) * 100}%` }} aria-hidden="true" />
+                    <span className="relative flex items-center justify-between gap-3 px-3 py-2.5 text-[15px] md:text-[14px] text-[#1A3D3D]">
+                      <span className="truncate font-medium" title={f.nombre}>{f.nombre}</span>
+                      <strong className="shrink-0">{numero(f.valor)}</strong>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
         </>
       )}
