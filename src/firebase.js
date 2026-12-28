@@ -86,6 +86,11 @@ export const prenderMedicion = async () => {
       t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
       y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
     })(window, document, 'clarity', 'script', CLARITY_ID);
+    // Marca cada visita como "con cuenta" o "sin cuenta" (sin ningún dato de la persona),
+    // para poder filtrar las grabaciones en Clarity → Filtros → Etiquetas personalizadas
+    onAuthStateChanged(auth, (usuario) => {
+      if (!esDispositivoPropio()) window.clarity?.('set', 'cuenta', usuario ? 'con cuenta' : 'sin cuenta');
+    });
   }
 };
 
