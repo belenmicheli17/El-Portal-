@@ -17,7 +17,7 @@ const NOMBRES = {
   '/restablecer-clave': 'Cambiar la contraseña'
 };
 // Las páginas de cada persona o clínica se juntan en un solo renglón
-const GRUPOS = [['/profesional/', 'Perfiles de profesionales'], ['/clinica/', 'Páginas de clínicas'], ['/alumnx/', 'Perfiles de estudiantes']];
+const GRUPOS = [['/profesional/', 'Perfiles de profesionales'], ['/clinica/', 'Páginas de clínicas'], ['/alumno/', 'Perfiles de estudiantes']];
 
 // Junta las páginas repetidas (/login y /Login) y deja afuera las del panel, que son tuyas
 const ordenarPaginas = (filas) => {
