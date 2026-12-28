@@ -154,6 +154,13 @@ html, body {
   .pv-tel { width: 106px; }
 }
 
+/* Dibujo de cada novedad (en lugar del celu) */
+.pv-dibujo { position: absolute; right: 28px; bottom: 0; width: 105px; height: 140px; pointer-events: none; transform: rotate(5deg); transform-origin: bottom center; filter: drop-shadow(-6px 6px 12px rgba(26,61,61,.25)); }
+.pv-dibujo svg { display: block; width: 100%; height: 100%; }
+.pv-nov-entra .pv-dibujo { animation: pvSube .7s cubic-bezier(.3,1.4,.5,1) .55s both; }
+@media (min-width: 768px) and (max-width: 1099px) { .pv-dibujo { right: 48px; width: 142px; height: 190px; } }
+@media (prefers-reduced-motion: reduce) { .pv-dibujo { animation: none !important; } }
+
 /* Carteles de la novedad */
 .pv-fondo { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(26,61,61,.4); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-family: Inter, sans-serif; }
 .pv-hoja { position: relative; width: 100%; max-width: 380px; max-height: calc(100% - 24px); overflow: auto; padding: 52px 26px 34px; border-radius: 28px; background: #fff; text-align: center; box-shadow: 0 20px 50px rgba(26,61,61,.25); outline: none; }

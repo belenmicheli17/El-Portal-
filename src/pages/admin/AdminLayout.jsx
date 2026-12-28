@@ -10,7 +10,7 @@ import { contarParaHacer, EVENTO_PARA_HACER } from '../../utils/paraHacer';
 import {
   LayoutDashboard, Users, CheckSquare, Briefcase,
   Settings, LogOut, Menu, X, BookOpen, MessageCircle,
-  Home, MapPin, Store, FileText, Globe, ChevronDown, BellRing, Activity, Share2, Eye } from 'lucide-react';
+  Home, MapPin, Store, FileText, Globe, ChevronDown, BellRing, Activity, Share2, Eye, Sparkles } from 'lucide-react';
 
 export default function AdminLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -154,6 +154,26 @@ export default function AdminLayout() {
       { path: '/admin/configuracion', icon: <Settings className="w-5 h-5" />, label: 'Configuración' },
   ];
 
+  // El menú se muestra por grupos; el numerito del grupo suma los de sus opciones
+  const porRuta = Object.fromEntries(menuItems.map((i) => [i.path.replace('/admin', '').slice(1) || 'inicio', i]));
+  porRuta.novedades = { path: '/admin/novedades', icon: <Sparkles className="w-5 h-5" />, label: 'Novedades' };
+  const grupos = [
+    { nombre: 'Inicio', items: [porRuta.inicio] },
+    { nombre: 'Personas', items: [porRuta.validaciones, porRuta.usuarios, porRuta.bolsa, porRuta.avisos] },
+    { nombre: 'Difusión', items: [porRuta.redes, porRuta.novedades, porRuta.contactos, porRuta.google] },
+    { nombre: 'Números', items: [porRuta.actividad, porRuta.uso] },
+    { nombre: 'Ajustes', items: [porRuta.configuracion, porRuta.recetario] },
+  ].map((g) => ({ ...g, contador: g.items.reduce((n, i) => n + (i.contador || 0), 0) }));
+  const grupoActual = grupos.find((g) => g.items.some((i) => (i.exact ? location.pathname === i.path : location.pathname.startsWith(i.path)))) || grupos[0];
+  // En PC: el grupo que se tocó (vale hasta que se cambia de sección)
+  const [elegido, setElegido] = useState({ ruta: '', nombre: '' });
+  const grupoAbierto = (elegido.ruta === location.pathname && grupos.find((g) => g.nombre === elegido.nombre)) || grupoActual;
+  const numerito = (n) => n > 0 && (
+    <span className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-black flex items-center justify-center">
+      {n > 99 ? '99+' : n}
+    </span>
+  );
+
   // Accesos rápidos para moverte por el portal (las pantallas que ve cualquier usuario)
   const linksPortal = [
     // La admin tiene su propio ecosistema (ver el sitio como cada rol)
@@ -204,29 +224,27 @@ export default function AdminLayout() {
 
         {/* Links de Navegación */}
         <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-2 hide-scrollbar">
-          {menuItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.exact}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={({ isActive }) => `
-                flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-[13px] transition-all duration-200
-                ${isActive 
-                  ? 'bg-[#2D6A6A] text-white shadow-lg' 
-                  : 'text-white/60 hover:bg-white/5 hover:text-white'
-                }
-              `}
-            >
-              {item.icon}
-              {item.label}
-              {/* Contador de pendientes (por ahora solo lo usa "Avisos de problemas") */}
-              {item.contador > 0 && (
-                <span className="ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-black flex items-center justify-center">
-                  {item.contador > 99 ? '99+' : item.contador}
-                </span>
+          {grupos.map((grupo) => (
+            <div key={grupo.nombre} className="space-y-1">
+              {grupo.items.length > 1 && (
+                <p className="px-4 pt-3 text-[13px] font-black uppercase tracking-widest text-[#4DB6AC]">{grupo.nombre}</p>
               )}
-            </NavLink>
+              {grupo.items.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.exact}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={({ isActive }) => `flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-[15px] transition-all duration-200 ${
+                    isActive ? 'bg-[#2D6A6A] text-white shadow-lg' : 'text-white/60 hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  {item.icon}
+                  {item.label}
+                  <span className="ml-auto">{numerito(item.contador)}</span>
+                </NavLink>
+              ))}
+            </div>
           ))}
 
           {/* Accesos rápidos al portal (desplegable) */}
@@ -312,24 +330,22 @@ export default function AdminLayout() {
 
         {/* Barra de opciones (solo PC): las mismas del menú lateral, en dos filas debajo del encabezado */}
         <nav aria-label="Opciones del panel" className={`hidden ${menuSoloConBoton ? '' : 'lg:flex'} flex-wrap items-center gap-x-2 gap-y-1.5 bg-[#1A3D3D] px-6 py-2.5 shrink-0`}>
-          {menuItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.exact}
-              className={({ isActive }) => `relative flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap shrink-0 transition-all duration-200 ${
-                isActive ? 'bg-[#2D6A6A] text-white shadow-lg' : 'text-white/60 hover:bg-white/5 hover:text-white'
-              }`}
-            >
-              {item.icon}
-              {item.label}
-              {item.contador > 0 && (
-                <span className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-black flex items-center justify-center">
-                  {item.contador > 99 ? '99+' : item.contador}
-                </span>
-              )}
-            </NavLink>
-          ))}
+          {grupos.map((grupo) => {
+            const clase = `flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap shrink-0 transition-all duration-200 ${
+              grupoAbierto.nombre === grupo.nombre ? 'bg-[#2D6A6A] text-white shadow-lg' : 'text-white/60 hover:bg-white/5 hover:text-white'
+            }`;
+            return grupo.items.length === 1 ? (
+              <NavLink key={grupo.nombre} to={grupo.items[0].path} end onClick={() => setElegido({ ruta: '', nombre: '' })} className={clase}>
+                {grupo.nombre}
+              </NavLink>
+            ) : (
+              <button key={grupo.nombre} type="button" aria-expanded={grupoAbierto.nombre === grupo.nombre}
+                onClick={() => setElegido({ ruta: location.pathname, nombre: grupo.nombre })} className={clase}>
+                {grupo.nombre}
+                {numerito(grupo.contador)}
+              </button>
+            );
+          })}
           <span className="w-px h-6 bg-white/15 mx-2 shrink-0" aria-hidden="true" />
           <Link to="/Cartilla" className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-[13px] whitespace-nowrap shrink-0 text-white/60 hover:bg-white/5 hover:text-white transition-all duration-200">
             <MapPin className="w-5 h-5" /> Cartilla
@@ -343,6 +359,23 @@ export default function AdminLayout() {
           >
             <LogOut className="w-5 h-5" /> Cerrar sesión
           </button>
+          {grupoAbierto.items.length > 1 && (
+            <div className="w-full flex flex-wrap gap-2 pt-2 mt-1 border-t border-white/10">
+              {grupoAbierto.items.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  className={({ isActive }) => `flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-[13px] whitespace-nowrap transition-all duration-200 ${
+                    isActive ? 'bg-white text-[#1A3D3D]' : 'text-white/70 hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  {item.icon}
+                  {item.label}
+                  {numerito(item.contador)}
+                </NavLink>
+              ))}
+            </div>
+          )}
         </nav>
         </div>
 

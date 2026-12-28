@@ -7,7 +7,8 @@ import BarraCupos from '../components/BarraCupos';
 import especialidadesData from '../data/especialidades.json';
 import { RenglonSugerencias } from '../components/BuzonSugerencias';
 import FotoAmpliable, { PieFotoMama } from '../components/FotoAmpliable';
-import BannerCartillaCelu, { NovedadAccesoDirecto } from '../components/BannerCartillaCelu';
+import BannerCartillaCelu from '../components/BannerCartillaCelu';
+import NovedadDelInicio from '../components/TarjetaNovedad';
 import { useAuth } from '../context/AuthContext';
 import { estaInstalada, yaSeLlevoACartilla, marcarIdaACartilla } from '../utils/instalarApp';
 
@@ -358,7 +359,7 @@ export default function Inicio() {
         <div className="absolute top-[42%] right-[-32%] w-[280px] h-[280px] lg:top-[0%] lg:right-[-12%] lg:w-[680px] lg:h-[680px] bg-[#4DB6AC]/25 rounded-full blur-[70px] lg:blur-[110px] pointer-events-none" />
         <div className="max-w-6xl mx-auto px-6 pt-10 pb-9 lg:pt-16 lg:pb-14 relative grid lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
           <div>
-            <NovedadAccesoDirecto />
+            <NovedadDelInicio />
             <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[32px] lg:text-[48px] tracking-tighter leading-[1.05]">
               La red profesional <span className="text-[#2D6A6A]">exclusiva para medicina veterinaria.</span>
             </h1>

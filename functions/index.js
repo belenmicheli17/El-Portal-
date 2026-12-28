@@ -824,3 +824,68 @@ exports.revisarMailGoogle = onCall({ region: "us-central1" }, async (request) =>
   // Si no cumple todo, no se borra nada (solo avisamos)
   return { yaRegistrado: true, borrada: false };
 });
+
+// ------------------------------------------------------------
+// AVISO DE NOVEDADES: una vez por día mira la lista publicada en el sitio y, si hay una nueva,
+// la manda a los celulares con avisos (con y sin cuenta). Cada novedad sale una sola vez.
+// ------------------------------------------------------------
+const { novedadPendiente } = require("./novedades-ayudas");
+const SITIO = "https://www.portalveterinario.ar";
+
+exports.avisarNovedades = onSchedule(
+  { schedule: "0 11 * * *", timeZone: "America/Argentina/Buenos_Aires", region: "us-central1", timeoutSeconds: 300 },
+  async () => {
+    const db = getFirestore();
+    const respuesta = await fetch(`${SITIO}/novedades.json`, { cache: "no-store" });
+    if (!respuesta.ok) { console.error("Novedades: no se pudo leer la lista", respuesta.status); return; }
+    const registro = db.doc("settings/avisosNovedades");
+    const enviadas = (await registro.get()).data()?.enviadas || {};
+    const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+    const novedad = novedadPendiente(await respuesta.json(), enviadas, hoy);
+    if (!novedad) return;
+
+    // token → dónde está guardado (así cada celular recibe una sola vez)
+    const destinos = new Map();
+    const apagados = new Set();
+    const sumar = (token, ruta) => {
+      if (!token) return;
+      if (!destinos.has(token)) destinos.set(token, []);
+      destinos.get(token).push(ruta);
+    };
+    const usuarios = (await db.collection("usuarios").get()).docs;
+    for (const u of usuarios) {
+      const dispositivos = (await db.collection(`usuarios/${u.id}/dispositivosPush`).get()).docs;
+      dispositivos.forEach((d) => {
+        if (u.data().avisosDesactivados === true) apagados.add(d.data().token);
+        else sumar(d.data().token, `usuarios/${u.id}/dispositivosPush/${d.id}`);
+      });
+    }
+    (await db.collection("avisosVisitantes").get()).docs
+      .forEach((d) => sumar(d.data().token, `avisosVisitantes/${d.id}`));
+    apagados.forEach((t) => destinos.delete(t));
+
+    // Se anota ANTES de mandar: si algo falla a la mitad, no se repite
+    await registro.set({ enviadas: { ...enviadas, [novedad.id]: new Date().toISOString() } }, { merge: true });
+
+    const tokens = [...destinos.keys()];
+    const link = marcarLinkDeAviso(`${SITIO}${novedad.link || "/"}`);
+    let llegaron = 0;
+    // Firebase admite hasta 500 celulares por envío
+    for (let i = 0; i < tokens.length; i += 500) {
+      const tanda = tokens.slice(i, i + 500);
+      const envio = await getMessaging().sendEachForMulticast({
+        tokens: tanda,
+        notification: { title: "Novedad en el Portal ✨", body: novedad.aviso },
+        webpush: { headers: { TTL: "1209600" }, fcmOptions: { link } },
+      });
+      llegaron += envio.successCount;
+      // Los celulares que ya no existen se borran
+      await Promise.all(envio.responses.flatMap((r, j) => {
+        const codigo = (r.error && r.error.code) || "";
+        if (r.success || !/registration-token-not-registered|invalid-registration-token/.test(codigo)) return [];
+        return destinos.get(tanda[j]).map((ruta) => db.doc(ruta).delete());
+      }));
+    }
+    console.log(`Novedad ${novedad.id}: ${llegaron} de ${tokens.length} celulares`);
+  }
+);

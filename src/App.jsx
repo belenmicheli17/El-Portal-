@@ -80,6 +80,7 @@ const GestionBolsa = lazy(() => import('./pages/admin/GestionBolsa'));
 
 const GestionCapacitaciones = lazy(() => import('./pages/admin/GestionCapacitaciones'));
 const Configuracion = lazy(() => import('./pages/admin/Configuracion'));
+const Novedades = lazy(() => import('./pages/admin/Novedades'));
 
 
 // Redirección corta que mantiene lo que venga después de "?" y "#" en la dirección
@@ -439,6 +440,7 @@ export default function App() {
 
             <Route path="capacitaciones" element={<GestionCapacitaciones />} />
             <Route path="configuracion" element={<Configuracion />} />
+            <Route path="novedades" element={<Novedades />} />
           </Route>
 
 {/* La vieja Sala de Espera se reemplazó por el inicio: los links viejos llevan ahí */}
