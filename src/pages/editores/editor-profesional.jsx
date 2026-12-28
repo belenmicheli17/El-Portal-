@@ -671,6 +671,8 @@ const [tooltipHintVisto, setTooltipHintVisto] = useState(true);
 
         if (docSnap.exists()) {
           const dbData = docSnap.data();
+          // El sello de socio vitalicio del perfil lo maneja solo la admin: al guardar se respeta el que ya tiene
+          socioVitalicioGuardadoRef.current = dbData.socioVitalicio === true;
           // Cargamos el email desde Firebase Auth directamente
           dbData.cuentaEmail = mailDeCuenta(auth.currentUser);
           // Inyectamos socioVitalicio desde 'usuarios'
@@ -712,6 +714,8 @@ console.log("🔍 TRAYECTORIA CRUDA:", JSON.stringify(dataCompleta.trayectoria, 
     fetchUserData();
   }, [currentUser]);
   const fileInputRef = useRef(null);
+  // Sello de socio vitalicio tal como está guardado en el perfil público (no el de 'usuarios')
+  const socioVitalicioGuardadoRef = useRef(false);
   const [_formData, _setFormData] = useState({
   // Cuenta
   cuentaEmail: '',
@@ -1045,7 +1049,9 @@ setSaveStatus('saving');
     // ¡ACÁ ABRIMOS EL BLOQUE TRY!
     try {
       // 1. Separamos los papers del resto de la información
-      const { papers, galeria: galeriaLocal, ...perfilDataToSave } = formData;
+      // Los datos de la cuenta (mail de acceso, contraseña, teléfono) NO van al perfil público, que lo puede leer cualquiera
+      const { papers, galeria: galeriaLocal, cuentaEmail: _cuentaEmail, cuentaPassword: _cuentaPassword, cuentaTelefono: _cuentaTelefono, ...perfilDataToSave } = formData;
+      perfilDataToSave.socioVitalicio = socioVitalicioGuardadoRef.current;
 
       // Subimos a Storage las fotos que todavía son Base64 (no tienen storagePath)
       const galeriaSubida = await Promise.all(

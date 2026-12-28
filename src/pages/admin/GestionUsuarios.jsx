@@ -8,7 +8,7 @@ import {
 import { db, auth } from '../../firebase';
 import PiezaBienvenida, { extraerInstagram } from '../../components/PiezaBienvenida';
 import RegistrosAMedias from '../../components/admin/RegistrosAMedias';
-import { collection, getDocs, getDoc, doc, updateDoc, deleteDoc, writeBatch, query, where } from 'firebase/firestore';
+import { collection, getDocs, getDoc, doc, updateDoc, deleteDoc, writeBatch, query, where, limit } from 'firebase/firestore';
 
 import CirculoCarga from '../../components/CirculoCarga';
 import { estiloRol } from '../../utils/estiloRol';
@@ -344,6 +344,18 @@ export default function GestionUsuarios() {
   const handleToggleSocio = async (uid, nombre, esSocioActual) => {
     try {
       await updateDoc(doc(db, 'usuarios', uid), { socioVitalicio: !esSocioActual });
+      // El sello que se ve en el perfil público sale de profesionales/clinicas: lo cambiamos ahí también
+      const rolUsuario = usuarios.find(u => u.uid === uid)?.rol;
+      if (rolUsuario === 'profesional' || rolUsuario === 'clinica') {
+        const coleccionPerfil = rolUsuario === 'clinica' ? 'clinicas' : 'profesionales';
+        let refPerfil = doc(db, coleccionPerfil, uid);
+        if (!(await getDoc(refPerfil)).exists() && rolUsuario === 'clinica') {
+          // Clínicas viejas: el documento se llama como el slug y guarda al dueño en "uid"
+          const viejas = await getDocs(query(collection(db, 'clinicas'), where('uid', '==', uid), limit(1)));
+          refPerfil = viejas.empty ? null : viejas.docs[0].ref;
+        }
+        if (refPerfil && (await getDoc(refPerfil)).exists()) await updateDoc(refPerfil, { socioVitalicio: !esSocioActual });
+      }
       setUsuarios(prev => prev.map(u => u.uid === uid ? { ...u, socioVitalicio: !esSocioActual } : u));
     } catch (error) {
       console.error("Error actualizando socio vitalicio:", error);
