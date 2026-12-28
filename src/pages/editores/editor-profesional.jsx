@@ -611,7 +611,8 @@ export default function EditorProfesional() {
   // <-- NUEVO: Si la URL trae un pedido de pestaña, la activamos
   useEffect(() => {
     if (location.state && location.state.tab) {
-      setActiveTab(location.state.tab);
+      // «Investigaciones» está oculta por ahora
+      if (location.state.tab !== 'papers') setActiveTab(location.state.tab);
       window.history.replaceState({}, document.title);
     }
     if (location.state && location.state.seccion) {
@@ -1532,14 +1533,6 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                 {!isPro && <Lock className="w-3.5 h-3.5 text-gray-400" />}
               </button>
 
-              <button 
-                onClick={() => isPro && setActiveTab('papers')} disabled={!isPro}
-                className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none
-                  ${!isPro ? 'opacity-50 grayscale cursor-not-allowed text-gray-400' : activeTab === 'papers' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}
-              >
-                <div className="flex items-center gap-3"><BookOpen className={`w-5 h-5 ${activeTab === 'papers' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Investigaciones</div>
-                {!isPro && <Lock className="w-3.5 h-3.5 text-gray-400" />}
-              </button>
 
             </nav>
 
