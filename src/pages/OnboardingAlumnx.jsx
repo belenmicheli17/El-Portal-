@@ -20,6 +20,7 @@ import { esIOS, estaInstalada } from '../utils/instalarApp';
 import AvisoCampo from '../components/AvisoCampo';
 import { irAlCampo } from '../utils/irAlCampo';
 import { ALUMNX } from '../data/pasosOnboarding';
+import { coincideBusqueda } from '../utils/busquedaTolerante';
 
 // Para cada mensaje de error, a qué campo llevar la pantalla (selector o texto de la etiqueta)
 const CAMPO_DEL_ERROR = [
@@ -197,7 +198,7 @@ function BuscadorFacultad({ valor, onCambio }) {
   const [abierto, setAbierto] = useState(false);
   const [marcada, setMarcada] = useState(0);
   const texto = normalizar(valor.trim());
-  const sugerencias = texto.length < 2 ? [] : UNIVERSIDADES.filter((u) => normalizar(u).includes(texto) && u !== valor).slice(0, 6);
+  const sugerencias = texto.length < 2 ? [] : UNIVERSIDADES.filter((u) => coincideBusqueda(texto, u) && u !== valor).slice(0, 6);
   const mostrar = abierto && sugerencias.length > 0;
 
   const elegir = (u) => { onCambio(u); setAbierto(false); };

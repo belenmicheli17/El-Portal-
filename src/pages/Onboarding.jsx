@@ -26,6 +26,7 @@ import { esIOS, estaInstalada } from '../utils/instalarApp';
 import AvisoCampo from '../components/AvisoCampo';
 import { irAlCampo } from '../utils/irAlCampo';
 import { PROFESIONAL, pasoParaRetomarCon } from '../data/pasosOnboarding';
+import { coincideBusqueda } from '../utils/busquedaTolerante';
 
 // Para cada mensaje de error, a qué campo llevar la pantalla (selector o texto de la etiqueta)
 const CAMPO_DEL_ERROR = [
@@ -464,7 +465,7 @@ function BuscadorServicios({ seleccion, onAlternar, onAgregarPropio }) {
 
   const textoBuscado = normalizar(busqueda.trim());
   const resultados = textoBuscado.length >= 2
-    ? todasLasOpciones.filter((o) => normalizar(o.nombre).includes(textoBuscado) || normalizar(o.grupoNombre).includes(textoBuscado)).slice(0, 6)
+    ? todasLasOpciones.filter((o) => coincideBusqueda(busqueda, o.nombre) || coincideBusqueda(busqueda, o.grupoNombre)).slice(0, 6)
     : [];
 
   const estaElegido = (nombre) => seleccion.some((s) => s.nombre === nombre);

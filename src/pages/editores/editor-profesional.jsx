@@ -29,6 +29,7 @@ import {
 import CirculoCarga from '../../components/CirculoCarga';
 import BotonInstalarApp from '../../components/BotonInstalarApp';
 import { bajarASeccion } from '../../utils/bajarASeccion';
+import { coincideBusqueda } from '../../utils/busquedaTolerante';
 // ==========================================
 // COMPONENTES DE UI REUTILIZABLES 
 // ==========================================
@@ -377,8 +378,7 @@ function BuscadorEspecialidades({ formData, setFormData, especialidadesData }) {
 
   const resultados = busqueda.trim().length >= 2
     ? todasLasOpciones.filter(item =>
-        item.opcion.toLowerCase().includes(busqueda.toLowerCase()) ||
-        item.grupoNombre.toLowerCase().includes(busqueda.toLowerCase())
+        coincideBusqueda(busqueda, item.opcion) || coincideBusqueda(busqueda, item.grupoNombre)
       )
     : [];
 

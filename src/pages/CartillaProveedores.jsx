@@ -14,6 +14,7 @@ import {
 
 import CirculoCarga from '../components/CirculoCarga';
 import { anunciar } from '../utils/anunciar';
+import { coincideBusqueda } from '../utils/busquedaTolerante';
 const CATEGORIAS_PROVEEDORES = [
   "Equipamiento Quirúrgico", 
   "Insumos Descartables", 
@@ -340,8 +341,7 @@ const PROVINCIAS_ARG = [
     const matchCategoria = !filtroCategoria || prov.categoria === filtroCategoria;
     // Buscamos por título del producto o nombre del proveedor
     const matchBusqueda = !searchTerm ||
-      prov.titulo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      prov.proveedorNombre?.toLowerCase().includes(searchTerm.toLowerCase());
+      coincideBusqueda(searchTerm, `${prov.titulo || ''} ${prov.proveedorNombre || ''}`);
     // "envios" es una lista de textos: el filtro pasa si el proveedor tildó "Envíos a todo el país"
     const matchEnvio = !soloEnvios || (Array.isArray(prov.envios) && prov.envios.includes('Envíos a todo el país'));
     // Filtra solo los productos que el usuario guardó como favoritos
