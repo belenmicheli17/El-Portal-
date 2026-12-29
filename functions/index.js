@@ -481,10 +481,58 @@ async function listarCarpeta(token) {
   return archivos;
 }
 
+// Saca del panel lo que ya no está en la carpeta de Drive (borrado o movido a la papelera).
+// Devuelve cuántos archivos sacó.
+async function quitarBorrados(db, archivos) {
+  // Si Drive devuelve la carpeta totalmente vacía puede ser un problema de permisos: por las dudas no se borra nada
+  if (!archivos.length) return 0;
+  const enDrive = new Set(archivos.map((a) => a.id));
+  const bucket = getStorage().bucket();
+  let quitados = 0;
+  const publicaciones = (await db.collection("redes").get()).docs.filter((d) => d.id !== "_estado");
+  for (const d of publicaciones) {
+    const p = d.data();
+    const antes = p.archivos || [];
+    const quedan = antes.filter((a) => enDrive.has(a.driveId));
+    const sinIndicaciones = p.indicacionesDriveId && !enDrive.has(p.indicacionesDriveId);
+    if (quedan.length === antes.length && !sinIndicaciones) continue;
+    quitados += antes.length - quedan.length;
+    if (antes.length && !quedan.length) {
+      await bucket.deleteFiles({ prefix: `redes/${d.id}/` });
+      await d.ref.delete();
+      continue;
+    }
+    for (const a of antes) {
+      if (!enDrive.has(a.driveId)) await bucket.file(a.ruta).delete({ ignoreNotFound: true });
+    }
+    const cambios = {};
+    if (quedan.length !== antes.length) {
+      cambios.archivos = quedan;
+      const redes = [...new Set(quedan.flatMap((a) => a.redes || []))];
+      if (redes.length) {
+        cambios.red = redes[0];
+        cambios.redNombre = REDES[redes[0]];
+        cambios.redesNombres = redes.map((r) => REDES[r]);
+      }
+      const tema = quedan.map((a) => a.tema).filter(Boolean).pop();
+      if (tema) cambios.nota = tema;
+    }
+    if (sinIndicaciones) {
+      cambios.indicaciones = FieldValue.delete();
+      cambios.indicacionesDriveId = FieldValue.delete();
+      cambios.indicacionesVersion = FieldValue.delete();
+    }
+    await d.ref.update(cambios);
+  }
+  return quitados;
+}
+
 // Paso 1: trae a El Portal los archivos nuevos de Drive
 async function importarDeDrive(db) {
   const token = await tokenDrive();
   const archivos = await listarCarpeta(token);
+  // Primero se saca lo borrado, así la versión nueva no se junta con la vieja
+  await quitarBorrados(db, archivos);
   const existentes = await db.collection("redes").get();
   const yaTraidos = new Set();
   existentes.docs.forEach((d) => (d.data().archivos || []).forEach((a) => yaTraidos.add(a.driveId)));
