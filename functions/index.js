@@ -668,22 +668,34 @@ async function guardarEstadoRedes(db, estado) {
   await db.collection("redes").doc("_estado").set({ ...estado, revisadoEn: FieldValue.serverTimestamp() });
 }
 
+// Lee la carpeta de Drive y deja anotado cómo salió (lo usan la revisión automática y la del panel)
+async function revisarCarpeta(db) {
+  try {
+    const resumen = await importarDeDrive(db);
+    await guardarEstadoRedes(db, { ok: true, ...resumen });
+  } catch (e) {
+    console.error("Redes · importar de Drive:", e);
+    await guardarEstadoRedes(db, {
+      ok: false,
+      error: e.explicacion || "No se pudo leer la carpeta de Drive.",
+      detalle: String(e.message || e).slice(0, 300)
+    }).catch((e2) => console.error("Redes · guardar estado:", e2));
+  }
+}
+
+// Al abrir o refrescar la sección Redes del panel: revisa la carpeta en el momento
+exports.actualizarRedes = onCall({ region: "us-central1", memory: "512MiB", timeoutSeconds: 240, invoker: "public" }, async (request) => {
+  if (!request.auth || request.auth.uid !== UID_ADMIN) throw new HttpsError("permission-denied", "Solo la admin.");
+  await revisarCarpeta(getFirestore());
+  return { listo: true };
+});
+
 exports.revisarRedes = onSchedule(
   { schedule: "every 5 minutes", timeZone: "America/Argentina/Buenos_Aires", region: "us-central1", memory: "512MiB", timeoutSeconds: 240 },
   async () => {
     const db = getFirestore();
     // Cada paso por separado: si Drive falla, igual avisa y borra
-    try {
-      const resumen = await importarDeDrive(db);
-      await guardarEstadoRedes(db, { ok: true, ...resumen });
-    } catch (e) {
-      console.error("Redes · importar de Drive:", e);
-      await guardarEstadoRedes(db, {
-        ok: false,
-        error: e.explicacion || "No se pudo leer la carpeta de Drive.",
-        detalle: String(e.message || e).slice(0, 300)
-      }).catch((e2) => console.error("Redes · guardar estado:", e2));
-    }
+    await revisarCarpeta(db);
     try { await avisarPublicaciones(db); } catch (e) { console.error("Redes · avisos:", e); }
     try { await borrarVencidas(db); } catch (e) { console.error("Redes · borrar vencidas:", e); }
   }

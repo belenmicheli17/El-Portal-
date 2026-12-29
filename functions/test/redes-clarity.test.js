@@ -157,6 +157,13 @@ test("Redes: saca del panel lo que se borró de Drive (y no borra nada si Drive 
   assert.equal(f.datos.get("redes/b"), undefined);
 });
 
+test("Redes: al refrescar el panel revisa Drive en el momento (solo la admin)", async () => {
+  await assert.rejects(funciones.actualizarRedes.run({ auth: { uid: "otra" }, data: {} }), (e) => e.code === "permission-denied");
+  global.fetch = async () => respuesta(200, { files: [] });
+  await funciones.actualizarRedes.run({ auth: { uid: ADMIN }, data: {} });
+  assert.equal(f.datos.get("redes/_estado").ok, true);
+});
+
 // ---------- Uso del sitio ----------
 test("Uso del sitio: solo la admin puede tocar «Actualizar ahora»", async () => {
   await assert.rejects(funciones.actualizarClarity.run({ auth: { uid: "otra" }, data: {} }), (e) => e.code === "permission-denied");
