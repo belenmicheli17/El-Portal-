@@ -22,14 +22,17 @@ import {
   Camera, Info, AlertCircle, Save, X, Plus, Trash2, Crown,
   ArrowUp, ArrowDown, MapPin, ShieldCheck, Check, ArrowLeft,
   Smartphone, Home, Mail, Award, ChevronDown, Phone,
-  ArrowRight, ExternalLink, Lock, Zap, Clock, Heart, Brain, Turtle, CircleUserRound,
-  Menu, User, LayoutGrid, Edit, Search, Briefcase, FileText, Undo2, Redo2, FileCheck, Building2, AlertTriangle, Syringe, Activity, Microscope, Stethoscope, Crop, Sparkles, Globe, CreditCard, ArrowUpRight, Eye, EyeOff, MessageSquare, Image as ImageIcon, BookOpen, UploadCloud, FileDown, Video, Siren 
+  ArrowRight, ExternalLink, Lock, Clock, Heart, Brain, Turtle, CircleUserRound,
+  Menu, User, LayoutGrid, Edit, Search, Briefcase, FileText, Undo2, Redo2, FileCheck, Building2, AlertTriangle, Syringe, Activity, Microscope, Stethoscope, Crop, Sparkles, Globe, ArrowUpRight, Eye, EyeOff, MessageSquare, Image as ImageIcon, BookOpen, UploadCloud, FileDown, Video, Siren 
 } from 'lucide-react';
 
 import CirculoCarga from '../../components/CirculoCarga';
 import BotonInstalarApp from '../../components/BotonInstalarApp';
 import { bajarASeccion } from '../../utils/bajarASeccion';
 import { coincideBusqueda } from '../../utils/busquedaTolerante';
+import ZonaArrastre, { OArrastrar } from '../../components/ZonaArrastre';
+import useOrdenarFotos, { moverEnLista } from '../../hooks/useOrdenarFotos';
+import { leerArchivoComoDataURL } from '../../components/editor/EditorComponents';
 // ==========================================
 // COMPONENTES DE UI REUTILIZABLES 
 // ==========================================
@@ -631,8 +634,6 @@ export default function EditorProfesional() {
   const [modalConfig, setModalConfig] = useState({ isOpen: false, title: '', message: '', type: 'info', onConfirm: null });
   
  
-  const [isSubModalOpen, setIsSubModalOpen] = useState(false); 
-  const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
   const [openSection, setOpenSection] = useState(null);
 const [perfilSubTab, setPerfilSubTab] = useState('datos');
   const [cropModal, setCropModal] = useState({ isOpen: false, imageSrc: null, targetId: null, type: null, caseId: null });
@@ -642,13 +643,6 @@ const [mostrarErroresSecciones, setMostrarErroresSecciones] = useState(false);
   const [nuevosServicios, setNuevosServicios] = useState({});
 const [tooltipHintVisto, setTooltipHintVisto] = useState(true); 
 
-  const [planType, setPlanType] = useState('pro');
-  const [tempSelectedPlan, setTempSelectedPlan] = useState('pro'); 
-  const [isSubscriptionActive, setIsSubscriptionActive] = useState(true);
-  // Avisa cuando ya sabemos el plan real (así no mostramos un plan equivocado mientras carga)
-  const [planCargado, setPlanCargado] = useState(false);
-
-  // (isPro y esSocioVitalicio se calculan más abajo, después de crear formData)
   // Carga inicial de datos desde Firebase
   useEffect(() => {
     const fetchUserData = async () => {
@@ -663,31 +657,18 @@ const [tooltipHintVisto, setTooltipHintVisto] = useState(true);
         const userDocSnap = await getDoc(doc(db, 'usuarios', currentUser.uid));
         const datosUsuario = userDocSnap.exists() ? userDocSnap.data() : {};
         console.log('🔍 datosUsuario desde Firestore:', datosUsuario);
-        console.log('🏅 socioVitalicio:', datosUsuario.socioVitalicio);
         setTooltipHintVisto(datosUsuario.tooltipHintVisto ?? false);
-
-        // Siempre inyectamos socioVitalicio en formData, exista o no el doc de profesionales
-        _setFormData(prev => ({ ...prev, socioVitalicio: datosUsuario.socioVitalicio || false }));
 
         if (docSnap.exists()) {
           const dbData = docSnap.data();
-          // El sello de socio vitalicio del perfil lo maneja solo la admin: al guardar se respeta el que ya tiene
+          // El sello de socio fundador del perfil lo maneja solo la admin: al guardar se respeta el que ya tiene
           socioVitalicioGuardadoRef.current = dbData.socioVitalicio === true;
           // Cargamos el email desde Firebase Auth directamente
           dbData.cuentaEmail = mailDeCuenta(auth.currentUser);
-          // Inyectamos socioVitalicio desde 'usuarios'
-          dbData.socioVitalicio = datosUsuario.socioVitalicio || false;
           // El mail y el WhatsApp que no son "Todo público" viven en documentos privados (PV-026)
           Object.assign(dbData, await leerContactoProfesional(currentUser.uid, dbData, currentUser));
           dbData.emailVisibilidad = visibilidadEmail(dbData.emailVisibilidad); // el mail no tiene "Nadie"
-          // Leemos el plan real guardado: socio vitalicio siempre es PRO; si no, usamos el que tenga ('gratis' o 'pro'; si falta, 'pro' como hasta ahora)
-          setPlanType(datosUsuario.socioVitalicio ? 'pro' : (dbData.planActual === 'gratis' ? 'gratis' : 'pro'));
-          if (userDocSnap.exists()) {
-            dbData.socioVitalicio = userDocSnap.data().socioVitalicio || false;
-            setTooltipHintVisto(userDocSnap.data().tooltipHintVisto ?? false);
-          } else {
-            setTooltipHintVisto(false);
-          }
+          setTooltipHintVisto(userDocSnap.exists() ? (userDocSnap.data().tooltipHintVisto ?? false) : false);
           
           // Buscamos los papers en la colección global
           const qPapers = query(collection(db, 'papers'), where('autorId', '==', currentUser.uid));
@@ -705,16 +686,13 @@ console.log("🔍 TRAYECTORIA CRUDA:", JSON.stringify(dataCompleta.trayectoria, 
         }
       } catch (error) {
         console.error("Error al cargar los datos desde Firebase:", error);
-      } finally {
-        // Ya sabemos (o falló y no podemos saber) el plan: dejamos de mostrar "cargando"
-        if (currentUser?.uid) setPlanCargado(true);
       }
     };
 
     fetchUserData();
   }, [currentUser]);
   const fileInputRef = useRef(null);
-  // Sello de socio vitalicio tal como está guardado en el perfil público (no el de 'usuarios')
+  // Sello de socio fundador tal como está guardado en el perfil público (lo maneja solo la admin)
   const socioVitalicioGuardadoRef = useRef(false);
   const [_formData, _setFormData] = useState({
   // Cuenta
@@ -771,9 +749,7 @@ papers: [],
 
   const formData = _formData;
 
-  // Un socio vitalicio tiene todo habilitado, sin importar el plan que tenga guardado
-  const esSocioVitalicio = formData.socioVitalicio === true;
-  const isPro = esSocioVitalicio || planType === 'pro';
+  // Los profesionales tienen acceso completo siempre: no hay planes
   
   const setFormData = (action) => {
     _setFormData((prev) => {
@@ -813,8 +789,7 @@ const seccionesIncompletas = () => {
 };
 
   // El cálculo vive en src/utils/progresoPerfil.js (lo comparte el Ecosistema).
-  // Si el plan no incluye casos clínicos, esa parte no cuenta.
-  const calculateProgress = () => calcularProgresoPerfil(formData, isPro).porcentaje;
+  const calculateProgress = () => calcularProgresoPerfil(formData, true).porcentaje;
 
   const progress = calculateProgress();
 
@@ -860,6 +835,14 @@ const seccionesIncompletas = () => {
     }));
   };
 
+  // Arrastrar fotos ya cargadas para cambiarlas de lugar
+  const ordenar = useOrdenarFotos();
+  const moverGaleria = (desde, hasta) => setFormData(prev => ({ ...prev, galeria: moverEnLista(prev.galeria, desde, hasta) }));
+  const moverFotoDeCaso = (casoId) => (desde, hasta) => setFormData(prev => ({
+    ...prev,
+    casos: prev.casos.map(c => c.id === casoId ? { ...c, fotos: moverEnLista(c.fotos, desde, hasta) } : c)
+  }));
+
   const moveCasoFoto = (casoId, fIdx, dir) => {
     setFormData(prev => ({
       ...prev,
@@ -887,6 +870,21 @@ const handleFileSelect = (e, target, caseId = null) => {
     e.target.value = null;
   };
 
+  // Fotos de un caso: la usan el selector de archivos y el arrastrar y soltar.
+  // Si son varias, se encuadran de a una: las que esperan quedan en "cola".
+  const agregarFotosCaso = async (e, caseId) => {
+    const files = Array.from(e.target.files);
+    e.target.value = null;
+    if (!files.length) return;
+    try {
+      const [primera, ...cola] = await Promise.all(files.map(leerArchivoComoDataURL));
+      setCropModal({ isOpen: true, imageSrc: primera, cola, targetId: 'caso', caseId, type: 'caso' });
+    } catch (error) {
+      console.error('Error leyendo las fotos del caso:', error);
+      setModalConfig({ isOpen: true, title: 'No pudimos abrir la imagen', message: 'Probá con otra foto.', type: 'error' });
+    }
+  };
+
   const saveCroppedImage = (croppedBase64) => {
     if (cropModal.targetId === 'perfil') {
       setFormData(prev => ({ 
@@ -904,7 +902,10 @@ const handleFileSelect = (e, target, caseId = null) => {
         papers: prev.papers.map(p => p.id === cropModal.caseId ? { ...p, portada: croppedBase64 } : p)
       }));
     }
-    setCropModal({ isOpen: false, imageSrc: null, targetId: null, caseId: null, type: null });
+    // Si quedan fotos en la cola, pasamos a la siguiente
+    const [siguiente, ...resto] = cropModal.cola || [];
+    if (siguiente) setCropModal({ ...cropModal, imageSrc: siguiente, cola: resto });
+    else setCropModal({ isOpen: false, imageSrc: null, targetId: null, caseId: null, type: null });
   };
 
   const deleteProfilePhoto = (url, e) => {
@@ -1173,28 +1174,6 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
       return false;
     }
   };  
-  const handleConfirmChangePlan = () => {
-    setPlanType(tempSelectedPlan);
-    setFormData(prev => ({ ...prev, planActual: tempSelectedPlan })); 
-    setIsPlanModalOpen(false);
-    
-    if (tempSelectedPlan === 'gratis' && (activeTab === 'servicios' || activeTab === 'casos')) {
-       setActiveTab('cuenta');
-    }
-    
-    setModalConfig({ 
-      isOpen: true, 
-      title: 'Plan Actualizado', 
-      message: `Has cambiado exitosamente al plan ${tempSelectedPlan === 'pro' ? 'Profesional PRO' : 'Básico (Gratis)'}.`, 
-      type: 'success' 
-    });
-  };
-
-  const openPlanModal = () => {
-    setTempSelectedPlan(planType);
-    setIsPlanModalOpen(true);
-  };
-
  useEffect(() => {
     const link = document.createElement('link');
     link.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap';
@@ -1335,6 +1314,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               </div>
               <div className="bg-[#F4F7F7] p-8 flex justify-center items-center relative">
                  <SimpleCropper
+                   key={cropModal.cola?.length || 0}
                    imageSrc={cropModal.imageSrc} 
                    type={cropModal.type} 
                    onCrop={saveCroppedImage} 
@@ -1344,84 +1324,6 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
             </div>
         </div>
       )}
-
-      {/* MODAL CAMBIO DE PLANES */}
-      {isPlanModalOpen && !esSocioVitalicio && (
-        <div className="fixed inset-0 bg-[#1A3D3D]/40 backdrop-blur-md z-[300] overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
-            <div className="bg-white rounded-[32px] w-full max-w-3xl flex flex-col overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-200">
-              <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 shrink-0">
-                <div>
-                  <h3 className="font-bold font-['Montserrat'] text-2xl text-[#1A3D3D]">Elegí tu Plan</h3>
-                  <p className="text-[15px] md:text-sm text-[#666666] mt-1">Podés mejorar o pausar tu suscripción en cualquier momento.</p>
-                </div>
-                <button onClick={() => setIsPlanModalOpen(false)} className="p-2.5 bg-white rounded-full hover:bg-red-50 hover:text-red-500 transition-colors border border-gray-200"><X className="w-5 h-5 text-[#666666]" /></button>
-              </div>
-              
-              <div className="p-6 md:p-8 bg-[#F4F7F7]">
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                   
-                   <div 
-                     onClick={() => setTempSelectedPlan('gratis')}
-                     className={`relative rounded-[24px] bg-white border-2 p-6 cursor-pointer transition-all duration-300 flex flex-col h-full
-                       ${tempSelectedPlan === 'gratis' ? 'border-[#1A3D3D] shadow-lg scale-[1.02]' : 'border-gray-200 hover:border-[#1A3D3D]/30 opacity-70 hover:opacity-100'}`}
-                   >
-                      {tempSelectedPlan === 'gratis' && (
-                        <div className="absolute -top-3 right-6 bg-[#1A3D3D] text-white text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full flex items-center gap-1 shadow-md">
-                          <Check className="w-3 h-3" /> Seleccionado
-                        </div>
-                      )}
-                      <h4 className="text-xl font-black text-[#333333] font-['Montserrat'] mb-1">Plan Básico</h4>
-                      <p className="text-3xl font-black text-[#1A3D3D] font-['Montserrat'] my-4">$0 <span className="text-[15px] md:text-sm text-gray-400 font-medium">/mes</span></p>
-                      <p className="text-[15px] md:text-sm text-[#666666] mb-6 flex-1">Ideal para tener presencia en la Cartilla y que te encuentren fácilmente.</p>
-                      
-                      <ul className="space-y-3 mb-6">
-                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Perfil profesional básico</li>
-                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#666666] font-medium"><Check className="w-4 h-4 text-[#2D6A6A] shrink-0 mt-0.5" /> Biografía y Trayectoria</li>
-                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Listado de Servicios</li>
-                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-gray-400 opacity-50 line-through"><X className="w-4 h-4 shrink-0 mt-0.5" /> Casos Clínicos con fotos</li>
-                      </ul>
-                   </div>
-
-                   <div 
-                     onClick={() => setTempSelectedPlan('pro')}
-                     className={`relative rounded-[24px] bg-white border-2 p-6 cursor-pointer transition-all duration-300 flex flex-col h-full
-                       ${tempSelectedPlan === 'pro' ? 'border-[#4DB6AC] shadow-[0_10px_30px_rgba(77,182,172,0.2)] scale-[1.02]' : 'border-gray-200 hover:border-[#4DB6AC]/50 opacity-70 hover:opacity-100'}`}
-                   >
-                      {tempSelectedPlan === 'pro' && (
-                        <div className="absolute -top-3 right-6 bg-[#4DB6AC] text-white text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full flex items-center gap-1 shadow-md">
-                          <Check className="w-3 h-3" /> Seleccionado
-                        </div>
-                      )}
-                      <h4 className="text-xl font-black text-[#1A3D3D] font-['Montserrat'] mb-1 flex items-center gap-2">
-                         Profesional PRO <Zap className="w-5 h-5 text-[#4DB6AC] fill-[#4DB6AC]" />
-                      </h4>
-                      <p className="text-3xl font-black text-[#1A3D3D] font-['Montserrat'] my-4">$8.500 <span className="text-[15px] md:text-sm text-gray-400 font-medium">/mes</span></p>
-                      <p className="text-[15px] md:text-sm text-[#666666] mb-6 flex-1">Generá confianza mostrando tus servicios y el éxito de tus casos clínicos.</p>
-                      
-                      <ul className="space-y-3 mb-6">
-                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Todo lo del Plan Básico</li>
-                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Listado de Servicios Médicos</li>
-                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Galería de Casos de Éxito</li>
-                        <li className="flex items-start gap-2 text-[15px] md:text-sm text-[#333333] font-bold"><Check className="w-4 h-4 text-[#4DB6AC] shrink-0 mt-0.5" /> Soporte prioritario</li>
-                      </ul>
-                   </div>
-
-                 </div>
-              </div>
-
-              <div className="p-6 border-t border-gray-100 bg-white flex justify-end gap-3 shrink-0">
-                 <button onClick={() => setIsPlanModalOpen(false)} className="px-6 py-3 rounded-xl text-[15px] md:text-sm font-bold text-[#666666] hover:bg-gray-100 transition-colors">Cancelar</button>
-                 <button onClick={handleConfirmChangePlan} className="px-8 py-3 rounded-xl text-[15px] md:text-sm font-bold bg-[#1A3D3D] text-white hover:bg-[#2D6A6A] shadow-md transition-all flex items-center gap-2">Confirmar Cambio <ArrowRight className="w-4 h-4" /></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Cartel de facturación: se borró la versión simulada (datos de prueba). Se arma de nuevo con Mercado Pago real. */}
-
-
 
       {/* NAVBAR DE APLICACIÓN (h: 64px) */}
       <nav style={{ top: 'var(--pv-alto-aviso, 0px)' }} className="fixed top-0 w-full z-[80] h-[64px] bg-white/90 backdrop-blur-md border-b border-gray-100 flex items-center px-6 md:px-10 shadow-sm">
@@ -1473,24 +1375,6 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
       {/* LAYOUT PRINCIPAL (Padding 76px) */}
       <div className="pt-[76px] max-w-[1100px] mx-auto px-4 md:px-8 flex flex-col gap-6 w-full pb-10">
         
-        {/* BANNER DE SUSCRIPCIÓN INACTIVA */}
-        {(isPro && !isSubscriptionActive && !esSocioVitalicio) && (
-          <div className="w-full bg-red-50 border border-red-200 rounded-[24px] p-5 md:p-6 flex flex-col md:flex-row items-center justify-between gap-5 shadow-sm animate-in fade-in slide-in-from-top-4 z-10">
-            <div className="flex items-center gap-4 text-left w-full md:w-auto">
-              <div className="w-12 h-12 bg-red-100/50 rounded-full flex items-center justify-center shrink-0 border border-red-200">
-                <AlertTriangle className="w-6 h-6 text-red-600" />
-              </div>
-              <div>
-                <h3 className="font-bold text-red-800 text-base md:text-lg">Cuenta suspendida por falta de pago</h3>
-                <p className="text-[15px] md:text-sm text-red-700/90 font-medium mt-0.5 leading-snug">Tu perfil profesional no está visible en la Cartilla. Regularizá tu situación para volver a aparecer.</p>
-              </div>
-            </div>
-            <button onClick={() => setIsSubModalOpen(true)} className="shrink-0 w-full md:w-auto px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold text-[15px] md:text-sm rounded-xl transition-colors shadow-md flex items-center justify-center gap-2">
-              <CreditCard className="w-4 h-4" /> Regularizar pago
-            </button>
-          </div>
-        )}
-
         <div className="flex flex-col md:flex-row gap-6 lg:gap-10 items-start relative flex-1 w-full">
           
           {/* COLUMNA IZQUIERDA: SIDEBAR */}
@@ -1505,7 +1389,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
             <nav className="flex flex-col gap-1.5 pb-2 md:pb-0 bg-white md:bg-transparent p-2 md:p-0 rounded-2xl md:rounded-none border md:border-none border-gray-100 shadow-sm md:shadow-none">
               
               <button onClick={() => setActiveTab('cuenta')} className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'cuenta' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
-                <div className="flex items-center gap-3"><User className={`w-5 h-5 ${activeTab === 'cuenta' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Sobre mi plan</div>
+                <div className="flex items-center gap-3"><User className={`w-5 h-5 ${activeTab === 'cuenta' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Sobre mi cuenta</div>
               </button>
               
               <button onClick={() => setActiveTab('perfil')} className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none ${activeTab === 'perfil' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}>
@@ -1525,12 +1409,11 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               
 
               <button 
-                onClick={() => isPro && setActiveTab('casos')} disabled={!isPro}
+                onClick={() => setActiveTab('casos')}
                 className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] md:text-sm font-bold transition-all whitespace-nowrap outline-none
-                  ${!isPro ? 'opacity-50 grayscale cursor-not-allowed text-gray-400' : activeTab === 'casos' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}
+                  ${activeTab === 'casos' ? 'bg-[#2D6A6A]/10 text-[#1A3D3D]' : 'text-[#666666] hover:bg-white hover:text-[#4DB6AC]'}`}
               >
                 <div className="flex items-center gap-3"><Camera className={`w-5 h-5 ${activeTab === 'casos' ? 'text-[#2D6A6A]' : 'text-gray-400'}`} /> Casos Clínicos</div>
-                {!isPro && <Lock className="w-3.5 h-3.5 text-gray-400" />}
               </button>
 
 
@@ -1572,77 +1455,11 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
             {activeTab === 'cuenta' && (
               <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 p-6 md:p-10 animate-in fade-in duration-300">
                 
-                <h3 className="text-2xl font-black text-[#1A3D3D] mb-2 font-['Montserrat']">Sobre mi plan</h3>
-                <p className="text-[15px] md:text-sm text-[#666666] mb-6">Información privada para la facturación.</p>
+                <h3 className="text-2xl font-black text-[#1A3D3D] mb-8 font-['Montserrat']">Sobre mi cuenta</h3>
 
                 <div className="max-w-2xl">
-                  
-                  {/* ESTADO DE MENSUALIDAD DINÁMICO */}
-                  <div>
-                     <h4 className="flex items-center gap-2 text-[15px] md:text-sm font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4">
-                       <CreditCard className="w-5 h-5 text-[#2D6A6A]" /> Estado de la suscripción
-                     </h4>
-
-                     {/* Mientras carga no mostramos ningún plan; después, socio vitalicio reemplaza toda la sección si aplica */}
-                     {!planCargado ? (
-                       <div className="bg-gray-50 border border-gray-100 rounded-2xl p-6 flex items-center gap-3 text-gray-400">
-                         <CirculoCarga className="w-5 h-5" />
-                         <p className="text-[15px] md:text-sm font-medium">Cargando tu información...</p>
-                       </div>
-                     ) : formData.socioVitalicio ? (
-                       <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border border-yellow-200 rounded-2xl p-6 flex items-center gap-5">
-                         <div className="w-14 h-14 bg-yellow-100 rounded-2xl flex items-center justify-center shrink-0">
-                           <Crown className="w-7 h-7 text-yellow-500" />
-                         </div>
-                         <div>
-                           <p className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] leading-tight">Socio vitalicio</p>
-                           <p className="text-yellow-700 text-[15px] md:text-sm font-medium mt-1">Tu cuenta incluye todos los beneficios de la plataforma sin costo mensual.</p>
-                         </div>
-                       </div>
-                     ) : (
-                     
-                     <div className={`border p-5 md:p-6 rounded-2xl flex flex-col gap-5 transition-colors 
-                       ${isPro && !isSubscriptionActive ? 'bg-red-50/50 border-red-200' : 'bg-gray-50 border-gray-200'}`}
-                     >
-                       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
-                         
-                         <div>
-                           <div className="flex items-center gap-2 mb-1">
-                             <p className={`font-bold text-xl ${isPro && !isSubscriptionActive ? 'text-red-800' : 'text-[#1A3D3D]'}`}>
-                               {isPro ? 'Plan Profesional PRO' : 'Plan Básico'}
-                             </p>
-                             <span className={`text-white text-[15px] md:text-[11px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${isPro ? 'bg-[#1A3D3D]' : 'bg-gray-400'}`}>
-                               {isPro ? 'Premium' : 'Gratis'}
-                             </span>
-                           </div>
-                           <div className="flex items-center gap-2 mt-2">
-                             <span className={`w-2 h-2 rounded-full ${isPro && !isSubscriptionActive ? 'bg-red-500' : 'bg-[#4DB6AC]'}`}></span>
-                             <p className={`text-[15px] md:text-sm font-medium ${isPro && !isSubscriptionActive ? 'text-red-600' : 'text-[#666666]'}`}>
-                               {isPro ? (isSubscriptionActive ? 'Suscripción activa y al día' : 'Suspendida por falta de pago') : 'Suscripción activa (Gratuita)'}
-                             </p>
-                           </div>
-                         </div>
-                         
-                         <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
-                            {/* Botón de pagos oculto hasta tener pagos reales */}
-                            <button onClick={openPlanModal} className="px-5 py-2.5 rounded-xl text-[15px] md:text-sm font-bold transition-all shadow-sm border bg-white border-gray-200 text-[#333333] hover:border-[#4DB6AC] hover:text-[#4DB6AC] w-full sm:w-auto text-center">
-                              Cambiar de plan
-                            </button>
-                         </div>
-                       </div>
-
-                        {/*<div className="pt-4 border-t border-gray-200/60 flex justify-start">
-                         <button className="text-[15px] md:text-xs font-bold text-red-500 hover:text-red-700 transition-colors underline decoration-red-200 underline-offset-4">
-                           Suspender mi cuenta temporalmente 
-                         </button>
-                       </div>*/}
-                     </div>
-                  )}
-                  </div>
-
                   {/* Mail con el que entra a su cuenta (lo puede cambiar ella/él) */}
-                  <CambiarMailCuenta />
-
+                  <CambiarMailCuenta sinSeparador />
                 </div>
               </div>
             )}
@@ -1744,7 +1561,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                         {/* CONTENEDOR FOTO PRINCIPAL */}
                         {/* Agregamos w-32 h-32 al div padre para contener todo el bloque */}
                         <div className="relative group shrink-0 text-left w-32 h-32">
-                          <label htmlFor="p-upload" className={`w-full h-full rounded-full overflow-hidden border-2 border-dashed ${formData.foto ? 'border-transparent' : 'border-gray-200'} transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]`}>
+                          <ZonaArrastre as="label" onArchivos={(e) => handleFileSelect(e, 'perfil')} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} htmlFor="p-upload" className={`w-full h-full rounded-full overflow-hidden border-2 border-dashed ${formData.foto ? 'border-transparent' : 'border-gray-200'} transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]`}>
                             {formData.foto ? (
                                <img src={formData.foto} className="w-full h-full object-cover" alt="Perfil" /> 
                             ) : (
@@ -1754,7 +1571,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                             <div className="absolute inset-0 bg-black/50 opacity-0 md:group-hover/img:opacity-100 flex items-center justify-center transition-opacity pointer-events-none">
                               <Camera className="w-8 h-8 text-white" />
                             </div>
-                          </label>
+                          </ZonaArrastre>
                           <input type="file" id="p-upload" className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'perfil')} />
                           
                           {/* Botón X FUERA del label para evitar que se abra la ventana de archivos */}
@@ -1927,7 +1744,6 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                     </Accordion>
 
                                         {/* SERVICIOS MÉDICOS */}
-                    {isPro && (
                       <Accordion
                         title="Servicios Médicos"
                         icon={Stethoscope}
@@ -2101,10 +1917,8 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                           })}
                         </div>
                       </Accordion>
-                    )}
 
-                    {/* TRAYECTORIA ACADÉMICA (Solo visible para PRO en el editor) */}
-                    {isPro && (
+                    {/* TRAYECTORIA ACADÉMICA */}
                       <Accordion
   title="Títulos y Trayectoria"
   icon={Award}
@@ -2135,10 +1949,8 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                           </button>
                         </div>
                       </Accordion>
-                    )}
 
-                    {/* ZONAS DE ATENCIÓN (Solo visible para PRO en el editor) */}
-{isPro && (
+                    {/* ZONAS DE ATENCIÓN */}
   <Accordion title="Cómo y dónde atendés" icon={MapPin} seccion="zonas" isOpen={openSection === 'zonas'} onToggle={() => setOpenSection(openSection === 'zonas' ? null : 'zonas')} tooltip="Así es exactamente como van a ver tus datos los tutores en tu perfil público.">
 
     <div className="mb-5">
@@ -2428,7 +2240,6 @@ ref={(el) => {
     </>
     )}
   </Accordion>
-)}
 
                     {/* GALERÍA PROFESIONAL */}
                     <Accordion
@@ -2439,30 +2250,63 @@ ref={(el) => {
                       tooltip="Subí fotos de congresos, participaciones, equipamiento o cualquier momento de tu carrera. Se mostrarán en tu perfil público."
                       avisoTexto={<>Marcá con <AlertTriangle className="inline w-3.5 h-3.5 -mt-0.5" /> si tu imagen muestra contenido sensible</>}
                     >
-                      {/* LÍMITE SEGÚN PLAN */}
+                      {/* LÍMITE DE LA GALERÍA */}
                       {(() => {
-                        const limite = isPro ? 15 : 4;
+                        const limite = 15;
                         const cantActual = formData.galeria.length;
                         const llegóAlLimite = cantActual >= limite;
 
+                        // La usan el selector de archivos y el arrastrar y soltar
+                        const agregarFotos = (e) => {
+                          const files = Array.from(e.target.files);
+                          e.target.value = null;
+                          if (!files.length) return;
+                          // No dejamos pasar el límite
+                          const disponibles = Math.max(0, limite - cantActual);
+                          if (files.length > disponibles) {
+                            setModalConfig({
+                              isOpen: true,
+                              title: 'Llegaste al límite',
+                              message: `Agregamos ${disponibles} foto${disponibles !== 1 ? 's' : ''}. La galería permite hasta ${limite} fotos.`,
+                              type: 'error'
+                            });
+                          }
+                          files.slice(0, disponibles).forEach((file, index) => {
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                              const img = new Image();
+                              img.onload = () => {
+                                const canvas = document.createElement('canvas');
+                                const MAX = 1400;
+                                let w = img.width, h = img.height;
+                                if (w > MAX) { h = h * MAX / w; w = MAX; }
+                                if (h > MAX) { w = w * MAX / h; h = MAX; }
+                                canvas.width = w;
+                                canvas.height = h;
+                                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                                const base64 = canvas.toDataURL('image/jpeg', 0.95);
+                                setFormData(prev => (prev.galeria.length >= limite ? prev : {
+                                  ...prev,
+                                  galeria: [
+                                    ...prev.galeria,
+                                    { id: Date.now() + index, url: base64, epigrafe: '', storagePath: '', esSensible: false }
+                                  ]
+                                }));
+                              };
+                              img.src = event.target.result;
+                            };
+                            reader.readAsDataURL(file);
+                          });
+                        };
+
                         return (
                           <div className="space-y-5">
-
-                            {/* AVISO DE PLAN */}
-                            {!isPro && (
-                              <div className="flex items-start gap-3 bg-yellow-50 border border-yellow-100 rounded-2xl px-4 py-3.5">
-                                <Lock className="w-4 h-4 text-yellow-500 shrink-0 mt-0.5" />
-                                <p className="text-[15px] md:text-xs font-medium text-yellow-800 leading-relaxed">
-                                  Con el plan Básico podés subir hasta <span className="font-black">4 fotos</span>. Actualizá a PRO para llegar a 15.
-                                </p>
-                              </div>
-                            )}
 
                             {/* GRILLA DE FOTOS */}
                             {formData.galeria.length > 0 && (
                               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                 {formData.galeria.map((item, index) => (
-                                  <div key={item.id} className="group relative bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
+                                  <div key={item.id} {...ordenar('galeria', index, moverGaleria)} className="group relative bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
 
                                     {/* FOTO */}
                                     <div className="aspect-square overflow-hidden bg-gray-100 relative">
@@ -2472,7 +2316,7 @@ ref={(el) => {
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                       />
                                       {item.esSensible && (
-                                        <div className="absolute inset-0 bg-[#1A3D3D]/70 flex items-center justify-center pointer-events-none">
+                                        <div className="absolute inset-0 bg-[#1A3D3D]/35 flex items-center justify-center pointer-events-none">
                                           <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1.5 rounded-full">
                                             <AlertTriangle className="w-3 h-3" /> Sensible
                                           </span>
@@ -2537,50 +2381,20 @@ ref={(el) => {
                             {/* BOTÓN AGREGAR FOTO */}
                             {!llegóAlLimite ? (
                               <>
-                                <label
+                                <ZonaArrastre as="label" onArchivos={agregarFotos} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} multiple
                                   htmlFor="galeria-upload"
                                   className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                   <Plus className="w-4 h-4" />
-                                  Agregar foto ({cantActual}/{limite})
-                                </label>
+                                  <span>Agregar<OArrastrar /> foto ({cantActual}/{limite})</span>
+                                </ZonaArrastre>
                                 <input
                                   type="file"
                                   id="galeria-upload"
                                   className="hidden"
                                   accept="image/*"
                                   multiple
-                                  onChange={(e) => {
-                                    const files = Array.from(e.target.files);
-                                    if (!files.length) return;
-                                    files.forEach((file, index) => {
-                                      const reader = new FileReader();
-                                      reader.onload = (event) => {
-                                        const img = new Image();
-                                        img.onload = () => {
-                                          const canvas = document.createElement('canvas');
-                                          const MAX = 1400;
-                                          let w = img.width, h = img.height;
-                                          if (w > MAX) { h = h * MAX / w; w = MAX; }
-                                          if (h > MAX) { w = w * MAX / h; h = MAX; }
-                                          canvas.width = w;
-                                          canvas.height = h;
-                                          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                                          const base64 = canvas.toDataURL('image/jpeg', 0.95);
-                                          setFormData(prev => ({
-                                            ...prev,
-                                            galeria: [
-                                              ...prev.galeria,
-                                              { id: Date.now() + index, url: base64, epigrafe: '', storagePath: '', esSensible: false }
-                                            ]
-                                          }));
-                                        };
-                                        img.src = event.target.result;
-                                      };
-                                      reader.readAsDataURL(file);
-                                    });
-                                    e.target.value = null;
-                                  }}
+                                  onChange={agregarFotos}
                                 />
                               </>
                             ) : (
@@ -2805,7 +2619,7 @@ ref={(el) => {
   </div>
 )}
 
-{activeTab === 'casos' && isPro && (
+{activeTab === 'casos' && (
               <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 p-6 md:p-10 relative animate-in fade-in duration-300 min-h-[500px]">
                 <div className="mb-8 flex justify-between items-end">
                    <div>
@@ -2823,7 +2637,7 @@ ref={(el) => {
                         {/* Gestor de Fotos */}
                         <div className="w-full md:w-40 flex flex-wrap gap-2 shrink-0">
                           {item.fotos.map((f, fi) => (
-                            <div key={fi} className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-gray-200 group/img shadow-sm">
+                            <div key={fi} {...ordenar(`caso-${item.id}`, fi, moverFotoDeCaso(item.id))} className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-gray-200 group/img shadow-sm">
                               <img src={f} className="w-full h-full object-cover" alt="Thumb" />
                               <div className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 flex items-center justify-center gap-2 transition-opacity">
                                 <button onClick={() => moveCasoFoto(item.id, fi, 'left')} className="text-white hover:text-[#4DB6AC]"><ArrowLeft className="w-4 h-4" /></button>
@@ -2831,21 +2645,12 @@ ref={(el) => {
                               </div>
                             </div>
                           ))}
-                          <label htmlFor={`c-img-${item.id}`} className="w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] cursor-pointer transition-colors bg-white">
+                          <ZonaArrastre as="label" onArchivos={(e) => agregarFotosCaso(e, item.id)} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} multiple htmlFor={`c-img-${item.id}`} className="w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] cursor-pointer transition-colors bg-white">
                             <ImageIcon className="w-5 h-5 mb-0.5" />
                             <span className="text-[15px] md:text-[11px] font-black uppercase">Foto</span>
-                          </label>
-                          <input type="file" id={`c-img-${item.id}`} className="hidden" accept="image/*" multiple onChange={(e) => {
-  const files = Array.from(e.target.files);
-  files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setCropModal({ isOpen: true, imageSrc: event.target.result, targetId: 'caso', caseId: item.id, type: 'caso' });
-    };
-    reader.readAsDataURL(file);
-  });
-  e.target.value = null;
-}} />
+                            <OArrastrar linea />
+                          </ZonaArrastre>
+                          <input type="file" id={`c-img-${item.id}`} className="hidden" accept="image/*" multiple onChange={(e) => agregarFotosCaso(e, item.id)} />
                         </div>
                         
                         {/* Textos del Caso */}
@@ -2895,7 +2700,7 @@ ref={(el) => {
               </div>
             )}
 
-            {activeTab === 'papers' && isPro && (
+            {activeTab === 'papers' && (
               <div className="w-full bg-white rounded-[32px] shadow-sm border border-gray-100 p-6 md:p-10 relative animate-in fade-in duration-300 min-h-[500px]">
                 <div className="mb-8">
                    <h3 className="text-2xl font-black text-[#1A3D3D] font-['Montserrat'] flex items-center gap-2">Publicaciones y Papers</h3>
@@ -2969,10 +2774,11 @@ ref={(el) => {
                                       </>
                                     ) : (
                                       <>
-                                        <label htmlFor={`portada-${item.id}`} className="w-full h-full flex flex-col items-center justify-center text-gray-400 hover:bg-gray-50 hover:text-[#2D6A6A] cursor-pointer transition-colors border-dashed border-2 border-transparent hover:border-[#2D6A6A]/40">
+                                        <ZonaArrastre as="label" onArchivos={(e) => handleFileSelect(e, 'paper', item.id)} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} htmlFor={`portada-${item.id}`} className="w-full h-full flex flex-col items-center justify-center text-gray-400 hover:bg-gray-50 hover:text-[#2D6A6A] cursor-pointer transition-colors border-dashed border-2 border-transparent hover:border-[#2D6A6A]/40">
                                           <ImageIcon className="w-6 h-6 mb-1" />
                                           <span className="text-[15px] md:text-[11px] font-black uppercase text-center px-2">Subir<br/>Imagen</span>
-                                        </label>
+                                          <OArrastrar linea />
+                                        </ZonaArrastre>
                                         <input type="file" id={`portada-${item.id}`} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'paper', item.id)} />
                                       </>
                                     )}

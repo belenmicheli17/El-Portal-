@@ -18,6 +18,8 @@ import { useAuth } from '../../context/AuthContext';
 import CambiarMailCuenta from '../../components/CambiarMailCuenta';
 
 import CirculoCarga from '../../components/CirculoCarga';
+import ZonaArrastre, { OArrastrar } from '../../components/ZonaArrastre';
+import useOrdenarFotos, { moverEnLista } from '../../hooks/useOrdenarFotos';
 // ==========================================
 // CONSTANTES Y DICCIONARIOS DE CONVERSIÓN
 // ==========================================
@@ -815,6 +817,9 @@ const location = useLocation();
     setNuevaCaracteristica('');
   };
   const eliminarCaracteristica = (idx) => setProductoEnEdicion(prev => ({ ...prev, caracteristicas: prev.caracteristicas.filter((_, index) => index !== idx) }));
+  // Arrastrar las fotos del producto para cambiarlas de lugar (la primera es la que se muestra)
+  const ordenar = useOrdenarFotos();
+  const moverImagenProducto = (desde, hasta) => setProductoEnEdicion(prev => ({ ...prev, imagenes: moverEnLista(prev.imagenes, desde, hasta) }));
   const eliminarImagenProducto = (idx) => setProductoEnEdicion(prev => ({ ...prev, imagenes: prev.imagenes.filter((_, index) => index !== idx) }));
 
   const startScrolling = (amount) => {
@@ -1029,14 +1034,14 @@ const location = useLocation();
                          <CreditCard className="w-5 h-5 text-[#2D6A6A]" /> Estado de la mensualidad
                        </h4>
 
-                       {/* SOCIO VITALICIO */}
+                       {/* ACCESO SIN COSTO */}
                        {formData.socioVitalicio ? (
                          <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border border-yellow-200 rounded-2xl p-6 flex items-center gap-5">
                            <div className="w-14 h-14 bg-yellow-100 rounded-2xl flex items-center justify-center shrink-0">
                              <Crown className="w-7 h-7 text-yellow-500" />
                            </div>
                            <div>
-                             <p className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] leading-tight">Socio vitalicio</p>
+                             <p className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] leading-tight">Acceso sin costo</p>
                              <p className="text-yellow-700 text-[15px] md:text-sm font-medium mt-1">Tu cuenta incluye todos los beneficios de la plataforma sin costo mensual.</p>
                            </div>
                          </div>
@@ -1111,7 +1116,7 @@ const location = useLocation();
                         <div className="flex flex-col sm:flex-row gap-6 mb-8 mt-2 md:mt-0">
                           <div className="relative shrink-0 text-left">
                             <label className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 block ml-1">Logo Empresa</label>
-                            <div onClick={() => triggerFileInput(logoInputRef)} className="w-32 h-32 rounded-[28px] overflow-hidden border-2 border-dashed border-gray-200 transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]">
+                            <ZonaArrastre as="div" onArchivos={(e) => handleFileSelect(e, 'logo')} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} onClick={() => triggerFileInput(logoInputRef)} className="w-32 h-32 rounded-[28px] overflow-hidden border-2 border-dashed border-gray-200 transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]">
                               {formData.foto ? (
                                 <>
                                   <img src={formData.foto} className="w-full h-full object-cover" alt="Logo" />
@@ -1123,16 +1128,17 @@ const location = useLocation();
                                 <div className="text-center">
                                   <ImagePlus className="w-8 h-8 text-gray-300 mx-auto mb-1" />
                                   <span className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest leading-tight block px-2">Subir<br/>Logo</span>
+                                  <OArrastrar linea />
                                 </div>
                               )}
                               <div className="absolute inset-0 bg-black/50 opacity-0 md:group-hover/img:opacity-100 flex items-center justify-center transition-opacity pointer-events-none"><Camera className="w-8 h-8 text-white" /></div>
-                            </div>
+                            </ZonaArrastre>
                             <input type="file" ref={logoInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'logo')} />
                           </div>
                           
                           <div className="flex-1 relative text-left">
                             <label className="text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest mb-2 block ml-1">Banner de Portada</label>
-                            <div onClick={() => triggerFileInput(bannerInputRef)} className="w-full h-32 rounded-[28px] overflow-hidden border-2 border-dashed border-gray-200 transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]">
+                            <ZonaArrastre as="div" onArchivos={(e) => handleFileSelect(e, 'banner')} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} onClick={() => triggerFileInput(bannerInputRef)} className="w-full h-32 rounded-[28px] overflow-hidden border-2 border-dashed border-gray-200 transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]">
                               {formData.banner ? (
                                 <>
                                   <img src={formData.banner} className="w-full h-full object-cover" alt="Banner" />
@@ -1143,10 +1149,10 @@ const location = useLocation();
                               ) : (
                                 <div className="text-center">
                                   <ImagePlus className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                                  <span className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest">Añadir Portada</span>
+                                  <span className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest">Añadir<OArrastrar /> Portada</span>
                                 </div>
                               )}
-                            </div>
+                            </ZonaArrastre>
                             <input type="file" ref={bannerInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'banner')} />
                           </div>
                         </div>
@@ -1174,7 +1180,7 @@ const location = useLocation();
                            <h4 className="flex items-center text-[15px] md:text-xs font-bold text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4">Multimedia de Trayectoria</h4>
                            <div className="flex flex-col sm:flex-row gap-6 mb-4">
                               <div className="relative w-full sm:w-[220px] h-[150px] shrink-0 text-left">
-                                 <div onClick={() => triggerFileInput(imagenNosotrosInputRef)} className="w-full h-full rounded-2xl overflow-hidden border-2 border-dashed border-gray-200 transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]">
+                                 <ZonaArrastre as="div" onArchivos={(e) => handleFileSelect(e, 'imagenNosotros')} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} onClick={() => triggerFileInput(imagenNosotrosInputRef)} className="w-full h-full rounded-2xl overflow-hidden border-2 border-dashed border-gray-200 transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]">
                                    {formData.imagenNosotros ? (
                                       <>
                                         <img src={formData.imagenNosotros} className="w-full h-full object-cover" alt="Sede" /> 
@@ -1186,9 +1192,10 @@ const location = useLocation();
                                       <div className="text-center">
                                         <ImagePlus className="w-6 h-6 text-gray-300 mx-auto mb-2" />
                                         <span className="text-[15px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.08em] md:tracking-widest block px-2 leading-tight">Foto Equipo<br/>o Sede</span>
+                                        <OArrastrar linea />
                                       </div>
                                    )}
-                                 </div>
+                                 </ZonaArrastre>
                                  <input type="file" ref={imagenNosotrosInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'imagenNosotros')} />
                               </div>
                               <div className="flex-1">
@@ -1549,7 +1556,7 @@ const location = useLocation();
                             <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4">Imágenes del Producto (Máx 4)</label>
                             <div className="flex flex-wrap gap-4">
                                {productoEnEdicion.imagenes.map((imgUrl, idx) => (
-                                 <div key={idx} className="relative w-24 h-24 rounded-2xl overflow-hidden border border-gray-200 group shadow-sm bg-white">
+                                 <div key={idx} {...ordenar('producto', idx, moverImagenProducto)} className="relative w-24 h-24 rounded-2xl overflow-hidden border border-gray-200 group shadow-sm bg-white">
                                    <img src={imgUrl} className="w-full h-full object-cover" alt="Prod" />
                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                       <button onClick={() => eliminarImagenProducto(idx)} className="p-2.5 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors shadow-lg"><Trash2 className="w-5 h-5"/></button>
@@ -1558,10 +1565,11 @@ const location = useLocation();
                                ))}
                                {productoEnEdicion.imagenes.length < 4 && (
                                  <div className="relative group cursor-pointer w-24 h-24 shrink-0">
-                                   <div onClick={() => triggerFileInput(productoInputRef)} className="w-full h-full rounded-2xl overflow-hidden border-2 border-dashed border-gray-300 transition-all flex flex-col items-center justify-center bg-white hover:border-[#4DB6AC] hover:bg-[#4DB6AC]/5 shadow-sm">
+                                   <ZonaArrastre as="div" onArchivos={(e) => handleFileSelect(e, 'producto')} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} onClick={() => triggerFileInput(productoInputRef)} className="w-full h-full rounded-2xl overflow-hidden border-2 border-dashed border-gray-300 transition-all flex flex-col items-center justify-center bg-white hover:border-[#4DB6AC] hover:bg-[#4DB6AC]/5 shadow-sm">
                                       <Plus className="w-8 h-8 text-gray-300 group-hover:text-[#4DB6AC] transition-colors mb-1" />
                                       <span className="text-[15px] md:text-[11px] font-bold text-gray-400 group-hover:text-[#4DB6AC] uppercase tracking-[0.08em] md:tracking-widest">Subir</span>
-                                   </div>
+                                      <OArrastrar linea />
+                                   </ZonaArrastre>
                                    <input type="file" ref={productoInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'producto')} />
                                  </div>
                                )}

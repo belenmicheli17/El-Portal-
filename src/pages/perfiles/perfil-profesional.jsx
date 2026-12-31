@@ -3,10 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { db } from '../../firebase';
 import { doc, collection, query, where, getDocs, getDoc } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
-import { useMedirContactos, registrarContacto } from '../../utils/medicion';
+import { useMedirContactos, registrarContacto, canalDelLink } from '../../utils/medicion';
 import CompartirPerfil, { BotonCompartirPerfil, BotonCompartirLink, armarLinkPerfil } from '../../components/CompartirPerfil';
 import especialidadesData from '../../data/especialidades.json';
-import { ServicioExplicable, AvisoPresionar } from '../../components/editor/EditorComponents';
+import { ServicioExplicable, AvisoPresionar, normalizarWeb } from '../../components/editor/EditorComponents';
 import { direccionCorta } from '../../utils/bolsa';
 import { Video as IconoVideo, Siren as IconoSirena } from 'lucide-react';
 import { 
@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { opcionesConAnimales } from '../../utils/animales';
 import { armarLinkWhatsapp } from '../../utils/whatsapp';
+import { VeloSensible, FotoGrandeSensible } from '../../components/FotoSensible';
+import { BLUR_SENSIBLE } from '../../utils/fotoSensible';
 // Quién ve el mail y el WhatsApp, y lectura del contacto privado (PV-026)
 import { puedeVerEmail, puedeVerWhatsapp, leerContactoProfesional, contactoPublico } from '../../utils/contactoPrivado';
 
@@ -75,6 +77,7 @@ const ContactoEmail = ({ email, nombre, whatsappActivo, whatsappNum, mostrarWhat
           </div>
 
           <button
+            data-contacto="mail"
             onClick={handleCopiar}
             className={`w-full py-4 rounded-2xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.2em] flex items-center justify-center gap-2.5 transition-all duration-300 shadow-sm
               ${copiado
@@ -244,6 +247,9 @@ const [verTodosCasos, setVerTodosCasos] = useState(false);
 setData({
   ...datosProfesional,
   ...contactoPublico(datosProfesional), // del perfil público, solo el contacto en "Todo público"
+  // Sin "https://" el link no abre (ni se cuenta como contacto)
+  linkedin: normalizarWeb(datosProfesional.linkedin),
+  facebook: normalizarWeb(datosProfesional.facebook),
   _id: docProfesional.id, // para la medición de contactos
   papers: papersDelProfesional
 });
@@ -406,12 +412,11 @@ setData({
     );
   }
 
-  const isPro = data.planActual === 'pro' || (currentUser?.rol === 'admin' && data.visible === false);
   const destacado = data.tituloGenero === 'veterinaria' ? 'Destacada' : data.tituloGenero === 'veterinario' ? 'Destacado' : 'Destacado/a';
-  const tieneCasos = isPro && data.casos && data.casos.length > 0;
+  const tieneCasos = data.casos && data.casos.length > 0;
 const mobileTabs = [
   'perfil',
-  ...(isPro ? ['especialidad'] : []),
+  'especialidad',
   ...(tieneCasos ? ['casos'] : []),
 ];
 
@@ -443,7 +448,7 @@ const mobileTabs = [
     const link = (data.turnoVirtualLink || '').trim();
     if (data.turnoVirtualTipo === 'link' && link) {
       const url = /^https?:\/\//i.test(link) ? link : `https://${link}`;
-      registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: 'web' });
+      registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: canalDelLink(url) || 'web' });
       window.open(url, '_blank', 'noopener');
     } else if (wpVisible) {
       registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: 'whatsapp' });
@@ -530,9 +535,11 @@ const mobileTabs = [
 
           {/* FOTO PRINCIPAL */}
           <div className="flex flex-col items-center gap-4 max-w-4xl w-full" onClick={(e) => e.stopPropagation()}>
-            <img
+            <FotoGrandeSensible
+              key={galeriaModal.idx}
               src={data.galeria[galeriaModal.idx].url}
               alt={data.galeria[galeriaModal.idx].epigrafe || `Foto ${galeriaModal.idx + 1}`}
+              sensible={data.galeria[galeriaModal.idx].esSensible}
               className="max-h-[75vh] max-w-full rounded-[24px] object-contain shadow-2xl animate-in zoom-in duration-200"
             />
             {/* EPÍGRAFE */}
@@ -554,7 +561,7 @@ const mobileTabs = [
                     onClick={() => setGaleriaModal(prev => ({ ...prev, idx: i }))}
                     className={`w-12 h-12 rounded-xl overflow-hidden border-2 transition-all ${i === galeriaModal.idx ? 'border-[#4DB6AC] scale-110' : 'border-white/20 opacity-60 hover:opacity-100'}`}
                   >
-                    <img src={foto.url} alt="" className="w-full h-full object-cover" />
+                    <img src={foto.url} alt="" className={`w-full h-full object-cover ${foto.esSensible ? 'blur-[6px] scale-110' : ''}`} />
                   </button>
                 ))}
               </div>
@@ -851,7 +858,7 @@ const mobileTabs = [
 </div>
               </div>
               
-              {isPro && data.zonas && data.zonas.length > 0 && (
+              {data.zonas && data.zonas.length > 0 && (
                 <div className="space-y-4">
                   <div>
                     <h3 className="font-extrabold text-[16px] text-[#1A3D3D] font-['Montserrat'] uppercase tracking-widest mt-10 text-left flex items-center gap-2">
@@ -915,7 +922,7 @@ const mobileTabs = [
             </div>
           )}
 
-{activeTab === 'especialidad' && isPro && (
+{activeTab === 'especialidad' && (
             <div className="space-y-8">
               {/* SERVICIOS */}
               {data.servicios && (
@@ -1075,7 +1082,7 @@ const mobileTabs = [
                           
                           {/* 3. BOTÓN ÚNICO MODIFICADO */}
                           <div className="mt-auto pt-3 border-t border-gray-50">
-                            <a href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-[#2D6A6A] text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 hover:bg-[#1A3D3D] transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest">
+                            <a data-no-medir href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-[#2D6A6A] text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 hover:bg-[#1A3D3D] transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest">
                               <FileDown className="w-3.5 h-3.5" /> Leer Investigación
                             </a>
                           </div>
@@ -1088,7 +1095,7 @@ const mobileTabs = [
             </div>
           )}
 
-          {activeTab === 'casos' && isPro && data.casos && data.casos.length > 0 && (
+          {activeTab === 'casos' && data.casos && data.casos.length > 0 && (
             <div className="space-y-4">
 
               {/* PRIMER CASO SIEMPRE VISIBLE */}
@@ -1141,8 +1148,9 @@ const mobileTabs = [
                         <img
                           src={foto.url}
                           alt={foto.epigrafe || `Foto ${i + 1}`}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className={`w-full h-full object-cover transition-transform duration-300 ${foto.esSensible ? BLUR_SENSIBLE : 'group-hover:scale-105'}`}
                         />
+                        {foto.esSensible && <VeloSensible />}
                         {/* OVERLAY con contador en la última si hay más */}
                         {i === 5 && data.galeria.length > 6 && (
                           <div className="absolute inset-0 bg-[#1A3D3D]/60 flex items-center justify-center rounded-[16px]">
@@ -1281,7 +1289,7 @@ return (
 </div>
               </div>
               
-              {isPro && data.zonas && data.zonas.length > 0 && (
+              {data.zonas && data.zonas.length > 0 && (
                 <div className="w-full max-w-[280px] z-10 mb-5">
                   <a href="#zonas" className="w-full bg-white text-[#1A3D3D] font-bold py-4 rounded-2xl flex items-center justify-center gap-3 shadow-lg hover:-translate-y-1 transition-all text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.2em]">
                     <MapPin className="w-4 h-4" /> Donde encontrarme
@@ -1343,7 +1351,6 @@ return (
             </div>
 
             {/* SECCIONES PRO */}
-            {isPro && (
               <>
                 {/* SERVICIOS */}
                 {data.servicios && (
@@ -1531,7 +1538,7 @@ return (
                             
                             {/* 3. BOTÓN ÚNICO MÁS ELEGANTE */}
                             <div className="mt-auto pt-4 border-t border-gray-50">
-                              <a href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-white border border-[#2D6A6A]/20 text-[#2D6A6A] font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-[#2D6A6A] hover:text-white transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest shadow-sm">
+                              <a data-no-medir href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-white border border-[#2D6A6A]/20 text-[#2D6A6A] font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-[#2D6A6A] hover:text-white transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest shadow-sm">
                                 <FileDown className="w-4 h-4" /> Abrir Documento
                               </a>
                             </div>
@@ -1611,7 +1618,6 @@ return (
                   </div>
                 )}
               </>
-            )}
 
 
 
@@ -1662,8 +1668,9 @@ return (
                             <img
                               src={data.galeria[0].url}
                               alt={data.galeria[0].epigrafe || 'Galería'}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              className={`w-full h-full object-cover transition-transform duration-500 ${data.galeria[0].esSensible ? BLUR_SENSIBLE : 'group-hover:scale-105'}`}
                             />
+                            {data.galeria[0].esSensible && <VeloSensible />}
                             <div className="absolute inset-0 bg-[#1A3D3D]/0 group-hover:bg-[#1A3D3D]/20 transition-all duration-300 rounded-[24px]" />
                           </div>
 
@@ -1679,8 +1686,9 @@ return (
                                   <img
                                     src={data.galeria[1].url}
                                     alt={data.galeria[1].epigrafe || ''}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    className={`w-full h-full object-cover transition-transform duration-500 ${data.galeria[1].esSensible ? BLUR_SENSIBLE : 'group-hover:scale-105'}`}
                                   />
+                                  {data.galeria[1].esSensible && <VeloSensible />}
                                   <div className="absolute inset-0 bg-[#1A3D3D]/0 group-hover:bg-[#1A3D3D]/20 transition-all duration-300 rounded-[16px]" />
                                 </div>
                               )}
@@ -1693,8 +1701,9 @@ return (
                                   <img
                                     src={data.galeria[2].url}
                                     alt={data.galeria[2].epigrafe || ''}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    className={`w-full h-full object-cover transition-transform duration-500 ${data.galeria[2].esSensible ? BLUR_SENSIBLE : 'group-hover:scale-105'}`}
                                   />
+                                  {data.galeria[2].esSensible && <VeloSensible />}
                                   <div className="absolute inset-0 bg-[#1A3D3D]/0 group-hover:bg-[#1A3D3D]/20 transition-all duration-300 rounded-[16px]" />
                                 </div>
                               )}
@@ -1707,8 +1716,9 @@ return (
                                   <img
                                     src={data.galeria[3].url}
                                     alt={data.galeria[3].epigrafe || ''}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    className={`w-full h-full object-cover transition-transform duration-500 ${data.galeria[3].esSensible ? BLUR_SENSIBLE : 'group-hover:scale-105'}`}
                                   />
+                                  {data.galeria[3].esSensible && <VeloSensible />}
                                   {data.galeria.length > 4 && (
                                     <div className="absolute inset-0 bg-[#1A3D3D]/60 flex items-center justify-center rounded-[16px]">
                                       <span className="text-white font-black text-[22px] font-['Montserrat']">+{data.galeria.length - 4}</span>

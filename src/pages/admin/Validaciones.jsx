@@ -6,7 +6,7 @@ import { armarLinkWhatsapp } from '../../utils/whatsapp';
 import { armarLinkPerfil } from '../../components/CompartirPerfil';
 import PiezaBienvenida, { cargarDatosPieza } from '../../components/PiezaBienvenida';
 import { db, storage, auth } from '../../firebase';
-import { collection, getDocs, getDoc, getCountFromServer, doc, query, where, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { collection, getDocs, getDoc, doc, query, where, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { textoComoVolvio } from '../../data/pasosOnboarding';
 import { refrescarParaHacer } from '../../utils/paraHacer';
 import { ref, getDownloadURL } from 'firebase/storage';
@@ -15,6 +15,7 @@ import { leerContactoProfesional } from '../../utils/contactoPrivado';
 import VisorPdf from '../../components/VisorPdf';
 
 import CirculoCarga from '../../components/CirculoCarga';
+import { buscarNumeroFundador } from '../../utils/fundadores';
 import { tituloPuesto, linkOferta } from '../../utils/bolsa';
 
 
@@ -24,11 +25,6 @@ const MOTIVOS_RAPIDOS = [
   'La foto de tu título o carnet no se lee bien. Subila de nuevo con mejor luz.',
   'Los datos que cargaste no coinciden con tu título.'
 ];
-
-// Cuántos socios vitalicios hay como máximo (cuenta a todos los que ya lo son)
-const LIMITE_SOCIOS_VITALICIOS = 75;
-// Las primeras 30 clínicas que se aprueben entran como socias vitalicias
-const LIMITE_SOCIAS_CLINICAS = 30;
 
 // Convierte la fecha que guarda Firestore en un texto legible
 const formatearFecha = (marca) => {
@@ -150,6 +146,8 @@ export default function Validaciones() {
   // ----- Aprobar: todo junto o nada (si algo falla, no queda a medias) -----
   const handleAprobar = async (req) => {
     const esAlumnx = req.tipo === 'alumnx';
+    // De a una por vez, para que dos personas no se lleven el mismo número de fundador
+    if (procesando) return;
     if (!window.confirm(esAlumnx
       ? `¿Aprobar a ${req.nombre}? Va a poder postularse en la Bolsa y su perfil se va a ver con el link.`
       : `¿Aprobar a ${req.nombre}? Su perfil va a quedar visible en la cartilla.`)) return;
@@ -163,26 +161,19 @@ export default function Validaciones() {
         loteAlumnx.set(doc(db, 'alumnos', req.uid), { visible: true }, { merge: true });
         await loteAlumnx.commit();
       } else {
-      // ¿Todavía hay lugar entre los primeros socios vitalicios?
-      // Profesionales y clínicas tienen cupos separados
+      // ¿Todavía hay lugar entre los fundadores? Profesionales y clínicas tienen cupos separados.
+      // El número es el menor que esté libre (así no se repite)
       const esClinica = req.tipo === 'clinica';
-      const limiteSocios = esClinica ? LIMITE_SOCIAS_CLINICAS : LIMITE_SOCIOS_VITALICIOS;
-      const cuentaSocios = await getCountFromServer(query(
-        collection(db, 'usuarios'),
-        where('socioVitalicio', '==', true),
-        where('rol', '==', esClinica ? 'clinica' : 'profesional')
-      ));
-      const totalSocios = cuentaSocios.data().count;
-      const esSocio = totalSocios < limiteSocios;
-      // El número de fundador/a es el que sigue en la fila (si ya hay 7, esta persona es la 8)
-      const numeroFundador = totalSocios + 1;
+      const numeroFundador = await buscarNumeroFundador(esClinica ? 'clinica' : 'profesional', req.uid);
+      const esSocio = numeroFundador !== null;
 
       const lote = writeBatch(db);
       lote.update(doc(db, 'verificaciones', req.uid), { estado: 'verificado', motivoRechazo: '', revisadoEn: serverTimestamp() });
       lote.update(doc(db, 'usuarios', req.uid), { estado: 'activo', ...(esSocio ? { socioVitalicio: true } : {}) });
       lote.set(
                 doc(db, esClinica ? 'clinicas' : 'profesionales', req.uid),
-        { visible: true, ...(esSocio ? { socioVitalicio: true, planActual: 'pro', numeroFundador } : {}) },
+        // Los profesionales son gratis para siempre (siempre 'pro'); las clínicas, solo las fundadoras
+        { visible: true, ...(esClinica ? {} : { planActual: 'pro' }), ...(esSocio ? { socioVitalicio: true, planActual: 'pro', numeroFundador } : {}) },
         { merge: true }
       );
       await lote.commit();

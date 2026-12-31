@@ -41,6 +41,25 @@ export const calcularHuecos = (busquedas) => {
 export const textoDelHueco = (g) => [g.especialidad || 'Cualquier especialidad', g.zona ? `en ${g.zona}` : 'en cualquier zona'].join(' ');
 
 
+// Búsquedas de consulta virtual: con el filtro puesto o escrita en el buscador (con o sin tildes)
+const PALABRAS_VIRTUAL = /virtual|online|on[ -]line|tele ?medicina|tele ?consulta|a distancia|video ?llamada|video ?consulta/;
+const sinTildes = (texto) => String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+export const contarConsultaVirtual = (busquedas) => {
+  const r = { total: 0, conFiltro: 0, escrita: 0, sinResultados: 0, sinSesion: 0 };
+  busquedas.forEach((b) => {
+    const conFiltro = (b.extras || []).includes('virtual');
+    const escrita = PALABRAS_VIRTUAL.test(sinTildes(b.texto));
+    if (!conFiltro && !escrita) return;
+    r.total += 1;
+    if (conFiltro) r.conFiltro += 1;
+    if (escrita) r.escrita += 1;
+    if (b.resultados === 0) r.sinResultados += 1;
+    if (!b.conSesion) r.sinSesion += 1;
+  });
+  return r;
+};
+
 // Texto con los números del período, listo para pasar a Marketing (solo datos agregados)
 export const armarResumenParaRedes = ({ dias, busquedas, contactos, pasos, especialidades, zonas, porCanal, huecos }) => {
   const entradas = pasos.filter((p) => p.tipo === 'entrada');

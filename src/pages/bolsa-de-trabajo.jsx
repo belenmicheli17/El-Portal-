@@ -411,17 +411,17 @@ export default function BolsaTrabajo() {
         <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
           {/* Visitantes: un solo botón que abre la ventanita de registrarse / iniciar sesión */}
           {!permisos.conSesion && (
-            <button type="button" onClick={() => setCartel('registro-publicar')} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
+            <button data-metrica="publicar" type="button" onClick={() => setCartel('registro-publicar')} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
               Registrate o iniciá sesión para publicar
             </button>
           )}
           {permisos.conSesion && esClinica && (
-            <button type="button" onClick={pedirPublicarOferta} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
+            <button data-metrica="publicar" type="button" onClick={pedirPublicarOferta} className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
               <Plus className="w-4 h-4" /> Publicar oferta 
             </button>
           )}
           {permisos.conSesion && esProfesional && (
-            <button type="button" onClick={pedirDisponible} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white shadow-md">
+            <button data-metrica={miDisponible ? undefined : 'disponible'} type="button" onClick={pedirDisponible} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white shadow-md">
               <CheckCircle2 className="w-4 h-4" /> {miDisponible ? 'Editar mi disponibilidad' : 'Marcarme como disponible'}
             </button>
           )}
@@ -677,7 +677,7 @@ function EstadoVacio({ onPublicar }) {
       <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[20px] md:text-[24px] mb-2">Estamos sumando las primeras ofertas</h3>
       <p className="text-[#666666] text-[15px] max-w-md mb-6">¿Tu clínica busca a alguien o estás buscando trabajo? Sé de los primeros en publicar. Es gratis.</p>
       <div className="flex flex-wrap gap-2 justify-center">
-        <button type="button" onClick={onPublicar} className="bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">Me interesa publicar una búsqueda</button>
+        <button data-metrica="publicar" type="button" onClick={onPublicar} className="bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">Me interesa publicar una búsqueda</button>
       </div>
     </div>
   );

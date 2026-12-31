@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { collection, query, where, orderBy, limit, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
-import { MousePointerClick, Search, UserX, SearchX, RefreshCw } from 'lucide-react';
+import { MousePointerClick, Search, UserX, SearchX, RefreshCw, Video } from 'lucide-react';
 import { db } from '../../firebase';
 import ESPECIALIDADES from '../../data/especialidades.json';
 
 import CirculoCarga from '../../components/CirculoCarga';
 import { CelularVsCompu, Embudo, HuecosCartilla, ResumenParaRedes } from '../../components/admin/BloquesCartilla';
-import { calcularHuecos, armarResumenParaRedes } from '../../utils/cartillaMetricas';
+import { calcularHuecos, armarResumenParaRedes, contarConsultaVirtual } from '../../utils/cartillaMetricas';
 // Actividad de la Cartilla: quién contacta a los perfiles y qué se busca.
 // Sale de la medición anónima (src/utils/medicion.js). No hay datos personales:
 // "sin sesión" = alguien que no inició sesión, que casi seguro es un tutor/a.
@@ -16,7 +16,7 @@ const NOMBRES_CANAL = { whatsapp: 'WhatsApp', mail: 'Mail', telefono: 'Teléfono
 const NOMBRES_ORIGEN = { cartilla: 'Desde la Cartilla', directo: 'Link directo', sitio: 'Otra página del Portal', google: 'Google', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', otro: 'Otro sitio' };
 // Nombre lindo de cada grupo de la Cartilla (ej. consulta_general → Consulta y Medicina General)
 const NOMBRE_GRUPO = Object.fromEntries(ESPECIALIDADES.map((g) => [g.id, g.grupo]));
-const MINIMO_CONTACTOS = 4; // los perfiles con menos contactos no se muestran en el ranking
+const TIPOS = [{ id: 'profesional', titulo: 'Profesionales' }, { id: 'clinica', titulo: 'Clínicas' }];
 const MAXIMO = 3000; // tope de registros leídos por período (sobra para el volumen actual)
 
 // Cuenta cuántas veces aparece cada valor y devuelve los más frecuentes
@@ -38,6 +38,9 @@ function Tarjeta({ Icono, titulo, valor, ayuda }) {
     </div>
   );
 }
+
+// Los 10 perfiles más contactados de un tipo ('profesional' o 'clinica')
+const masContactados = (contactos, tipo) => ranking(contactos.filter((c) => c.tipoPerfil === tipo).map((c) => `${tipo}|${c.perfilId}`), 10);
 
 // Lista con barritas proporcionales
 function Ranking({ titulo, filas, vacio = 'Todavía no hay datos.' }) {
@@ -93,7 +96,7 @@ export default function ActividadCartilla() {
         setBusquedas(snapB.docs.map((d) => d.data()));
 
         // Nombres de los perfiles más contactados (son públicos)
-        const ids = ranking(listaC.map((c) => `${c.tipoPerfil}|${c.perfilId}`), 10).filter(([, n]) => n >= MINIMO_CONTACTOS).map(([clave]) => clave);
+        const ids = TIPOS.flatMap(({ id }) => masContactados(listaC, id)).map(([clave]) => clave);
         const pares = await Promise.all(ids.map(async (clave) => {
           const [tipo, id] = clave.split('|');
           try {
@@ -123,9 +126,18 @@ export default function ActividadCartilla() {
       perfilesContactados: new Set(contactos.map((c) => c.perfilId)).size,
       porCanal: ranking(contactos.map((c) => NOMBRES_CANAL[c.canal] || c.canal)),
       porOrigen: ranking(contactos.map((c) => NOMBRES_ORIGEN[c.desde] || c.desde)),
-      topPerfiles: ranking(contactos.map((c) => `${c.tipoPerfil}|${c.perfilId}`), 10)
-        .filter(([, n]) => n >= MINIMO_CONTACTOS)
-        .map(([clave, n]) => [`${nombres[clave] || 'Cargando…'}${clave.startsWith('clinica') ? ' (clínica)' : ''}`, n]),
+      porTipo: TIPOS.map(({ id, titulo }) => {
+        const delTipo = contactos.filter((c) => c.tipoPerfil === id);
+        return {
+          id,
+          titulo,
+          total: delTipo.length,
+          perfiles: new Set(delTipo.map((c) => c.perfilId)).size,
+          top: masContactados(contactos, id).map(([clave, n]) => [nombres[clave] || 'Cargando…', n]),
+          porCanal: ranking(delTipo.map((c) => NOMBRES_CANAL[c.canal] || c.canal))
+        };
+      }),
+      virtual: contarConsultaVirtual(busquedas),
       especialidades: ranking(busquedas.flatMap((b) => (b.especialidades?.length ? b.especialidades : [NOMBRE_GRUPO[b.grupo] || b.grupo]))),
       zonas: ranking(busquedas.flatMap((b) => b.zonas || [])),
       textos: ranking(busquedasConTexto),
@@ -183,6 +195,23 @@ export default function ActividadCartilla() {
             <Tarjeta Icono={SearchX} titulo="Sin resultados" valor={busquedas.filter((b) => b.resultados === 0).length} ayuda="Búsquedas que no encontraron nada" />
           </div>
 
+          <div className="bg-[#2D6A6A]/10 rounded-[24px] border-2 border-[#2D6A6A] p-6 flex flex-wrap items-center gap-x-8 gap-y-3">
+            <div>
+              <div className="flex items-center gap-2 text-[#1A3D3D] mb-2">
+                <Video className="w-5 h-5" />
+                <h2 className="text-[13px] font-bold uppercase tracking-widest">Consulta virtual</h2>
+              </div>
+              <p className="text-[#1A3D3D] text-[32px] font-black font-['Montserrat'] leading-none">{resumen.virtual.total}</p>
+              <p className="text-[#666666] text-[13px] font-medium mt-2">Búsquedas que la pidieron</p>
+            </div>
+            <ul className="text-[14px] text-[#1A3D3D] font-medium space-y-1">
+              <li>Con el filtro: <strong>{resumen.virtual.conFiltro}</strong></li>
+              <li>Escrita en el buscador: <strong>{resumen.virtual.escrita}</strong></li>
+              <li>Sin resultados: <strong>{resumen.virtual.sinResultados}</strong></li>
+              <li>Sin sesión: <strong>{resumen.virtual.sinSesion}</strong></li>
+            </ul>
+          </div>
+
           <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-3 mt-8">Quién entra y cómo recorre la Cartilla</h2>
           <div className="grid lg:grid-cols-2 gap-4">
             <CelularVsCompu pasos={pasos} busquedas={busquedas} contactos={contactos} />
@@ -190,8 +219,16 @@ export default function ActividadCartilla() {
           </div>
 
           <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px] mb-3 mt-10">Contactos a los perfiles</h2>
-          <div className="grid lg:grid-cols-3 gap-4">
-            <Ranking titulo="Perfiles más contactados" filas={resumen.topPerfiles} vacio="Todavía ningún perfil tiene 4 contactos o más en este período." />
+          <div className="grid lg:grid-cols-2 gap-4 mb-4">
+            {resumen.porTipo.map((t) => (
+              <div key={t.id} className="space-y-4">
+                <Tarjeta Icono={MousePointerClick} titulo={`Contactos a ${t.titulo.toLowerCase()}`} valor={t.total} ayuda={`A ${t.perfiles} ${t.perfiles === 1 ? 'perfil distinto' : 'perfiles distintos'}`} />
+                <Ranking titulo={`${t.titulo} más contactad${t.id === 'clinica' ? 'as' : 'os'}`} filas={t.top} vacio="Sin contactos en este período." />
+                <Ranking titulo={`Cómo contactan a ${t.titulo.toLowerCase()}`} filas={t.porCanal} />
+              </div>
+            ))}
+          </div>
+          <div className="grid lg:grid-cols-2 gap-4">
             <Ranking titulo="Por canal" filas={resumen.porCanal} />
             <Ranking titulo="De dónde venían" filas={resumen.porOrigen} />
           </div>

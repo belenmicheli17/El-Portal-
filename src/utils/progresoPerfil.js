@@ -13,7 +13,7 @@ const NOMBRES = {
 };
 
 // datos: el documento del perfil (lo que se guarda en 'profesionales')
-// incluyeCasos: true si el plan permite casos clínicos (PRO / socio vitalicio)
+// incluyeCasos: true si el plan permite casos clínicos (los profesionales: siempre)
 export const calcularProgresoPerfil = (datos = {}, incluyeCasos = true) => {
   // Armamos qué partes están completas (true) o faltan (false)
   const servicios = datos.servicios && !Array.isArray(datos.servicios) ? Object.values(datos.servicios) : [];

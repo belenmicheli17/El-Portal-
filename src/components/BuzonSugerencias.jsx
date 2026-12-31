@@ -94,7 +94,7 @@ export function CajaSugerencias({ className = '' }) {
   const [abierta, setAbierta] = useState(false);
   return (
     <section className={`bg-[#FFF8EC] border border-[#FF9800]/20 rounded-[24px] ${className}`}>
-      <button type="button" onClick={() => setAbierta(!abierta)} aria-expanded={abierta} className="w-full flex items-center gap-3 p-4 md:p-5 text-left">
+      <button data-metrica={abierta ? undefined : 'sugerencia'} type="button" onClick={() => setAbierta(!abierta)} aria-expanded={abierta} className="w-full flex items-center gap-3 p-4 md:p-5 text-left">
         <span className="w-10 h-10 shrink-0 rounded-xl bg-[#FF9800] flex items-center justify-center"><Lightbulb className="w-5 h-5 text-white" /></span>
         <span className="flex-1 min-w-0">
           <span className="block font-['Montserrat'] font-black text-[#1A3D3D] text-[16px] md:text-[18px] leading-tight">¿Qué le sumarías al Portal?</span>
@@ -126,7 +126,7 @@ export function LinkSugerencias({ className = '', texto = 'Mandanos tu sugerenci
   const [abierto, setAbierto] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setAbierto(true)} className={className}>{children || texto}</button>
+      <button data-metrica="sugerencia" type="button" onClick={() => setAbierto(true)} className={className}>{children || texto}</button>
       {abierto && (
         <div className="fixed inset-0 z-[600] bg-[#1A3D3D]/40 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setAbierto(false)}>
           <div className="relative bg-white rounded-[28px] w-full max-w-xl p-6 md:p-9 shadow-2xl text-left" onClick={(e) => e.stopPropagation()}>

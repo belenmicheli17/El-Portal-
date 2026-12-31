@@ -1,5 +1,5 @@
 // ============================================================
-// Función de Vercel: cuenta cuántas CLÍNICAS vitalicias hay.
+// Función de Vercel: cuenta cuántas CLÍNICAS fundadoras hay.
 // Devuelve solo el número, nunca datos de las personas.
 // Así la barra de cupos funciona aunque Firestore no deje leer "usuarios" al público.
 // (Los profesionales tienen su propio conteo en /api/cupos-vitalicios.js)
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
     return res.status(200).json({ total: resultado.data().count });
   } catch (error) {
-    console.error('Error contando clínicas vitalicias:', error);
+    console.error('Error contando clínicas fundadoras:', error);
     return res.status(500).json({ error: 'No se pudo contar' });
   }
 }

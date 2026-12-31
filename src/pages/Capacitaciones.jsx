@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import CirculoCarga from '../components/CirculoCarga';
 import { coincideBusqueda } from '../utils/busquedaTolerante';
+import ZonaArrastre, { OArrastrar } from '../components/ZonaArrastre';
 const CATEGORIAS = ["Cirugía General", "Diagnóstico por Imágenes", "Gestión Veterinaria", "Clínica de Pequeños", "Dermatología", "Anestesiología"];
 const COMISION_DEFAULT = 10;
 const MODALIDADES = ["Online", "Presencial", "Híbrido"];
@@ -43,7 +44,7 @@ const faqConComision = (comision) => [
     title: "Propiedad y Control",
     items: [
       { q: "¿Sigo siendo dueñx de mi contenido?", a: "Absolutamente. La propiedad intelectual es 100% tuya. Portal Veterinario actúa únicamente como un canal de difusión y venta para potenciar tu alcance." },
-      { q: "¿Debo vender mi curso exclusivamente acá?", a: "No exigimos exclusividad. Sos libre de vender tu curso por otros canales; solo cobramos comisión por los alumnxs que nosotros generamos efectivamente." },
+      { q: "¿Debo vender mi curso exclusivamente acá?", a: "No exigimos exclusividad. Sos libre de vender tu curso por otros canales; solo cobramos comisión por los alumnxs que nosotras generamos efectivamente." },
       { q: "¿Tengo acceso a los datos de mis alumnxs?", a: "Sí. Una vez concretada la inscripción, recibís el perfil y contacto del profesional para que puedas integrarlo a tu propia comunidad y seguimiento académico." }
     ]
   },
@@ -1497,7 +1498,7 @@ const handleAbrirInscripcion = () => {
                       </button>
                     </div>
                   ) : (
-                    <label className={`w-full h-40 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${isUploadingImagen ? 'border-[#2D6A6A] bg-[#2D6A6A]/5' : 'border-gray-300 hover:border-[#2D6A6A] hover:bg-[#2D6A6A]/5'}`}>
+                    <ZonaArrastre as="label" onArchivos={handleImagenCursoUpload} accept="image/*" onRechazo={alert} bloqueada={isUploadingImagen} className={`w-full h-40 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${isUploadingImagen ? 'border-[#2D6A6A] bg-[#2D6A6A]/5' : 'border-gray-300 hover:border-[#2D6A6A] hover:bg-[#2D6A6A]/5'}`}>
                       {isUploadingImagen ? (
                         <>
                           <CirculoCarga className="w-6 h-6" marca />
@@ -1506,12 +1507,12 @@ const handleAbrirInscripcion = () => {
                       ) : (
                         <>
                           <UploadCloud className="w-6 h-6 text-[#2D6A6A]" />
-                          <span className="text-[15px] md:text-sm font-bold text-[#2D6A6A]">Subir imagen de portada</span>
+                          <span className="text-[15px] md:text-sm font-bold text-[#2D6A6A]">Subir<OArrastrar /> imagen de portada</span>
                           <span className="text-[15px] md:text-xs text-gray-400">JPG o PNG — máx. 5MB</span>
                         </>
                       )}
                       <input type="file" className="hidden" accept="image/*" onChange={handleImagenCursoUpload} disabled={isUploadingImagen} />
-                    </label>
+                    </ZonaArrastre>
                   )}
                 </div>
 
@@ -1679,10 +1680,10 @@ const handleAbrirInscripcion = () => {
                                 <Trash2 className="w-3 h-3" /> Quitar foto
                               </button>
                             ) : (
-                              <label className="cursor-pointer text-[15px] md:text-[11px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest flex items-center gap-1">
-                                <UploadCloud className="w-4 h-4" /> Subir imagen
+                              <ZonaArrastre as="label" onArchivos={handleDocenteFileUpload} accept="image/*" onRechazo={alert} claseEncima="bg-[#2D6A6A]/5! text-[#1A3D3D]!" className="cursor-pointer text-[15px] md:text-[11px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] uppercase tracking-[0.08em] md:tracking-widest flex items-center gap-1">
+                                <UploadCloud className="w-4 h-4" /> <span>Subir<OArrastrar /> imagen</span>
                                 <input type="file" accept="image/*" onChange={handleDocenteFileUpload} className="hidden" />
-                              </label>
+                              </ZonaArrastre>
                             )}
                           </div>
                         </div>

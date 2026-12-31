@@ -7,6 +7,7 @@ import { VentanaConfirmar } from './ElementosBolsa';
 import { linkCV } from '../../utils/bolsa';
 
 import CirculoCarga from '../CirculoCarga';
+import ZonaArrastre, { OArrastrar } from '../ZonaArrastre';
 const TAMANO_MAXIMO = 5 * 1024 * 1024; // 5 MB
 
 // El currículum puede ser un PDF o una foto (JPG, PNG o WEBP)
@@ -109,7 +110,7 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
       <input ref={inputRef} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => subir(e.target.files?.[0])} />
 
       {cv ? (
-        <div className="bg-white border border-gray-200 rounded-2xl p-3">
+        <ZonaArrastre as="div" onArchivos={(e) => subir(e.target.files[0])} accept="application/pdf,image/jpeg,image/png,image/webp" onRechazo={setError} bloqueada={subiendo} className="bg-white border border-gray-200 rounded-2xl p-3">
           <div className="flex items-center gap-3">
             {esFoto ? (
               <img src={cv.url} alt="" className="w-10 h-12 shrink-0 rounded-lg object-cover border border-gray-100" />
@@ -140,7 +141,7 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
 
           <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-gray-100">
             <button aria-busy={subiendo} type="button" onClick={elegirArchivo} disabled={subiendo} className="inline-flex items-center gap-1.5 text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D]">
-              {subiendo ? <CirculoCarga className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />} Reemplazar
+              {subiendo ? <CirculoCarga className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />} <span>Reemplazar<OArrastrar /></span>
             </button>
             {!compacta && (
               <button type="button" onClick={() => { setError(''); setConfirmarBorrar(true); }} className="inline-flex items-center gap-1.5 text-[15px] md:text-[13px] font-semibold text-[#666666] hover:text-red-600">
@@ -148,9 +149,9 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
               </button>
             )}
           </div>
-        </div>
+        </ZonaArrastre>
       ) : (
-        <button aria-busy={subiendo}
+        <ZonaArrastre as="button" onArchivos={(e) => subir(e.target.files[0])} accept="application/pdf,image/jpeg,image/png,image/webp" onRechazo={setError} bloqueada={subiendo} aria-busy={subiendo}
           type="button"
           onClick={elegirArchivo}
           disabled={subiendo}
@@ -160,10 +161,10 @@ export default function CajaCV({ uid, cv, setCv, compacta = false }) {
             {subiendo ? <CirculoCarga className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
           </div>
           <div>
-            <p className="text-[15px] md:text-[13px] font-semibold text-[#1A3D3D]">{subiendo ? 'Subiendo tu currículum…' : 'Subir mi currículum (PDF o foto)'}</p>
+            <p className="text-[15px] md:text-[13px] font-semibold text-[#1A3D3D]">{subiendo ? 'Subiendo tu currículum…' : <>Subir<OArrastrar /> mi currículum (PDF o foto)</>}</p>
             <p className="text-[15px] md:text-[12px] text-[#666666]">Hasta 5 MB. No es público: queda guardado en tu cuenta para la próxima.</p>
           </div>
-        </button>
+        </ZonaArrastre>
       )}
 
       {error && !confirmarBorrar && <p className="text-[15px] md:text-[12px] font-semibold text-red-600 mt-2">{error}</p>}

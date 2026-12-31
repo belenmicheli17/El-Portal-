@@ -225,7 +225,7 @@ function SeccionProximamente() {
               {(error || estado === 'error') && (
                 <p className="text-[15px] font-semibold text-[#B3261E] mt-3" role="alert">{error || 'No se pudo enviar. Revisá tu conexión y probá de nuevo.'}</p>
               )}
-              <button aria-busy={estado === 'enviando'} type="submit" disabled={estado === 'enviando'} className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white font-semibold text-[16px] py-4 transition-colors disabled:opacity-70">
+              <button data-metrica="lista_proveedores" aria-busy={estado === 'enviando'} type="submit" disabled={estado === 'enviando'} className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A3D3D] hover:bg-[#2D6A6A] text-white font-semibold text-[16px] py-4 transition-colors disabled:opacity-70">
                 {estado === 'enviando' && <CirculoCarga className="w-4 h-4" />} Anotarme
               </button>
             </form>

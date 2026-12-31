@@ -599,7 +599,7 @@ export default function PiezaBienvenida({ abierto, onCerrar, uid, idPerfil, tipo
             {/* ACCIONES */}
             <div className="flex flex-col gap-3 justify-center">
               {puedeCompartir && (
-                <button type="button" onClick={compartir} disabled={generando || !imagenUrl} className={armarClaseBoton('principal', false, 'w-full')}>
+                <button data-metrica="compartir" type="button" onClick={compartir} disabled={generando || !imagenUrl} className={armarClaseBoton('principal', false, 'w-full')}>
                   <Share2 className="w-4 h-4" /> Compartir imagen
                 </button>
               )}

@@ -553,7 +553,7 @@ export default function Login() {
           {view === 'register' ? (
             /* ── REGISTRO: en el celu una sola columna; en PC dos columnas:
                   izquierda = tarjetas de tipo de cuenta (o el formulario de alta);
-                  derecha = título, cupos, socio vitalicio y links ── */
+                  derecha = título, cupos, socio fundador y links ── */
             <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-4">
               <div className="md:col-start-1 md:row-start-1">
           {/* ── ENCABEZADO ── */}
@@ -583,7 +583,7 @@ export default function Login() {
           {contenidoCaja}
               </div>
               <div className="flex flex-col gap-4 md:gap-3.5 md:col-start-2 md:row-start-1 md:row-span-2 md:self-center">
-          {/* Barra de cupos de socios vitalicios: solo en la pantalla de elegir tipo de cuenta */}
+          {/* Barra de cupos de fundadores: solo en la pantalla de elegir tipo de cuenta */}
           {view === 'register' && !accountType && (
             <div className="bg-[#1A3D3D] rounded-2xl p-4 md:px-5 md:py-3.5 mt-1">
               <BarraCupos integrada legible etiqueta="Profesionales" color="#60A5FA" pie={null} />
@@ -592,24 +592,24 @@ export default function Login() {
                 legible
                 etiqueta="Clínicas"
                 endpoint="/api/cupos-clinicas"
-                limite={30}
+                limite={80}
                 color="#A78BFA"
-                textoQuedan="para ser clínica vitalicia."
-                textoAgotado="lugares vitalicios para clínicas ya fueron ocupados."
+                textoQuedan="para ser clínica fundadora."
+                textoAgotado="lugares de clínicas fundadoras ya fueron ocupados."
                 pie={null}
               />
               <p className="text-[16px] md:text-[14px] text-white/70 leading-snug">
-                Después del límite, el acceso será por suscripción. <strong className="text-white font-black">¡Registrate ahora!</strong>
+                Para las clínicas, después de esos lugares el acceso podrá ser por suscripción. <strong className="text-white font-black">¡Registrate ahora!</strong>
               </p>
-              {/* Desplegable: qué es ser socio vitalicio (se ve como botón: ícono de info + flechita) */}
+              {/* Desplegable: qué es ser socio fundador (se ve como botón: ícono de info + flechita) */}
               <details className="group mt-3 md:mt-2">
                 <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex w-full items-center gap-2.5 rounded-xl bg-white/10 hover:bg-white/[0.16] border border-white/30 px-3.5 py-3 text-[16px] md:text-[15px] font-semibold text-white transition-colors">
                   <Info className="w-5 h-5 shrink-0 text-[#4DB6AC]" aria-hidden="true" />
-                  ¿Qué es ser socio vitalicio?
+                  ¿Qué es ser socio fundador?
                   <ChevronDown className="w-5 h-5 ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
                 <p className="mt-2.5 px-1 text-[16px] md:text-[15px] text-white/90 leading-relaxed">
-                  Los primeros profesionales y clínicas que se suman al Portal quedan como socios vitalicios: su cuenta es gratis para siempre, con todos los beneficios de la plataforma, y en su perfil aparece el sello «Socio fundador».</p>
+                  Los primeros profesionales y clínicas que se suman al Portal son quienes arman el comienzo de la plataforma, y en su perfil aparece el sello «Socio fundador» o «Clínica fundadora».</p>
               </details>
             </div>
           )}
@@ -618,7 +618,7 @@ export default function Login() {
             <>
               {!accountType && (
                 /* Para quien duda antes de registrarse */
-                <a href="/nosotros?seccion=como-funciona" target="_blank" rel="noopener noreferrer" className="text-center text-[16px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">
+                <a href="/nosotras?seccion=como-funciona" target="_blank" rel="noopener noreferrer" className="text-center text-[16px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">
                   ¿Cómo verificamos las cuentas?
                 </a>
               )}
@@ -664,6 +664,7 @@ export default function Login() {
                 <p className="text-[16px] md:text-[15px] text-[#4A5757] text-center md:text-left">¿Todavía no sos parte de la red?</p>
                 <button
                   type="button"
+                  data-metrica="registrarse"
                   onClick={irARegistro}
                   className="h-[52px] md:h-auto md:py-2.5 md:px-4 shrink-0 rounded-[14px] md:rounded-xl border-[1.5px] border-[#2D6A6A] font-['Montserrat'] font-bold text-[16px] md:text-[15px] text-[#2D6A6A] hover:bg-[#2D6A6A] hover:text-white transition-colors"
                 >

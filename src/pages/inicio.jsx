@@ -320,6 +320,15 @@ const TITULO = 'Portal Veterinario | La red profesional para medicina veterinari
 const DESCRIPCION = 'La red profesional exclusiva para medicina veterinaria: perfiles verificados, Cartilla de colegas, Bolsa de trabajo y guardias 24 hs. Conectando talento con vocación.';
 
 export default function Inicio() {
+  // Alto del texto del hero sin la tarjeta de novedad: la ilustración se centra contra esto
+  const textoHero = useRef(null);
+  const [altoTexto, setAltoTexto] = useState(0);
+  useEffect(() => {
+    if (!textoHero.current || typeof ResizeObserver === 'undefined') return undefined;
+    const medidor = new ResizeObserver(([entrada]) => setAltoTexto(entrada.target.offsetHeight));
+    medidor.observe(textoHero.current);
+    return () => medidor.disconnect();
+  }, []);
   const numeros = useNumeros();
   const [abierta, setAbierta] = useState('');
   const especialidades = numeros.especialidades || [];
@@ -360,6 +369,7 @@ export default function Inicio() {
         <div className="max-w-6xl mx-auto px-6 pt-10 pb-9 lg:pt-16 lg:pb-14 relative grid lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
           <div>
             <NovedadDelInicio />
+            <div ref={textoHero} className="flow-root">
             <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[32px] lg:text-[48px] tracking-tighter leading-[1.05]">
               La red profesional <span className="text-[#2D6A6A]">exclusiva para medicina veterinaria.</span>
             </h1>
@@ -374,7 +384,7 @@ export default function Inicio() {
                   // Profesionales y clínicas llevan a la Cartilla con esa pestaña elegida; provincias no lleva a ningún lado
                   const Caja = ir ? Link : 'div';
                   return (
-                  <Caja key={texto} {...(ir ? { to: ir } : {})} className="block px-2 py-3 text-center border-l border-[#1A3D3D]/10 first:border-l-0 lg:border-l-0 lg:text-left lg:px-4 lg:py-4 lg:bg-white/80 lg:backdrop-blur-sm lg:border lg:border-white lg:shadow-[0_10px_30px_rgba(26,61,61,0.06)] lg:rounded-2xl transition-colors hover:bg-white/60 lg:hover:bg-white">
+                  <Caja key={texto} {...(ir ? { to: ir, 'data-metrica': ir.startsWith('/Cartilla') ? 'buscar' : ir.startsWith('/bolsa') ? 'bolsa' : undefined } : {})} className="block px-2 py-3 text-center border-l border-[#1A3D3D]/10 first:border-l-0 lg:border-l-0 lg:text-left lg:px-4 lg:py-4 lg:bg-white/80 lg:backdrop-blur-sm lg:border lg:border-white lg:shadow-[0_10px_30px_rgba(26,61,61,0.06)] lg:rounded-2xl transition-colors hover:bg-white/60 lg:hover:bg-white">
                     <Icono className="hidden lg:block w-5 h-5 text-[#2D6A6A] mb-3" />
                     <p className="font-['Montserrat'] font-black text-[#1A3D3D] text-[24px] lg:text-[34px] leading-none"><Contador valor={valor} /></p>
                     <p className="text-[#4A5757] text-[15px] md:text-[13px] lg:text-[14px] font-medium mt-1.5 lg:mt-2 leading-snug">{texto}</p>
@@ -385,6 +395,7 @@ export default function Inicio() {
               {/* Estudiantes: línea chica y discreta debajo de los números (solo si hay al menos uno) */}
               {numeros.estudiantes > 0 && (
                 <Link
+                  data-metrica="estudiantes"
                   to="/estudiantes"
                   className="mt-2 flex items-center gap-2.5 min-h-[44px] bg-white/60 hover:bg-white backdrop-blur-sm border border-white rounded-2xl px-3 py-2 transition-colors"
                 >
@@ -398,6 +409,7 @@ export default function Inicio() {
               {/* Urgencia: misma tarjeta blanca que los números y pegada a ellos. Solo aparece si hay al menos una clínica con guardia 24 hs. */}
               {numeros.guardias > 0 && (
                 <Link
+                  data-metrica="buscar"
                   to="/Cartilla?guardia24hs=true"
                   className="mt-2.5 lg:mt-3 flex items-center gap-3 bg-white/80 hover:bg-white backdrop-blur-sm border border-white shadow-[0_10px_30px_rgba(26,61,61,0.06)] rounded-2xl px-3 py-2.5 transition-colors"
                 >
@@ -407,9 +419,11 @@ export default function Inicio() {
                 </Link>
               )}
             </div>
+            </div>
           </div>
-          {/* Ilustración propia de la inicio (protegida contra guardado) */}
-          <div className="hidden lg:flex items-center justify-center">
+          {/* Ilustración propia de la inicio (protegida contra guardado). Se centra con el texto SIN contar
+              la tarjeta de novedad, así queda siempre a la misma altura */}
+          <div className="hidden lg:flex items-center justify-center self-start" style={{ minHeight: altoTexto }}>
             <img
               src="/inicio-hero-ilustracion.svg"
               alt=""
@@ -435,7 +449,7 @@ export default function Inicio() {
             <ChecksCortos items={['Búsqueda por especialidad, zona y animal', 'Guardias y atención a domicilio', 'Gratis y sin registrarte']} tilde="bg-[#4DB6AC]" />
             <div className="flex justify-end mt-auto pt-3 md:pt-5">
               {/* El "after" estira el link por toda la caja: se puede tocar en cualquier parte */}
-              <Link to="/Cartilla" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
+              <Link data-metrica="buscar" to="/Cartilla" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Buscar un profesional <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -456,11 +470,11 @@ export default function Inicio() {
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-auto pt-3 md:pt-5">
               {/* Va por encima del link que cubre toda la caja (z-20), así se puede tocar aparte */}
               <div className="relative z-20 flex flex-col items-start">
-                <Link to="/bolsa-de-trabajo" className="inline-flex items-center min-h-[44px] text-[16px] md:text-[15px] font-bold text-[#B36200] hover:text-[#1A3D3D] underline underline-offset-4">
+                <Link data-metrica="bolsa" to="/bolsa-de-trabajo" className="inline-flex items-center min-h-[44px] text-[16px] md:text-[15px] font-bold text-[#B36200] hover:text-[#1A3D3D] underline underline-offset-4">
                   Ver la Bolsa de trabajo
                 </Link>
               </div>
-              <Link to="/nosotros?seccion=profesionales" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#FF9800] hover:bg-[#E08600] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
+              <Link data-metrica="sumarme" to="/nosotras?seccion=profesionales" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#FF9800] hover:bg-[#E08600] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Quiero sumarme <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -489,7 +503,7 @@ export default function Inicio() {
             ))}
           </ol>
           <div className="text-center mt-5">
-            <Link to="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver cómo verificamos <ArrowRight className="w-4 h-4" /></Link>
+            <Link data-metrica="como_funciona" to="/nosotras?seccion=como-funciona" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver cómo verificamos <ArrowRight className="w-4 h-4" /></Link>
           </div>
         </div>
       </section>
@@ -501,7 +515,7 @@ export default function Inicio() {
             <TituloBloque etiqueta="Perfiles verificados" titulo="Conocé a profesionales de la red" />
             <Destacados perfiles={numeros.destacados} />
             <div className="text-center mt-6">
-              <Link to="/Cartilla" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver todos en la Cartilla <ArrowRight className="w-4 h-4" /></Link>
+              <Link data-metrica="buscar" to="/Cartilla" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver todos en la Cartilla <ArrowRight className="w-4 h-4" /></Link>
             </div>
           </div>
         </section>
@@ -515,6 +529,7 @@ export default function Inicio() {
             <div className="flex flex-wrap justify-center gap-2 lg:gap-3">
               {especialidades.map(({ nombre, cantidad }) => (
                 <Link
+                  data-metrica="buscar"
                   key={nombre}
                   to={`/Cartilla?especialidades=${encodeURIComponent(nombre)}`}
                   className="inline-flex items-center gap-2 bg-[#F4F7F7] hover:bg-[#E3F1EF] border-2 border-[#2D6A6A]/45 hover:border-[#2D6A6A] text-[#1A3D3D] rounded-full pl-4 pr-2 py-2 text-[15px] font-semibold transition-colors"
@@ -525,7 +540,7 @@ export default function Inicio() {
               ))}
             </div>
             <div className="text-center mt-6">
-              <Link to="/Cartilla" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver todas en la Cartilla <ArrowRight className="w-4 h-4" /></Link>
+              <Link data-metrica="buscar" to="/Cartilla" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver todas en la Cartilla <ArrowRight className="w-4 h-4" /></Link>
             </div>
           </div>
         </section>
@@ -544,7 +559,7 @@ export default function Inicio() {
             <p className="text-[15px] md:text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Quiénes somos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] tracking-tight leading-[1.1]">Portal Veterinario nació <span className="text-[#2D6A6A]">en casa.</span></h2>
             <p className="text-[16px] lg:text-[17px] text-[#4A5757] leading-relaxed mt-4">Mi mamá es veterinaria y siempre le recomendaban que se hiciera un Instagram, pero las redes sociales no iban ni con ella ni con su trabajo. Entonces le armé una página propia, y ahí pensé que esto les podía servir a muchos colegas más. Así arrancó una red pensada para conectar a un sector que necesita un canal oficial de comunicación.</p>
-            <Link to="/nosotros#foto" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors mt-6">
+            <Link data-metrica="quienes_somos" to="/nosotras#foto" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors mt-6">
               Conocé la historia completa <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -592,10 +607,10 @@ export default function Inicio() {
             <h2 className="relative font-['Montserrat'] font-black text-[#1A3D3D] text-[28px] lg:text-[40px] tracking-tight leading-[1.1]">Conectando talento <span className="text-[#2D6A6A]">con vocación.</span></h2>
             <p className="relative text-[16px] lg:text-[17px] text-[#4A5757] mt-3 max-w-md mx-auto">Si buscás atención para tu mascota, acá vas a encontrar al profesional indicado. Y si sos del mundo veterinario, sumate a la red.</p>
             <div className="relative flex flex-col sm:flex-row sm:justify-center gap-3 mt-8 max-w-sm sm:max-w-none mx-auto">
-              <Link to="/Cartilla" className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#2D6A6A] to-[#1A3D3D] text-white px-8 py-4 rounded-full text-[16px] font-bold shadow-[0_12px_28px_rgba(45,106,106,0.35)] hover:-translate-y-0.5 transition-all">
+              <Link data-metrica="buscar" to="/Cartilla" className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#2D6A6A] to-[#1A3D3D] text-white px-8 py-4 rounded-full text-[16px] font-bold shadow-[0_12px_28px_rgba(45,106,106,0.35)] hover:-translate-y-0.5 transition-all">
                 Buscar un profesional <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-8 py-4 rounded-full text-[16px] font-bold shadow-sm hover:-translate-y-0.5 transition-all">
+              <Link data-metrica="registrarse" to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-8 py-4 rounded-full text-[16px] font-bold shadow-sm hover:-translate-y-0.5 transition-all">
                 Sumate a la red
               </Link>
             </div>

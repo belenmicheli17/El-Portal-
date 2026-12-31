@@ -81,6 +81,7 @@ export default function BotonInstalarApp({ className = '' }) {
     <div className={className}>
       <button
         type="button"
+        data-metrica="instalar"
         onClick={tocar}
         aria-expanded={sePuedeInstalarDirecto() ? undefined : verPasos}
         className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#F4F7F7] hover:bg-[#E8EFEF] text-[#1A3D3D] text-[15px] md:text-[14px] font-semibold px-4 py-2 transition-colors"

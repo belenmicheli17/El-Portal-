@@ -359,7 +359,7 @@ const ZigZagSection = ({ title, subtitle, text, image, customMockup, isReversed,
 const TypewriterTitle = () => {
   const [charIndex, setCharIndex] = useState(0);
   const text1 = "Enfocate en curar,";
-  const text2 = "nosotros en conectarte.";
+  const text2 = "nosotras en conectarte.";
   const totalChars = text1.length + text2.length;
 
   useEffect(() => {

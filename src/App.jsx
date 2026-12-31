@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, Outlet, useLocation, useParams } from 'react-r
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { doc, setDoc } from "firebase/firestore";
 import { db } from './firebase';
+import { useMedirBotones } from './utils/medicion';
 
 // Componentes Globales
 import Navbar from './components/Navbar'; 
@@ -316,6 +317,7 @@ function BarraScroll() {
 // APP
 // ==========================================
 export default function App() {
+  useMedirBotones(); // cuenta los toques en los botones con data-metrica
   useEffect(() => {
     // cargarSeeds(); // Descomentá solo cuando necesites cargar datos de prueba
   }, []);
@@ -389,7 +391,9 @@ export default function App() {
             <Route path="/postulacion/:postId" element={<VerPostulacion />} />
 
             {/* Quiénes somos y cómo funciona (una sola página; /como-funciona baja a "Cómo verificamos") */}
-            <Route path="/nosotros" element={<Nosotros />} />
+            <Route path="/nosotras" element={<Nosotros />} />
+            {/* La dirección vieja sigue andando (links ya compartidos) */}
+            <Route path="/nosotros" element={<IrConAncla a="/nosotras" />} />
             <Route path="/como-funciona" element={<Nosotros />} />
 
             {/* Legales */}

@@ -520,8 +520,10 @@ const Cartilla = () => {
         );
 
         const todosLosItems = [...profesionalesData, ...clinicasData];
-        const premium = shuffleArray(todosLosItems.filter(d => d.planActual === 'pro'));
-        const free = shuffleArray(todosLosItems.filter(d => d.planActual !== 'pro'));
+        // Van primero: todos los profesionales, las clínicas fundadoras y las clínicas con plan
+        const esPremium = (d) => d.tipo === 'profesional' || d.socioVitalicio === true || d.planActual === 'pro';
+        const premium = shuffleArray(todosLosItems.filter(esPremium));
+        const free = shuffleArray(todosLosItems.filter(d => !esPremium(d)));
 
         setVeterinarios([...premium, ...free]);
       } catch (error) {
@@ -809,7 +811,7 @@ const Cartilla = () => {
                   Buscá por especialidad, zona o servicio. Profesionales verificados y clínicas de alta complejidad en toda Argentina.
                 </p>
                 {/* Para el tutor que quiere saber qué significa "verificados" */}
-                <a href="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 -mt-3 mb-6 text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 lg:text-left">
+                <a data-metrica="como_funciona" href="/nosotras?seccion=como-funciona" className="inline-flex items-center gap-1.5 -mt-3 mb-6 text-[15px] md:text-[13px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4 lg:text-left">
                   Cómo verificamos a cada profesional
                 </a>
               </div>

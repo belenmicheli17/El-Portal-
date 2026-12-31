@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 
-// Barra de cupos: muestra cuántos lugares quedan (ej. "Quedan 37 lugares de 75 para acceso vitalicio").
+// Barra de cupos: muestra cuántos lugares quedan (ej. "Quedan 37 lugares de 80 para ser socio fundador").
 // El número se lo pedimos a una función de Vercel, así no dependemos de las reglas de seguridad de Firestore.
 // Se puede reutilizar cambiando las propiedades (por ejemplo, para clínicas).
 export default function BarraCupos({
   endpoint = '/api/cupos-vitalicios',
-  limite = 75,
-  textoQuedan = 'para ser socio vitalicio.',
-  textoAgotado = 'lugares vitalicios ya fueron ocupados.',
-  pie = <>Después del límite, el acceso será por suscripción. <strong className="text-white font-black">¡Registrate ahora!</strong></>,
+  limite = 80,
+  textoQuedan = 'para ser socio fundador.',
+  textoAgotado = 'lugares de socios fundadores ya fueron ocupados.',
+  pie = <><strong className="text-white font-black">¡Registrate ahora!</strong></>,
   integrada = false, // true = sin caja propia, para usarla adentro de otra caja
   ancha = false, // true = versión grande, para usarla a lo ancho en PC
   color = '#4DB6AC', // color de la barra y del número (cada tipo de cuenta tiene el suyo)

@@ -76,7 +76,7 @@ export const canalDelLink = (href = '') => {
   if (h.startsWith('mailto:')) return 'mail';
   if (h.startsWith('tel:')) return 'telefono';
   if (h.includes('instagram.com')) return 'instagram';
-  if (h.includes('google.com/maps') || h.includes('maps.google.') || h.includes('goo.gl/maps')) return 'mapa';
+  if (h.includes('google.com/maps') || h.includes('maps.google.') || h.includes('goo.gl/maps') || h.includes('maps.app.goo.gl')) return 'mapa';
   if (/^https?:\/\//.test(h) && !h.includes(window.location.hostname)) return 'web';
   return null;
 };
@@ -157,4 +157,67 @@ export async function registrarBusqueda(busqueda) {
     console.warn('No se pudo registrar la búsqueda:', error?.code || error);
   }
   registrarPasoCartilla('busco');
+}
+
+// ─── Botones importantes: cuántas veces se toca cada uno ───
+// Lista cerrada (la misma que está en las reglas de Firestore). Los botones que hacen lo mismo comparten nombre.
+// Para sumar un botón: ponerle data-metrica="clave". Si la clave es nueva, agregarla acá y en las reglas.
+export const BOTONES = {
+  inicio: 'Ir al inicio',
+  buscar: 'Buscar un profesional o clínica',
+  registrarse: 'Registrarse / crear mi perfil',
+  ingresar: 'Iniciar sesión',
+  mi_cuenta: 'Ir a mi cuenta',
+  sumarme: 'Quiero sumarme (info para profesionales)',
+  quienes_somos: 'Quiénes somos',
+  como_funciona: 'Cómo funciona',
+  bolsa: 'Ir a la Bolsa de trabajo',
+  publicar: 'Publicar una búsqueda en la Bolsa',
+  disponible: 'Marcarme como disponible',
+  postularse: 'Postularme',
+  proveedores: 'Cartilla de proveedores',
+  lista_proveedores: 'Anotarse en la lista de espera de proveedores',
+  capacitaciones: 'Capacitaciones',
+  estudiantes: 'Ver estudiantes',
+  contactar: '«Contactar» en un perfil',
+  compartir: 'Compartir',
+  instalar: 'Agregar a mi celular',
+  avisos: 'Activar avisos',
+  sugerencia: 'Mandar una sugerencia',
+  instagram: 'Instagram del Portal',
+  escribir: 'Escribir un mail al Portal'
+};
+
+// Para no contar dos veces un doble toque (y no gastar de más): el mismo botón, como mucho una vez cada 5 segundos
+const ESPERA_DOBLE_TOQUE_MS = 5000;
+const ultimoToque = new Map();
+
+export async function registrarBoton(boton) {
+  if (!medicionActiva() || !Object.hasOwn(BOTONES, boton) || esDispositivoPropio()) return;
+  if (Date.now() - (ultimoToque.get(boton) || 0) < ESPERA_DOBLE_TOQUE_MS) return;
+  ultimoToque.set(boton, Date.now());
+  try {
+    await addDoc(collection(db, 'toquesBotones'), {
+      boton,
+      conSesion: !!auth.currentUser,
+      dispositivo: dispositivoActual(),
+      fecha: serverTimestamp()
+    });
+  } catch (error) {
+    console.warn('No se pudo registrar el botón:', error?.code || error);
+  }
+}
+
+// Se usa una sola vez (en App): escucha los toques en todo el sitio y cuenta los que tienen data-metrica
+export function useMedirBotones() {
+  useEffect(() => {
+    const alTocar = (evento) => {
+      if (!(evento.target instanceof Element)) return;
+      const boton = evento.target.closest('[data-metrica]')?.getAttribute('data-metrica');
+      if (boton) registrarBoton(boton);
+    };
+    // "capture": lo escuchamos antes de que el botón cambie de página
+    document.addEventListener('click', alTocar, true);
+    return () => document.removeEventListener('click', alTocar, true);
+  }, []);
 }

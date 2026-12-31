@@ -281,7 +281,7 @@ function QuienesSomos() {
                   <h3 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[16px]">{titulo}</h3>
                   <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mt-1">{texto}</p>
                   {boton && (
-                    <Link to={boton.a} className="relative inline-flex items-center gap-2 mt-4 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-5 py-2.5 rounded-2xl text-[15px] md:text-[14px] font-bold transition-colors">
+                    <Link data-metrica="lista_proveedores" to={boton.a} className="relative inline-flex items-center gap-2 mt-4 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-5 py-2.5 rounded-2xl text-[15px] md:text-[14px] font-bold transition-colors">
                       {boton.texto} <ArrowRight className="w-4 h-4" />
                     </Link>
                   )}
@@ -524,7 +524,7 @@ function ComoFunciona() {
           ))}
         </div>
         <div className="flex justify-end md:justify-start mt-6 md:mt-8">
-          <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
+          <Link data-metrica="buscar" to="/Cartilla" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
             <MapPin className="w-4 h-4" /> Buscar en la Cartilla
           </Link>
         </div>
@@ -540,7 +540,7 @@ function ComoFunciona() {
               <p className="text-[15px] text-[#666666] mt-1">Escribinos y lo revisamos. Si un perfil no cumple, lo sacamos.</p>
             </div>
           </div>
-          <a href="mailto:portalveterinario.ar@gmail.com?subject=Reporte%20de%20perfil" className="inline-flex items-center justify-center gap-2 bg-white border border-gray-200 hover:border-[#FF9800]/50 text-[#1A3D3D] px-5 py-3 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors shrink-0">
+          <a data-metrica="escribir" href="mailto:portalveterinario.ar@gmail.com?subject=Reporte%20de%20perfil" className="inline-flex items-center justify-center gap-2 bg-white border border-gray-200 hover:border-[#FF9800]/50 text-[#1A3D3D] px-5 py-3 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors shrink-0">
             Reportar un perfil
           </a>
         </div>
@@ -564,7 +564,7 @@ function Bolsa() {
               bajada={<>Solo las cuentas verificadas pueden publicar ofertas y ver los datos de contacto.<span className="hidden md:inline"> Las clínicas buscan equipo y los profesionales y estudiantes se muestran disponibles.</span> Publicar es gratis.</>}
             />
             <div className="flex justify-end md:justify-start">
-              <Link to="/bolsa-de-trabajo" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
+              <Link data-metrica="bolsa" to="/bolsa-de-trabajo" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
                 <Briefcase className="w-4 h-4" /> Ver la Bolsa de trabajo
               </Link>
             </div>
@@ -614,10 +614,10 @@ function Bolsa() {
           <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[24px] md:text-[32px] tracking-tight">¿Sos veterinario/a, tenés una clínica o estudiás veterinaria?</h2>
           <p className="text-[#666666] text-[16px] mt-3 max-w-xl mx-auto">Sumate a {NOMBRE}: armá tu perfil, aparecé en la Cartilla y usá la Bolsa de trabajo.</p>
           <div className="flex flex-wrap gap-3 justify-center mt-7">
-            <Link to="/Login?registro=elegir" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-7 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
+            <Link data-metrica="registrarse" to="/Login?registro=elegir" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-7 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold shadow-md transition-colors">
               Crear mi cuenta <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link to="/Cartilla" className="inline-flex items-center gap-2 bg-[#F4F7F7] hover:bg-[#E8EFEF] text-[#1A3D3D] px-7 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
+            <Link data-metrica="buscar" to="/Cartilla" className="inline-flex items-center gap-2 bg-[#F4F7F7] hover:bg-[#E8EFEF] text-[#1A3D3D] px-7 py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
               Buscar un profesional
             </Link>
           </div>
@@ -651,10 +651,10 @@ function ParaProfesionales() {
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] md:text-[46px] tracking-tighter leading-[1.05]">Sumate a la <span className="text-[#2D6A6A]">red.</span></h2>
             <p className="text-[16px] md:text-[18px] text-[#4A5757] leading-relaxed mt-4">Armá tu perfil verificado, aparecé en las búsquedas y conectate con colegas, clínicas y proveedores de todo el país. Hoy sumarte es gratis.</p>
             <div className="flex flex-col sm:flex-row gap-3 mt-6">
-              <Link to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-7 py-3.5 rounded-2xl text-[15px] font-bold shadow-md transition-colors">
+              <Link data-metrica="registrarse" to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-7 py-3.5 rounded-2xl text-[15px] font-bold shadow-md transition-colors">
                 Crear mi perfil <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link to="/Login" className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-7 py-3.5 rounded-2xl text-[15px] font-bold transition-colors">
+              <Link data-metrica="ingresar" to="/Login" className="inline-flex items-center justify-center gap-2 bg-white text-[#1A3D3D] border-2 border-[#1A3D3D]/15 hover:border-[#2D6A6A] px-7 py-3.5 rounded-2xl text-[15px] font-bold transition-colors">
                 Iniciar sesión
               </Link>
             </div>
@@ -678,14 +678,14 @@ function ParaProfesionales() {
               <p className="text-[15px] text-[#4A5757] leading-relaxed mt-1.5">{texto}</p>
               {estado === 'anotarse' && (
                 // El "after" estira el link por toda la tarjeta
-                <Link to={a} className="after:absolute after:inset-0 after:content-[''] inline-flex items-center gap-2 mt-4 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-5 py-2.5 rounded-xl text-[15px] md:text-[14px] font-bold shadow-md transition-colors">
+                <Link data-metrica="lista_proveedores" to={a} className="after:absolute after:inset-0 after:content-[''] inline-flex items-center gap-2 mt-4 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-5 py-2.5 rounded-xl text-[15px] md:text-[14px] font-bold shadow-md transition-colors">
                   Anotarme <ArrowRight className="w-4 h-4" />
                 </Link>
               )}
             </div>
           ))}
         </div>
-        <p className="text-center text-[15px] text-[#4A5757] mt-6">¿Querés saber cómo verificamos tu cuenta? <Link to="/nosotros?seccion=como-funciona" className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]">Mirá cómo funciona</Link></p>
+        <p className="text-center text-[15px] text-[#4A5757] mt-6">¿Querés saber cómo verificamos tu cuenta? <Link data-metrica="como_funciona" to="/nosotras?seccion=como-funciona" className="font-bold text-[#2D6A6A] hover:text-[#1A3D3D]">Mirá cómo funciona</Link></p>
       </section>
     </>
   );
@@ -709,7 +709,7 @@ export default function Nosotros() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const elegir = (id) => {
-    navigate({ pathname: '/nosotros', search: id === 'quienes-somos' ? '' : `?seccion=${id}` }, { replace: true });
+    navigate({ pathname: '/nosotras', search: id === 'quienes-somos' ? '' : `?seccion=${id}` }, { replace: true });
     // Si ya había bajado, queda justo debajo de las pestañas (no salta arriba de todo)
     const menu = menuRef.current;
     if (menu && window.scrollY > menu.offsetTop - 72) window.scrollTo({ top: menu.offsetTop - 72, behavior: 'smooth' });
@@ -730,7 +730,7 @@ export default function Nosotros() {
           </h1>
           <p className="text-[#666666] text-[16px] md:text-[18px] leading-relaxed mt-4 md:mt-5 max-w-2xl">
             <span className="md:hidden">Te contamos cómo trabajamos en {NOMBRE}.</span>
-            <span className="hidden md:inline">Quiénes somos, cómo verificamos a cada cuenta y qué podés hacer en {NOMBRE}, seas tutor/a, profesional, clínica o estudiante.</span>
+            <span className="hidden md:inline">Quiénes somos, cómo verificamos a cada cuenta y qué podés hacer en el {NOMBRE}, seas tutor/a, profesional, clínica o estudiante.</span>
           </p>
           <div className="flex flex-wrap gap-2 md:gap-3 mt-5 md:mt-8">
             {[
@@ -757,7 +757,7 @@ export default function Nosotros() {
               role="tab"
               aria-selected={activa === p.id}
               onClick={() => elegir(p.id)}
-              className={`px-2 md:px-4 py-2.5 rounded-lg border-2 text-[15px] md:text-[13px] font-bold whitespace-nowrap shadow-sm transition-colors ${activa === p.id ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
+              className={`px-2 md:px-4 py-2.5 rounded-2xl border-2 text-[15px] md:text-[13px] font-bold whitespace-nowrap shadow-sm transition-colors ${activa === p.id ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
             >
               {p.label}
             </button>
@@ -782,7 +782,7 @@ export default function Nosotros() {
             key={p.id}
             type="button"
             onClick={() => elegir(p.id)}
-            className={`px-2 md:px-4 py-2.5 rounded-lg border-2 text-[15px] md:text-[13px] font-bold whitespace-nowrap shadow-sm transition-colors ${activa === p.id ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
+            className={`px-2 md:px-4 py-2.5 rounded-2xl border-2 text-[15px] md:text-[13px] font-bold whitespace-nowrap shadow-sm transition-colors ${activa === p.id ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
           >
             {p.label}
           </button>
