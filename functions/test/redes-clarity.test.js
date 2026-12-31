@@ -10,7 +10,7 @@ const f = require("./firebase-de-mentira");
 const cargaPrevia = Module._load;
 Module._load = function (pedido, ...resto) {
   if (pedido === "google-auth-library") return { GoogleAuth: class { async getAccessToken() { return "token-falso"; } } };
-  if (pedido === "firebase-admin/storage") return { getStorage: () => ({ bucket: () => ({ file: () => ({ save: async () => {} }), deleteFiles: async () => {} }) }) };
+  if (pedido === "firebase-admin/storage") return { getStorage: () => ({ bucket: () => ({ file: () => ({ save: async () => {}, delete: async () => {} }), deleteFiles: async () => {} }) }) };
   return cargaPrevia.call(this, pedido, ...resto);
 };
 process.env.CLARITY_TOKEN = "llave-falsa";
@@ -137,6 +137,33 @@ test("Redes: el documento _estado no rompe los avisos de las publicaciones", asy
   assert.equal(f.datos.get("redes/_estado").ok, true);
 });
 
+test("Redes: saca del panel lo que se borró de Drive (y no borra nada si Drive falla o viene vacío)", async () => {
+  const pronto = Date.now() + 3600 * 1000;
+  const pieza = (archivos) => ({ fechaHora: { toMillis: () => pronto, toDate: () => new Date(pronto) }, avisoEnviado: true, archivos });
+  const vieja = { driveId: "vieja", ruta: "redes/a/vieja.jpg", redes: ["historia-ig"] };
+  const nueva = { driveId: "nueva", ruta: "redes/a/nueva.jpg", redes: ["estado-wa"] };
+  f.guardar("redes/a", pieza([vieja, nueva]));
+  f.guardar("redes/b", pieza([{ driveId: "borrada", ruta: "redes/b/borrada.jpg" }]));
+  global.fetch = async () => respuesta(500, "caído");
+  await funciones.revisarRedes.run({});
+  global.fetch = async () => respuesta(200, { files: [] });
+  await funciones.revisarRedes.run({});
+  assert.equal(f.datos.get("redes/a").archivos.length, 2);
+  assert.ok(f.datos.get("redes/b"));
+  global.fetch = async () => respuesta(200, { files: [{ id: "nueva", name: "nueva.jpg", mimeType: "image/jpeg" }] });
+  await funciones.revisarRedes.run({});
+  assert.deepEqual(f.datos.get("redes/a").archivos, [nueva]);
+  assert.deepEqual(f.datos.get("redes/a").redesNombres, ["Estado de WhatsApp"]);
+  assert.equal(f.datos.get("redes/b"), undefined);
+});
+
+test("Redes: al refrescar el panel revisa Drive en el momento (solo la admin)", async () => {
+  await assert.rejects(funciones.actualizarRedes.run({ auth: { uid: "otra" }, data: {} }), (e) => e.code === "permission-denied");
+  global.fetch = async () => respuesta(200, { files: [] });
+  await funciones.actualizarRedes.run({ auth: { uid: ADMIN }, data: {} });
+  assert.equal(f.datos.get("redes/_estado").ok, true);
+});
+
 // ---------- Uso del sitio ----------
 test("Uso del sitio: solo la admin puede tocar «Actualizar ahora»", async () => {
   await assert.rejects(funciones.actualizarClarity.run({ auth: { uid: "otra" }, data: {} }), (e) => e.code === "permission-denied");
@@ -204,6 +231,7 @@ test("Indicaciones: el texto del Doc se guarda en las piezas de la misma fecha y
     if (url.includes("/export")) return respuesta(200, "﻿Subí la historia con el sticker de link:\r\nhttps://www.portalveterinario.ar/bolsa-de-trabajo\r\n");
     return respuesta(200, { files: [
       { id: "foto1", name: `${dia} ${hora} historia-ig Pieza.jpg`, mimeType: "image/jpeg" },
+      { id: "foto2", name: `${dia} ${hora} post-ig Pieza.jpg`, mimeType: "image/jpeg" },
       { id: "doc1", name: `${dia} ${hora} INDICACIONES historia`, mimeType: "application/vnd.google-apps.document", modifiedTime: "2026-12-13T10:00:00Z" },
     ] });
   };

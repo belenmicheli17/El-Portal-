@@ -21,7 +21,7 @@ export default function LoginDropdown({ onClose }) {
   const [loginError, setLoginError] = useState('');
   // Código técnico del error de lectura de "usuarios" (va en el aviso de "no funciona")
   const [detalleError, setDetalleError] = useState('');
-  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(true);
   const [loginView, setLoginView] = useState('login'); // 'login' | 'forgot' | 'sent'
   const [recuperando, setRecuperando] = useState(false);
 
@@ -175,7 +175,7 @@ export default function LoginDropdown({ onClose }) {
                     onClick={() => setShowLoginPassword(v => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#2D6A6A] transition-colors p-1"
                   >
-                    {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showLoginPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                   </button>
                 </div>
                 <button

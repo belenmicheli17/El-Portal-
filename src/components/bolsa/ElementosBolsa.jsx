@@ -13,6 +13,7 @@ import { usuarioDeInstagram } from '../editor/EditorComponents';
 import CirculoCarga from '../CirculoCarga';
 import AvisoCampo from '../AvisoCampo';
 import { irAlCampo } from '../../utils/irAlCampo';
+import { coincideBusqueda } from '../../utils/busquedaTolerante';
 // Pills para elegir una o varias opciones
 export function SelectorPills({ opciones, seleccion, onCambio, multiple = true, maximo = null, deshabilitado = false }) {
   const lista = opciones.map((o) => (typeof o === 'string' ? { id: o, label: o } : o));
@@ -149,7 +150,7 @@ export function SelectorAreas({ seleccion = [], onCambio, maximo = null, sugerid
   const resultados = useMemo(() => {
     const q = normalizar(texto);
     if (!q) return [];
-    return GRUPOS_AREAS.flatMap((g) => g.opciones.filter((o) => normalizar(o).includes(q) || normalizar(g.grupo).includes(q)));
+    return GRUPOS_AREAS.flatMap((g) => g.opciones.filter((o) => coincideBusqueda(q, o) || coincideBusqueda(q, g.grupo)));
   }, [texto]);
 
   if (deshabilitado) {

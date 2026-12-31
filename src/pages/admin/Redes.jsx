@@ -5,8 +5,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { collection, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import { refrescarParaHacer } from '../../utils/paraHacer';
 import { ref, getDownloadURL } from 'firebase/storage';
+import { httpsCallable } from 'firebase/functions';
 import { Share2, Download, Check, Clock, FolderOpen, ChevronDown, ImageOff, Copy } from 'lucide-react';
-import { db, storage } from '../../firebase';
+import { db, storage, functions } from '../../firebase';
 import CirculoCarga from '../../components/CirculoCarga';
 import { VisorAmpliado } from '../../components/FotoAmpliable';
 
@@ -271,6 +272,12 @@ export default function Redes() {
   const [estadoDrive, setEstadoDrive] = useState(undefined); // undefined = cargando, null = nunca revisó
   const [leidoEn, setLeidoEn] = useState(0); // cuándo llegaron los datos (para calcular "hace cuánto")
   const [error, setError] = useState('');
+
+  // Al abrir o refrescar la página se revisa la carpeta de Drive en el momento
+  useEffect(() => {
+    httpsCallable(functions, 'actualizarRedes')()
+      .catch((e) => console.error('No se pudo revisar Drive ahora:', e));
+  }, []);
 
   // Se actualiza sola cuando la función trae algo nuevo de Drive
   useEffect(() => onSnapshot(collection(db, 'redes'), (snap) => {

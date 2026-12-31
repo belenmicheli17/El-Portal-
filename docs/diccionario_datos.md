@@ -549,6 +549,12 @@ Resumen diario de uso del sitio (Microsoft Clarity), para «Uso del sitio» del 
 | `emailSoporte` | String | Mail de soporte del pie |
 | `instagramUrl` | String | Instagram del pie |
 
+**Documento `avisosNovedades`** — Lo escribe la función `avisarNovedades`; lo lee `admin/Novedades.jsx`. Las novedades en sí están en `public/novedades.json` (`id`, `fecha`, `titulo`, `bajada`, `boton`, `link`, `aviso`, `dibujo`, `ejemplo`).
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `enviadas` | Map | Id de cada novedad ya avisada → fecha ISO del envío |
+
 **Documento `mailPerfilListo`** — Lo crea y lee `api/recordatorio-perfil.js`, una sola vez, al activar el mail «tu perfil ya está listo».
 
 | Campo | Tipo | Descripción |

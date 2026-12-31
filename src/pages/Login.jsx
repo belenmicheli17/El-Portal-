@@ -43,7 +43,7 @@ export default function Login() {
     const registro = registroPedido(location);
     return TIPOS_REGISTRO.includes(registro) ? registro : null;
   });
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   // Código técnico del error de lectura de "usuarios" (va en el aviso de "no funciona")
@@ -433,7 +433,7 @@ export default function Login() {
                       <input type={showPassword ? 'text' : 'password'} name="password" value={formData.password} onChange={handleChange} placeholder="••••••••" autoComplete={view === 'register' ? 'new-password' : 'current-password'} {...ATRIBUTOS_CAMPO_LOGIN}
                         className={`${claseCampo} pr-12`} required />
                       <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} className="absolute inset-y-0 right-0 px-4 flex items-center text-[#9AA8A8] hover:text-[#2D6A6A] transition-colors">
-                        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                        {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
                       </button>
                     </span>
                   </label>

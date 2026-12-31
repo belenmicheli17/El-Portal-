@@ -7,6 +7,7 @@ import { BotonCompartirPerfil } from '../CompartirPerfil';
 import {
   Info, ExternalLink, Eye, EyeOff, ChevronDown, Crop, Check, Search, X, Plus, MapPin, Maximize2, Stethoscope
 } from 'lucide-react';
+import { coincideBusqueda } from '../../utils/busquedaTolerante';
 
 
 // =====================================================================
@@ -702,7 +703,7 @@ export function SelectorServicios({ servicios, setFormData, grupos, iconosGrupo 
 
   const textoBuscado = normalizar(busqueda);
   const resultados = textoBuscado.length >= 2
-    ? todasLasOpciones.filter((item) => normalizar(item.opcion).includes(textoBuscado) || normalizar(item.grupoNombre).includes(textoBuscado))
+    ? todasLasOpciones.filter((item) => coincideBusqueda(busqueda, item.opcion) || coincideBusqueda(busqueda, item.grupoNombre))
     : [];
 
   const estaSeleccionada = (grupoId, opcion) => (lista[grupoId]?.subOpcionesSeleccionadas || []).includes(opcion);

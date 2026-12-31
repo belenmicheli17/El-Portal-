@@ -15,7 +15,6 @@ import { useAuth } from '../context/AuthContext';
 export const CUENTAS_PRUEBA = [
   { rol: 'profesional', etiqueta: 'Profesional', onboarding: '/onboarding' },
   { rol: 'clinica', etiqueta: 'Clínica', onboarding: '/onboarding-clinica' },
-  { rol: 'proveedor', etiqueta: 'Proveedor' }, // los proveedores no tienen cuestionario de alta
   { rol: 'alumnx', etiqueta: 'Estudiante', onboarding: '/onboarding-alumnx' },
 ];
 

@@ -481,10 +481,58 @@ async function listarCarpeta(token) {
   return archivos;
 }
 
+// Saca del panel lo que ya no está en la carpeta de Drive (borrado o movido a la papelera).
+// Devuelve cuántos archivos sacó.
+async function quitarBorrados(db, archivos) {
+  // Si Drive devuelve la carpeta totalmente vacía puede ser un problema de permisos: por las dudas no se borra nada
+  if (!archivos.length) return 0;
+  const enDrive = new Set(archivos.map((a) => a.id));
+  const bucket = getStorage().bucket();
+  let quitados = 0;
+  const publicaciones = (await db.collection("redes").get()).docs.filter((d) => d.id !== "_estado");
+  for (const d of publicaciones) {
+    const p = d.data();
+    const antes = p.archivos || [];
+    const quedan = antes.filter((a) => enDrive.has(a.driveId));
+    const sinIndicaciones = p.indicacionesDriveId && !enDrive.has(p.indicacionesDriveId);
+    if (quedan.length === antes.length && !sinIndicaciones) continue;
+    quitados += antes.length - quedan.length;
+    if (antes.length && !quedan.length) {
+      await bucket.deleteFiles({ prefix: `redes/${d.id}/` });
+      await d.ref.delete();
+      continue;
+    }
+    for (const a of antes) {
+      if (!enDrive.has(a.driveId)) await bucket.file(a.ruta).delete({ ignoreNotFound: true });
+    }
+    const cambios = {};
+    if (quedan.length !== antes.length) {
+      cambios.archivos = quedan;
+      const redes = [...new Set(quedan.flatMap((a) => a.redes || []))];
+      if (redes.length) {
+        cambios.red = redes[0];
+        cambios.redNombre = REDES[redes[0]];
+        cambios.redesNombres = redes.map((r) => REDES[r]);
+      }
+      const tema = quedan.map((a) => a.tema).filter(Boolean).pop();
+      if (tema) cambios.nota = tema;
+    }
+    if (sinIndicaciones) {
+      cambios.indicaciones = FieldValue.delete();
+      cambios.indicacionesDriveId = FieldValue.delete();
+      cambios.indicacionesVersion = FieldValue.delete();
+    }
+    await d.ref.update(cambios);
+  }
+  return quitados;
+}
+
 // Paso 1: trae a El Portal los archivos nuevos de Drive
 async function importarDeDrive(db) {
   const token = await tokenDrive();
   const archivos = await listarCarpeta(token);
+  // Primero se saca lo borrado, así la versión nueva no se junta con la vieja
+  await quitarBorrados(db, archivos);
   const existentes = await db.collection("redes").get();
   const yaTraidos = new Set();
   existentes.docs.forEach((d) => (d.data().archivos || []).forEach((a) => yaTraidos.add(a.driveId)));
@@ -620,22 +668,34 @@ async function guardarEstadoRedes(db, estado) {
   await db.collection("redes").doc("_estado").set({ ...estado, revisadoEn: FieldValue.serverTimestamp() });
 }
 
+// Lee la carpeta de Drive y deja anotado cómo salió (lo usan la revisión automática y la del panel)
+async function revisarCarpeta(db) {
+  try {
+    const resumen = await importarDeDrive(db);
+    await guardarEstadoRedes(db, { ok: true, ...resumen });
+  } catch (e) {
+    console.error("Redes · importar de Drive:", e);
+    await guardarEstadoRedes(db, {
+      ok: false,
+      error: e.explicacion || "No se pudo leer la carpeta de Drive.",
+      detalle: String(e.message || e).slice(0, 300)
+    }).catch((e2) => console.error("Redes · guardar estado:", e2));
+  }
+}
+
+// Al abrir o refrescar la sección Redes del panel: revisa la carpeta en el momento
+exports.actualizarRedes = onCall({ region: "us-central1", memory: "512MiB", timeoutSeconds: 240, invoker: "public" }, async (request) => {
+  if (!request.auth || request.auth.uid !== UID_ADMIN) throw new HttpsError("permission-denied", "Solo la admin.");
+  await revisarCarpeta(getFirestore());
+  return { listo: true };
+});
+
 exports.revisarRedes = onSchedule(
   { schedule: "every 5 minutes", timeZone: "America/Argentina/Buenos_Aires", region: "us-central1", memory: "512MiB", timeoutSeconds: 240 },
   async () => {
     const db = getFirestore();
     // Cada paso por separado: si Drive falla, igual avisa y borra
-    try {
-      const resumen = await importarDeDrive(db);
-      await guardarEstadoRedes(db, { ok: true, ...resumen });
-    } catch (e) {
-      console.error("Redes · importar de Drive:", e);
-      await guardarEstadoRedes(db, {
-        ok: false,
-        error: e.explicacion || "No se pudo leer la carpeta de Drive.",
-        detalle: String(e.message || e).slice(0, 300)
-      }).catch((e2) => console.error("Redes · guardar estado:", e2));
-    }
+    await revisarCarpeta(db);
     try { await avisarPublicaciones(db); } catch (e) { console.error("Redes · avisos:", e); }
     try { await borrarVencidas(db); } catch (e) { console.error("Redes · borrar vencidas:", e); }
   }
@@ -824,3 +884,68 @@ exports.revisarMailGoogle = onCall({ region: "us-central1" }, async (request) =>
   // Si no cumple todo, no se borra nada (solo avisamos)
   return { yaRegistrado: true, borrada: false };
 });
+
+// ------------------------------------------------------------
+// AVISO DE NOVEDADES: una vez por día mira la lista publicada en el sitio y, si hay una nueva,
+// la manda a los celulares con avisos (con y sin cuenta). Cada novedad sale una sola vez.
+// ------------------------------------------------------------
+const { novedadPendiente } = require("./novedades-ayudas");
+const SITIO = "https://www.portalveterinario.ar";
+
+exports.avisarNovedades = onSchedule(
+  { schedule: "0 11 * * *", timeZone: "America/Argentina/Buenos_Aires", region: "us-central1", timeoutSeconds: 300 },
+  async () => {
+    const db = getFirestore();
+    const respuesta = await fetch(`${SITIO}/novedades.json`, { cache: "no-store" });
+    if (!respuesta.ok) { console.error("Novedades: no se pudo leer la lista", respuesta.status); return; }
+    const registro = db.doc("settings/avisosNovedades");
+    const enviadas = (await registro.get()).data()?.enviadas || {};
+    const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+    const novedad = novedadPendiente(await respuesta.json(), enviadas, hoy);
+    if (!novedad) return;
+
+    // token → dónde está guardado (así cada celular recibe una sola vez)
+    const destinos = new Map();
+    const apagados = new Set();
+    const sumar = (token, ruta) => {
+      if (!token) return;
+      if (!destinos.has(token)) destinos.set(token, []);
+      destinos.get(token).push(ruta);
+    };
+    const usuarios = (await db.collection("usuarios").get()).docs;
+    for (const u of usuarios) {
+      const dispositivos = (await db.collection(`usuarios/${u.id}/dispositivosPush`).get()).docs;
+      dispositivos.forEach((d) => {
+        if (u.data().avisosDesactivados === true) apagados.add(d.data().token);
+        else sumar(d.data().token, `usuarios/${u.id}/dispositivosPush/${d.id}`);
+      });
+    }
+    (await db.collection("avisosVisitantes").get()).docs
+      .forEach((d) => sumar(d.data().token, `avisosVisitantes/${d.id}`));
+    apagados.forEach((t) => destinos.delete(t));
+
+    // Se anota ANTES de mandar: si algo falla a la mitad, no se repite
+    await registro.set({ enviadas: { ...enviadas, [novedad.id]: new Date().toISOString() } }, { merge: true });
+
+    const tokens = [...destinos.keys()];
+    const link = marcarLinkDeAviso(`${SITIO}${novedad.link || "/"}`);
+    let llegaron = 0;
+    // Firebase admite hasta 500 celulares por envío
+    for (let i = 0; i < tokens.length; i += 500) {
+      const tanda = tokens.slice(i, i + 500);
+      const envio = await getMessaging().sendEachForMulticast({
+        tokens: tanda,
+        notification: { title: "Novedad en el Portal ✨", body: novedad.aviso },
+        webpush: { headers: { TTL: "1209600" }, fcmOptions: { link } },
+      });
+      llegaron += envio.successCount;
+      // Los celulares que ya no existen se borran
+      await Promise.all(envio.responses.flatMap((r, j) => {
+        const codigo = (r.error && r.error.code) || "";
+        if (r.success || !/registration-token-not-registered|invalid-registration-token/.test(codigo)) return [];
+        return destinos.get(tanda[j]).map((ruta) => db.doc(ruta).delete());
+      }));
+    }
+    console.log(`Novedad ${novedad.id}: ${llegaron} de ${tokens.length} celulares`);
+  }
+);

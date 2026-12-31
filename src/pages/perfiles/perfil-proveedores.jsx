@@ -17,6 +17,7 @@ import { db } from '../../firebase';
 import { collection, query, where, limit, getDocs } from 'firebase/firestore';
 
 import CirculoCarga from '../../components/CirculoCarga';
+import { coincideBusqueda } from '../../utils/busquedaTolerante';
 // ==========================================
 // COMPONENTE PRINCIPAL
 // ==========================================
@@ -77,8 +78,7 @@ export default function PerfilProveedor() {
 
   const productosFiltrados = productosDestacados.filter(p => {
     const matchCategoria = categoriaFiltro === "Todos" || p.categoria === categoriaFiltro;
-    const matchSearch = p.titulo.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                        (p.descripcionLarga && p.descripcionLarga.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchSearch = coincideBusqueda(searchQuery, `${p.titulo || ''} ${p.descripcionLarga || ''}`);
     return matchCategoria && matchSearch;
   });
 

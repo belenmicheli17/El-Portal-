@@ -1,0 +1,13 @@
+[
+  {
+    "id": "ejemplo-recetario",
+    "ejemplo": true,
+    "fecha": "2026-12-28",
+    "titulo": "Ya está el recetario",
+    "bajada": "Armá tus recetas en PDF.",
+    "boton": "Ver cómo",
+    "link": "/",
+    "aviso": "Ya está el recetario: armá tus recetas en PDF.",
+    "dibujo": "receta"
+  }
+]

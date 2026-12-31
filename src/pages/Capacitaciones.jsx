@@ -13,6 +13,7 @@ import {
   Award, BookOpen, Heart, UploadCloud, Activity, Save, Trash2, Download, AlertCircle, X, CheckCircle, Mail
 } from 'lucide-react';
 import CirculoCarga from '../components/CirculoCarga';
+import { coincideBusqueda } from '../utils/busquedaTolerante';
 const CATEGORIAS = ["Cirugía General", "Diagnóstico por Imágenes", "Gestión Veterinaria", "Clínica de Pequeños", "Dermatología", "Anestesiología"];
 const COMISION_DEFAULT = 10;
 const MODALIDADES = ["Online", "Presencial", "Híbrido"];
@@ -705,7 +706,7 @@ const handleAbrirInscripcion = () => {
   const cursosFiltrados = seminarios.filter(curso => {
     const matchCategoria = !filtroCategoria || curso.categoria === filtroCategoria;
     const matchModalidad = modalidadesSeleccionadas.length === 0 || modalidadesSeleccionadas.includes(curso.modalidad);
-    const matchBusqueda = !searchTerm || curso.titulo.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchBusqueda = !searchTerm || coincideBusqueda(searchTerm, curso.titulo);
     const matchTipo = !filtroTipo || curso.tipoCurso === filtroTipo;
     return matchCategoria && matchModalidad && matchBusqueda && matchTipo;
   });
