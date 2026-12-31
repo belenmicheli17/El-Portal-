@@ -111,7 +111,7 @@ export default function TarjetaCelu({ avisosDesactivadosEnCuenta = false }) {
           <p className="text-[15px] text-[#B3261E] mt-3" role="alert">No se pudo activar. Probá de nuevo en un rato.</p>
         )}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-5">
-          <button type="button" onClick={activar} disabled={estadoAvisos === 'activando'} aria-busy={estadoAvisos === 'activando'} className={claseBotonGrande}>
+          <button data-metrica="avisos" type="button" onClick={activar} disabled={estadoAvisos === 'activando'} aria-busy={estadoAvisos === 'activando'} className={claseBotonGrande}>
             {estadoAvisos === 'activando' ? <CirculoCarga className="w-5 h-5" /> : <Bell className="w-5 h-5 pv-icono-meneo" />} Activar avisos
           </button>
           <button type="button" onClick={() => { pausar(CLAVE_AVISOS); setPausaAvisos(true); }} className={claseAhoraNo}>
@@ -166,7 +166,7 @@ export default function TarjetaCelu({ avisosDesactivadosEnCuenta = false }) {
         </div>
       ) : (
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-5">
-          <button type="button" onClick={tocar} className={claseBotonGrande}>
+          <button data-metrica="instalar" type="button" onClick={tocar} className={claseBotonGrande}>
             <Smartphone className="w-5 h-5 pv-icono-salto" /> Agregar a mi celular
           </button>
           <button type="button" onClick={ahoraNo} className={claseAhoraNo}>

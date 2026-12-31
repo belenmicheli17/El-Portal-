@@ -400,6 +400,20 @@ service cloud.firestore {
       allow read, delete: if esAdmin();
     }
 
+    // ─── Medición anónima: botones importantes (src/utils/medicion.js) ───
+    // Cuántas veces se toca cada botón. Solo el botón (lista cerrada), si había sesión, celular o compu
+    // y la fecha del servidor. No guarda quién fue. Solo la admin los lee (panel > Uso del sitio).
+    match /toquesBotones/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(['boton', 'conSesion', 'dispositivo', 'fecha'])
+        && request.resource.data.keys().hasAll(['boton', 'conSesion', 'dispositivo', 'fecha'])
+        && request.resource.data.boton in ['inicio', 'buscar', 'registrarse', 'ingresar', 'mi_cuenta', 'sumarme', 'quienes_somos', 'como_funciona', 'bolsa', 'publicar', 'disponible', 'postularse', 'proveedores', 'lista_proveedores', 'capacitaciones', 'estudiantes', 'contactar', 'compartir', 'instalar', 'avisos', 'sugerencia', 'instagram', 'escribir']
+        && request.resource.data.dispositivo in ['celular', 'compu']
+        && request.resource.data.conSesion == (request.auth != null)
+        && request.resource.data.fecha == request.time;
+
+      allow read, delete: if esAdmin();
+    }
+
     // ─── Verificación de matrícula: el estado vive acá, fuera del perfil que edita la persona ───
     // ─── Redes: fotos y videos para compartir a mano. Los carga la función revisarRedes desde Drive ───
     // Solo la admin las ve y las marca como compartidas; crear y borrar lo hace solo la función.

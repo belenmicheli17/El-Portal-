@@ -505,6 +505,7 @@ export function BotonCompartirPerfil({ variante = 'principal', texto = 'Comparti
   return (
     <>
       <button
+        data-metrica="compartir"
         type="button"
         onClick={() => setAbierto(true)}
         title={soloIcono ? texto : undefined}
@@ -544,6 +545,7 @@ export function BotonCompartirLink({ titulo, texto, url, variante = 'glass', sol
   const textoBoton = copiado ? '¡Link copiado!' : etiqueta;
   return (
     <button
+      data-metrica="compartir"
       type="button"
       onClick={compartir}
       title={soloIcono ? textoBoton : undefined}

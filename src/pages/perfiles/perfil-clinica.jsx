@@ -619,7 +619,7 @@ export default function PerfilClinica() {
             {otrasSedes.length > 0 ? (
               <div className="mt-2 flex flex-col gap-1">
                 {lineasUbicacion.map((l) => (
-                  <a key={l.clave} href="#contacto" onClick={irAContacto} className="inline-flex items-start gap-1.5 text-[#2D6A6A] hover:text-[#1A3D3D] text-[15px] md:text-[13px] lg:text-sm font-semibold underline-offset-4 hover:underline transition-colors">
+                  <a key={l.clave} href="#contacto" data-metrica="contactar" onClick={irAContacto} className="inline-flex items-start gap-1.5 text-[#2D6A6A] hover:text-[#1A3D3D] text-[15px] md:text-[13px] lg:text-sm font-semibold underline-offset-4 hover:underline transition-colors">
                     <MapPin className="w-4 h-4 shrink-0 mt-px" />
                     <span>{l.texto}</span>
                   </a>
@@ -650,7 +650,7 @@ export default function PerfilClinica() {
             <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-center min-h-[48px] rounded-[14px] bg-[#25D366] text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] hover:brightness-95 transition">
               Escribir por WhatsApp
             </a>
-            <a href="#contacto" onClick={irAContacto} className="flex items-center justify-center min-h-[48px] rounded-[14px] bg-[#1A3D3D] text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] hover:bg-[#2D6A6A] transition">
+            <a href="#contacto" data-metrica="contactar" onClick={irAContacto} className="flex items-center justify-center min-h-[48px] rounded-[14px] bg-[#1A3D3D] text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] hover:bg-[#2D6A6A] transition">
               Cómo llegar
             </a>
             {botonCompartirClinica}
@@ -1045,7 +1045,7 @@ export default function PerfilClinica() {
           <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex-1 min-h-[52px] bg-[#25D366] text-white flex items-center justify-center text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em]">
             WhatsApp
           </a>
-          <a href="#contacto" onClick={irAContacto} className="flex-1 min-h-[52px] bg-[#1A3D3D] text-white flex items-center justify-center text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] border-l border-white/25">
+          <a href="#contacto" data-metrica="contactar" onClick={irAContacto} className="flex-1 min-h-[52px] bg-[#1A3D3D] text-white flex items-center justify-center text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] border-l border-white/25">
             Cómo llegar
           </a>
         </div>

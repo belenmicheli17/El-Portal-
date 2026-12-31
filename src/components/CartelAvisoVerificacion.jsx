@@ -77,6 +77,7 @@ export default function CartelAvisoVerificacion({ plural = false, textos = null,
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3">
             <button aria-busy={estado === 'activando'}
               type="button"
+              data-metrica="avisos"
               onClick={activar}
               disabled={estado === 'activando'}
               className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[15px] md:text-[14px] font-semibold px-4 py-2 transition-colors disabled:opacity-70"

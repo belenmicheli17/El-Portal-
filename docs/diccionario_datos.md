@@ -598,6 +598,14 @@ Las escribe `utils/medicion.js` y se ven en «Actividad de la Cartilla» del pan
 | `dispositivo` | String | `'celular'` o `'compu'` |
 | `fecha` | Timestamp | Fecha |
 
+**`toquesBotones`** — Cada toque en un botón importante del sitio (se ve en «Uso del sitio», `UsoDelSitio.jsx`)
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `boton` | String | Clave de la lista cerrada `BOTONES` de `utils/medicion.js` |
+| `conSesion` | Boolean | Si había sesión |
+| `dispositivo` | String | `'celular'` o `'compu'` |
+| `fecha` | Timestamp | Fecha |
+
 ---
 
 ## 15. Colección: `avisosVisitantes`

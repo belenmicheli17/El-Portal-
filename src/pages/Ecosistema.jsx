@@ -21,8 +21,9 @@ import CirculoCarga from '../components/CirculoCarga';
 // ── Tarjeta de una herramienta que ya funciona ─────────────────────────────
 // En celular se ve como renglón (ícono a la izquierda, flecha a la derecha).
 // En PC se ve como tarjeta alta centrada, como antes.
-const TarjetaDisponible = ({ id, titulo, descripcion, icon: Icon, onClick, distintivo }) => (
+const TarjetaDisponible = ({ id, titulo, descripcion, icon: Icon, onClick, distintivo, metrica }) => (
   <button
+    data-metrica={metrica}
     id={id}
     type="button"
     onClick={onClick}
@@ -499,7 +500,7 @@ const FuturosColegas = ({ uidPropio, navigate }) => {
           </div>
           {/* En el celu va a la derecha */}
           <div className="flex justify-end md:justify-start mt-3">
-            <button type="button" onClick={() => navigate('/estudiantes')} className="text-[15px] md:text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] inline-flex items-center gap-1">
+            <button data-metrica="estudiantes" type="button" onClick={() => navigate('/estudiantes')} className="text-[15px] md:text-[14px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] inline-flex items-center gap-1">
               Ver más <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -722,7 +723,7 @@ const PantallaRechazo = ({ verificacion, handleLogout, rol }) => {
 
         <p className="text-[#666666] text-[15px] md:text-[14px] font-medium mb-6">
           ¿Dudas? Escribinos a{' '}
-          <a href="mailto:portalveterinario.ar@gmail.com" className="text-[#2D6A6A] font-bold hover:underline">portalveterinario.ar@gmail.com</a>
+          <a data-metrica="escribir" href="mailto:portalveterinario.ar@gmail.com" className="text-[#2D6A6A] font-bold hover:underline">portalveterinario.ar@gmail.com</a>
         </p>
 
         <button onClick={handleLogout} className="text-[#666666] text-[15px] md:text-sm font-bold hover:text-red-500 transition-colors flex items-center gap-2 mx-auto">
@@ -899,7 +900,7 @@ export default function Ecosistema() {
           </h1>
           <p className="text-[#666666] text-[15px] font-medium mb-8 leading-relaxed">
             Tu cuenta fue desactivada. Si creés que es un error escribinos a{' '}
-            <a href="mailto:portalveterinario.ar@gmail.com" className="text-[#2D6A6A] font-bold hover:underline">
+            <a data-metrica="escribir" href="mailto:portalveterinario.ar@gmail.com" className="text-[#2D6A6A] font-bold hover:underline">
               portalveterinario.ar@gmail.com
             </a>
           </p>
@@ -1031,6 +1032,7 @@ export default function Ecosistema() {
                 {!esAlumnx && (
                   <TarjetaDisponible
                     id="tour-colegas"
+                    metrica="buscar"
                     titulo="Cartilla de colegas"
                     descripcion="Los contactos de tus colegas, a mano."
                     icon={Users}
@@ -1040,6 +1042,7 @@ export default function Ecosistema() {
                 )}
                 <TarjetaDisponible
                   id="tour-bolsa"
+                  metrica="bolsa"
                   titulo="Bolsa de trabajo"
                   descripcion={esAlumnx
                     ? 'Postulate a las búsquedas de asistente y mostrate disponible para las clínicas.'

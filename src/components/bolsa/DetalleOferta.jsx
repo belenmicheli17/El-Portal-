@@ -91,8 +91,8 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
       return (
         <>
           <p className="text-white/70 text-[15px] md:text-[14px] leading-relaxed mb-5">Para ver el contacto y postularte, creá tu perfil en 5 minutos. Es gratis.</p>
-          <button type="button" onClick={() => navigate('/login', { state: { registro: true } })} className={`${clasePrincipal} mb-2`}>Crear mi perfil</button>
-          <button type="button" onClick={() => navigate('/login')} className={claseSecundario}>Ya tengo cuenta</button>
+          <button data-metrica="registrarse" type="button" onClick={() => navigate('/login', { state: { registro: true } })} className={`${clasePrincipal} mb-2`}>Crear mi perfil</button>
+          <button data-metrica="ingresar" type="button" onClick={() => navigate('/login')} className={claseSecundario}>Ya tengo cuenta</button>
         </>
       );
     }
@@ -123,7 +123,7 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
     return (
       <>
         <p className="text-white/70 text-[15px] md:text-[14px] leading-relaxed mb-5">La clínica recibe postulaciones por {via}. Elegí si te postulás con tu currículum o con tu perfil.</p>
-        <button type="button" onClick={() => setPostulando(true)} className={clasePrincipal}>
+        <button data-metrica="postularse" type="button" onClick={() => setPostulando(true)} className={clasePrincipal}>
           Postularme ahora <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
         </button>
       </>
@@ -144,7 +144,7 @@ export default function DetalleOferta({ oferta, permisos, currentUser, onVolver,
           {/* Encabezado */}
           <header className="p-6 md:p-8 relative">
             {/* Compartir búsqueda: esquina superior derecha de la hoja */}
-            <button type="button" onClick={copiarLink} className="absolute top-4 right-4 md:top-5 md:right-5 inline-flex items-center gap-1.5 bg-white border border-gray-200 hover:border-[#2D6A6A] text-[#2D6A6A] hover:text-[#1A3D3D] text-[15px] md:text-[13px] font-semibold rounded-full px-3.5 py-2 shadow-sm transition-colors">
+            <button data-metrica="compartir" type="button" onClick={copiarLink} className="absolute top-4 right-4 md:top-5 md:right-5 inline-flex items-center gap-1.5 bg-white border border-gray-200 hover:border-[#2D6A6A] text-[#2D6A6A] hover:text-[#1A3D3D] text-[15px] md:text-[13px] font-semibold rounded-full px-3.5 py-2 shadow-sm transition-colors">
               {copiado ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />} {copiado ? 'Link copiado' : 'Compartir búsqueda'}
             </button>
             <div className="flex items-start gap-4 pt-10 md:pt-0 md:pr-44">

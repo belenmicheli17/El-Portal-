@@ -1,11 +1,13 @@
 // Uso del sitio: resumen de Clarity explicado en criollo.
 // Lo guarda todos los días a las 6 la función resumenClarity (últimas 24 horas). Solo lo ve la admin.
+// Abajo, los botones más tocados (medición anónima propia, src/utils/medicion.js).
 import React, { useEffect, useState } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, query, where, orderBy, limit, getDocs, Timestamp } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { RefreshCw, ExternalLink, Smartphone, Monitor, Tablet } from 'lucide-react';
 import { db, functions } from '../../firebase';
 import CirculoCarga from '../../components/CirculoCarga';
+import { BOTONES } from '../../utils/medicion';
 
 // Cómo se llama cada página, para no leer direcciones
 const NOMBRES = {
@@ -42,6 +44,82 @@ function Dato({ titulo, valor }) {
     <div className="px-5 py-4">
       <h3 className="text-[15px] md:text-[13px] text-[#666666]">{titulo}</h3>
       <p className="text-[#1A3D3D] text-[30px] font-black font-['Montserrat'] leading-tight">{valor}</p>
+    </div>
+  );
+}
+
+const PERIODOS = [7, 30, 90];
+const MAXIMO_TOQUES = 3000; // tope de registros leídos por vez, para no salirse del plan gratis
+
+// Cuántas veces se tocó cada botón importante, con y sin cuenta. Se lee solo al abrir o al cambiar el período.
+function BotonesMasTocados() {
+  const [periodo, setPeriodo] = useState(7);
+  const [datos, setDatos] = useState({ periodo: 0, toques: [], fallo: false });
+
+  useEffect(() => {
+    let vigente = true;
+    const desde = Timestamp.fromMillis(Date.now() - periodo * 24 * 60 * 60 * 1000);
+    getDocs(query(collection(db, 'toquesBotones'), where('fecha', '>=', desde), orderBy('fecha', 'desc'), limit(MAXIMO_TOQUES)))
+      .then((snap) => { if (vigente) setDatos({ periodo, toques: snap.docs.map((d) => d.data()), fallo: false }); })
+      .catch((e) => {
+        console.error('Error cargando los botones:', e);
+        if (vigente) setDatos({ periodo, toques: [], fallo: true });
+      });
+    return () => { vigente = false; };
+  }, [periodo]);
+
+  // Mientras lo leído no sea del período elegido, se muestra el círculo de carga
+  const cargando = datos.periodo !== periodo;
+  const { toques, fallo } = datos;
+  const cuenta = new Map();
+  toques.forEach(({ boton, conSesion }) => {
+    const fila = cuenta.get(boton) || { con: 0, sin: 0 };
+    fila[conSesion ? 'con' : 'sin'] += 1;
+    cuenta.set(boton, fila);
+  });
+  const filas = [...cuenta]
+    .map(([clave, { con, sin }]) => ({ nombre: BOTONES[clave] || clave, con, sin, total: con + sin }))
+    .sort((a, b) => b.total - a.total);
+  const maximo = Math.max(1, ...filas.map((f) => f.total));
+
+  return (
+    <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-5 mt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
+        <h2 className="font-['Montserrat'] font-bold text-[#1A3D3D] text-[18px]">Botones más tocados</h2>
+        <label className="flex items-center gap-2 text-[15px] md:text-[13px] text-[#666666]">
+          Período:
+          <select value={periodo} onChange={(e) => setPeriodo(Number(e.target.value))} className="bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-[#1A3D3D] font-semibold">
+            {PERIODOS.map((d) => <option key={d} value={d}>Últimos {d} días</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="text-[15px] md:text-[13px] text-[#666666] mb-3">
+        No cuenta tus visitas. Los toques en WhatsApp, mail o Instagram de cada perfil están en «Actividad de la Cartilla».
+      </p>
+
+      {cargando ? (
+        <div className="flex justify-center py-8"><CirculoCarga className="w-8 h-8" /></div>
+      ) : fallo ? (
+        <p className="text-[15px] md:text-[13px] font-semibold text-red-600" role="alert">No se pudieron cargar. Si es la primera vez, revisá que la regla nueva esté pegada en Firebase.</p>
+      ) : filas.length === 0 ? (
+        <p className="text-[15px] md:text-[13px] text-[#666666]">Todavía no hay toques en este período.</p>
+      ) : (
+        <ol>
+          {filas.map((f) => (
+            <li key={f.nombre} className="relative mb-2 rounded-xl bg-[#F4F7F7] overflow-hidden">
+              {/* El fondo pintado muestra cuánto pesa cada botón */}
+              <span className="absolute inset-y-0 left-0 bg-[#DDEBE8]" style={{ width: `${(f.total / maximo) * 100}%` }} aria-hidden="true" />
+              <span className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2.5 text-[15px] md:text-[14px] text-[#1A3D3D]">
+                <span className="font-medium">{f.nombre}</span>
+                <span className="ml-auto">Con cuenta {numero(f.con)} · Sin cuenta {numero(f.sin)} · <strong>Total {numero(f.total)}</strong></span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {!cargando && toques.length >= MAXIMO_TOQUES && (
+        <p className="text-[15px] md:text-[13px] text-[#666666] mt-2">Hay muchos toques: se muestran los {numero(MAXIMO_TOQUES)} más recientes.</p>
+      )}
     </div>
   );
 }
@@ -175,6 +253,8 @@ export default function UsoDelSitio() {
           </div>
         </>
       )}
+
+      <BotonesMasTocados />
     </div>
   );
 }

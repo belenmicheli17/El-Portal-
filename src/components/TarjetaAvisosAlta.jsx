@@ -191,6 +191,7 @@ export default function TarjetaAvisosAlta({ plural = false, className = 'mb-6' }
             {!esInstalar && (
               <button aria-busy={estado === 'activando'}
                 type="button"
+                data-metrica="avisos"
                 onClick={activar}
                 disabled={estado === 'activando'}
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white text-[15px] md:text-[14px] font-semibold px-4 py-2 transition-colors disabled:opacity-70"

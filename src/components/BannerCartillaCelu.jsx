@@ -123,6 +123,7 @@ export default function BannerCartillaCelu() {
           </div>
           <button
             type="button"
+            data-metrica="avisos"
             onClick={activar}
             disabled={estadoAvisos === 'activando'}
             aria-busy={estadoAvisos === 'activando'}
@@ -320,7 +321,7 @@ export function NovedadAccesoDirecto() {
           {tocable ? (
             <>
               <Beneficios />
-              <button type="button" onClick={agregar} className="pv-op"><SquarePlus aria-hidden="true" /> {tablet ? 'Agregar a esta tablet' : 'Agregar'}</button>
+              <button data-metrica="instalar" type="button" onClick={agregar} className="pv-op"><SquarePlus aria-hidden="true" /> {tablet ? 'Agregar a esta tablet' : 'Agregar'}</button>
             </>
           ) : (
             <div className="pv-dos"><Beneficios /><CodigoQR /></div>
@@ -343,7 +344,7 @@ export function NovedadAccesoDirecto() {
           <span className="pv-sello"><Bell aria-hidden="true" /></span>
           <h3>¿Querés que te avisemos?</h3>
           <p>{cual === 'error' ? 'No se pudo activar. Probá de nuevo en un rato.' : 'Te avisamos de novedades importantes. Las podés desactivar cuando quieras.'}</p>
-          <button type="button" onClick={activar} disabled={activando} aria-busy={activando} className="pv-op">
+          <button data-metrica="avisos" type="button" onClick={activar} disabled={activando} aria-busy={activando} className="pv-op">
             {activando ? <CirculoCarga className="w-5 h-5" /> : <Bell aria-hidden="true" />} Activar notificaciones
           </button>
           <button type="button" onClick={() => { marcarCerrado(CLAVE_AVISOS); cerrarCartel(); }} className="pv-op pv-op-sec">Ahora no</button>
