@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { collection, query, where, orderBy, limit, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
-import { MousePointerClick, Search, UserX, SearchX, RefreshCw, Video } from 'lucide-react';
+import { Eye, MousePointerClick, Search, UserX, SearchX, RefreshCw, Video } from 'lucide-react';
 import { db } from '../../firebase';
 import ESPECIALIDADES from '../../data/especialidades.json';
 
@@ -39,8 +39,8 @@ function Tarjeta({ Icono, titulo, valor, ayuda }) {
   );
 }
 
-// Los 10 perfiles más contactados de un tipo ('profesional' o 'clinica')
-const masContactados = (contactos, tipo) => ranking(contactos.filter((c) => c.tipoPerfil === tipo).map((c) => `${tipo}|${c.perfilId}`), 10);
+// Los 10 perfiles que más aparecen (contactos o aperturas) de un tipo ('profesional' o 'clinica')
+const perfilesTop = (lista, tipo) => ranking(lista.filter((c) => c.tipoPerfil === tipo).map((c) => `${tipo}|${c.perfilId}`), 10);
 
 // Lista con barritas proporcionales
 function Ranking({ titulo, filas, vacio = 'Todavía no hay datos.' }) {
@@ -73,6 +73,7 @@ export default function ActividadCartilla() {
   const [dias, setDias] = useState(30);
   const [contactos, setContactos] = useState([]);
   const [busquedas, setBusquedas] = useState([]);
+  const [aperturas, setAperturas] = useState(null); // veces que se abrió cada perfil (null = no se pudo leer)
   const [pasos, setPasos] = useState([]); // recorrido por la Cartilla (entrada, busco, abrio_perfil, contacto)
   const [nombres, setNombres] = useState({}); // id del perfil -> nombre
   const [cargando, setCargando] = useState(true);
@@ -88,15 +89,17 @@ export default function ActividadCartilla() {
         const desde = Timestamp.fromMillis(Date.now() - dias * 24 * 60 * 60 * 1000);
         const leer = (coleccion) => getDocs(query(collection(db, coleccion), where('fecha', '>=', desde), orderBy('fecha', 'desc'), limit(MAXIMO)));
         // Los pasos del recorrido son nuevos: si las reglas todavía no los permiten, el resto de la pantalla sigue andando
-        const [snapC, snapB, snapP] = await Promise.all([leer('contactos'), leer('busquedasCartilla'), leer('pasosCartilla').catch(() => null)]);
+        const [snapC, snapB, snapP, snapA] = await Promise.all([leer('contactos'), leer('busquedasCartilla'), leer('pasosCartilla').catch(() => null), leer('aperturasPerfil').catch(() => null)]);
         if (cancelado) return;
         setPasos(snapP ? snapP.docs.map((d) => d.data()) : []);
         const listaC = snapC.docs.map((d) => d.data());
         setContactos(listaC);
         setBusquedas(snapB.docs.map((d) => d.data()));
+        const listaA = snapA ? snapA.docs.map((d) => d.data()) : null;
+        setAperturas(listaA);
 
-        // Nombres de los perfiles más contactados (son públicos)
-        const ids = TIPOS.flatMap(({ id }) => masContactados(listaC, id)).map(([clave]) => clave);
+        // Nombres de los perfiles más contactados y más vistos (son públicos)
+        const ids = [...new Set(TIPOS.flatMap(({ id }) => [...perfilesTop(listaC, id), ...perfilesTop(listaA || [], id)]).map(([clave]) => clave))];
         const pares = await Promise.all(ids.map(async (clave) => {
           const [tipo, id] = clave.split('|');
           try {
@@ -128,12 +131,17 @@ export default function ActividadCartilla() {
       porOrigen: ranking(contactos.map((c) => NOMBRES_ORIGEN[c.desde] || c.desde)),
       porTipo: TIPOS.map(({ id, titulo }) => {
         const delTipo = contactos.filter((c) => c.tipoPerfil === id);
+        const vistas = (aperturas || []).filter((a) => a.tipoPerfil === id);
+        const conNombre = (lista) => perfilesTop(lista, id).map(([clave, n]) => [nombres[clave] || 'Cargando…', n]);
         return {
           id,
           titulo,
           total: delTipo.length,
           perfiles: new Set(delTipo.map((c) => c.perfilId)).size,
-          top: masContactados(contactos, id).map(([clave, n]) => [nombres[clave] || 'Cargando…', n]),
+          top: conNombre(contactos),
+          aperturas: vistas.length,
+          perfilesAbiertos: new Set(vistas.map((a) => a.perfilId)).size,
+          topVistos: conNombre(vistas),
           porCanal: ranking(delTipo.map((c) => NOMBRES_CANAL[c.canal] || c.canal))
         };
       }),
@@ -145,7 +153,7 @@ export default function ActividadCartilla() {
       sinResultados: busquedas.filter((b) => b.resultados === 0).slice(0, 15),
       huecos: calcularHuecos(busquedas)
     };
-  }, [contactos, busquedas, nombres]);
+  }, [contactos, busquedas, aperturas, nombres]);
 
   // Texto con los números del período, para pasarle a Marketing
   const textoRedes = useMemo(() => armarResumenParaRedes({
@@ -222,6 +230,8 @@ export default function ActividadCartilla() {
           <div className="grid lg:grid-cols-2 gap-4 mb-4">
             {resumen.porTipo.map((t) => (
               <div key={t.id} className="space-y-4">
+                <Tarjeta Icono={Eye} titulo={`Aperturas de ${t.titulo.toLowerCase()}`} valor={aperturas ? `${t.aperturas}${aperturas.length >= MAXIMO ? '+' : ''}` : '—'} ayuda={aperturas ? `De ${t.perfilesAbiertos} ${t.perfilesAbiertos === 1 ? 'perfil distinto' : 'perfiles distintos'}` : 'Falta pegar la regla nueva en Firebase'} />
+                <Ranking titulo={`Perfiles más vistos (${t.titulo.toLowerCase()})`} filas={t.topVistos} vacio="Sin aperturas en este período." />
                 <Tarjeta Icono={MousePointerClick} titulo={`Contactos a ${t.titulo.toLowerCase()}`} valor={t.total} ayuda={`A ${t.perfiles} ${t.perfiles === 1 ? 'perfil distinto' : 'perfiles distintos'}`} />
                 <Ranking titulo={`${t.titulo} más contactad${t.id === 'clinica' ? 'as' : 'os'}`} filas={t.top} vacio="Sin contactos en este período." />
                 <Ranking titulo={`Cómo contactan a ${t.titulo.toLowerCase()}`} filas={t.porCanal} />

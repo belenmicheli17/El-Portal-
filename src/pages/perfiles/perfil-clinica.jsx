@@ -5,7 +5,7 @@ import { opcionesConAnimales } from '../../utils/animales';
 import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
-import { useMedirContactos } from '../../utils/medicion';
+import { useMedirContactos, useContarApertura } from '../../utils/medicion';
 import { CartelSensible, FotoGrandeSensible } from '../../components/FotoSensible';
 import { BLUR_SENSIBLE, CLASE_VELO } from '../../utils/fotoSensible';
 import CompartirPerfil, { BotonCompartirPerfil, BotonCompartirLink, armarLinkPerfil } from '../../components/CompartirPerfil';
@@ -297,6 +297,7 @@ export default function PerfilClinica() {
   // Medición anónima: cuenta los toques en WhatsApp, mail, teléfono, mapa y redes de esta clínica
 
   useMedirContactos(data?._id, 'clinica');
+  useContarApertura(data?._id, 'clinica');
   const [loading, setLoading] = useState(true);
   const [openFaq, setOpenFaq] = useState(null);
   const [visor, setVisor] = useState(null);
@@ -491,6 +492,8 @@ export default function PerfilClinica() {
 
   const linkUrgencia = armarLinkWhatsapp(data.telefonoGuardia || data.whatsapp, 'Hola, necesito atención de urgencia para mi mascota. Los encontré en Portal Veterinario.');
   const linkWhatsapp = armarLinkWhatsapp(data.whatsapp, 'Hola, los encontré en Portal Veterinario y quería hacerles una consulta.');
+  // Sin número cargado (ej. clínicas viejas) no se muestran los botones de WhatsApp
+  const hayWhatsapp = linkWhatsapp !== '#';
   const linkMapa = data.direccion
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.direccion)}${data.placeId ? `&query_place_id=${data.placeId}` : ''}`
     : null;
@@ -652,9 +655,11 @@ export default function PerfilClinica() {
 
           {/* Botones de la tarjeta: solo en PC (en el celular van en la barra fija de abajo) */}
           <div className="hidden lg:flex flex-col gap-2.5 w-[240px] shrink-0">
-            <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-center min-h-[48px] rounded-[14px] bg-[#25D366] text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] hover:brightness-95 transition">
-              Escribir por WhatsApp
-            </a>
+            {hayWhatsapp && (
+              <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-center min-h-[48px] rounded-[14px] bg-[#25D366] text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] hover:brightness-95 transition">
+                Escribir por WhatsApp
+              </a>
+            )}
             <a href="#contacto" data-metrica="contactar" onClick={irAContacto} className="flex items-center justify-center min-h-[48px] rounded-[14px] bg-[#1A3D3D] text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] hover:bg-[#2D6A6A] transition">
               Cómo llegar
             </a>
@@ -841,14 +846,16 @@ export default function PerfilClinica() {
                 ))}
               </div>
 
-              <a
-                href={linkUrgencia}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 flex items-center justify-center gap-2 min-h-[48px] rounded-[14px] bg-red-500 hover:bg-red-600 text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] transition lg:inline-flex lg:px-8"
-              >
-                <AlertTriangle className="w-4 h-4" /> Avisar que voy en camino
-              </a>
+              {linkUrgencia !== '#' && (
+                <a
+                  href={linkUrgencia}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 flex items-center justify-center gap-2 min-h-[48px] rounded-[14px] bg-red-500 hover:bg-red-600 text-white text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] transition lg:inline-flex lg:px-8"
+                >
+                  <AlertTriangle className="w-4 h-4" /> Avisar que voy en camino
+                </a>
+              )}
             </div>
           </section>
         )}
@@ -961,7 +968,7 @@ export default function PerfilClinica() {
               )}
 
               <div className="flex flex-col gap-2">
-                {data.whatsapp && (
+                {hayWhatsapp && (
                   <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex items-center gap-3 bg-white rounded-2xl p-3.5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ">
                     <span className="w-9 h-9 rounded-xl bg-[#25D366]/10 text-[#25D366] flex items-center justify-center shrink-0"><Phone className="w-4 h-4" /></span>
                     <span className="min-w-0"><span className="block text-[15px] md:text-[11px] font-bold uppercase text-gray-400">WhatsApp</span><span className="block text-[15px] md:text-sm font-black text-[#1A3D3D] truncate">{whatsappLindo(data.whatsapp)}</span></span>
@@ -1032,7 +1039,7 @@ export default function PerfilClinica() {
       </div>
 
       {/* ============ WHATSAPP FLOTANTE (solo PC) ============ */}
-      {data.whatsapp && (
+      {hayWhatsapp && (
         <a
           href={linkWhatsapp}
           target="_blank"
@@ -1047,10 +1054,12 @@ export default function PerfilClinica() {
       {/* ============ BARRA FIJA (celular): WhatsApp | Cómo llegar ============ */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-[110] px-4 pt-3 pb-4 bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-[0_-10px_30px_rgba(26,61,61,0.08)]">
         <div className="flex rounded-2xl overflow-hidden shadow-lg">
-          <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex-1 min-h-[52px] bg-[#25D366] text-white flex items-center justify-center text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em]">
-            WhatsApp
-          </a>
-          <a href="#contacto" data-metrica="contactar" onClick={irAContacto} className="flex-1 min-h-[52px] bg-[#1A3D3D] text-white flex items-center justify-center text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] border-l border-white/25">
+          {hayWhatsapp && (
+            <a href={linkWhatsapp} target="_blank" rel="noreferrer" className="flex-1 min-h-[52px] bg-[#25D366] text-white flex items-center justify-center text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em]">
+              WhatsApp
+            </a>
+          )}
+          <a href="#contacto" data-metrica="contactar" onClick={irAContacto} className={`flex-1 min-h-[52px] bg-[#1A3D3D] text-white flex items-center justify-center text-[15px] md:text-xs font-extrabold uppercase tracking-[0.1em] ${hayWhatsapp ? 'border-l border-white/25' : ''}`}>
             Cómo llegar
           </a>
         </div>

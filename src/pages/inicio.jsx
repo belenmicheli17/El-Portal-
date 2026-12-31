@@ -141,7 +141,7 @@ const PREGUNTAS = [
     grupo: 'Si sos del mundo veterinario',
     items: [
       { p: '¿Qué me suma estar en el Portal?', r: 'Un perfil verificado donde los tutores te encuentran por especialidad y zona, acceso a la Bolsa de trabajo y una cartilla de colegas para derivar casos.' },
-      { p: '¿Tiene costo sumarme?', r: 'Hoy no: armar tu perfil y sumarte a la red es gratis.' },
+      { p: '¿Tiene costo sumarme?', r: 'No: armar tu perfil y sumarte a la red es gratis.' },
       { p: '¿Quién puede ver mi WhatsApp y mi mail en mi perfil?', r: 'Lo elegís vos desde el editor, dato por dato: todo el público o solo colegas verificados. El WhatsApp también podés ocultarlo del todo, salvo que atiendas a domicilio o hagas consultas virtuales, porque ahí los tutores lo necesitan para contactarte. La foto de tu título o carnet no se muestra nunca: solo la usamos para verificar tu cuenta.' }
     ]
   }

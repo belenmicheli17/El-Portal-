@@ -405,17 +405,27 @@ export const Accordion = ({ title, icon: Icon, children, isOpen, onToggle, toolt
           <div className={`p-2.5 rounded-xl transition-all duration-300 ease-in-out ${isOpen ? 'bg-[#1A3D3D] text-white' : 'bg-transparent text-[#2D6A6A]'}`}>
             {Icon && <Icon className="w-5 h-5" />}
           </div>
-          <h3 className={`font-black text-[15px] md:text-base uppercase tracking-wider transition-colors duration-300 flex items-center gap-2 ${isOpen ? 'text-[#1A3D3D]' : 'text-[#666666] md:text-[#1A3D3D]'}`}>
-            {title}
-            {alerta && !isOpen && <PuntoAlerta />}
-          </h3>
-          {tooltip && isOpen && (
-            <div className="block animate-in fade-in zoom-in duration-300">
-              <Tooltip text={tooltip} isSection />
+          {/* En celular el aviso va debajo del título; en compu, al lado */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-3 md:gap-4">
+              <h3 className={`font-black text-[15px] md:text-base uppercase tracking-wider transition-colors duration-300 flex items-center gap-2 ${isOpen ? 'text-[#1A3D3D]' : 'text-[#666666] md:text-[#1A3D3D]'}`}>
+                {title}
+                {alerta && !isOpen && <PuntoAlerta />}
+              </h3>
+              {tooltip && isOpen && (
+                <div className="block animate-in fade-in zoom-in duration-300">
+                  <Tooltip text={tooltip} isSection />
+                </div>
+              )}
             </div>
-          )}
+            {avisoTexto && isOpen && (
+              <span className="md:hidden block text-[15px] font-bold text-[#FF9800] normal-case tracking-normal animate-in fade-in duration-300">
+                {avisoTexto}
+              </span>
+            )}
+          </div>
           {avisoTexto && isOpen && (
-            <span className="inline text-[15px] md:text-[13px] font-bold text-[#FF9800] normal-case tracking-normal animate-in fade-in duration-300">
+            <span className="hidden md:inline text-[15px] md:text-[13px] font-bold text-[#FF9800] normal-case tracking-normal animate-in fade-in duration-300">
               {avisoTexto}
             </span>
           )}

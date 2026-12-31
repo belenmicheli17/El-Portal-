@@ -159,6 +159,40 @@ export async function registrarBusqueda(busqueda) {
   registrarPasoCartilla('busco');
 }
 
+// ─── Aperturas de perfiles: cuántas veces se abre cada perfil de profesional o clínica ───
+export async function registrarApertura({ perfilId, tipoPerfil }) {
+  if (!medicionActiva() || !perfilId) return;
+  try {
+    // Esperamos a saber si hay sesión: al abrir un link directo tarda un instante,
+    // y sin esto se contarían las visitas de la propia persona (o de la admin)
+    await auth.authStateReady();
+    const uid = auth.currentUser?.uid || '';
+    if ((uid && uid === perfilId) || esDispositivoPropio()) return;
+    const clave = `apertura:${perfilId}`;
+    try {
+      const ultima = Number(localStorage.getItem(clave) || 0);
+      if (Date.now() - ultima < ESPERA_REPETIDO_MS) return;
+      localStorage.setItem(clave, String(Date.now()));
+    } catch { /* sin almacenamiento: se cuenta igual */ }
+    await addDoc(collection(db, 'aperturasPerfil'), {
+      perfilId: String(perfilId).slice(0, 128),
+      tipoPerfil: tipoPerfil === 'clinica' ? 'clinica' : 'profesional',
+      conSesion: !!uid,
+      dispositivo: dispositivoActual(),
+      fecha: serverTimestamp()
+    });
+  } catch (error) {
+    console.warn('No se pudo registrar la apertura del perfil:', error?.code || error);
+  }
+}
+
+// En una página de perfil: cuenta la apertura cuando el perfil termina de cargar
+export function useContarApertura(perfilId, tipoPerfil) {
+  useEffect(() => {
+    if (perfilId) registrarApertura({ perfilId, tipoPerfil });
+  }, [perfilId, tipoPerfil]);
+}
+
 // ─── Botones importantes: cuántas veces se toca cada uno ───
 // Lista cerrada (la misma que está en las reglas de Firestore). Los botones que hacen lo mismo comparten nombre.
 // Para sumar un botón: ponerle data-metrica="clave". Si la clave es nueva, agregarla acá y en las reglas.
