@@ -66,8 +66,8 @@ const METRICA_POR_RUTA = {
   '/capacitaciones': 'capacitaciones',
   '/bolsa-de-trabajo': 'bolsa',
   '/cartilla-proveedores': 'proveedores',
-  '/nosotros': 'quienes_somos',
-  '/nosotros?seccion=como-funciona': 'como_funciona',
+  '/nosotras': 'quienes_somos',
+  '/nosotras?seccion=como-funciona': 'como_funciona',
 };
 
 // ─── Secciones que todavía no están habilitadas: se ven grisadas con "Próximamente" ───
