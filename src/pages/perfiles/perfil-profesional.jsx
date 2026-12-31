@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { db } from '../../firebase';
 import { doc, collection, query, where, getDocs, getDoc } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
-import { useMedirContactos, registrarContacto, canalDelLink } from '../../utils/medicion';
+import { useMedirContactos, useContarApertura, registrarContacto, canalDelLink } from '../../utils/medicion';
 import CompartirPerfil, { BotonCompartirPerfil, BotonCompartirLink, armarLinkPerfil } from '../../components/CompartirPerfil';
 import especialidadesData from '../../data/especialidades.json';
 import { ServicioExplicable, AvisoPresionar, normalizarWeb } from '../../components/editor/EditorComponents';
@@ -145,6 +145,7 @@ function PerfilPublico() {
   // Medición anónima: cuenta los toques en WhatsApp, mail, teléfono y redes de este perfil
   
   useMedirContactos(data?._id, 'profesional');
+  useContarApertura(data?._id, 'profesional');
 
   // Si quien mira puede ver el contacto privado (colega verificado, la propia persona o la admin), lo sumamos al perfil
   useEffect(() => {

@@ -39,7 +39,7 @@ const GRUPOS_PREGUNTAS = [
   {
     id: 'profesionales', label: 'Profesionales', Icono: Stethoscope,
     preguntas: [
-      { id: 'pro-gratis', p: '¿Tiene costo sumarme?', r: `No. Hoy, sumarte a ${NOMBRE} es gratis.` },
+      { id: 'pro-gratis', p: '¿Tiene costo sumarme?', r: `No. Sumarte a ${NOMBRE} es gratis.` },
       { id: 'pro-gano', p: '¿Qué gano estando en la Cartilla?', r: 'Que te encuentren. Los tutores buscan por especialidad, zona y tipo de animal, y te escriben directo a tu WhatsApp o mail.' },
       { id: 'pro-datos', p: '¿Quién ve mi teléfono y mi mail?', r: 'Lo elegís vos. Tu mail: todos o solo colegas verificados. Tu WhatsApp: todos, solo colegas verificados o nadie. Si atendés a domicilio o hacés consultas virtuales, tu WhatsApp lo ve todo el mundo, porque así te contactan los tutores. La foto de tu título no se muestra nunca.' },
       { id: 'pro-varias', p: '¿Puedo estar si atiendo en varios lugares o hago domicilios?', r: 'Sí. Cargás cada lugar donde atendés y marcás si hacés domicilio, urgencias o consultas virtuales.' },
@@ -649,7 +649,7 @@ function ParaProfesionales() {
           <div className="relative max-w-2xl">
             <p className="text-[15px] md:text-[13px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Para profesionales, clínicas y estudiantes</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[30px] md:text-[46px] tracking-tighter leading-[1.05]">Sumate a la <span className="text-[#2D6A6A]">red.</span></h2>
-            <p className="text-[16px] md:text-[18px] text-[#4A5757] leading-relaxed mt-4">Armá tu perfil verificado, aparecé en las búsquedas y conectate con colegas, clínicas y proveedores de todo el país. Hoy sumarte es gratis.</p>
+            <p className="text-[16px] md:text-[18px] text-[#4A5757] leading-relaxed mt-4">Armá tu perfil verificado, aparecé en las búsquedas y conectate con colegas, clínicas y proveedores de todo el país. Sumarte es gratis.</p>
             <div className="flex flex-col sm:flex-row gap-3 mt-6">
               <Link data-metrica="registrarse" to="/Login?registro=elegir" className="inline-flex items-center justify-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-7 py-3.5 rounded-2xl text-[15px] font-bold shadow-md transition-colors">
                 Crear mi perfil <ArrowRight className="w-4 h-4" />

@@ -400,6 +400,25 @@ service cloud.firestore {
       allow read, delete: if esAdmin();
     }
 
+    // ─── Medición anónima: aperturas de perfiles (src/utils/medicion.js) ───
+    // Una por perfil abierto. Solo qué perfil, de qué tipo, si había sesión, celular o compu y la fecha
+    // del servidor. No guarda quién fue. Nadie cuenta su propio perfil. Solo la admin los lee y borra;
+    // nadie los edita (panel > Actividad de la Cartilla).
+    match /aperturasPerfil/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(['perfilId', 'tipoPerfil', 'conSesion', 'dispositivo', 'fecha'])
+        && request.resource.data.keys().hasAll(['perfilId', 'tipoPerfil', 'conSesion', 'dispositivo', 'fecha'])
+        && request.resource.data.perfilId is string
+        && request.resource.data.perfilId.size() > 0 && request.resource.data.perfilId.size() <= 128
+        && request.resource.data.tipoPerfil in ['profesional', 'clinica']
+        && request.resource.data.conSesion is bool
+        && request.resource.data.conSesion == (request.auth != null)
+        && (request.auth == null || request.auth.uid != request.resource.data.perfilId)
+        && request.resource.data.dispositivo in ['celular', 'compu']
+        && request.resource.data.fecha == request.time;
+
+      allow read, delete: if esAdmin();
+    }
+
     // ─── Medición anónima: botones importantes (src/utils/medicion.js) ───
     // Cuántas veces se toca cada botón. Solo el botón (lista cerrada), si había sesión, celular o compu
     // y la fecha del servidor. No guarda quién fue. Solo la admin los lee (panel > Uso del sitio).

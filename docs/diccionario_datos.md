@@ -606,6 +606,15 @@ Las escribe `utils/medicion.js` y se ven en «Actividad de la Cartilla» del pan
 | `dispositivo` | String | `'celular'` o `'compu'` |
 | `fecha` | Timestamp | Fecha |
 
+**`aperturasPerfil`** — Cada vez que se abre un perfil (una vez cada 30 min por perfil y aparato; no cuenta el propio ni las visitas de la admin)
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `perfilId` | String | Id del perfil abierto |
+| `tipoPerfil` | String | `'profesional'` o `'clinica'` |
+| `conSesion` | Boolean | Si había sesión |
+| `dispositivo` | String | `'celular'` o `'compu'` |
+| `fecha` | Timestamp | Fecha |
+
 ---
 
 ## 15. Colección: `avisosVisitantes`
