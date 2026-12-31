@@ -30,6 +30,7 @@ import CirculoCarga from '../../components/CirculoCarga';
 import BotonInstalarApp from '../../components/BotonInstalarApp';
 import { bajarASeccion } from '../../utils/bajarASeccion';
 import { coincideBusqueda } from '../../utils/busquedaTolerante';
+import ZonaArrastre, { OArrastrar } from '../../components/ZonaArrastre';
 // ==========================================
 // COMPONENTES DE UI REUTILIZABLES 
 // ==========================================
@@ -884,6 +885,19 @@ const handleFileSelect = (e, target, caseId = null) => {
       setCropModal({ isOpen: true, imageSrc: event.target.result, targetId: target, caseId, type: target });
     };
     reader.readAsDataURL(file);
+    e.target.value = null;
+  };
+
+  // Fotos de un caso: la usan el selector de archivos y el arrastrar y soltar
+  const agregarFotosCaso = (e, caseId) => {
+    const files = Array.from(e.target.files);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setCropModal({ isOpen: true, imageSrc: event.target.result, targetId: 'caso', caseId, type: 'caso' });
+      };
+      reader.readAsDataURL(file);
+    });
     e.target.value = null;
   };
 
@@ -1744,7 +1758,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                         {/* CONTENEDOR FOTO PRINCIPAL */}
                         {/* Agregamos w-32 h-32 al div padre para contener todo el bloque */}
                         <div className="relative group shrink-0 text-left w-32 h-32">
-                          <label htmlFor="p-upload" className={`w-full h-full rounded-full overflow-hidden border-2 border-dashed ${formData.foto ? 'border-transparent' : 'border-gray-200'} transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]`}>
+                          <ZonaArrastre as="label" onArchivos={(e) => handleFileSelect(e, 'perfil')} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} htmlFor="p-upload" className={`w-full h-full rounded-full overflow-hidden border-2 border-dashed ${formData.foto ? 'border-transparent' : 'border-gray-200'} transition-all flex items-center justify-center bg-gray-50 block cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]`}>
                             {formData.foto ? (
                                <img src={formData.foto} className="w-full h-full object-cover" alt="Perfil" /> 
                             ) : (
@@ -1754,7 +1768,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
                             <div className="absolute inset-0 bg-black/50 opacity-0 md:group-hover/img:opacity-100 flex items-center justify-center transition-opacity pointer-events-none">
                               <Camera className="w-8 h-8 text-white" />
                             </div>
-                          </label>
+                          </ZonaArrastre>
                           <input type="file" id="p-upload" className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'perfil')} />
                           
                           {/* Botón X FUERA del label para evitar que se abra la ventana de archivos */}
@@ -2445,6 +2459,39 @@ ref={(el) => {
                         const cantActual = formData.galeria.length;
                         const llegóAlLimite = cantActual >= limite;
 
+                        // La usan el selector de archivos y el arrastrar y soltar
+                        const agregarFotos = (e) => {
+                          const files = Array.from(e.target.files);
+                          if (!files.length) return;
+                          files.forEach((file, index) => {
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                              const img = new Image();
+                              img.onload = () => {
+                                const canvas = document.createElement('canvas');
+                                const MAX = 1400;
+                                let w = img.width, h = img.height;
+                                if (w > MAX) { h = h * MAX / w; w = MAX; }
+                                if (h > MAX) { w = w * MAX / h; h = MAX; }
+                                canvas.width = w;
+                                canvas.height = h;
+                                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                                const base64 = canvas.toDataURL('image/jpeg', 0.95);
+                                setFormData(prev => ({
+                                  ...prev,
+                                  galeria: [
+                                    ...prev.galeria,
+                                    { id: Date.now() + index, url: base64, epigrafe: '', storagePath: '', esSensible: false }
+                                  ]
+                                }));
+                              };
+                              img.src = event.target.result;
+                            };
+                            reader.readAsDataURL(file);
+                          });
+                          e.target.value = null;
+                        };
+
                         return (
                           <div className="space-y-5">
 
@@ -2537,50 +2584,20 @@ ref={(el) => {
                             {/* BOTÓN AGREGAR FOTO */}
                             {!llegóAlLimite ? (
                               <>
-                                <label
+                                <ZonaArrastre as="label" onArchivos={agregarFotos} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} multiple max={limite - cantActual}
                                   htmlFor="galeria-upload"
                                   className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                   <Plus className="w-4 h-4" />
-                                  Agregar foto ({cantActual}/{limite})
-                                </label>
+                                  <span>Agregar<OArrastrar /> foto ({cantActual}/{limite})</span>
+                                </ZonaArrastre>
                                 <input
                                   type="file"
                                   id="galeria-upload"
                                   className="hidden"
                                   accept="image/*"
                                   multiple
-                                  onChange={(e) => {
-                                    const files = Array.from(e.target.files);
-                                    if (!files.length) return;
-                                    files.forEach((file, index) => {
-                                      const reader = new FileReader();
-                                      reader.onload = (event) => {
-                                        const img = new Image();
-                                        img.onload = () => {
-                                          const canvas = document.createElement('canvas');
-                                          const MAX = 1400;
-                                          let w = img.width, h = img.height;
-                                          if (w > MAX) { h = h * MAX / w; w = MAX; }
-                                          if (h > MAX) { w = w * MAX / h; h = MAX; }
-                                          canvas.width = w;
-                                          canvas.height = h;
-                                          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                                          const base64 = canvas.toDataURL('image/jpeg', 0.95);
-                                          setFormData(prev => ({
-                                            ...prev,
-                                            galeria: [
-                                              ...prev.galeria,
-                                              { id: Date.now() + index, url: base64, epigrafe: '', storagePath: '', esSensible: false }
-                                            ]
-                                          }));
-                                        };
-                                        img.src = event.target.result;
-                                      };
-                                      reader.readAsDataURL(file);
-                                    });
-                                    e.target.value = null;
-                                  }}
+                                  onChange={agregarFotos}
                                 />
                               </>
                             ) : (
@@ -2831,21 +2848,12 @@ ref={(el) => {
                               </div>
                             </div>
                           ))}
-                          <label htmlFor={`c-img-${item.id}`} className="w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] cursor-pointer transition-colors bg-white">
+                          <ZonaArrastre as="label" onArchivos={(e) => agregarFotosCaso(e, item.id)} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} multiple htmlFor={`c-img-${item.id}`} className="w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] cursor-pointer transition-colors bg-white">
                             <ImageIcon className="w-5 h-5 mb-0.5" />
                             <span className="text-[15px] md:text-[11px] font-black uppercase">Foto</span>
-                          </label>
-                          <input type="file" id={`c-img-${item.id}`} className="hidden" accept="image/*" multiple onChange={(e) => {
-  const files = Array.from(e.target.files);
-  files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setCropModal({ isOpen: true, imageSrc: event.target.result, targetId: 'caso', caseId: item.id, type: 'caso' });
-    };
-    reader.readAsDataURL(file);
-  });
-  e.target.value = null;
-}} />
+                            <OArrastrar linea />
+                          </ZonaArrastre>
+                          <input type="file" id={`c-img-${item.id}`} className="hidden" accept="image/*" multiple onChange={(e) => agregarFotosCaso(e, item.id)} />
                         </div>
                         
                         {/* Textos del Caso */}
@@ -2969,10 +2977,11 @@ ref={(el) => {
                                       </>
                                     ) : (
                                       <>
-                                        <label htmlFor={`portada-${item.id}`} className="w-full h-full flex flex-col items-center justify-center text-gray-400 hover:bg-gray-50 hover:text-[#2D6A6A] cursor-pointer transition-colors border-dashed border-2 border-transparent hover:border-[#2D6A6A]/40">
+                                        <ZonaArrastre as="label" onArchivos={(e) => handleFileSelect(e, 'paper', item.id)} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} htmlFor={`portada-${item.id}`} className="w-full h-full flex flex-col items-center justify-center text-gray-400 hover:bg-gray-50 hover:text-[#2D6A6A] cursor-pointer transition-colors border-dashed border-2 border-transparent hover:border-[#2D6A6A]/40">
                                           <ImageIcon className="w-6 h-6 mb-1" />
                                           <span className="text-[15px] md:text-[11px] font-black uppercase text-center px-2">Subir<br/>Imagen</span>
-                                        </label>
+                                          <OArrastrar linea />
+                                        </ZonaArrastre>
                                         <input type="file" id={`portada-${item.id}`} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'paper', item.id)} />
                                       </>
                                     )}
