@@ -59,6 +59,17 @@ const MENU_VISITANTE = [
   { label: 'Cómo funciona', icon: HelpCircle, path: '/nosotras?seccion=como-funciona' },
 ];
 
+// ─── Con qué nombre se cuenta cada link del menú en las métricas (ver utils/medicion.js) ───
+const METRICA_POR_RUTA = {
+  '/ecosistema': 'mi_cuenta',
+  '/Cartilla': 'buscar',
+  '/capacitaciones': 'capacitaciones',
+  '/bolsa-de-trabajo': 'bolsa',
+  '/cartilla-proveedores': 'proveedores',
+  '/nosotros': 'quienes_somos',
+  '/nosotros?seccion=como-funciona': 'como_funciona',
+};
+
 // ─── Secciones que todavía no están habilitadas: se ven grisadas con "Próximamente" ───
 const RUTAS_PROXIMAMENTE = ['/capacitaciones', '/cartilla-proveedores'];
 
@@ -193,6 +204,7 @@ export default function Navbar() {
 
           {/* Logo */}
           <div
+            data-metrica="inicio"
             className="font-['Montserrat'] font-extrabold tracking-tighter cursor-pointer transition-transform hover:scale-105"
             style={{ lineHeight: 0.75 }}
             role="link"
@@ -211,6 +223,7 @@ export default function Navbar() {
             {/* Buscar Profesionales — desktop. En la propia Cartilla no hace falta (ya estás ahí) */}
             {!enCartilla && (
               <button
+                data-metrica="buscar"
                 onClick={() => navigate('/Cartilla')}
                 className="hidden md:flex items-center gap-2 bg-white text-[#1A3D3D] border border-[#1A3D3D]/10 rounded-2xl px-5 py-2.5 text-[15px] md:text-[13px] font-bold shadow-sm hover:bg-[#F4F7F7] hover:border-[#2D6A6A] transition-all"
               >
@@ -221,6 +234,7 @@ export default function Navbar() {
             {/* Botón Contactar — solo en perfiles, desktop */}
             {esPerfil && (
               <button
+                data-metrica="contactar"
                 onClick={handleContactar}
                 className="hidden md:block bg-[#2D6A6A] text-white rounded-2xl px-6 py-2.5 text-[15px] md:text-[13px] font-bold shadow-[0_4px_15px_rgba(45,106,106,0.2)] hover:bg-[#1A3D3D] hover:-translate-y-0.5 transition-all"
               >
@@ -231,6 +245,7 @@ export default function Navbar() {
             {/* Ícono User — visitante va al login, logueado va al ecosistema */}
             {currentUser ? (
               <button
+                data-metrica="mi_cuenta"
                 onClick={() => navigate(rutaEcosistema)}
                 className="bg-[#2D6A6A] text-white w-10 h-10 md:w-11 md:h-11 rounded-2xl flex items-center justify-center hover:bg-[#1A3D3D] transition-colors shadow-sm"
                 aria-label="Mi ecosistema"
@@ -282,6 +297,7 @@ export default function Navbar() {
                         {/* Contactar — visible en mobile, solo en perfiles */}
                         {esPerfil && (
                           <button
+                            data-metrica="contactar"
                             onClick={() => { handleContactar(); setIsMenuOpen(false); }}
                             className="md:hidden w-full flex items-center gap-3.5 px-4 py-3.5 hover:bg-[#F4F7F7] rounded-2xl transition-colors"
                           >
@@ -307,6 +323,7 @@ export default function Navbar() {
                           ) : (
                             <button
                               key={path}
+                              data-metrica={METRICA_POR_RUTA[path]}
                               onClick={() => navigate(path)}
                               className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#F4F7F7] rounded-2xl transition-colors"
                             >
@@ -324,6 +341,7 @@ export default function Navbar() {
                       {!currentUser && (
                         <div className="px-3 py-4 border-t border-gray-100 shrink-0 space-y-2">
                           <button
+                            data-metrica="registrarse"
                             onClick={() => { setIsMenuOpen(false); navigate('/login', { state: { registro: true } }); }}
                             className="w-full flex items-center justify-center gap-2 px-4 py-3.5 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white rounded-2xl transition-colors"
                           >
@@ -331,6 +349,7 @@ export default function Navbar() {
                             <span className="text-[16px] font-bold">¿Sos veterinario/a? Registrate</span>
                           </button>
                           <button
+                            data-metrica="ingresar"
                             onClick={() => { setIsMenuOpen(false); navigate('/login'); }}
                             className="w-full flex items-center justify-center gap-2 px-4 py-3.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-2xl transition-colors"
                           >

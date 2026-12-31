@@ -274,10 +274,10 @@ export function CartelRegistro({ abierto, onCerrar, motivo = 'publicar' }) {
       </div>
       <h3 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[22px] leading-tight mb-2">Creá tu perfil en 5 minutos</h3>
       <p className="text-[15px] md:text-[14px] text-[#666666] leading-relaxed mb-6">{textos[motivo] || textos.publicar} Es gratis.</p>
-      <button type="button" onClick={() => irALogin(true)} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors mb-2">
+      <button data-metrica="registrarse" type="button" onClick={() => irALogin(true)} className="w-full bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors mb-2">
         Crear mi perfil
       </button>
-      <button type="button" onClick={() => irALogin(false)} className="w-full bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
+      <button data-metrica="ingresar" type="button" onClick={() => irALogin(false)} className="w-full bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] py-3.5 rounded-2xl text-[15px] md:text-[14px] font-semibold transition-colors">
         Ya tengo cuenta
       </button>
     </VentanaBolsa>
@@ -435,7 +435,7 @@ export function BotonImagenOferta({ oferta, disponible = null, mostrarArroba = f
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button aria-busy={trabajando} type="button" onClick={compartir} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-xl px-3.5 py-2 text-[15px] md:text-[13px] font-semibold transition-colors disabled:opacity-60">
+      <button data-metrica="compartir" aria-busy={trabajando} type="button" onClick={compartir} disabled={trabajando} className="inline-flex items-center gap-1.5 bg-[#F4F7F7] hover:bg-gray-200 text-[#1A3D3D] rounded-xl px-3.5 py-2 text-[15px] md:text-[13px] font-semibold transition-colors disabled:opacity-60">
         {trabajando ? <CirculoCarga className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5 text-[#2D6A6A]" />} Compartir
       </button>
       {mensaje && <span className="text-[15px] md:text-[12px] font-semibold text-[#2D6A6A]">{mensaje}</span>}

@@ -664,6 +664,7 @@ export default function Login() {
                 <p className="text-[16px] md:text-[15px] text-[#4A5757] text-center md:text-left">¿Todavía no sos parte de la red?</p>
                 <button
                   type="button"
+                  data-metrica="registrarse"
                   onClick={irARegistro}
                   className="h-[52px] md:h-auto md:py-2.5 md:px-4 shrink-0 rounded-[14px] md:rounded-xl border-[1.5px] border-[#2D6A6A] font-['Montserrat'] font-bold text-[16px] md:text-[15px] text-[#2D6A6A] hover:bg-[#2D6A6A] hover:text-white transition-colors"
                 >
