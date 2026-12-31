@@ -6,12 +6,14 @@ import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { useMedirContactos } from '../../utils/medicion';
+import { CartelSensible, FotoGrandeSensible } from '../../components/FotoSensible';
+import { BLUR_SENSIBLE, CLASE_VELO } from '../../utils/fotoSensible';
 import CompartirPerfil, { BotonCompartirPerfil, BotonCompartirLink, armarLinkPerfil } from '../../components/CompartirPerfil';
 import { ServicioExplicable, AvisoPresionar } from '../../components/editor/EditorComponents';
 import {
   ChevronLeft, ChevronRight, ChevronDown, MapPin, Phone, Mail, Globe,
   Clock, Star, AlertTriangle, Building2, Instagram, Facebook, Users,
-  Award, Eye, X, MessageCircle, Home, Linkedin
+  Award, X, MessageCircle, Home, Linkedin
 } from 'lucide-react';
 
 import CirculoCarga from '../../components/CirculoCarga';
@@ -86,7 +88,7 @@ function VisorFotos({ visor, setVisor }) {
   const hayVarias = fotos.length > 1;
 
   const mover = (paso) => {
-    setVisor({ fotos, indice: (indice + paso + fotos.length) % fotos.length });
+    setVisor({ ...visor, indice: (indice + paso + fotos.length) % fotos.length });
   };
 
   return (
@@ -102,7 +104,14 @@ function VisorFotos({ visor, setVisor }) {
         >
           <X className="w-5 h-5 text-[#1A3D3D]" />
         </button>
-        <img src={fotos[indice]} alt="" className="w-full max-h-[80vh] object-contain rounded-2xl" />
+        <FotoGrandeSensible
+          key={indice}
+          src={fotos[indice]}
+          alt=""
+          sensible={visor.sensibles?.[indice]}
+          yaRevelada={visor.revelada === indice}
+          className="w-full max-h-[80vh] object-contain rounded-2xl"
+        />
         {hayVarias && (
           <>
             <button onClick={() => mover(-1)} aria-label="Anterior" className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 rounded-full flex items-center justify-center shadow-md">
@@ -132,12 +141,10 @@ function FotoSensible({ src, sensible, alt, className, onAbrir }) {
       onClick={() => (oculta ? setRevelada(true) : onAbrir())}
       className={`relative block overflow-hidden ${className}`}
     >
-      <img src={src} alt={alt} className={`w-full h-full object-cover transition-all duration-300 ${oculta ? 'blur-2xl scale-110' : ''}`} />
+      <img src={src} alt={alt} className={`w-full h-full object-cover transition-all duration-300 ${oculta ? BLUR_SENSIBLE : ''}`} />
       {oculta && (
-        <span className="absolute inset-0 bg-[#1A3D3D]/70 flex flex-col items-center justify-center gap-1.5 text-white px-4 text-center">
-          <Eye className="w-6 h-6" />
-          <span className="text-[15px] md:text-xs font-bold">Contenido sensible</span>
-          <span className="text-[15px] md:text-[11px] font-medium opacity-80">Tocá para ver la imagen</span>
+        <span className={CLASE_VELO}>
+          <CartelSensible />
         </span>
       )}
     </button>
@@ -187,18 +194,16 @@ function CasoModal({ caso, casos, onCambiar, onCerrar }) {
             <img
               src={fotos[fotoIdx] || fotos[0]}
               alt={caso.patologia || caso.nombre || 'Caso clínico'}
-              className={`w-full h-full object-cover transition-all duration-300 ${oculta ? 'blur-2xl scale-110' : ''}`}
+              className={`w-full h-full object-cover transition-all duration-300 ${oculta ? BLUR_SENSIBLE : ''}`}
             />
 
             {oculta && (
               <button
                 type="button"
                 onClick={() => setRevelada(true)}
-                className="absolute inset-0 bg-[#1A3D3D]/70 flex flex-col items-center justify-center gap-1.5 text-white px-4 text-center"
+                className={CLASE_VELO}
               >
-                <Eye className="w-7 h-7" />
-                <span className="text-[15px] md:text-sm font-bold">Contenido sensible</span>
-                <span className="text-[15px] md:text-xs font-medium opacity-80">Tocá para ver la imagen</span>
+                <CartelSensible grande />
               </button>
             )}
 
@@ -776,7 +781,7 @@ export default function PerfilClinica() {
                     sensible={g.esSensible}
                     alt={g.epigrafe || `Foto ${i + 1} de ${data.nombre}`}
                     className="w-full h-[180px] lg:h-[220px] rounded-[20px]"
-                    onAbrir={() => setVisor({ fotos: galeria.map((x) => x.url), indice: i })}
+                    onAbrir={() => setVisor({ fotos: galeria.map((x) => x.url), sensibles: galeria.map((x) => x.esSensible), indice: i, revelada: i })}
                   />
                   {g.epigrafe && <p className="text-[15px] md:text-xs text-[#666666] font-medium mt-1.5 px-1">{g.epigrafe}</p>}
                 </div>

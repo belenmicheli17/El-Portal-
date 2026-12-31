@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { opcionesConAnimales } from '../../utils/animales';
 import { armarLinkWhatsapp } from '../../utils/whatsapp';
+import { VeloSensible, FotoGrandeSensible } from '../../components/FotoSensible';
+import { BLUR_SENSIBLE } from '../../utils/fotoSensible';
 // Quién ve el mail y el WhatsApp, y lectura del contacto privado (PV-026)
 import { puedeVerEmail, puedeVerWhatsapp, leerContactoProfesional, contactoPublico } from '../../utils/contactoPrivado';
 
@@ -530,9 +532,11 @@ const mobileTabs = [
 
           {/* FOTO PRINCIPAL */}
           <div className="flex flex-col items-center gap-4 max-w-4xl w-full" onClick={(e) => e.stopPropagation()}>
-            <img
+            <FotoGrandeSensible
+              key={galeriaModal.idx}
               src={data.galeria[galeriaModal.idx].url}
               alt={data.galeria[galeriaModal.idx].epigrafe || `Foto ${galeriaModal.idx + 1}`}
+              sensible={data.galeria[galeriaModal.idx].esSensible}
               className="max-h-[75vh] max-w-full rounded-[24px] object-contain shadow-2xl animate-in zoom-in duration-200"
             />
             {/* EPÍGRAFE */}
@@ -554,7 +558,7 @@ const mobileTabs = [
                     onClick={() => setGaleriaModal(prev => ({ ...prev, idx: i }))}
                     className={`w-12 h-12 rounded-xl overflow-hidden border-2 transition-all ${i === galeriaModal.idx ? 'border-[#4DB6AC] scale-110' : 'border-white/20 opacity-60 hover:opacity-100'}`}
                   >
-                    <img src={foto.url} alt="" className="w-full h-full object-cover" />
+                    <img src={foto.url} alt="" className={`w-full h-full object-cover ${foto.esSensible ? 'blur-[6px] scale-110' : ''}`} />
                   </button>
                 ))}
               </div>
@@ -1141,8 +1145,9 @@ const mobileTabs = [
                         <img
                           src={foto.url}
                           alt={foto.epigrafe || `Foto ${i + 1}`}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className={`w-full h-full object-cover transition-transform duration-300 ${foto.esSensible ? BLUR_SENSIBLE : 'group-hover:scale-105'}`}
                         />
+                        {foto.esSensible && <VeloSensible />}
                         {/* OVERLAY con contador en la última si hay más */}
                         {i === 5 && data.galeria.length > 6 && (
                           <div className="absolute inset-0 bg-[#1A3D3D]/60 flex items-center justify-center rounded-[16px]">
@@ -1662,8 +1667,9 @@ return (
                             <img
                               src={data.galeria[0].url}
                               alt={data.galeria[0].epigrafe || 'Galería'}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              className={`w-full h-full object-cover transition-transform duration-500 ${data.galeria[0].esSensible ? BLUR_SENSIBLE : 'group-hover:scale-105'}`}
                             />
+                            {data.galeria[0].esSensible && <VeloSensible />}
                             <div className="absolute inset-0 bg-[#1A3D3D]/0 group-hover:bg-[#1A3D3D]/20 transition-all duration-300 rounded-[24px]" />
                           </div>
 
@@ -1679,8 +1685,9 @@ return (
                                   <img
                                     src={data.galeria[1].url}
                                     alt={data.galeria[1].epigrafe || ''}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    className={`w-full h-full object-cover transition-transform duration-500 ${data.galeria[1].esSensible ? BLUR_SENSIBLE : 'group-hover:scale-105'}`}
                                   />
+                                  {data.galeria[1].esSensible && <VeloSensible />}
                                   <div className="absolute inset-0 bg-[#1A3D3D]/0 group-hover:bg-[#1A3D3D]/20 transition-all duration-300 rounded-[16px]" />
                                 </div>
                               )}
@@ -1693,8 +1700,9 @@ return (
                                   <img
                                     src={data.galeria[2].url}
                                     alt={data.galeria[2].epigrafe || ''}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    className={`w-full h-full object-cover transition-transform duration-500 ${data.galeria[2].esSensible ? BLUR_SENSIBLE : 'group-hover:scale-105'}`}
                                   />
+                                  {data.galeria[2].esSensible && <VeloSensible />}
                                   <div className="absolute inset-0 bg-[#1A3D3D]/0 group-hover:bg-[#1A3D3D]/20 transition-all duration-300 rounded-[16px]" />
                                 </div>
                               )}
@@ -1707,8 +1715,9 @@ return (
                                   <img
                                     src={data.galeria[3].url}
                                     alt={data.galeria[3].epigrafe || ''}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    className={`w-full h-full object-cover transition-transform duration-500 ${data.galeria[3].esSensible ? BLUR_SENSIBLE : 'group-hover:scale-105'}`}
                                   />
+                                  {data.galeria[3].esSensible && <VeloSensible />}
                                   {data.galeria.length > 4 && (
                                     <div className="absolute inset-0 bg-[#1A3D3D]/60 flex items-center justify-center rounded-[16px]">
                                       <span className="text-white font-black text-[22px] font-['Montserrat']">+{data.galeria.length - 4}</span>

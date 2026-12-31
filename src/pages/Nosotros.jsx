@@ -757,7 +757,7 @@ export default function Nosotros() {
               role="tab"
               aria-selected={activa === p.id}
               onClick={() => elegir(p.id)}
-              className={`px-2 md:px-4 py-2.5 rounded-lg border-2 text-[15px] md:text-[13px] font-bold whitespace-nowrap shadow-sm transition-colors ${activa === p.id ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
+              className={`px-2 md:px-4 py-2.5 rounded-2xl border-2 text-[15px] md:text-[13px] font-bold whitespace-nowrap shadow-sm transition-colors ${activa === p.id ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
             >
               {p.label}
             </button>
@@ -782,7 +782,7 @@ export default function Nosotros() {
             key={p.id}
             type="button"
             onClick={() => elegir(p.id)}
-            className={`px-2 md:px-4 py-2.5 rounded-lg border-2 text-[15px] md:text-[13px] font-bold whitespace-nowrap shadow-sm transition-colors ${activa === p.id ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
+            className={`px-2 md:px-4 py-2.5 rounded-2xl border-2 text-[15px] md:text-[13px] font-bold whitespace-nowrap shadow-sm transition-colors ${activa === p.id ? 'bg-[#1A3D3D] border-[#1A3D3D] text-white' : 'bg-white text-[#1A3D3D] border-[#2D6A6A]/35 hover:border-[#2D6A6A]'}`}
           >
             {p.label}
           </button>

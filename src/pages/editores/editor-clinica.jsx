@@ -34,6 +34,7 @@ import CirculoCarga from '../../components/CirculoCarga';
 import BotonInstalarApp from '../../components/BotonInstalarApp';
 import { bajarASeccion } from '../../utils/bajarASeccion';
 import ZonaArrastre, { OArrastrar } from '../../components/ZonaArrastre';
+import useOrdenarFotos, { moverEnLista } from '../../hooks/useOrdenarFotos';
 // Ícono propio de bisturí (Lucide no lo tiene)
 const IconoBisturi = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -574,6 +575,24 @@ export default function EditorClinico() {
 
   const cerrarRecorte = () => setCropModal({ isOpen: false, imageSrc: null, tipo: null, targetId: null });
 
+  // Fotos de un caso: se pueden elegir o soltar varias y se encuadran de a una (las que esperan van en "cola")
+  const elegirFotosCaso = async (e, casoId) => {
+    const archivos = Array.from(e.target.files || []);
+    e.target.value = null;
+    const validos = archivos.filter((a) => a.type.startsWith('image/') && a.size <= 15 * 1024 * 1024);
+    if (validos.length < archivos.length) {
+      setModalConfig({ isOpen: true, title: 'Algunas fotos no se pueden usar', message: 'Tienen que ser imágenes JPG o PNG de hasta 15 MB.', type: 'error' });
+    }
+    if (!validos.length) return;
+    try {
+      const [primera, ...cola] = await Promise.all(validos.map(leerArchivoComoDataURL));
+      setCropModal({ isOpen: true, imageSrc: primera, cola, tipo: 'caso', targetId: casoId });
+    } catch (error) {
+      console.error('Error leyendo las fotos del caso:', error);
+      setModalConfig({ isOpen: true, title: 'No pudimos abrir la imagen', message: 'Probá con otra foto.', type: 'error' });
+    }
+  };
+
   const saveCroppedImage = (imagenRecortada) => {
     if (cropModal.tipo === 'logo') {
       setFormData((prev) => ({ ...prev, foto: imagenRecortada }));
@@ -585,7 +604,10 @@ export default function EditorClinico() {
         casos: prev.casos.map((c) => (c.id === cropModal.targetId ? { ...c, fotos: [...c.fotos, imagenRecortada] } : c))
       }));
     }
-    cerrarRecorte();
+    // Si quedan fotos en la cola, pasamos a la siguiente
+    const [siguiente, ...resto] = cropModal.cola || [];
+    if (siguiente) setCropModal({ ...cropModal, imageSrc: siguiente, cola: resto });
+    else cerrarRecorte();
   };
 
   // ----- Casos clínicos: fotos -----
@@ -607,6 +629,14 @@ export default function EditorClinico() {
       })
     }));
   };
+
+  // Arrastrar fotos ya cargadas para cambiarlas de lugar
+  const ordenar = useOrdenarFotos();
+  const moverGaleria = (desde, hasta) => setFormData((prev) => ({ ...prev, galeria: moverEnLista(prev.galeria, desde, hasta) }));
+  const moverFotoDeCaso = (casoId) => (desde, hasta) => setFormData((prev) => ({
+    ...prev,
+    casos: prev.casos.map((c) => (c.id === casoId ? { ...c, fotos: moverEnLista(c.fotos, desde, hasta) } : c))
+  }));
 
   // ----- Galería -----
   const agregarFotosGaleria = async (e) => {
@@ -1039,6 +1069,7 @@ export default function EditorClinico() {
             </div>
             <div className="bg-[#F4F7F7] p-8 flex justify-center items-center relative">
               <RecortadorImagen
+                key={cropModal.cola?.length || 0}
                 imagen={cropModal.imageSrc}
                 forma={configRecorte.forma}
                 tamanoSalida={configRecorte.tamanoSalida}
@@ -1882,11 +1913,11 @@ export default function EditorClinico() {
                         {formData.galeria.length > 0 && (
                           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                             {formData.galeria.map((item, index) => (
-                              <div key={item.id} className="group relative bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
+                              <div key={item.id} {...ordenar('galeria', index, moverGaleria)} className="group relative bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
                                 <div className="aspect-square overflow-hidden bg-gray-100 relative">
                                   <img src={item.url} alt={item.epigrafe || `Foto ${index + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                                   {item.esSensible && (
-                                    <div className="absolute inset-0 bg-[#1A3D3D]/70 flex items-center justify-center pointer-events-none">
+                                    <div className="absolute inset-0 bg-[#1A3D3D]/35 flex items-center justify-center pointer-events-none">
                                       <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1.5 rounded-full">
                                         <AlertTriangle className="w-3 h-3" /> Sensible
                                       </span>
@@ -2092,7 +2123,7 @@ export default function EditorClinico() {
                         {/* Fotos del caso */}
                         <div className="w-full md:w-40 flex flex-wrap gap-2 shrink-0 content-start">
                           {item.fotos.map((f, fi) => (
-                            <div key={fi} className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-gray-200 group/img shadow-sm">
+                            <div key={fi} {...ordenar(`caso-${item.id}`, fi, moverFotoDeCaso(item.id))} className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-gray-200 group/img shadow-sm">
                               <img src={f} className="w-full h-full object-cover" alt="Foto del caso" />
                               <div className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 flex items-center justify-center gap-2 transition-opacity">
                                 {fi > 0 && <button type="button" onClick={() => moveCasoFoto(item.id, fi)} className="text-white hover:text-[#4DB6AC]" title="Mover a la izquierda"><ArrowLeft className="w-4 h-4" /></button>}
@@ -2100,12 +2131,12 @@ export default function EditorClinico() {
                               </div>
                             </div>
                           ))}
-                          <ZonaArrastre as="label" onArchivos={(e) => handleFileSelect(e, 'caso', item.id)} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} htmlFor={`caso-img-${item.id}`} className="w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] cursor-pointer transition-colors bg-white">
+                          <ZonaArrastre as="label" onArchivos={(e) => elegirFotosCaso(e, item.id)} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} multiple htmlFor={`caso-img-${item.id}`} className="w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] cursor-pointer transition-colors bg-white">
                             <ImageIcon className="w-5 h-5 mb-0.5" />
                             <span className="text-[15px] md:text-[11px] font-black uppercase">Foto</span>
                             <OArrastrar linea />
                           </ZonaArrastre>
-                          <input type="file" id={`caso-img-${item.id}`} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'caso', item.id)} />
+                          <input type="file" id={`caso-img-${item.id}`} className="hidden" accept="image/*" multiple onChange={(e) => elegirFotosCaso(e, item.id)} />
                         </div>
 
                         {/* Textos del caso */}

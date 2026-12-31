@@ -1501,7 +1501,7 @@ export default function OnboardingClinica() {
                   <div className="aspect-square relative overflow-hidden">
                     <img src={item.url} alt={item.epigrafe || 'Foto de la galería'} className="w-full h-full object-cover" />
                     {item.esSensible && (
-                      <div className="absolute inset-0 bg-[#1A3D3D]/70 flex items-center justify-center pointer-events-none">
+                      <div className="absolute inset-0 bg-[#1A3D3D]/35 flex items-center justify-center pointer-events-none">
                         <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1.5 rounded-full">
                           <AlertTriangle className="w-3 h-3" /> Sensible
                         </span>

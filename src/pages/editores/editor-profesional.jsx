@@ -31,6 +31,8 @@ import BotonInstalarApp from '../../components/BotonInstalarApp';
 import { bajarASeccion } from '../../utils/bajarASeccion';
 import { coincideBusqueda } from '../../utils/busquedaTolerante';
 import ZonaArrastre, { OArrastrar } from '../../components/ZonaArrastre';
+import useOrdenarFotos, { moverEnLista } from '../../hooks/useOrdenarFotos';
+import { leerArchivoComoDataURL } from '../../components/editor/EditorComponents';
 // ==========================================
 // COMPONENTES DE UI REUTILIZABLES 
 // ==========================================
@@ -861,6 +863,14 @@ const seccionesIncompletas = () => {
     }));
   };
 
+  // Arrastrar fotos ya cargadas para cambiarlas de lugar
+  const ordenar = useOrdenarFotos();
+  const moverGaleria = (desde, hasta) => setFormData(prev => ({ ...prev, galeria: moverEnLista(prev.galeria, desde, hasta) }));
+  const moverFotoDeCaso = (casoId) => (desde, hasta) => setFormData(prev => ({
+    ...prev,
+    casos: prev.casos.map(c => c.id === casoId ? { ...c, fotos: moverEnLista(c.fotos, desde, hasta) } : c)
+  }));
+
   const moveCasoFoto = (casoId, fIdx, dir) => {
     setFormData(prev => ({
       ...prev,
@@ -888,17 +898,19 @@ const handleFileSelect = (e, target, caseId = null) => {
     e.target.value = null;
   };
 
-  // Fotos de un caso: la usan el selector de archivos y el arrastrar y soltar
-  const agregarFotosCaso = (e, caseId) => {
+  // Fotos de un caso: la usan el selector de archivos y el arrastrar y soltar.
+  // Si son varias, se encuadran de a una: las que esperan quedan en "cola".
+  const agregarFotosCaso = async (e, caseId) => {
     const files = Array.from(e.target.files);
-    files.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setCropModal({ isOpen: true, imageSrc: event.target.result, targetId: 'caso', caseId, type: 'caso' });
-      };
-      reader.readAsDataURL(file);
-    });
     e.target.value = null;
+    if (!files.length) return;
+    try {
+      const [primera, ...cola] = await Promise.all(files.map(leerArchivoComoDataURL));
+      setCropModal({ isOpen: true, imageSrc: primera, cola, targetId: 'caso', caseId, type: 'caso' });
+    } catch (error) {
+      console.error('Error leyendo las fotos del caso:', error);
+      setModalConfig({ isOpen: true, title: 'No pudimos abrir la imagen', message: 'Probá con otra foto.', type: 'error' });
+    }
   };
 
   const saveCroppedImage = (croppedBase64) => {
@@ -918,7 +930,10 @@ const handleFileSelect = (e, target, caseId = null) => {
         papers: prev.papers.map(p => p.id === cropModal.caseId ? { ...p, portada: croppedBase64 } : p)
       }));
     }
-    setCropModal({ isOpen: false, imageSrc: null, targetId: null, caseId: null, type: null });
+    // Si quedan fotos en la cola, pasamos a la siguiente
+    const [siguiente, ...resto] = cropModal.cola || [];
+    if (siguiente) setCropModal({ ...cropModal, imageSrc: siguiente, cola: resto });
+    else setCropModal({ isOpen: false, imageSrc: null, targetId: null, caseId: null, type: null });
   };
 
   const deleteProfilePhoto = (url, e) => {
@@ -1349,6 +1364,7 @@ await updateDoc(doc(db, 'profesionales', currentUser.uid), {
               </div>
               <div className="bg-[#F4F7F7] p-8 flex justify-center items-center relative">
                  <SimpleCropper
+                   key={cropModal.cola?.length || 0}
                    imageSrc={cropModal.imageSrc} 
                    type={cropModal.type} 
                    onCrop={saveCroppedImage} 
@@ -2462,8 +2478,19 @@ ref={(el) => {
                         // La usan el selector de archivos y el arrastrar y soltar
                         const agregarFotos = (e) => {
                           const files = Array.from(e.target.files);
+                          e.target.value = null;
                           if (!files.length) return;
-                          files.forEach((file, index) => {
+                          // No dejamos pasar el límite del plan
+                          const disponibles = Math.max(0, limite - cantActual);
+                          if (files.length > disponibles) {
+                            setModalConfig({
+                              isOpen: true,
+                              title: 'Llegaste al límite',
+                              message: `Agregamos ${disponibles} foto${disponibles !== 1 ? 's' : ''}. Tu plan permite hasta ${limite} en la galería.`,
+                              type: 'error'
+                            });
+                          }
+                          files.slice(0, disponibles).forEach((file, index) => {
                             const reader = new FileReader();
                             reader.onload = (event) => {
                               const img = new Image();
@@ -2477,7 +2504,7 @@ ref={(el) => {
                                 canvas.height = h;
                                 canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                                 const base64 = canvas.toDataURL('image/jpeg', 0.95);
-                                setFormData(prev => ({
+                                setFormData(prev => (prev.galeria.length >= limite ? prev : {
                                   ...prev,
                                   galeria: [
                                     ...prev.galeria,
@@ -2489,7 +2516,6 @@ ref={(el) => {
                             };
                             reader.readAsDataURL(file);
                           });
-                          e.target.value = null;
                         };
 
                         return (
@@ -2509,7 +2535,7 @@ ref={(el) => {
                             {formData.galeria.length > 0 && (
                               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                 {formData.galeria.map((item, index) => (
-                                  <div key={item.id} className="group relative bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
+                                  <div key={item.id} {...ordenar('galeria', index, moverGaleria)} className="group relative bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
 
                                     {/* FOTO */}
                                     <div className="aspect-square overflow-hidden bg-gray-100 relative">
@@ -2519,7 +2545,7 @@ ref={(el) => {
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                       />
                                       {item.esSensible && (
-                                        <div className="absolute inset-0 bg-[#1A3D3D]/70 flex items-center justify-center pointer-events-none">
+                                        <div className="absolute inset-0 bg-[#1A3D3D]/35 flex items-center justify-center pointer-events-none">
                                           <span className="flex items-center gap-1.5 bg-white/90 text-[#1A3D3D] text-[15px] md:text-[11px] font-black uppercase tracking-[0.08em] md:tracking-widest px-2.5 py-1.5 rounded-full">
                                             <AlertTriangle className="w-3 h-3" /> Sensible
                                           </span>
@@ -2584,7 +2610,7 @@ ref={(el) => {
                             {/* BOTÓN AGREGAR FOTO */}
                             {!llegóAlLimite ? (
                               <>
-                                <ZonaArrastre as="label" onArchivos={agregarFotos} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} multiple max={limite - cantActual}
+                                <ZonaArrastre as="label" onArchivos={agregarFotos} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} multiple
                                   htmlFor="galeria-upload"
                                   className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2 cursor-pointer"
                                 >
@@ -2840,7 +2866,7 @@ ref={(el) => {
                         {/* Gestor de Fotos */}
                         <div className="w-full md:w-40 flex flex-wrap gap-2 shrink-0">
                           {item.fotos.map((f, fi) => (
-                            <div key={fi} className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-gray-200 group/img shadow-sm">
+                            <div key={fi} {...ordenar(`caso-${item.id}`, fi, moverFotoDeCaso(item.id))} className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-gray-200 group/img shadow-sm">
                               <img src={f} className="w-full h-full object-cover" alt="Thumb" />
                               <div className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 flex items-center justify-center gap-2 transition-opacity">
                                 <button onClick={() => moveCasoFoto(item.id, fi, 'left')} className="text-white hover:text-[#4DB6AC]"><ArrowLeft className="w-4 h-4" /></button>

@@ -19,6 +19,7 @@ import CambiarMailCuenta from '../../components/CambiarMailCuenta';
 
 import CirculoCarga from '../../components/CirculoCarga';
 import ZonaArrastre, { OArrastrar } from '../../components/ZonaArrastre';
+import useOrdenarFotos, { moverEnLista } from '../../hooks/useOrdenarFotos';
 // ==========================================
 // CONSTANTES Y DICCIONARIOS DE CONVERSIÓN
 // ==========================================
@@ -816,6 +817,9 @@ const location = useLocation();
     setNuevaCaracteristica('');
   };
   const eliminarCaracteristica = (idx) => setProductoEnEdicion(prev => ({ ...prev, caracteristicas: prev.caracteristicas.filter((_, index) => index !== idx) }));
+  // Arrastrar las fotos del producto para cambiarlas de lugar (la primera es la que se muestra)
+  const ordenar = useOrdenarFotos();
+  const moverImagenProducto = (desde, hasta) => setProductoEnEdicion(prev => ({ ...prev, imagenes: moverEnLista(prev.imagenes, desde, hasta) }));
   const eliminarImagenProducto = (idx) => setProductoEnEdicion(prev => ({ ...prev, imagenes: prev.imagenes.filter((_, index) => index !== idx) }));
 
   const startScrolling = (amount) => {
@@ -1552,7 +1556,7 @@ const location = useLocation();
                             <label className="flex items-center text-[15px] md:text-xs font-bold text-[#666666] uppercase tracking-[0.08em] md:tracking-widest leading-none mb-4">Imágenes del Producto (Máx 4)</label>
                             <div className="flex flex-wrap gap-4">
                                {productoEnEdicion.imagenes.map((imgUrl, idx) => (
-                                 <div key={idx} className="relative w-24 h-24 rounded-2xl overflow-hidden border border-gray-200 group shadow-sm bg-white">
+                                 <div key={idx} {...ordenar('producto', idx, moverImagenProducto)} className="relative w-24 h-24 rounded-2xl overflow-hidden border border-gray-200 group shadow-sm bg-white">
                                    <img src={imgUrl} className="w-full h-full object-cover" alt="Prod" />
                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                       <button onClick={() => eliminarImagenProducto(idx)} className="p-2.5 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors shadow-lg"><Trash2 className="w-5 h-5"/></button>

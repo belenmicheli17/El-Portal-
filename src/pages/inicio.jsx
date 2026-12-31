@@ -320,6 +320,15 @@ const TITULO = 'Portal Veterinario | La red profesional para medicina veterinari
 const DESCRIPCION = 'La red profesional exclusiva para medicina veterinaria: perfiles verificados, Cartilla de colegas, Bolsa de trabajo y guardias 24 hs. Conectando talento con vocación.';
 
 export default function Inicio() {
+  // Alto del texto del hero sin la tarjeta de novedad: la ilustración se centra contra esto
+  const textoHero = useRef(null);
+  const [altoTexto, setAltoTexto] = useState(0);
+  useEffect(() => {
+    if (!textoHero.current || typeof ResizeObserver === 'undefined') return undefined;
+    const medidor = new ResizeObserver(([entrada]) => setAltoTexto(entrada.target.offsetHeight));
+    medidor.observe(textoHero.current);
+    return () => medidor.disconnect();
+  }, []);
   const numeros = useNumeros();
   const [abierta, setAbierta] = useState('');
   const especialidades = numeros.especialidades || [];
@@ -360,6 +369,7 @@ export default function Inicio() {
         <div className="max-w-6xl mx-auto px-6 pt-10 pb-9 lg:pt-16 lg:pb-14 relative grid lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
           <div>
             <NovedadDelInicio />
+            <div ref={textoHero} className="flow-root">
             <h1 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[32px] lg:text-[48px] tracking-tighter leading-[1.05]">
               La red profesional <span className="text-[#2D6A6A]">exclusiva para medicina veterinaria.</span>
             </h1>
@@ -409,9 +419,11 @@ export default function Inicio() {
                 </Link>
               )}
             </div>
+            </div>
           </div>
-          {/* Ilustración propia de la inicio (protegida contra guardado) */}
-          <div className="hidden lg:flex items-center justify-center">
+          {/* Ilustración propia de la inicio (protegida contra guardado). Se centra con el texto SIN contar
+              la tarjeta de novedad, así queda siempre a la misma altura */}
+          <div className="hidden lg:flex items-center justify-center self-start" style={{ minHeight: altoTexto }}>
             <img
               src="/inicio-hero-ilustracion.svg"
               alt=""

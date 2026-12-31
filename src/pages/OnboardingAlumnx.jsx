@@ -22,6 +22,7 @@ import { irAlCampo } from '../utils/irAlCampo';
 import { ALUMNX } from '../data/pasosOnboarding';
 import { coincideBusqueda } from '../utils/busquedaTolerante';
 import ZonaArrastre, { OArrastrar } from '../components/ZonaArrastre';
+import useOrdenarFotos, { moverEnLista } from '../hooks/useOrdenarFotos';
 
 // Para cada mensaje de error, a qué campo llevar la pantalla (selector o texto de la etiqueta)
 const CAMPO_DEL_ERROR = [
@@ -374,6 +375,10 @@ export default function OnboardingAlumnx() {
   };
 
   // ----- Galería: hasta MAX_FOTOS fotos, se comprimen y se suben a la carpeta del alumno -----
+  // Arrastrar fotos ya cargadas para cambiarlas de lugar
+  const ordenar = useOrdenarFotos();
+  const moverFotoGaleria = (desde, hasta) => setDatos((previo) => ({ ...previo, galeria: moverEnLista(previo.galeria, desde, hasta) }));
+
   const subirFotosGaleria = async (evento) => {
     const archivos = Array.from(evento.target.files || []);
     evento.target.value = null;
@@ -755,9 +760,9 @@ export default function OnboardingAlumnx() {
 
           <label className={`${CLASE_LABEL} mt-8`}>Tus fotos <span className="text-[#666666] font-medium normal-case tracking-normal">(opcional, hasta {MAX_FOTOS})</span></label>
           <div className="grid grid-cols-2 gap-3">
-            {datos.galeria.map((f) => (
+            {datos.galeria.map((f, i) => (
               <div key={f.url}>
-                <div className="relative aspect-square rounded-2xl overflow-hidden bg-[#F4F7F7]">
+                <div {...ordenar('galeria', i, moverFotoGaleria)} className="relative aspect-square rounded-2xl overflow-hidden bg-[#F4F7F7]">
                   <img src={f.url} alt="Foto de tu galería" className="w-full h-full object-cover" />
                   <button type="button" aria-label="Quitar foto" onClick={() => quitarFotoGaleria(f.url)} className="absolute top-1.5 right-1.5 p-1.5 bg-white/90 rounded-full text-red-500 shadow hover:bg-white"><Trash2 className="w-4 h-4" /></button>
                 </div>
