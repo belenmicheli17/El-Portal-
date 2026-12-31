@@ -389,7 +389,9 @@ export default function App() {
             <Route path="/postulacion/:postId" element={<VerPostulacion />} />
 
             {/* Quiénes somos y cómo funciona (una sola página; /como-funciona baja a "Cómo verificamos") */}
-            <Route path="/nosotros" element={<Nosotros />} />
+            <Route path="/nosotras" element={<Nosotros />} />
+            {/* La dirección vieja sigue andando (links ya compartidos) */}
+            <Route path="/nosotros" element={<IrConAncla a="/nosotras" />} />
             <Route path="/como-funciona" element={<Nosotros />} />
 
             {/* Legales */}

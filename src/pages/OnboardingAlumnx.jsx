@@ -811,7 +811,7 @@ export default function OnboardingAlumnx() {
               </span>
               <input type="file" accept="image/*,application/pdf" className="hidden" onChange={subirCertificado} disabled={subiendoCertificado} />
             </label>
-            <p className={CLASE_AYUDA}>Es privado: lo vemos solo nosotros para verificarte.</p>
+            <p className={CLASE_AYUDA}>Es privado: lo vemos solo nosotras para verificarte.</p>
           </>
         )}
       </>

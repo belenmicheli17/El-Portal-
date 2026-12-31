@@ -460,7 +460,7 @@ export default function Inicio() {
                   Ver la Bolsa de trabajo
                 </Link>
               </div>
-              <Link to="/nosotros?seccion=profesionales" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#FF9800] hover:bg-[#E08600] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
+              <Link to="/nosotras?seccion=profesionales" className="after:absolute after:inset-0 after:z-10 after:content-[''] inline-flex items-center gap-2 bg-[#FF9800] hover:bg-[#E08600] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors">
                 Quiero sumarme <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -489,7 +489,7 @@ export default function Inicio() {
             ))}
           </ol>
           <div className="text-center mt-5">
-            <Link to="/nosotros?seccion=como-funciona" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver cómo verificamos <ArrowRight className="w-4 h-4" /></Link>
+            <Link to="/nosotras?seccion=como-funciona" className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2D6A6A] hover:text-[#1A3D3D] transition-colors">Ver cómo verificamos <ArrowRight className="w-4 h-4" /></Link>
           </div>
         </div>
       </section>
@@ -544,7 +544,7 @@ export default function Inicio() {
             <p className="text-[15px] md:text-[14px] font-bold tracking-[0.15em] uppercase text-[#2D6A6A] mb-2">Quiénes somos</p>
             <h2 className="font-['Montserrat'] font-black text-[#1A3D3D] text-[26px] lg:text-[34px] tracking-tight leading-[1.1]">Portal Veterinario nació <span className="text-[#2D6A6A]">en casa.</span></h2>
             <p className="text-[16px] lg:text-[17px] text-[#4A5757] leading-relaxed mt-4">Mi mamá es veterinaria y siempre le recomendaban que se hiciera un Instagram, pero las redes sociales no iban ni con ella ni con su trabajo. Entonces le armé una página propia, y ahí pensé que esto les podía servir a muchos colegas más. Así arrancó una red pensada para conectar a un sector que necesita un canal oficial de comunicación.</p>
-            <Link to="/nosotros#foto" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors mt-6">
+            <Link to="/nosotras#foto" className="inline-flex items-center gap-2 bg-[#2D6A6A] hover:bg-[#1A3D3D] text-white px-6 py-3.5 rounded-2xl text-[15px] font-semibold shadow-md transition-colors mt-6">
               Conocé la historia completa <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

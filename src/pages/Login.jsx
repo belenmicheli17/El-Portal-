@@ -618,7 +618,7 @@ export default function Login() {
             <>
               {!accountType && (
                 /* Para quien duda antes de registrarse */
-                <a href="/nosotros?seccion=como-funciona" target="_blank" rel="noopener noreferrer" className="text-center text-[16px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">
+                <a href="/nosotras?seccion=como-funciona" target="_blank" rel="noopener noreferrer" className="text-center text-[16px] md:text-[14px] font-semibold text-[#2D6A6A] hover:text-[#1A3D3D] underline underline-offset-4">
                   ¿Cómo verificamos las cuentas?
                 </a>
               )}

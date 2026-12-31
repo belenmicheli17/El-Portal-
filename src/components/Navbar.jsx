@@ -44,7 +44,7 @@ const MENU_POR_ROL = {
     { label: 'Panel de admin', icon: LayoutDashboard, path: '/admin' },
     { label: 'Cartilla veterinaria', icon: Search, path: '/Cartilla' },
     { label: 'Bolsa de trabajo', icon: Briefcase, path: '/bolsa-de-trabajo' },
-    { label: 'Quiénes somos', icon: Info, path: '/nosotros' },
+    { label: 'Quiénes somos', icon: Info, path: '/nosotras' },
   ],
 };
 
@@ -55,8 +55,8 @@ const MENU_VISITANTE = [
   // Para visitantes estas dos se pueden tocar (llevan a su página, con la lista de espera / el aviso de Próximamente)
   { label: 'Cartilla de proveedores', icon: Package, path: '/cartilla-proveedores', abierto: true },
   { label: 'Capacitaciones', icon: BookOpen, path: '/capacitaciones', abierto: true },
-  { label: 'Quiénes somos', icon: Info, path: '/nosotros' },
-  { label: 'Cómo funciona', icon: HelpCircle, path: '/nosotros?seccion=como-funciona' },
+  { label: 'Quiénes somos', icon: Info, path: '/nosotras' },
+  { label: 'Cómo funciona', icon: HelpCircle, path: '/nosotras?seccion=como-funciona' },
 ];
 
 // ─── Secciones que todavía no están habilitadas: se ven grisadas con "Próximamente" ───

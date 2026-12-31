@@ -11,7 +11,7 @@ import CirculoCarga from '../../components/CirculoCarga';
 const NOMBRES = {
   '/': 'Inicio', '/inicio': 'Inicio', '/login': 'Iniciar sesión y registro', '/app': 'Abrir desde el ícono',
   '/cartilla': 'Cartilla veterinaria', '/ecosistema': 'Ecosistema', '/bolsa': 'Bolsa de trabajo', '/bolsa-de-trabajo': 'Bolsa de trabajo',
-  '/cartilla-proveedores': 'Cartilla de proveedores', '/proveedores': 'Cartilla de proveedores', '/nosotros': 'Quiénes somos',
+  '/cartilla-proveedores': 'Cartilla de proveedores', '/proveedores': 'Cartilla de proveedores', '/nosotros': 'Quiénes somos', '/nosotras': 'Quiénes somos',
   '/publicaciones': 'Publicaciones científicas', '/capacitaciones': 'Capacitaciones', '/estudiantes': 'Estudiantes',
   '/onboarding': 'Registro de profesionales', '/onboarding-clinica': 'Registro de clínicas', '/onboarding-alumnx': 'Registro de estudiantes',
   '/restablecer-clave': 'Cambiar la contraseña'
