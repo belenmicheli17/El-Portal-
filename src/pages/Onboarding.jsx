@@ -27,6 +27,7 @@ import AvisoCampo from '../components/AvisoCampo';
 import { irAlCampo } from '../utils/irAlCampo';
 import { PROFESIONAL, pasoParaRetomarCon } from '../data/pasosOnboarding';
 import { coincideBusqueda } from '../utils/busquedaTolerante';
+import ZonaArrastre, { OArrastrar } from '../components/ZonaArrastre';
 
 // Para cada mensaje de error, a qué campo llevar la pantalla (selector o texto de la etiqueta)
 const CAMPO_DEL_ERROR = [
@@ -1467,10 +1468,10 @@ export default function Onboarding() {
               {datos.foto ? <img src={datos.foto} alt="Tu foto" className="w-full h-full object-cover" /> : <Camera className="w-7 h-7" strokeWidth={1.5} />}
             </div>
             <div>
-              <label className={`${CLASE_BTN_SECUNDARIO} inline-flex items-center gap-2 cursor-pointer ${subiendoFoto ? 'opacity-60 pointer-events-none' : ''}`}>
-                {subiendoFoto ? <><CirculoCarga className="w-4 h-4" /> Subiendo…</> : (datos.foto ? 'Cambiar foto' : 'Subir foto')}
+              <ZonaArrastre as="label" onArchivos={manejarFoto} accept="image/*" onRechazo={setError} bloqueada={subiendoFoto} className={`${CLASE_BTN_SECUNDARIO} inline-flex items-center gap-2 cursor-pointer ${subiendoFoto ? 'opacity-60 pointer-events-none' : ''}`}>
+                {subiendoFoto ? <><CirculoCarga className="w-4 h-4" /> Subiendo…</> : <span>{datos.foto ? 'Cambiar' : 'Subir'}<OArrastrar /> foto</span>}
                 <input type="file" accept="image/*" className="hidden" onChange={manejarFoto} disabled={subiendoFoto} />
-              </label>
+              </ZonaArrastre>
               <p className={CLASE_AYUDA}>Una foto tuya genera confianza. La podés sumar después.</p>
             </div>
           </div>
@@ -1518,18 +1519,18 @@ export default function Onboarding() {
             <div className="flex items-center gap-3 bg-[#4DB6AC]/10 border border-[#4DB6AC] rounded-2xl px-4 py-3.5">
               <FileCheck className="w-7 h-7 text-[#2D6A6A] shrink-0" strokeWidth={1.5} />
               <span className="flex-1 min-w-0 text-[15px] font-semibold text-[#1A3D3D] truncate">{datos.tituloNombre || 'Título cargado'}</span>
-              <label className={`${CLASE_BTN_SECUNDARIO} cursor-pointer ${subiendoTitulo ? 'opacity-60 pointer-events-none' : ''}`}>
-                {subiendoTitulo ? `${progresoTitulo}%` : 'Cambiar'}
+              <ZonaArrastre as="label" onArchivos={manejarTitulo} accept="image/*,application/pdf" onRechazo={setError} bloqueada={subiendoTitulo} className={`${CLASE_BTN_SECUNDARIO} cursor-pointer ${subiendoTitulo ? 'opacity-60 pointer-events-none' : ''}`}>
+                {subiendoTitulo ? `${progresoTitulo}%` : <span>Cambiar<OArrastrar /></span>}
                 <input type="file" accept="image/*,application/pdf" className="hidden" onChange={manejarTitulo} disabled={subiendoTitulo} />
-              </label>
+              </ZonaArrastre>
             </div>
           ) : (
-            <label className={`w-full border-2 border-dashed border-[#2D6A6A]/40 rounded-2xl px-4 py-6 text-[#2D6A6A] text-[15px] font-semibold flex items-center justify-center gap-2.5 transition-all duration-300 ${subiendoTitulo ? 'bg-[#2D6A6A]/5 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
+            <ZonaArrastre as="label" onArchivos={manejarTitulo} accept="image/*,application/pdf" onRechazo={setError} bloqueada={subiendoTitulo} className={`w-full border-2 border-dashed border-[#2D6A6A]/40 rounded-2xl px-4 py-6 text-[#2D6A6A] text-[15px] font-semibold flex items-center justify-center gap-2.5 transition-all duration-300 ${subiendoTitulo ? 'bg-[#2D6A6A]/5 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
               {subiendoTitulo
                 ? <><CirculoCarga className="w-5 h-5" /> Subiendo… {progresoTitulo}%</>
-                : <><Upload className="w-5 h-5" /> Subir foto de tu título o carnet para validarte (obligatorio)</>}
+                : <><Upload className="w-5 h-5" /> <span>Subir<OArrastrar /> foto de tu título o carnet para validarte (obligatorio)</span></>}
               <input type="file" accept="image/*,application/pdf" className="hidden" onChange={manejarTitulo} disabled={subiendoTitulo} />
-            </label>
+            </ZonaArrastre>
           )}
           <p className={CLASE_AYUDA}>Solo lo usamos para verificar tu matrícula. No se publica.</p>
         </>
@@ -1837,12 +1838,12 @@ export default function Onboarding() {
           )}
 
           {datos.galeria.length < LIMITE_GALERIA ? (
-            <label className={`mt-4 w-full border-2 border-dashed border-[#2D6A6A]/40 rounded-2xl px-4 py-6 text-[#2D6A6A] text-[15px] font-semibold flex items-center justify-center gap-2.5 transition-all duration-300 ${subiendoGaleria ? 'bg-[#2D6A6A]/5 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
+            <ZonaArrastre as="label" onArchivos={manejarGaleria} accept="image/*" onRechazo={setError} multiple bloqueada={subiendoGaleria} className={`mt-4 w-full border-2 border-dashed border-[#2D6A6A]/40 rounded-2xl px-4 py-6 text-[#2D6A6A] text-[15px] font-semibold flex items-center justify-center gap-2.5 transition-all duration-300 ${subiendoGaleria ? 'bg-[#2D6A6A]/5 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
               {subiendoGaleria
                 ? <><CirculoCarga className="w-5 h-5" /> Subiendo fotos…</>
-                : <><ImageIcon className="w-5 h-5" /> Agregar fotos ({datos.galeria.length}/{LIMITE_GALERIA})</>}
+                : <><ImageIcon className="w-5 h-5" /> <span>Agregar<OArrastrar /> fotos ({datos.galeria.length}/{LIMITE_GALERIA})</span></>}
               <input type="file" accept="image/*" multiple className="hidden" onChange={manejarGaleria} disabled={subiendoGaleria} />
-            </label>
+            </ZonaArrastre>
           ) : (
             <p className="mt-4 text-[15px] md:text-sm font-semibold text-gray-400 text-center">Llegaste al límite de {LIMITE_GALERIA} fotos.</p>
           )}
@@ -1873,11 +1874,12 @@ export default function Onboarding() {
                 </div>
               ))}
               {caso.fotos.length < LIMITE_FOTOS_CASO && (
-                <label className={`w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] bg-white transition-colors ${subiendoCaso !== null ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
+                <ZonaArrastre as="label" onArchivos={(e) => manejarFotosCaso(e, caso.id)} accept="image/*" onRechazo={setError} multiple bloqueada={subiendoCaso !== null} className={`w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] bg-white transition-colors ${subiendoCaso !== null ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'}`}>
                   {subiendoCaso === caso.id ? <CirculoCarga className="w-5 h-5" /> : <ImageIcon className="w-5 h-5 mb-0.5" />}
                   <span className="text-[15px] md:text-[11px] font-black uppercase">{subiendoCaso === caso.id ? '' : 'Foto'}</span>
+                  {subiendoCaso !== caso.id && <OArrastrar linea />}
                   <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => manejarFotosCaso(e, caso.id)} disabled={subiendoCaso !== null} />
-                </label>
+                </ZonaArrastre>
               )}
             </div>
 

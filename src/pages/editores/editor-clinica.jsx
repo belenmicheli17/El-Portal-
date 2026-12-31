@@ -33,6 +33,7 @@ import {
 import CirculoCarga from '../../components/CirculoCarga';
 import BotonInstalarApp from '../../components/BotonInstalarApp';
 import { bajarASeccion } from '../../utils/bajarASeccion';
+import ZonaArrastre, { OArrastrar } from '../../components/ZonaArrastre';
 // Ícono propio de bisturí (Lucide no lo tiene)
 const IconoBisturi = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -1429,7 +1430,7 @@ export default function EditorClinico() {
 
                       <div className="flex flex-col sm:flex-row gap-8 mb-8 mt-2 md:mt-0">
                         <div className="relative group shrink-0 text-left w-32 h-32">
-                          <label htmlFor="logo-upload" className={`w-full h-full rounded-[28px] overflow-hidden border-2 border-dashed ${formData.foto ? 'border-transparent' : 'border-gray-200'} transition-all flex items-center justify-center bg-gray-50 cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]`}>
+                          <ZonaArrastre as="label" onArchivos={(e) => handleFileSelect(e, 'logo')} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} htmlFor="logo-upload" className={`w-full h-full rounded-[28px] overflow-hidden border-2 border-dashed ${formData.foto ? 'border-transparent' : 'border-gray-200'} transition-all flex items-center justify-center bg-gray-50 cursor-pointer relative group/img shadow-sm hover:border-[#2D6A6A]`}>
                             {formData.foto ? (
                               <img src={formData.foto} className="w-full h-full object-cover" alt="Logo" />
                             ) : (
@@ -1438,7 +1439,7 @@ export default function EditorClinico() {
                             <div className="absolute inset-0 bg-black/50 opacity-0 md:group-hover/img:opacity-100 flex items-center justify-center transition-opacity pointer-events-none">
                               <Camera className="w-8 h-8 text-white" />
                             </div>
-                          </label>
+                          </ZonaArrastre>
                           <input type="file" id="logo-upload" className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'logo')} />
 
                           {/* Botón X fuera del label para que no se abra la ventana de archivos */}
@@ -1469,15 +1470,15 @@ export default function EditorClinico() {
                         </h3>
                         <p className="text-[15px] md:text-xs text-[#666666] mb-3 leading-relaxed">Ideal: una foto horizontal de la veterinaria. Si la dejás vacía no pasa nada: tu perfil se ve igual, con la portada más chica.</p>
                         <div className="relative">
-                          <label htmlFor="portada-upload" className={`block w-full rounded-[24px] overflow-hidden border-2 border-dashed ${formData.portada ? 'border-transparent' : 'border-gray-200 hover:border-[#2D6A6A]'} bg-gray-50 cursor-pointer transition-all ${subiendoPortada ? 'opacity-60 pointer-events-none' : ''}`}>
+                          <ZonaArrastre as="label" onArchivos={manejarPortada} accept="image/*" onRechazo={alert} bloqueada={subiendoPortada} htmlFor="portada-upload" className={`block w-full rounded-[24px] overflow-hidden border-2 border-dashed ${formData.portada ? 'border-transparent' : 'border-gray-200 hover:border-[#2D6A6A]'} bg-gray-50 cursor-pointer transition-all ${subiendoPortada ? 'opacity-60 pointer-events-none' : ''}`}>
                             {formData.portada ? (
                               <img src={formData.portada} className="w-full h-[140px] object-cover" alt="Portada" />
                             ) : (
                               <span className="flex items-center justify-center gap-2 py-8 text-[#2D6A6A] text-[15px] md:text-sm font-bold">
-                                <Camera className="w-5 h-5" /> {subiendoPortada ? 'Subiendo…' : 'Subir foto de portada'}
+                                <Camera className="w-5 h-5" /> {subiendoPortada ? 'Subiendo…' : <span>Subir<OArrastrar /> foto de portada</span>}
                               </span>
                             )}
-                          </label>
+                          </ZonaArrastre>
                           <input type="file" id="portada-upload" className="hidden" accept="image/*" onChange={manejarPortada} disabled={subiendoPortada} />
                           {formData.portada && (
                             <button
@@ -1927,13 +1928,13 @@ export default function EditorClinico() {
 
                         {formData.galeria.length < limiteGaleria ? (
                           <>
-                            <label
+                            <ZonaArrastre as="label" onArchivos={agregarFotosGaleria} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} multiple
                               htmlFor="galeria-upload"
                               className="w-full py-4 border-2 border-dashed border-[#2D6A6A]/30 bg-white rounded-xl text-[#2D6A6A] text-[15px] md:text-xs font-bold hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] transition-colors uppercase tracking-[0.08em] md:tracking-widest flex items-center justify-center gap-2 cursor-pointer"
                             >
                               <Plus className="w-4 h-4" />
-                              Agregar foto ({formData.galeria.length}/{limiteGaleria})
-                            </label>
+                              <span>Agregar<OArrastrar /> foto ({formData.galeria.length}/{limiteGaleria})</span>
+                            </ZonaArrastre>
                             <input type="file" id="galeria-upload" className="hidden" accept="image/*" multiple onChange={agregarFotosGaleria} />
                           </>
                         ) : (
@@ -1993,7 +1994,7 @@ export default function EditorClinico() {
                       <button onClick={() => handleArrayRemove('staff', item.id)} className="absolute top-4 right-4 p-2.5 bg-red-50 md:bg-white text-red-500 md:text-gray-300 hover:text-red-500 rounded-xl border border-transparent hover:border-red-100 shadow-sm opacity-100 md:opacity-0 group-hover/staff:opacity-100 transition-opacity z-10" title="Eliminar profesional"><Trash2 className="w-4 h-4" /></button>
 
                       <div className="flex items-center justify-between w-full md:w-auto shrink-0">
-                        <label htmlFor={`staff-foto-${item.id}`} className="relative group/img cursor-pointer shrink-0 block w-24 h-24 self-start">
+                        <ZonaArrastre as="label" onArchivos={(e) => handleFileSelect(e, 'staff', item.id)} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} htmlFor={`staff-foto-${item.id}`} className="relative group/img cursor-pointer shrink-0 block w-24 h-24 self-start">
                           <div className={`w-full h-full rounded-2xl overflow-hidden border-2 border-dashed ${item.foto ? 'border-transparent' : 'border-[#2D6A6A]/40 bg-[#2D6A6A]/5'} transition-all flex flex-col items-center justify-center bg-white shadow-sm hover:border-[#2D6A6A]`}>
                             {item.foto ? (
                               <img src={item.foto} className="w-full h-full object-cover" alt={item.nombre} />
@@ -2001,6 +2002,7 @@ export default function EditorClinico() {
                               <>
                                 <Camera className="w-7 h-7 text-[#2D6A6A] mb-1" />
                                 <span className="text-[15px] md:text-[11px] font-black uppercase text-[#2D6A6A] tracking-[0.08em] md:tracking-widest text-center px-1">Subir<br />foto</span>
+                                <OArrastrar linea />
                               </>
                             )}
                           </div>
@@ -2008,7 +2010,7 @@ export default function EditorClinico() {
                             <Camera className="w-8 h-8 text-white" />
                           </div>
                           <input type="file" id={`staff-foto-${item.id}`} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'staff', item.id)} />
-                        </label>
+                        </ZonaArrastre>
 
                         <div className="flex md:hidden items-center gap-2 mr-14">
                           <button type="button" onClick={() => handleArrayMove('staff', index, 'up')} disabled={index === 0} className="p-2.5 bg-white rounded-xl border border-gray-200 text-[#666666] hover:text-[#1A3D3D] hover:border-[#4DB6AC] disabled:opacity-30 shadow-sm transition-all"><ArrowUp className="w-5 h-5" /></button>
@@ -2098,10 +2100,11 @@ export default function EditorClinico() {
                               </div>
                             </div>
                           ))}
-                          <label htmlFor={`caso-img-${item.id}`} className="w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] cursor-pointer transition-colors bg-white">
+                          <ZonaArrastre as="label" onArchivos={(e) => handleFileSelect(e, 'caso', item.id)} accept="image/*" onRechazo={(mensaje) => setModalConfig({ isOpen: true, title: 'Formato no válido', message: mensaje, type: 'error' })} htmlFor={`caso-img-${item.id}`} className="w-16 h-16 rounded-xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center text-[#2D6A6A] hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A] cursor-pointer transition-colors bg-white">
                             <ImageIcon className="w-5 h-5 mb-0.5" />
                             <span className="text-[15px] md:text-[11px] font-black uppercase">Foto</span>
-                          </label>
+                            <OArrastrar linea />
+                          </ZonaArrastre>
                           <input type="file" id={`caso-img-${item.id}`} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'caso', item.id)} />
                         </div>
 

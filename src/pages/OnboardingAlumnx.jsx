@@ -21,6 +21,7 @@ import AvisoCampo from '../components/AvisoCampo';
 import { irAlCampo } from '../utils/irAlCampo';
 import { ALUMNX } from '../data/pasosOnboarding';
 import { coincideBusqueda } from '../utils/busquedaTolerante';
+import ZonaArrastre, { OArrastrar } from '../components/ZonaArrastre';
 
 // Para cada mensaje de error, a qué campo llevar la pantalla (selector o texto de la etiqueta)
 const CAMPO_DEL_ERROR = [
@@ -659,10 +660,10 @@ export default function OnboardingAlumnx() {
               {datos.foto ? <img src={datos.foto} alt="Tu foto" className="w-full h-full object-cover" /> : <Camera className="w-7 h-7" strokeWidth={1.5} />}
             </div>
             <div>
-              <label className={`${CLASE_BTN_SECUNDARIO} inline-flex items-center gap-2 cursor-pointer ${subiendoFoto ? 'opacity-60 pointer-events-none' : ''}`}>
-                {subiendoFoto ? <><CirculoCarga className="w-4 h-4" /> Subiendo…</> : (datos.foto ? 'Cambiar foto' : 'Subir foto')}
+              <ZonaArrastre as="label" onArchivos={elegirFoto} accept="image/*" onRechazo={setError} bloqueada={subiendoFoto} className={`${CLASE_BTN_SECUNDARIO} inline-flex items-center gap-2 cursor-pointer ${subiendoFoto ? 'opacity-60 pointer-events-none' : ''}`}>
+                {subiendoFoto ? <><CirculoCarga className="w-4 h-4" /> Subiendo…</> : <span>{datos.foto ? 'Cambiar' : 'Subir'}<OArrastrar /> foto</span>}
                 <input type="file" accept="image/*" className="hidden" onChange={elegirFoto} disabled={subiendoFoto} />
-              </label>
+              </ZonaArrastre>
               <p className={CLASE_AYUDA}>Opcional, pero con foto las clínicas confían más.</p>
             </div>
           </div>
@@ -764,11 +765,11 @@ export default function OnboardingAlumnx() {
               </div>
             ))}
             {datos.galeria.length < MAX_FOTOS && (
-              <label className={`aspect-square rounded-2xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center gap-1 text-[#2D6A6A] text-[15px] md:text-[13px] font-bold cursor-pointer hover:bg-[#2D6A6A]/5 transition-all ${subiendoGaleria ? 'opacity-60 pointer-events-none' : ''}`}>
+              <ZonaArrastre as="label" onArchivos={subirFotosGaleria} accept="image/*" onRechazo={setError} multiple bloqueada={subiendoGaleria} className={`aspect-square rounded-2xl border-2 border-dashed border-[#2D6A6A]/40 flex flex-col items-center justify-center gap-1 text-[#2D6A6A] text-[15px] md:text-[13px] font-bold cursor-pointer hover:bg-[#2D6A6A]/5 transition-all ${subiendoGaleria ? 'opacity-60 pointer-events-none' : ''}`}>
                 {subiendoGaleria ? <CirculoCarga className="w-6 h-6" /> : <Camera className="w-6 h-6" strokeWidth={1.5} />}
-                {subiendoGaleria ? 'Subiendo…' : 'Agregar fotos'}
+                {subiendoGaleria ? 'Subiendo…' : <span className="text-center">Agregar<OArrastrar /> fotos</span>}
                 <input type="file" accept="image/*" multiple className="hidden" onChange={subirFotosGaleria} disabled={subiendoGaleria} />
-              </label>
+              </ZonaArrastre>
             )}
           </div>
         </>
@@ -802,15 +803,15 @@ export default function OnboardingAlumnx() {
           </div>
         ) : (
           <>
-            <label className={`flex items-center gap-3 cursor-pointer rounded-2xl border-2 border-dashed px-4 py-4 transition-all duration-300 ${datos.certificadoPath ? 'border-[#2D6A6A]/40 bg-[#2D6A6A]/5' : 'border-[#2D6A6A]/40 hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'} ${subiendoCertificado ? 'opacity-60 pointer-events-none' : ''}`}>
+            <ZonaArrastre as="label" onArchivos={subirCertificado} accept="image/*,application/pdf" onRechazo={setError} bloqueada={subiendoCertificado} className={`flex items-center gap-3 cursor-pointer rounded-2xl border-2 border-dashed px-4 py-4 transition-all duration-300 ${datos.certificadoPath ? 'border-[#2D6A6A]/40 bg-[#2D6A6A]/5' : 'border-[#2D6A6A]/40 hover:bg-[#2D6A6A]/5 hover:border-[#2D6A6A]'} ${subiendoCertificado ? 'opacity-60 pointer-events-none' : ''}`}>
               {subiendoCertificado ? <CirculoCarga className="w-5 h-5 shrink-0" marca />
                 : datos.certificadoPath ? <FileCheck className="w-5 h-5 text-[#2D6A6A] shrink-0" />
                 : <Upload className="w-5 h-5 text-[#2D6A6A] shrink-0" />}
               <span className="text-[15px] font-semibold text-[#2D6A6A] min-w-0 truncate">
-                {subiendoCertificado ? `Subiendo… ${progresoCertificado}%` : datos.certificadoPath ? (datos.certificadoNombre || 'Comprobante subido') : 'Subir comprobante (foto, captura o PDF)'}
+                {subiendoCertificado ? `Subiendo… ${progresoCertificado}%` : datos.certificadoPath ? (datos.certificadoNombre || 'Comprobante subido') : <>Subir<OArrastrar /> comprobante (foto, captura o PDF)</>}
               </span>
               <input type="file" accept="image/*,application/pdf" className="hidden" onChange={subirCertificado} disabled={subiendoCertificado} />
-            </label>
+            </ZonaArrastre>
             <p className={CLASE_AYUDA}>Es privado: lo vemos solo nosotros para verificarte.</p>
           </>
         )}
