@@ -123,7 +123,8 @@ async function mandarPerfilListo(db, cuentas, simular) {
     const slug = perfil.slug || usuario.slug || '';
     if (!slug) continue;
 
-    const esPro = perfil.planActual === 'pro' || perfil.socioVitalicio === true || usuario.socioVitalicio === true;
+    // Los profesionales tienen todo habilitado siempre
+    const esPro = usuario.rol === 'profesional' || perfil.planActual === 'pro' || perfil.socioVitalicio === true || usuario.socioVitalicio === true;
     const avance = calcularAvance(usuario.rol, perfil, esPro);
     if (avance.porcentaje < AVANCE_PERFIL_LISTO) continue;
 
@@ -206,7 +207,8 @@ export default async function handler(req, res) {
 
       if (perfil.visible === false) continue;
 
-      const esPro = perfil.planActual === 'pro' || perfil.socioVitalicio === true || usuario.socioVitalicio === true;
+      // Los profesionales tienen todo habilitado siempre
+    const esPro = usuario.rol === 'profesional' || perfil.planActual === 'pro' || perfil.socioVitalicio === true || usuario.socioVitalicio === true;
       const avance = calcularAvance(usuario.rol, perfil, esPro);
       if (avance.porcentaje >= AVANCE_MAXIMO) continue;
 

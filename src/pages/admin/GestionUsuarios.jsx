@@ -12,6 +12,7 @@ import { collection, getDocs, getDoc, doc, updateDoc, deleteDoc, writeBatch, que
 
 import CirculoCarga from '../../components/CirculoCarga';
 import { estiloRol } from '../../utils/estiloRol';
+import { buscarNumeroFundador } from '../../utils/fundadores';
 // La fecha puede venir como Timestamp, texto o número: la pasamos a fecha común
 const aFecha = (valor) => {
   if (!valor) return null;
@@ -343,10 +344,20 @@ export default function GestionUsuarios() {
 
   const handleToggleSocio = async (uid, nombre, esSocioActual) => {
     try {
+      const rolUsuario = usuarios.find(u => u.uid === uid)?.rol;
+      const llevaSello = rolUsuario === 'profesional' || rolUsuario === 'clinica';
+      // Al dar el sello se le asigna el menor número libre
+      let numeroFundador = null;
+      if (llevaSello && !esSocioActual) {
+        numeroFundador = await buscarNumeroFundador(rolUsuario, uid);
+        if (numeroFundador === null) {
+          alert('No quedan lugares de socios fundadores.');
+          return;
+        }
+      }
       await updateDoc(doc(db, 'usuarios', uid), { socioVitalicio: !esSocioActual });
       // El sello que se ve en el perfil público sale de profesionales/clinicas: lo cambiamos ahí también
-      const rolUsuario = usuarios.find(u => u.uid === uid)?.rol;
-      if (rolUsuario === 'profesional' || rolUsuario === 'clinica') {
+      if (llevaSello) {
         const coleccionPerfil = rolUsuario === 'clinica' ? 'clinicas' : 'profesionales';
         let refPerfil = doc(db, coleccionPerfil, uid);
         if (!(await getDoc(refPerfil)).exists() && rolUsuario === 'clinica') {
@@ -354,11 +365,15 @@ export default function GestionUsuarios() {
           const viejas = await getDocs(query(collection(db, 'clinicas'), where('uid', '==', uid), limit(1)));
           refPerfil = viejas.empty ? null : viejas.docs[0].ref;
         }
-        if (refPerfil && (await getDoc(refPerfil)).exists()) await updateDoc(refPerfil, { socioVitalicio: !esSocioActual });
+        if (refPerfil && (await getDoc(refPerfil)).exists()) await updateDoc(refPerfil, {
+          socioVitalicio: !esSocioActual,
+          // Fundadores: número y acceso completo. Al quitar el sello no se toca el plan
+          ...(numeroFundador ? { numeroFundador, planActual: 'pro' } : {})
+        });
       }
       setUsuarios(prev => prev.map(u => u.uid === uid ? { ...u, socioVitalicio: !esSocioActual } : u));
     } catch (error) {
-      console.error("Error actualizando socio vitalicio:", error);
+      console.error("Error actualizando el sello de socio fundador:", error);
     }
   };
 
@@ -515,11 +530,13 @@ export default function GestionUsuarios() {
                         )}
                         {/* Lo que cambia la cuenta (socio, editar, suspender, eliminar): solo si tiene cuenta en usuarios */}
                         {!user.sinCuenta && (<>
-                        {/* Botón corona (socio vitalicio) */}
+                        {/* Botón corona: socio fundador (proveedores y estudiantes no llevan sello, solo acceso sin costo) */}
                         <button
                           onClick={() => handleToggleSocio(user.uid, user.nombre, !!user.socioVitalicio)}
                           className={`p-2 rounded-xl transition-all ${user.socioVitalicio ? 'text-yellow-500 bg-yellow-50 hover:bg-yellow-100' : 'text-[#666666] hover:text-yellow-500 hover:bg-yellow-50'}`}
-                          title={user.socioVitalicio ? 'Quitar socio vitalicio' : 'Asignar socio vitalicio'}
+                          title={['profesional', 'clinica'].includes(user.rol)
+                            ? (user.socioVitalicio ? 'Quitar sello de socio fundador' : 'Dar sello de socio fundador')
+                            : (user.socioVitalicio ? 'Quitar acceso sin costo' : 'Dar acceso sin costo')}
                         >
                           <Crown className="w-4 h-4" />
                         </button>

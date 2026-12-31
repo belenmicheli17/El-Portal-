@@ -3,10 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { db } from '../../firebase';
 import { doc, collection, query, where, getDocs, getDoc } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
-import { useMedirContactos, registrarContacto } from '../../utils/medicion';
+import { useMedirContactos, registrarContacto, canalDelLink } from '../../utils/medicion';
 import CompartirPerfil, { BotonCompartirPerfil, BotonCompartirLink, armarLinkPerfil } from '../../components/CompartirPerfil';
 import especialidadesData from '../../data/especialidades.json';
-import { ServicioExplicable, AvisoPresionar } from '../../components/editor/EditorComponents';
+import { ServicioExplicable, AvisoPresionar, normalizarWeb } from '../../components/editor/EditorComponents';
 import { direccionCorta } from '../../utils/bolsa';
 import { Video as IconoVideo, Siren as IconoSirena } from 'lucide-react';
 import { 
@@ -77,6 +77,7 @@ const ContactoEmail = ({ email, nombre, whatsappActivo, whatsappNum, mostrarWhat
           </div>
 
           <button
+            data-contacto="mail"
             onClick={handleCopiar}
             className={`w-full py-4 rounded-2xl font-bold text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.2em] flex items-center justify-center gap-2.5 transition-all duration-300 shadow-sm
               ${copiado
@@ -246,6 +247,9 @@ const [verTodosCasos, setVerTodosCasos] = useState(false);
 setData({
   ...datosProfesional,
   ...contactoPublico(datosProfesional), // del perfil público, solo el contacto en "Todo público"
+  // Sin "https://" el link no abre (ni se cuenta como contacto)
+  linkedin: normalizarWeb(datosProfesional.linkedin),
+  facebook: normalizarWeb(datosProfesional.facebook),
   _id: docProfesional.id, // para la medición de contactos
   papers: papersDelProfesional
 });
@@ -408,12 +412,11 @@ setData({
     );
   }
 
-  const isPro = data.planActual === 'pro' || (currentUser?.rol === 'admin' && data.visible === false);
   const destacado = data.tituloGenero === 'veterinaria' ? 'Destacada' : data.tituloGenero === 'veterinario' ? 'Destacado' : 'Destacado/a';
-  const tieneCasos = isPro && data.casos && data.casos.length > 0;
+  const tieneCasos = data.casos && data.casos.length > 0;
 const mobileTabs = [
   'perfil',
-  ...(isPro ? ['especialidad'] : []),
+  'especialidad',
   ...(tieneCasos ? ['casos'] : []),
 ];
 
@@ -445,7 +448,7 @@ const mobileTabs = [
     const link = (data.turnoVirtualLink || '').trim();
     if (data.turnoVirtualTipo === 'link' && link) {
       const url = /^https?:\/\//i.test(link) ? link : `https://${link}`;
-      registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: 'web' });
+      registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: canalDelLink(url) || 'web' });
       window.open(url, '_blank', 'noopener');
     } else if (wpVisible) {
       registrarContacto({ perfilId: data._id, tipoPerfil: 'profesional', canal: 'whatsapp' });
@@ -855,7 +858,7 @@ const mobileTabs = [
 </div>
               </div>
               
-              {isPro && data.zonas && data.zonas.length > 0 && (
+              {data.zonas && data.zonas.length > 0 && (
                 <div className="space-y-4">
                   <div>
                     <h3 className="font-extrabold text-[16px] text-[#1A3D3D] font-['Montserrat'] uppercase tracking-widest mt-10 text-left flex items-center gap-2">
@@ -919,7 +922,7 @@ const mobileTabs = [
             </div>
           )}
 
-{activeTab === 'especialidad' && isPro && (
+{activeTab === 'especialidad' && (
             <div className="space-y-8">
               {/* SERVICIOS */}
               {data.servicios && (
@@ -1079,7 +1082,7 @@ const mobileTabs = [
                           
                           {/* 3. BOTÓN ÚNICO MODIFICADO */}
                           <div className="mt-auto pt-3 border-t border-gray-50">
-                            <a href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-[#2D6A6A] text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 hover:bg-[#1A3D3D] transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest">
+                            <a data-no-medir href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-[#2D6A6A] text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 hover:bg-[#1A3D3D] transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest">
                               <FileDown className="w-3.5 h-3.5" /> Leer Investigación
                             </a>
                           </div>
@@ -1092,7 +1095,7 @@ const mobileTabs = [
             </div>
           )}
 
-          {activeTab === 'casos' && isPro && data.casos && data.casos.length > 0 && (
+          {activeTab === 'casos' && data.casos && data.casos.length > 0 && (
             <div className="space-y-4">
 
               {/* PRIMER CASO SIEMPRE VISIBLE */}
@@ -1286,7 +1289,7 @@ return (
 </div>
               </div>
               
-              {isPro && data.zonas && data.zonas.length > 0 && (
+              {data.zonas && data.zonas.length > 0 && (
                 <div className="w-full max-w-[280px] z-10 mb-5">
                   <a href="#zonas" className="w-full bg-white text-[#1A3D3D] font-bold py-4 rounded-2xl flex items-center justify-center gap-3 shadow-lg hover:-translate-y-1 transition-all text-[15px] md:text-[12px] uppercase tracking-[0.08em] md:tracking-[0.2em]">
                     <MapPin className="w-4 h-4" /> Donde encontrarme
@@ -1348,7 +1351,6 @@ return (
             </div>
 
             {/* SECCIONES PRO */}
-            {isPro && (
               <>
                 {/* SERVICIOS */}
                 {data.servicios && (
@@ -1536,7 +1538,7 @@ return (
                             
                             {/* 3. BOTÓN ÚNICO MÁS ELEGANTE */}
                             <div className="mt-auto pt-4 border-t border-gray-50">
-                              <a href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-white border border-[#2D6A6A]/20 text-[#2D6A6A] font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-[#2D6A6A] hover:text-white transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest shadow-sm">
+                              <a data-no-medir href={`https://docs.google.com/viewer?url=${encodeURIComponent(paper.pdfUrl)}&embedded=true`} target="_blank" rel="noreferrer" className="w-full bg-white border border-[#2D6A6A]/20 text-[#2D6A6A] font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-[#2D6A6A] hover:text-white transition-colors text-[15px] md:text-[11px] uppercase tracking-[0.08em] md:tracking-widest shadow-sm">
                                 <FileDown className="w-4 h-4" /> Abrir Documento
                               </a>
                             </div>
@@ -1616,7 +1618,6 @@ return (
                   </div>
                 )}
               </>
-            )}
 
 
 

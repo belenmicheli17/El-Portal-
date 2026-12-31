@@ -1034,14 +1034,14 @@ const location = useLocation();
                          <CreditCard className="w-5 h-5 text-[#2D6A6A]" /> Estado de la mensualidad
                        </h4>
 
-                       {/* SOCIO VITALICIO */}
+                       {/* ACCESO SIN COSTO */}
                        {formData.socioVitalicio ? (
                          <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border border-yellow-200 rounded-2xl p-6 flex items-center gap-5">
                            <div className="w-14 h-14 bg-yellow-100 rounded-2xl flex items-center justify-center shrink-0">
                              <Crown className="w-7 h-7 text-yellow-500" />
                            </div>
                            <div>
-                             <p className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] leading-tight">Socio vitalicio</p>
+                             <p className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] leading-tight">Acceso sin costo</p>
                              <p className="text-yellow-700 text-[15px] md:text-sm font-medium mt-1">Tu cuenta incluye todos los beneficios de la plataforma sin costo mensual.</p>
                            </div>
                          </div>

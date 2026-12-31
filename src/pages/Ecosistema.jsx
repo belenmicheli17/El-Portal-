@@ -805,11 +805,11 @@ export default function Ecosistema() {
           const esPro = currentUser.socioVitalicio === true || datos.socioVitalicio === true || datos.planActual === 'pro';
           setAvance(calcularProgresoClinica(datos, esPro));
         } else {
-          const incluyeCasos = currentUser.socioVitalicio === true || datos.planActual !== 'gratis';
           // El mail o el WhatsApp pueden estar en los documentos privados (PV-026)
           const contacto = await leerContactoProfesional(currentUser.uid, datos, currentUser);
           if (cancelado) return;
-          setAvance(calcularProgresoPerfil({ ...datos, ...contacto }, incluyeCasos));
+          // Los profesionales tienen todo habilitado: los casos clínicos cuentan siempre
+          setAvance(calcularProgresoPerfil({ ...datos, ...contacto }, true));
         }
       } catch (e) {
         console.error('Error calculando el avance del perfil:', e);

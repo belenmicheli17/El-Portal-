@@ -280,7 +280,7 @@ export default function EditorClinico() {
     [formData, savedData]
   );
 
-  // Una socia vitalicia tiene todo habilitado, sin importar el plan guardado
+  // Una clínica fundadora tiene todo habilitado, sin importar el plan guardado
   const esSocioVitalicio = socioUsuario || docSistema.socioVitalicio;
   const isPro = esSocioVitalicio || formData.planActual === 'pro';
   const limiteGaleria = isPro ? LIMITE_GALERIA.pro : LIMITE_GALERIA.gratis;
@@ -359,6 +359,7 @@ export default function EditorClinico() {
           slug: datosClinica?.slug || '',
           slugLegado,
           socioVitalicio: datosClinica?.socioVitalicio === true,
+          planGuardado: datosClinica?.planActual,
           visibleLegado: slugLegado ? datosClinica?.visible : undefined
         });
 
@@ -802,7 +803,9 @@ export default function EditorClinico() {
         staff: staffFinal,
         galeria: galeriaFinal,
         casos: casosFinal,
-        planActual: esSocioVitalicio ? 'pro' : limpio.planActual
+        // Las reglas no dejan que la dueña se pase a 'pro': si tiene guardado otro plan, no lo cambiamos
+        // (a las fundadoras el acceso completo se lo da el sello, no este campo)
+        planActual: esSocioVitalicio && (docSistema.planGuardado ?? 'pro') === 'pro' ? 'pro' : limpio.planActual
       };
 
       // 2. Lo que va a Firestore (igual al formulario, pero los años como número)
@@ -1309,8 +1312,8 @@ export default function EditorClinico() {
                         <Crown className="w-7 h-7 text-yellow-500" />
                       </div>
                       <div>
-                        <p className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] leading-tight">Clínica vitalicia</p>
-                        <p className="text-yellow-700 text-[15px] md:text-sm font-medium mt-1">Tu clínica incluye todos los beneficios de la plataforma sin costo mensual.</p>
+                        <p className="font-black text-[#1A3D3D] text-lg font-['Montserrat'] leading-tight">Clínica fundadora</p>
+                        <p className="text-yellow-700 text-[15px] md:text-sm font-medium mt-1">Tu clínica incluye todos los beneficios de la plataforma, gratis para siempre.</p>
                       </div>
                     </div>
                   ) : (

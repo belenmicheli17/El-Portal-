@@ -520,8 +520,10 @@ const Cartilla = () => {
         );
 
         const todosLosItems = [...profesionalesData, ...clinicasData];
-        const premium = shuffleArray(todosLosItems.filter(d => d.planActual === 'pro'));
-        const free = shuffleArray(todosLosItems.filter(d => d.planActual !== 'pro'));
+        // Van primero: todos los profesionales, las clínicas fundadoras y las clínicas con plan
+        const esPremium = (d) => d.tipo === 'profesional' || d.socioVitalicio === true || d.planActual === 'pro';
+        const premium = shuffleArray(todosLosItems.filter(esPremium));
+        const free = shuffleArray(todosLosItems.filter(d => !esPremium(d)));
 
         setVeterinarios([...premium, ...free]);
       } catch (error) {

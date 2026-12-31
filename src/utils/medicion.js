@@ -76,7 +76,7 @@ export const canalDelLink = (href = '') => {
   if (h.startsWith('mailto:')) return 'mail';
   if (h.startsWith('tel:')) return 'telefono';
   if (h.includes('instagram.com')) return 'instagram';
-  if (h.includes('google.com/maps') || h.includes('maps.google.') || h.includes('goo.gl/maps')) return 'mapa';
+  if (h.includes('google.com/maps') || h.includes('maps.google.') || h.includes('goo.gl/maps') || h.includes('maps.app.goo.gl')) return 'mapa';
   if (/^https?:\/\//.test(h) && !h.includes(window.location.hostname)) return 'web';
   return null;
 };
