@@ -729,7 +729,7 @@ export default function Nosotros() {
             Tu presencia digital en el <span className="text-[#2D6A6A]">mundo veterinario.</span>
           </h1>
           <p className="text-[#666666] text-[16px] md:text-[18px] leading-relaxed mt-4 md:mt-5 max-w-2xl">
-            <span className="md:hidden">Te contamos cómo trabajamos en {NOMBRE}.</span>
+            <span className="md:hidden">Te contamos cómo trabajamos en el {NOMBRE}.</span>
             <span className="hidden md:inline">Quiénes somos, cómo verificamos a cada cuenta y qué podés hacer en el {NOMBRE}, seas tutor/a, profesional, clínica o estudiante.</span>
           </p>
           <div className="flex flex-wrap gap-2 md:gap-3 mt-5 md:mt-8">
